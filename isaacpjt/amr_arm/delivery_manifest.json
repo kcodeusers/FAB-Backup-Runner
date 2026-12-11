@@ -38,6 +38,11 @@
       "sha256": "3af0b1257bb4f8faa24d4b5dd074f74c58c486f6343d133a8544013425355987"
     },
     {
+      "path": "config/material_texture_dependencies.json",
+      "bytes": 4623,
+      "sha256": "a05cfcd3048c67fef70628f2a208681dcb7a98e83519d2f2b5cc9e99e34123e0"
+    },
+    {
       "path": "config/native_sensor_dependencies.json",
       "bytes": 7387,
       "sha256": "65fe78d86777f9e48ebbbad7ff9ee92d5d5a0d9bb39192ada286020d8d0bba7b"
@@ -79,8 +84,8 @@
     },
     {
       "path": "docs/PACKAGING.md",
-      "bytes": 4701,
-      "sha256": "90a0da542deedec44fdba4e2a13eb6b17669de295b5a2c5dba8df8fc735c00dc"
+      "bytes": 4956,
+      "sha256": "d33293d6dfc7737db22c51d2218d0b80bc1588c6c5db9fd8735b292b3ea18e9b"
     },
     {
       "path": "docs/original_delivery_manifest.json",
@@ -114,8 +119,8 @@
     },
     {
       "path": "evidence/git_packaging.json",
-      "bytes": 1943,
-      "sha256": "18033586ea96f7708b7492b42db929d7b0a19ea0e368a80664706d24a886f29d"
+      "bytes": 2088,
+      "sha256": "b106d7138826e21dec89669fa48772c9b819cb2db5aeeb22139548417137df8d"
     },
     {
       "path": "evidence/self_review.json",
@@ -123,9 +128,39 @@
       "sha256": "0743a81a976534aed18e13b85879e84bdee7a1f17ae4372da109d00d941f2243"
     },
     {
+      "path": "external/isaac51/Isaac/Materials/Base/Metals/Aluminum_Anodized/Aluminum_Anodized_BaseColor.png",
+      "bytes": 16903,
+      "sha256": "d1d042502d7d94bca13cee10c63ab5b3801fb0a46e26d79169e13f5b9c7b5a31"
+    },
+    {
+      "path": "external/isaac51/Isaac/Materials/Base/Metals/Aluminum_Anodized/Aluminum_Anodized_Normal.png",
+      "bytes": 3321558,
+      "sha256": "6dc1cb1b23a9abd766188a85ccbad1a2639d0a9a334f284e359c6c5d4438608e"
+    },
+    {
+      "path": "external/isaac51/Isaac/Materials/Base/Metals/Aluminum_Anodized/Aluminum_Anodized_ORM.png",
+      "bytes": 637843,
+      "sha256": "768f2dbb4f702a9624b912b431efd1a6a8e0ff3e93744cf54f3866ef8f7986e9"
+    },
+    {
       "path": "external/isaac51/Isaac/Materials/Base/Metals/Aluminum_Anodized.mdl",
       "bytes": 1586,
       "sha256": "5469bfef01fbd8c4b1784ed90884a29d93eb68ce6f27a8ae61803411ea3fb713"
+    },
+    {
+      "path": "external/isaac51/Isaac/Materials/Base/Metals/Aluminum_Cast/Aluminum_Cast_BaseColor.png",
+      "bytes": 1154931,
+      "sha256": "03ab7494d37e1f6551a26894628c5fe03a65b4d85a09ed11337e184852a580b3"
+    },
+    {
+      "path": "external/isaac51/Isaac/Materials/Base/Metals/Aluminum_Cast/Aluminum_Cast_N.png",
+      "bytes": 6557833,
+      "sha256": "812c0161ea14abc581cb35c47b33dc6005c089f8e82dca6cb4dd4832deb0556c"
+    },
+    {
+      "path": "external/isaac51/Isaac/Materials/Base/Metals/Aluminum_Cast/Aluminum_Cast_ORM.png",
+      "bytes": 4198310,
+      "sha256": "571eba5a99da444b681609a722a29914490c6dae45d230dac471a45875211a4c"
     },
     {
       "path": "external/isaac51/Isaac/Materials/Base/Metals/Aluminum_Cast.mdl",
@@ -244,8 +279,8 @@
     },
     {
       "path": "scripts/prepare_native_sensors.py",
-      "bytes": 2756,
-      "sha256": "2dcd4343003f5d3c402800a9130da09fb844225e2e85b5b30c6ec5231dc28269"
+      "bytes": 2948,
+      "sha256": "769abaf172a3f58fbafaf990fc05ef7a851eebac6096574ca8f281cd05951d02"
     },
     {
       "path": "scripts/raster_preview.py",
@@ -264,8 +299,8 @@
     },
     {
       "path": "source_manifest.json",
-      "bytes": 20893,
-      "sha256": "b0b101e7c8cdc666ac787cc6a8aa2016e3332ffaa41eabf29082b3e52eb79385"
+      "bytes": 20968,
+      "sha256": "6a946e973873fcddc8739162db1d7d4f0a172cfd2bfc14e9d875916d4f5a142c"
     }
   ]
 }

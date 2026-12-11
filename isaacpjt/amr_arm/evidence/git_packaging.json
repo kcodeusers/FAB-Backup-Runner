@@ -36,5 +36,7 @@
   "other_missing_files": [],
   "runtime_validation": "not_tested_by_user_request",
   "original_Cobot3_source_files": "preserved outside this repository; not needed for runtime loading",
-  "original_bytes_policy": "Scoped .gitattributes preserves USD/official cache bytes; generated USDA final blank line retained; MDL CRLF unchanged"
+  "original_bytes_policy": "Scoped .gitattributes preserves USD/official cache bytes; generated USDA final blank line retained; MDL CRLF unchanged",
+  "MDL_nested_texture_files_added": 6,
+  "MDL_nested_texture_references": "all non-comment texture_2d file references present, hashes recorded"
 }

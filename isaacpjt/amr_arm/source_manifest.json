@@ -390,5 +390,6 @@
   "BEC_chassis_source_status": "public shape/dimensions only, no public manufacturer CAD confirmed",
   "legacy_base_geometry_reused": false,
   "shared_configuration_changed": false,
-  "git_delivery_note": "Original source paths are historical provenance, not runtime dependencies. See docs/PACKAGING.md."
+  "git_delivery_note": "Original source paths are historical provenance, not runtime dependencies. See docs/PACKAGING.md.",
+  "native_material_textures": "config/material_texture_dependencies.json"
 }

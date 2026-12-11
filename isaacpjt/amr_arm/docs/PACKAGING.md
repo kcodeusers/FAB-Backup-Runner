@@ -46,7 +46,7 @@ python3 isaacpjt/amr_arm/scripts/build_asset.py
 python3 isaacpjt/amr_arm/scripts/build_sensors.py
 ```
 
-`prepare_native_sensors.py`는 공식 URL에서 센서 캐시를 다시 받는 제작 도구다. 이미 포함된 원본 센서 캐시를 사용하면 재다운로드할 필요가 없다. 재제작 후에는 Git 전달 manifest를 다시 만들어야 한다.
+`prepare_native_sensors.py`는 공식 URL에서 센서 캐시와 MDL 내부 텍스처를 다시 받는 제작 도구다. 이미 포함된 원본 센서 캐시를 사용하면 재다운로드할 필요가 없다. Git 전달 점검 중 발견한 MDL 내부 텍스처 6개를 공식 배포 경로에서 추가했고, `config/material_texture_dependencies.json`에 URL·해시를 기록했다. 기존 USD·MDL 바이트는 변경하지 않았다. 재제작 후에는 Git 전달 manifest를 다시 만들어야 한다.
 
 이 업로드의 확인 범위는 복사 무결성·파이썬 문법·USD 파일 참조와 단위/축이다. SICK·D455 렌더링에 필요한 `OmniPBR.mdl`, `OmniGlass.mdl`은 설치된 Isaac renderer의 builtin이다. 독립 OpenUSD 검사에서 이 두 MDL이 unresolved인 것은 기록했으며 실제 renderer 해석은 아직 시험하지 않았다.
 

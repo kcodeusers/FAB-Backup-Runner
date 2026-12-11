@@ -1,10 +1,10 @@
 """Collect official Isaac 5.1 sensor dependencies, without starting Isaac Sim.
 
-Local library cache only. NVIDIA/third-party terms apply; do not relicense or
-publicly redistribute this cache. This script is asset preparation, not a test.
+NVIDIA/third-party terms apply and remain unchanged by this delivery.
+This script is asset preparation, not a runtime test.
 """
 from pathlib import Path
-import sys,json,urllib.request,urllib.parse,hashlib,collections
+import sys,json,urllib.request,urllib.parse,hashlib,collections,re
 from pxr import UsdUtils,Sdf
 OUT=Path(__file__).resolve().parents[1]
 BASE='https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/5.1/'
@@ -34,6 +34,10 @@ while todo:
                 external.append({'asset':ref,'from':rel,'status':'runtime_builtin_MDL_or_resolver_dependency'});continue
             next_url=urllib.parse.urljoin(url,ref)
             todo.append(next_url)
+    elif target.suffix.lower()=='.mdl':
+        code=re.sub(r'//[^\n]*','',data.decode('utf-8'))
+        for texture in re.findall(r'texture_2d\("([^\"]+)"',code):
+            todo.append(urllib.parse.urljoin(url,texture))
 (OUT/'config').mkdir(exist_ok=True)
 (OUT/'config/native_sensor_dependencies.json').write_text(json.dumps({'isaac_version':'5.1','entries':ENTRIES,'files':files,'external_dependencies':external,
     'runtime_execution':'not_tested; user deferred verification','license':'NVIDIA Isaac asset-library and third-party terms apply; cache not an open redistribution license'},ensure_ascii=False,indent=2)+'\n')
