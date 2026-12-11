@@ -1,5 +1,5 @@
 {
-  "identity": "FABMOVER-inspired + UR16e + OnRobot2FGP20 + 4 CK213 proxies",
+  "identity": "FABMOVER-inspired + UR16e + 2FGP20 + SINGLE LEVEL XY 2x2 CK213",
   "robot_prim": "/FABMOVER",
   "geometry_fidelity": "approximate_chassis_and_rack",
   "units": {
@@ -38,7 +38,7 @@
     "mount_proposal_m": [
       -0.37,
       0,
-      0.97
+      0.435
     ],
     "joint_names": [
       "arm_shoulder_pan_joint",
@@ -50,9 +50,9 @@
     ],
     "travel_candidate_rad": [
       0.0,
-      -1.9198621771937625,
-      2.443460952792061,
-      -2.0943951023931953,
+      -1.7453292519943295,
+      1.2217304763960306,
+      -1.7453292519943295,
       -1.5707963267948966,
       0.0
     ],
@@ -91,112 +91,127 @@
     "vacuum_configuration": "excluded; no vacuum lifting assumption"
   },
   "rack": {
-    "layout": "2 levels x 2 columns",
+    "layout": "single level x 2 rows x 2 columns (XY plane)",
     "fixed_shelves": true,
     "width_depth_proposal_m": [
-      0.66,
-      0.32
+      0.5682,
+      0.5925
     ],
-    "level_pitch_proposal_m": 0.48,
+    "level_pitch_proposal_m": null,
     "shelf_thickness_m": 0.012,
     "slots": [
       {
         "id": "S1",
         "level": 1,
+        "row": 1,
         "column": 1,
+        "near_arm": true,
         "support_xyz_m": [
-          0.335,
-          -0.17,
-          0.53
+          -0.015,
+          -0.16,
+          0.435
         ],
         "carrier_center_m": [
-          0.335,
-          -0.17,
-          0.6365000000000001
+          -0.015,
+          -0.16,
+          0.5415
         ],
         "open_face_direction": [
           -1,
           0,
           0
         ],
-        "vertical_lift_proposal_m": 0.017,
-        "withdrawal_proposal_m": 0.31125,
+        "vertical_lift_proposal_m": 0.013,
+        "withdrawal_proposal_m": 0.29,
         "path_IK_or_collision_tested": false
       },
       {
         "id": "S2",
         "level": 1,
+        "row": 1,
         "column": 2,
+        "near_arm": true,
         "support_xyz_m": [
-          0.335,
-          0.17,
-          0.53
+          -0.015,
+          0.16,
+          0.435
         ],
         "carrier_center_m": [
-          0.335,
-          0.17,
-          0.6365000000000001
+          -0.015,
+          0.16,
+          0.5415
         ],
         "open_face_direction": [
           -1,
           0,
           0
         ],
-        "vertical_lift_proposal_m": 0.017,
-        "withdrawal_proposal_m": 0.31125,
+        "vertical_lift_proposal_m": 0.013,
+        "withdrawal_proposal_m": 0.29,
         "path_IK_or_collision_tested": false
       },
       {
         "id": "S3",
-        "level": 2,
+        "level": 1,
+        "row": 2,
         "column": 1,
+        "near_arm": false,
         "support_xyz_m": [
-          0.335,
-          -0.17,
-          1.01
+          0.3,
+          -0.16,
+          0.435
         ],
         "carrier_center_m": [
-          0.335,
-          -0.17,
-          1.1165
+          0.3,
+          -0.16,
+          0.5415
         ],
         "open_face_direction": [
           -1,
           0,
           0
         ],
-        "vertical_lift_proposal_m": 0.017,
-        "withdrawal_proposal_m": 0.31125,
+        "vertical_lift_proposal_m": 0.013,
+        "withdrawal_proposal_m": 0.29,
         "path_IK_or_collision_tested": false
       },
       {
         "id": "S4",
-        "level": 2,
+        "level": 1,
+        "row": 2,
         "column": 2,
+        "near_arm": false,
         "support_xyz_m": [
-          0.335,
-          0.17,
-          1.01
+          0.3,
+          0.16,
+          0.435
         ],
         "carrier_center_m": [
-          0.335,
-          0.17,
-          1.1165
+          0.3,
+          0.16,
+          0.5415
         ],
         "open_face_direction": [
           -1,
           0,
           0
         ],
-        "vertical_lift_proposal_m": 0.017,
-        "withdrawal_proposal_m": 0.31125,
+        "vertical_lift_proposal_m": 0.013,
+        "withdrawal_proposal_m": 0.29,
         "path_IK_or_collision_tested": false
       }
     ],
     "open_face_towards_arm": true,
     "drawers": false,
     "mount_and_structural_strength_verified": false,
-    "contact_geometry_verified": false
+    "contact_geometry_verified": false,
+    "support_plane_m": 0.435,
+    "arm_mount_plane_m": 0.435,
+    "pedestal": false,
+    "slot_center_pitch_XY_m": [
+      0.315,
+      0.32
+    ]
   },
   "carrier": {
     "model": "CK213",
@@ -221,8 +236,8 @@
     "links": [
       {
         "link": "base_link",
-        "mass_kg": 222.6,
-        "basis": "ASSUMED: bare platform 190kg (including wheels/supports), rack18kg, pedestal10kg, electronics12kg, sensors2.6kg; base link excludes moving/support mass10kg"
+        "mass_kg": 202.6,
+        "basis": "ASSUMED: bare190 incl moving/support10 + flush fixtures6 + mount2 + electronics12 + sensors2.6 - moving/support10 =202.6kg"
       },
       {
         "link": "right_wheel",
@@ -325,10 +340,10 @@
         "basis": "ASSUMED moving jaw mass/CG; source CAD geometry, not density-derived material assignment"
       }
     ],
-    "sum_kg": 283.86,
+    "sum_kg": 263.86,
     "status": "source approximations + explicit assumptions; not measured whole robot"
   },
-  "runtime_validation": "not_tested_by_user_request",
+  "runtime_validation": "current layout approved for authoring by user; functional and grasp validation incomplete",
   "approved_docking_workspace": null,
   "whole_robot_ISO_class": null,
   "suspension": "not implemented; FABMOVER exact suspension not confirmed",

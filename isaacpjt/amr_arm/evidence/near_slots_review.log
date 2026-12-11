@@ -1,0 +1,13 @@
+S1 yaw 0 lift 0.013 waypoints_clear False interpolation_hits 39
+S1 yaw 0 lift 0.15 waypoints_clear False interpolation_hits 39
+S1 yaw 0 lift 0.25 waypoints_clear False interpolation_hits 39
+S1 yaw 180 lift 0.013 waypoints_clear False interpolation_hits 45
+S1 yaw 180 lift 0.15 waypoints_clear False interpolation_hits 31
+S1 yaw 180 lift 0.25 waypoints_clear False interpolation_hits 27
+S2 yaw 0 lift 0.013 waypoints_clear False interpolation_hits 12
+S2 yaw 0 lift 0.15 waypoints_clear False interpolation_hits 11
+S2 yaw 0 lift 0.25 waypoints_clear False interpolation_hits 10
+S2 yaw 180 lift 0.013 waypoints_clear False interpolation_hits 10
+S2 yaw 180 lift 0.15 waypoints_clear False interpolation_hits 10
+S2 yaw 180 lift 0.25 waypoints_clear False interpolation_hits 9
+SAVED /home/rokey/Codex/Cobot3/output/fabmover_single_level_2x2_20261211/evidence/near_slots_review.json

@@ -391,5 +391,15 @@
   "legacy_base_geometry_reused": false,
   "shared_configuration_changed": false,
   "git_delivery_note": "Original source paths are historical provenance, not runtime dependencies. See docs/PACKAGING.md.",
-  "native_material_textures": "config/material_texture_dependencies.json"
+  "native_material_textures": "config/material_texture_dependencies.json",
+  "current_revision": {
+    "date": "2026-12-11",
+    "layout": "single level XY2x2; same deck plane, no raised arm pedestal",
+    "parent_asset": "/home/rokey/Codex/FAB-Backup-Runner/isaacpjt/amr_arm",
+    "USD_geometry_reused": true,
+    "new_layout_and_mass_parameters": "explicit proposals/assumptions in config/robot.json",
+    "GitHub_PR_update": "replacement at existing isaacpjt/amr_arm path; reviewer merge required",
+    "parent_git_revision": "239724a86ee92ad9ff270f4b172d90dda25c75bb",
+    "parent_layout": "PR4 two-level assembly at the same repository path"
+  }
 }

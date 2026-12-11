@@ -22,7 +22,7 @@ try:
     panel=ui.Window('FABMOVER asset status',width=670,height=120)
     with panel.frame:
         with ui.VStack():
-            ui.Label('FABMOVER + UR16e + 2FGP20 | 2 x 2 fixed rack')
+            ui.Label('FABMOVER + UR16e + 2FGP20 | SINGLE LEVEL 2 x 2 / common deck Z=0.435m')
             ui.Label('AUTHORING DELIVERY: runtime/drive/sensors/grasp NOT VALIDATED')
             ui.Label('Four carriers use SIMULATED FIXED TRANSPORT ATTACHMENTS.')
     if args.ros2 and not args.simulate:raise ValueError('--ros2 requires --simulate')

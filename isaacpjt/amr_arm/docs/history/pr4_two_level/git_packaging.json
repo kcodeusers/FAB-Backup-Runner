@@ -1,0 +1,42 @@
+{
+  "date": "2026-12-11",
+  "scope": "Git packaging integrity only; no Isaac or physical runtime execution",
+  "source_USD_MDL_preview_unchanged": [
+    "robot.usd",
+    "scene.usda",
+    "layers/robot_core.usdc",
+    "layers/navigation_sensors.usda",
+    "evidence/asset_preview.png",
+    "assets/components.usdc",
+    "external/isaac51/Isaac/Sensors/Intel/RealSense/rsd455.usd",
+    "external/isaac51/Isaac/Sensors/SICK/microScan3/SICK_microScan3_Profile_2_4.0m_25.0Hz.usd",
+    "external/isaac51/Isaac/Sensors/SICK/microScan3/SICK_microScan3_Profile_5_9.0m_25.0Hz.usd",
+    "external/isaac51/Isaac/Sensors/SICK/microScan3/SICK_microScan3_case.usd",
+    "external/isaac51/Isaac/Sensors/SICK/microScan3/SICK_microScan3_Profile_4_5.5m_25.0Hz.usd",
+    "external/isaac51/Isaac/Sensors/SICK/microScan3/SICK_microScan3_Profile_1_4.0m_33.3Hz.usd",
+    "external/isaac51/Isaac/Sensors/SICK/microScan3/SICK_microScan3_Profile_3_5.5m_33.3Hz.usd",
+    "external/isaac51/Isaac/Sensors/SICK/microScan3/SICK_microScan3_Profile_6_9.0m_20.0Hz.usd",
+    "external/isaac51/Isaac/Sensors/SICK/microScan3/SICK_microScan3.usd",
+    "external/isaac51/Isaac/Materials/Base/Plastics/Plastic_ABS.mdl",
+    "external/isaac51/Isaac/Materials/Base/Metals/Aluminum_Cast.mdl",
+    "external/isaac51/Isaac/Materials/Base/Metals/Aluminum_Anodized.mdl"
+  ],
+  "python_syntax": "passed",
+  "USD_composition": "passed",
+  "units": "m Z-up",
+  "rigid_bodies": 21,
+  "joints": 20,
+  "RGB_depth_camera_prims": 4,
+  "OmniLidar_prims": 2,
+  "used_layer_count": 14,
+  "unresolved_runtime_builtins": [
+    "OmniGlass.mdl",
+    "OmniPBR.mdl"
+  ],
+  "other_missing_files": [],
+  "runtime_validation": "not_tested_by_user_request",
+  "original_Cobot3_source_files": "preserved outside this repository; not needed for runtime loading",
+  "original_bytes_policy": "Scoped .gitattributes preserves USD/official cache bytes; generated USDA final blank line retained; MDL CRLF unchanged",
+  "MDL_nested_texture_files_added": 6,
+  "MDL_nested_texture_references": "all non-comment texture_2d file references present, hashes recorded"
+}
