@@ -30,6 +30,11 @@
     "sha256": "6efcad1ad916188c614adaadca0185b0bf1ab22bfeacb0736dc78528c6e54678"
   },
   {
+    "path": "baseline/config/native_sensor_dependencies.json",
+    "bytes": 7387,
+    "sha256": "65fe78d86777f9e48ebbbad7ff9ee92d5d5a0d9bb39192ada286020d8d0bba7b"
+  },
+  {
     "path": "baseline/config/robot.json",
     "bytes": 12392,
     "sha256": "6032083f1c6966fbba2b9a94a05ee4fdbd00efb73afe3ed47ab7b577c4226ced"

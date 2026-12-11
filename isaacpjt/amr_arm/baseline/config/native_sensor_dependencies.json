@@ -1,0 +1,155 @@
+{
+  "isaac_version": "5.1",
+  "entries": [
+    "Isaac/Sensors/SICK/microScan3/SICK_microScan3.usd",
+    "Isaac/Sensors/Intel/RealSense/rsd455.usd"
+  ],
+  "files": [
+    {
+      "url": "https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/5.1/Isaac/Sensors/SICK/microScan3/SICK_microScan3.usd",
+      "path": "external/isaac51/Isaac/Sensors/SICK/microScan3/SICK_microScan3.usd",
+      "bytes": 6102,
+      "sha256": "7e26fad19f9ee65acbe41c7bd4a9b81446d3d07c4b3aaf3c964fbaf8f7d51004",
+      "headers": {
+        "Last-Modified": "Tue, 14 Oct 2025 19:58:19 GMT",
+        "ETag": "\"378301498820a3dcb17f04941d7488c3\"",
+        "Content-Type": "binary/octet-stream"
+      }
+    },
+    {
+      "url": "https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/5.1/Isaac/Sensors/Intel/RealSense/rsd455.usd",
+      "path": "external/isaac51/Isaac/Sensors/Intel/RealSense/rsd455.usd",
+      "bytes": 4463997,
+      "sha256": "0546588c4c33e54975ddb1ef5bb9924c75948e1f6da81e249ca844874f2ca0e1",
+      "headers": {
+        "Last-Modified": "Tue, 14 Oct 2025 19:58:10 GMT",
+        "ETag": "\"aa9a54e620718f94f5a38e89a661c413\"",
+        "Content-Type": "binary/octet-stream"
+      }
+    },
+    {
+      "url": "https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/5.1/Isaac/Sensors/SICK/microScan3/SICK_microScan3_Profile_1_4.0m_33.3Hz.usd",
+      "path": "external/isaac51/Isaac/Sensors/SICK/microScan3/SICK_microScan3_Profile_1_4.0m_33.3Hz.usd",
+      "bytes": 8355,
+      "sha256": "3a38f06bdd4cbc1f00dd8467809e7ad0e4ea1775e729b8f35294b2c7b38fb329",
+      "headers": {
+        "Last-Modified": "Tue, 14 Oct 2025 19:58:19 GMT",
+        "ETag": "\"484c79a968c96f26a60b0898675ff7e5\"",
+        "Content-Type": "binary/octet-stream"
+      }
+    },
+    {
+      "url": "https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/5.1/Isaac/Sensors/SICK/microScan3/SICK_microScan3_Profile_2_4.0m_25.0Hz.usd",
+      "path": "external/isaac51/Isaac/Sensors/SICK/microScan3/SICK_microScan3_Profile_2_4.0m_25.0Hz.usd",
+      "bytes": 9083,
+      "sha256": "b76e25008e05e61f97a5178c67e642728fd5c4f956f7dd2f816498d646d9a22c",
+      "headers": {
+        "Last-Modified": "Tue, 14 Oct 2025 19:58:20 GMT",
+        "ETag": "\"fb13a35415f8300b96beb0ae75907e07\"",
+        "Content-Type": "binary/octet-stream"
+      }
+    },
+    {
+      "url": "https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/5.1/Isaac/Sensors/SICK/microScan3/SICK_microScan3_Profile_3_5.5m_33.3Hz.usd",
+      "path": "external/isaac51/Isaac/Sensors/SICK/microScan3/SICK_microScan3_Profile_3_5.5m_33.3Hz.usd",
+      "bytes": 8355,
+      "sha256": "3a38f06bdd4cbc1f00dd8467809e7ad0e4ea1775e729b8f35294b2c7b38fb329",
+      "headers": {
+        "Last-Modified": "Tue, 14 Oct 2025 19:58:19 GMT",
+        "ETag": "\"484c79a968c96f26a60b0898675ff7e5\"",
+        "Content-Type": "binary/octet-stream"
+      }
+    },
+    {
+      "url": "https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/5.1/Isaac/Sensors/SICK/microScan3/SICK_microScan3_Profile_4_5.5m_25.0Hz.usd",
+      "path": "external/isaac51/Isaac/Sensors/SICK/microScan3/SICK_microScan3_Profile_4_5.5m_25.0Hz.usd",
+      "bytes": 9083,
+      "sha256": "b76e25008e05e61f97a5178c67e642728fd5c4f956f7dd2f816498d646d9a22c",
+      "headers": {
+        "Last-Modified": "Tue, 14 Oct 2025 19:58:20 GMT",
+        "ETag": "\"fb13a35415f8300b96beb0ae75907e07\"",
+        "Content-Type": "binary/octet-stream"
+      }
+    },
+    {
+      "url": "https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/5.1/Isaac/Sensors/SICK/microScan3/SICK_microScan3_Profile_5_9.0m_25.0Hz.usd",
+      "path": "external/isaac51/Isaac/Sensors/SICK/microScan3/SICK_microScan3_Profile_5_9.0m_25.0Hz.usd",
+      "bytes": 15018,
+      "sha256": "ce7a0bad6a1e4946562582a9091a5cf91d165451962a664b779d98d3baefc26e",
+      "headers": {
+        "Last-Modified": "Tue, 14 Oct 2025 19:58:20 GMT",
+        "ETag": "\"ce1724e1af853a717ac0f919064f22d5\"",
+        "Content-Type": "binary/octet-stream"
+      }
+    },
+    {
+      "url": "https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/5.1/Isaac/Sensors/SICK/microScan3/SICK_microScan3_Profile_6_9.0m_20.0Hz.usd",
+      "path": "external/isaac51/Isaac/Sensors/SICK/microScan3/SICK_microScan3_Profile_6_9.0m_20.0Hz.usd",
+      "bytes": 17214,
+      "sha256": "c286481ab5f2a860f542f956eb544ca05503432b457211e4565c153078f4c691",
+      "headers": {
+        "Last-Modified": "Tue, 14 Oct 2025 19:58:20 GMT",
+        "ETag": "\"574ecb9dabf102bbbfe14636e8454148\"",
+        "Content-Type": "binary/octet-stream"
+      }
+    },
+    {
+      "url": "https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/5.1/Isaac/Sensors/SICK/microScan3/SICK_microScan3_case.usd",
+      "path": "external/isaac51/Isaac/Sensors/SICK/microScan3/SICK_microScan3_case.usd",
+      "bytes": 5700816,
+      "sha256": "450379cae8abfe4eb41bd0977603c3f2cf1f1d914c2913e0b7814ab4da7b6133",
+      "headers": {
+        "Last-Modified": "Tue, 14 Oct 2025 19:58:19 GMT",
+        "ETag": "\"9e43f1b7102254226c9e34d4a3ddddb7\"",
+        "Content-Type": "binary/octet-stream"
+      }
+    },
+    {
+      "url": "https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/5.1/Isaac/Materials/Base/Metals/Aluminum_Anodized.mdl",
+      "path": "external/isaac51/Isaac/Materials/Base/Metals/Aluminum_Anodized.mdl",
+      "bytes": 1586,
+      "sha256": "5469bfef01fbd8c4b1784ed90884a29d93eb68ce6f27a8ae61803411ea3fb713",
+      "headers": {
+        "Last-Modified": "Tue, 14 Oct 2025 19:50:12 GMT",
+        "ETag": "\"4003a75d3d3bdcd6277d2277e1255096\"",
+        "Content-Type": "binary/octet-stream"
+      }
+    },
+    {
+      "url": "https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/5.1/Isaac/Materials/Base/Metals/Aluminum_Cast.mdl",
+      "path": "external/isaac51/Isaac/Materials/Base/Metals/Aluminum_Cast.mdl",
+      "bytes": 2006,
+      "sha256": "78c3edb2398c7a48618ebe011a9a9d09802e56e1af041ea7797b115f934bce53",
+      "headers": {
+        "Last-Modified": "Tue, 14 Oct 2025 19:50:13 GMT",
+        "ETag": "\"2057edcad3704eeabcfa98303304819c\"",
+        "Content-Type": "binary/octet-stream"
+      }
+    },
+    {
+      "url": "https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/5.1/Isaac/Materials/Base/Plastics/Plastic_ABS.mdl",
+      "path": "external/isaac51/Isaac/Materials/Base/Plastics/Plastic_ABS.mdl",
+      "bytes": 1522,
+      "sha256": "996caa235e62010e15fcf8c820ffdf502a3c276fc416d3f95298e325adf44616",
+      "headers": {
+        "Last-Modified": "Tue, 14 Oct 2025 19:50:14 GMT",
+        "ETag": "\"29642e85060b0a1ede79d25fed793507\"",
+        "Content-Type": "binary/octet-stream"
+      }
+    }
+  ],
+  "external_dependencies": [
+    {
+      "asset": "OmniGlass.mdl",
+      "from": "Isaac/Sensors/Intel/RealSense/rsd455.usd",
+      "status": "runtime_builtin_MDL_or_resolver_dependency"
+    },
+    {
+      "asset": "OmniPBR.mdl",
+      "from": "Isaac/Sensors/Intel/RealSense/rsd455.usd",
+      "status": "runtime_builtin_MDL_or_resolver_dependency"
+    }
+  ],
+  "runtime_execution": "not_tested; user deferred verification",
+  "license": "NVIDIA Isaac asset-library and third-party terms apply; cache not an open redistribution license"
+}
