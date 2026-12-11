@@ -4,8 +4,8 @@
   "repository_directory": "isaacpjt/amr_arm",
   "primary_USD": "robot.usd",
   "independent_scene": "scene.usda",
-  "keep_relative_dependencies": true,
-  "runtime_validation": "deferred_by_user",
+  "layout": "single level XY2x2, common support plane0.435m, no raised pedestal",
+  "runtime_validation": "incomplete, grasp/path sample interference unresolved",
   "files": [
     {
       "path": ".gitattributes",
@@ -14,8 +14,8 @@
     },
     {
       "path": "README.md",
-      "bytes": 9150,
-      "sha256": "7add568b0f943784c06607ede62d770748d6463948420fecca97382977e66884"
+      "bytes": 2650,
+      "sha256": "bb554dc26e6ba76006089248ece7354e81fb4db78c5584d2293fed6dd816f241"
     },
     {
       "path": "assets/components.usdc",
@@ -23,19 +23,14 @@
       "sha256": "d59a8be12526057b0f2e1f808085e2005fdf8bc58ede354665e1b1f96dfe0362"
     },
     {
-      "path": "config/change_inventory.json",
-      "bytes": 4773,
-      "sha256": "272b9d83ddeaa3f925395a7f591681b2beec7174303dcb27192d244157295508"
+      "path": "config/display_pose_candidates.json",
+      "bytes": 2544,
+      "sha256": "5b5180833c1bb001131931d9a6708b5e8f0dfd808a79b50f7ead1ea8682f5004"
     },
     {
       "path": "config/joints.json",
-      "bytes": 5403,
-      "sha256": "780a54e31884946e438303dc2857ce38f7b7406ada20e9dba818f99c375eb13d"
-    },
-    {
-      "path": "config/legacy_deletion_manifest.json",
-      "bytes": 21118,
-      "sha256": "3af0b1257bb4f8faa24d4b5dd074f74c58c486f6343d133a8544013425355987"
+      "bytes": 5404,
+      "sha256": "9510f0a5178e5985b8e0398c6f7aa32b173495ea18783b370370842d1e5b79b4"
     },
     {
       "path": "config/material_texture_dependencies.json",
@@ -49,18 +44,13 @@
     },
     {
       "path": "config/robot.json",
-      "bytes": 12039,
-      "sha256": "c5939b33bf389ad141654c0c414b57ef6de30a0c601ee16594142ce53eac34d5"
+      "bytes": 12392,
+      "sha256": "6032083f1c6966fbba2b9a94a05ee4fdbd00efb73afe3ed47ab7b577c4226ced"
     },
     {
       "path": "config/ros2_contract.json",
       "bytes": 4661,
       "sha256": "94b320860f7570b0cff9462cbb965b6248c4e91fc998e0b3d5099e979df1eda5"
-    },
-    {
-      "path": "config/sensor_preparation.log",
-      "bytes": 944,
-      "sha256": "1b41682435d0a45b4c5bdf1d16146b53a17e7be393eb0054f625cadf03d28c0d"
     },
     {
       "path": "config/sensors.json",
@@ -74,8 +64,8 @@
     },
     {
       "path": "config/validation_status.json",
-      "bytes": 1207,
-      "sha256": "d057020140d33ef41c98a2934f9e511d45e7acaeac4e0e575ba2d6800489d219"
+      "bytes": 668,
+      "sha256": "8154b770a9fab5a6370dee40f7d2c38bcab695f702670984f61e281406584a08"
     },
     {
       "path": "docs/FABMOVER_에셋제작_지시서_20261211.md",
@@ -84,8 +74,58 @@
     },
     {
       "path": "docs/PACKAGING.md",
-      "bytes": 4956,
-      "sha256": "d33293d6dfc7737db22c51d2218d0b80bc1588c6c5db9fd8735b292b3ea18e9b"
+      "bytes": 2613,
+      "sha256": "4c951e3c29ce594a0f01f8c72961b86d13a512c9a82be30f3b01924f471d6ad3"
+    },
+    {
+      "path": "docs/authoring_scripts/build_two_level_pr4.py.txt",
+      "bytes": 26035,
+      "sha256": "892341fbfbb88172a1c11d698e395b14ec94cfdb9cbccbc8ea56df63fa828116"
+    },
+    {
+      "path": "docs/authoring_scripts/geometry_review.py.txt",
+      "bytes": 7666,
+      "sha256": "6cdbddd84a7eb3800b83e135db88d8144256a254c613dbdb5226f2b01392a464"
+    },
+    {
+      "path": "docs/authoring_scripts/reconfigure_layout.py.txt",
+      "bytes": 5371,
+      "sha256": "ecd03291c2895e9a7f52bc873c9453016c6395cba38ad64baa907295bb80cd5f"
+    },
+    {
+      "path": "docs/authoring_scripts/review_near_slots.py.txt",
+      "bytes": 4149,
+      "sha256": "6df9ef51ea07c8642a836afd512288a713e54972c527f725cfea9dd3b5fa2584"
+    },
+    {
+      "path": "docs/history/pr4_two_level/change_inventory.json",
+      "bytes": 4773,
+      "sha256": "272b9d83ddeaa3f925395a7f591681b2beec7174303dcb27192d244157295508"
+    },
+    {
+      "path": "docs/history/pr4_two_level/dependencies.json",
+      "bytes": 357,
+      "sha256": "1a650852981709dfa4fc5d8702667feaf36640980ea0927e4c9acda044e55199"
+    },
+    {
+      "path": "docs/history/pr4_two_level/git_packaging.json",
+      "bytes": 2088,
+      "sha256": "b106d7138826e21dec89669fa48772c9b819cb2db5aeeb22139548417137df8d"
+    },
+    {
+      "path": "docs/history/pr4_two_level/legacy_deletion_manifest.json",
+      "bytes": 21118,
+      "sha256": "3af0b1257bb4f8faa24d4b5dd074f74c58c486f6343d133a8544013425355987"
+    },
+    {
+      "path": "docs/history/pr4_two_level/self_review.json",
+      "bytes": 1137,
+      "sha256": "0743a81a976534aed18e13b85879e84bdee7a1f17ae4372da109d00d941f2243"
+    },
+    {
+      "path": "docs/history/pr4_two_level/sensor_preparation.log",
+      "bytes": 944,
+      "sha256": "1b41682435d0a45b4c5bdf1d16146b53a17e7be393eb0054f625cadf03d28c0d"
     },
     {
       "path": "docs/original_delivery_manifest.json",
@@ -98,34 +138,44 @@
       "sha256": "256c0e7f8efcca975fd5e5f6ca2f20b7297b151c8e9a3a20d66273395df9a960"
     },
     {
+      "path": "docs/single_level_original_delivery_manifest.json",
+      "bytes": 8916,
+      "sha256": "2ad1cb9d235bb927507d52d93153ad612e942b241a1e1ab77dae69d971f6a617"
+    },
+    {
       "path": "docs/source_references.json",
       "bytes": 2155,
       "sha256": "20d6a65dafa9c2fbbfdfd27521cb425b488db6adf90a99426d4ef0e2608c8b6f"
     },
     {
       "path": "evidence/asset_preview.png",
-      "bytes": 111264,
-      "sha256": "dd6e851f897930245c84fcce41e28b6cc1a90c6ba87d97a6795a075bf44ed39e"
-    },
-    {
-      "path": "evidence/dependencies.json",
-      "bytes": 357,
-      "sha256": "1a650852981709dfa4fc5d8702667feaf36640980ea0927e4c9acda044e55199"
+      "bytes": 131319,
+      "sha256": "aac20bc8ed94f2643874ba4e7ae23370f50d96528407a90952266f4fd73f0abb"
     },
     {
       "path": "evidence/file_authoring.json",
-      "bytes": 7389,
-      "sha256": "f9c34641434cafa93ff2e14b4e7594c4112b7212f5e700251a6393829d9a5239"
+      "bytes": 7472,
+      "sha256": "ecb50bbff4e7b863940d64cc200fb05dde90ee328edbf69c898cfc14011c75eb"
     },
     {
       "path": "evidence/git_packaging.json",
-      "bytes": 2088,
-      "sha256": "b106d7138826e21dec89669fa48772c9b819cb2db5aeeb22139548417137df8d"
+      "bytes": 832,
+      "sha256": "2c6efa5ab92ef29c885f3f9b40975c095c6f8d27324a448c5b4563912f4b7e76"
     },
     {
-      "path": "evidence/self_review.json",
-      "bytes": 1137,
-      "sha256": "0743a81a976534aed18e13b85879e84bdee7a1f17ae4372da109d00d941f2243"
+      "path": "evidence/layout_revision.json",
+      "bytes": 2141,
+      "sha256": "fe9b1219dbbc7b643517e6146ce14ab1e1600d5ad38ada94c7b39d7945766e55"
+    },
+    {
+      "path": "evidence/near_slots_review.json",
+      "bytes": 546202,
+      "sha256": "08874a4619c1c48881af48747a0ac6fc02e2d56a6cd9387d1e94951468daadc1"
+    },
+    {
+      "path": "evidence/near_slots_review.log",
+      "bytes": 876,
+      "sha256": "8aeebe8c6d0eeadabf6cca308f568b19f76f5b838941d7f31def8e4c16914a0f"
     },
     {
       "path": "external/isaac51/Isaac/Materials/Base/Metals/Aluminum_Anodized/Aluminum_Anodized_BaseColor.png",
@@ -219,13 +269,13 @@
     },
     {
       "path": "handoff_manipulation.md",
-      "bytes": 2483,
-      "sha256": "4c9ce339a2f1d4d7eb9a89c243037952c5650de4c754d733b1db094d9205c274"
+      "bytes": 2023,
+      "sha256": "973ddb567045f66e55026490f3ff5f284ca44d01080c4e7048c009cfc6656d83"
     },
     {
       "path": "handoff_navigation.md",
-      "bytes": 2159,
-      "sha256": "57eb54df22955f816d774b9a3f2489a5b141f37b9ebe392462f54bf7fe0df1f8"
+      "bytes": 1888,
+      "sha256": "775464f63e17af54cb4e3fd2d62473cb7cf0085aa7ad98cff5b1f6d94be8542f"
     },
     {
       "path": "layers/navigation_sensors.usda",
@@ -234,8 +284,8 @@
     },
     {
       "path": "layers/robot_core.usdc",
-      "bytes": 673878,
-      "sha256": "a766517788ae0cc83abd8738aa56794adedde2d988d33927ebda1a7b1ab4af4d"
+      "bytes": 679266,
+      "sha256": "b6657123e7e43a519b1a1248cfe0828381c5e7e50638e6093794281490f32780"
     },
     {
       "path": "licenses/NOTICE.md",
@@ -263,19 +313,14 @@
       "sha256": "c8180351b8a24485e4cffd10665d78370f1b02a6db56109ecb3a6cd0a080eccb"
     },
     {
-      "path": "scripts/build_asset.py",
-      "bytes": 26035,
-      "sha256": "892341fbfbb88172a1c11d698e395b14ec94cfdb9cbccbc8ea56df63fa828116"
-    },
-    {
       "path": "scripts/build_sensors.py",
       "bytes": 7684,
       "sha256": "d706097e750d4e08473e7352b3c76133500750328fd7b52da199c6d54f961e7b"
     },
     {
       "path": "scripts/inspect_file.py",
-      "bytes": 7529,
-      "sha256": "d1beeb21c982483f4cc1e66715b1944e32e9cef7bf6e43aa1a8434a8074bfd34"
+      "bytes": 7531,
+      "sha256": "745f2c8bfe155c8d8c15fe233b5a3a95c432dd91affa0dbb80a36a34f48f25bb"
     },
     {
       "path": "scripts/prepare_native_sensors.py",
@@ -294,13 +339,13 @@
     },
     {
       "path": "scripts/run_asset.py",
-      "bytes": 6142,
-      "sha256": "045b7be3023033ed8ca6bce2b5509b42b6723deea4bd4bf848cd8bffe62a5c78"
+      "bytes": 6167,
+      "sha256": "cc1eec744bb7800665af38999ce484367720a6671dfcfc3a2df544dc18fc59b4"
     },
     {
       "path": "source_manifest.json",
-      "bytes": 20968,
-      "sha256": "6a946e973873fcddc8739162db1d7d4f0a172cfd2bfc14e9d875916d4f5a142c"
+      "bytes": 21545,
+      "sha256": "e3dedac3fc08aa2bc7d3c36deae0ebb6dfb7e806c468539008c33f269694bb2d"
     }
   ]
 }

@@ -1,0 +1,116 @@
+{
+  "support_plane_m": 0.435,
+  "arm_mount_plane_m": 0.435,
+  "slots": [
+    {
+      "id": "S1",
+      "level": 1,
+      "row": 1,
+      "column": 1,
+      "near_arm": true,
+      "support_xyz_m": [
+        -0.015,
+        -0.16,
+        0.435
+      ],
+      "carrier_center_m": [
+        -0.015,
+        -0.16,
+        0.5415
+      ],
+      "open_face_direction": [
+        -1,
+        0,
+        0
+      ],
+      "vertical_lift_proposal_m": 0.013,
+      "withdrawal_proposal_m": 0.29,
+      "path_IK_or_collision_tested": false
+    },
+    {
+      "id": "S2",
+      "level": 1,
+      "row": 1,
+      "column": 2,
+      "near_arm": true,
+      "support_xyz_m": [
+        -0.015,
+        0.16,
+        0.435
+      ],
+      "carrier_center_m": [
+        -0.015,
+        0.16,
+        0.5415
+      ],
+      "open_face_direction": [
+        -1,
+        0,
+        0
+      ],
+      "vertical_lift_proposal_m": 0.013,
+      "withdrawal_proposal_m": 0.29,
+      "path_IK_or_collision_tested": false
+    },
+    {
+      "id": "S3",
+      "level": 1,
+      "row": 2,
+      "column": 1,
+      "near_arm": false,
+      "support_xyz_m": [
+        0.3,
+        -0.16,
+        0.435
+      ],
+      "carrier_center_m": [
+        0.3,
+        -0.16,
+        0.5415
+      ],
+      "open_face_direction": [
+        -1,
+        0,
+        0
+      ],
+      "vertical_lift_proposal_m": 0.013,
+      "withdrawal_proposal_m": 0.29,
+      "path_IK_or_collision_tested": false
+    },
+    {
+      "id": "S4",
+      "level": 1,
+      "row": 2,
+      "column": 2,
+      "near_arm": false,
+      "support_xyz_m": [
+        0.3,
+        0.16,
+        0.435
+      ],
+      "carrier_center_m": [
+        0.3,
+        0.16,
+        0.5415
+      ],
+      "open_face_direction": [
+        -1,
+        0,
+        0
+      ],
+      "vertical_lift_proposal_m": 0.013,
+      "withdrawal_proposal_m": 0.29,
+      "path_IK_or_collision_tested": false
+    }
+  ],
+  "display_q_deg": [
+    0.0,
+    -100.0,
+    70.0,
+    -100.0,
+    -90.0,
+    0.0
+  ],
+  "display_proxy_collision_pairs": [],
+  "scope": "single display pose collision proxy sample only, not full grasp/path validation"
+}

@@ -1,0 +1,83 @@
+"""Independent FCL collision-proxy and limited IK checks; not dynamic grasp proof."""
+from pathlib import Path
+import sys,json,xml.etree.ElementTree as ET,argparse,math
+sys.dont_write_bytecode=True
+sys.path[:0]=['/tmp/cobot3_usd_runtime','/tmp/cobot3_fit_runtime']
+import numpy as np,trimesh
+from scipy.spatial.transform import Rotation
+from scipy.optimize import least_squares
+from pxr import Usd,UsdGeom,UsdPhysics
+ASSET=Path('/home/rokey/Codex/FAB-Backup-Runner/isaacpjt/amr_arm');OUT=Path(__file__).resolve().parent
+def tf(xyz=(0,0,0),rpy=(0,0,0)):
+ t=np.eye(4);t[:3,:3]=Rotation.from_euler('xyz',rpy).as_matrix();t[:3,3]=xyz;return t
+def origin(e):return np.eye(4) if e is None else tf(np.fromstring(e.get('xyz','0 0 0'),sep=' '),np.fromstring(e.get('rpy','0 0 0'),sep=' '))
+class Model:
+ def __init__(self):
+  self.cfg=json.loads((ASSET/'config/robot.json').read_text());self.stage=Usd.Stage.Open(str(ASSET/'robot.usd'));cache=UsdGeom.XformCache();self.shapes={};self.initial={};self.manager=trimesh.collision.CollisionManager();self.neighbors=set()
+  for p in self.stage.Traverse():
+   if p.IsA(UsdPhysics.Joint):
+    j=UsdPhysics.Joint(p);a=j.GetBody0Rel().GetTargets();b=j.GetBody1Rel().GetTargets()
+    if a and b:self.neighbors.add(frozenset([str(a[0]).split('/')[-1],str(b[0]).split('/')[-1]]))
+   if '/collision/' not in str(p.GetPath()) or not p.HasAPI(UsdPhysics.CollisionAPI):continue
+   path=str(p.GetPath());owner=path.split('/')[3];B=np.asarray(cache.GetLocalToWorldTransform(self.stage.GetPrimAtPath('/FABMOVER/links/'+owner))).T;T=np.linalg.inv(B)@np.asarray(cache.GetLocalToWorldTransform(p)).T
+   if p.IsA(UsdGeom.Cube):mesh=trimesh.creation.box(extents=[UsdGeom.Cube(p).GetSizeAttr().Get()]*3)
+   elif p.IsA(UsdGeom.Mesh):
+    g=UsdGeom.Mesh(p);mesh=trimesh.Trimesh(np.asarray(g.GetPointsAttr().Get()),np.asarray(g.GetFaceVertexIndicesAttr().Get()).reshape(-1,3),process=False).convex_hull
+   elif p.IsA(UsdGeom.Sphere):mesh=trimesh.creation.icosphere(subdivisions=2,radius=UsdGeom.Sphere(p).GetRadiusAttr().Get())
+   elif p.IsA(UsdGeom.Cylinder):
+    g=UsdGeom.Cylinder(p);mesh=trimesh.creation.cylinder(radius=g.GetRadiusAttr().Get(),height=g.GetHeightAttr().Get(),sections=32)
+    if g.GetAxisAttr().Get()=='Y':mesh.apply_transform(tf(rpy=[math.pi/2,0,0]))
+   else:continue
+   # FCL object transforms are rigid: bake USD shape scale into vertices first.
+   mesh.apply_transform(T);self.shapes[path]={'owner':owner,'mesh':mesh};self.initial[owner]=B;self.manager.add_object(path,mesh,transform=B)
+  tree=ET.parse('/home/rokey/Codex/Cobot3/output/robot_asset_review_20261211/ur16e/derived/ur16e_expanded.urdf').getroot();self.joints=tree.findall('joint');self.moving=[j for j in self.joints if j.get('type')=='revolute'];self.names=[j.get('name') for j in self.moving];self.lo=np.array([float(j.find('limit').get('lower')) for j in self.moving]);self.hi=np.array([float(j.find('limit').get('upper')) for j in self.moving])
+ def fk(self,q):
+  poses={'mount':tf(self.cfg['arm']['mount_proposal_m'])};values=dict(zip(self.names,q))
+  for j in self.joints:
+   r=np.eye(4)
+   if j.get('name') in values:r[:3,:3]=Rotation.from_rotvec(np.fromstring(j.find('axis').get('xyz'),sep=' ')*values[j.get('name')]).as_matrix()
+   poses[j.find('child').get('link')]=poses[j.find('parent').get('link')]@origin(j.find('origin'))@r
+  return poses
+ def set(self,q,gap=.2442,payload=None):
+  poses=self.fk(q);poses['tool_adapter']=poses['arm_tool0'];poses['gripper_fixed']=poses['arm_tool0']@tf([0,0,.020]);poses['gripper_moving']=poses['gripper_fixed']@tf([0,.0065+.418-gap,0]);poses={**self.initial,**poses}
+  if payload:poses['carrier_'+payload['id']]=tf(payload['center'])
+  for name,row in self.shapes.items():self.manager.set_transform(name,poses[row['owner']])
+  return poses
+ def collisions(self,allow_carrier=None):
+  hit,pairs,data=self.manager.in_collision_internal(return_names=True,return_data=True);rows={}
+  for c in data:
+   a,b=sorted(c.names);oa,ob=self.shapes[a]['owner'],self.shapes[b]['owner']
+   if oa==ob or frozenset([oa,ob]) in self.neighbors:continue
+   # Only intended finger-pad contact can be excluded for the selected payload.
+   if allow_carrier and ('carrier_'+allow_carrier) in [oa,ob] and (a.endswith('/fixed_pad') or a.endswith('/moving_pad') or b.endswith('/fixed_pad') or b.endswith('/moving_pad')):continue
+   if c.depth>1e-5:rows[(a,b)]={'a':a,'b':b,'penetration_m':max(float(c.depth),rows.get((a,b),{}).get('penetration_m',0.))}
+  return sorted(rows.values(),key=lambda r:-r['penetration_m'])
+ def solve(self,target,seeds):
+  def err(q):
+   T=self.fk(q)['arm_tool0'];return np.r_[3*(T[:3,3]-target[:3,3]),Rotation.from_matrix(target[:3,:3].T@T[:3,:3]).as_rotvec()]
+  candidates=[]
+  for seed in seeds:
+   sol=least_squares(err,np.clip(seed,self.lo+.0001,self.hi-.0001),bounds=(self.lo,self.hi),max_nfev=250,xtol=1e-8,ftol=1e-8,gtol=1e-8);T=self.fk(sol.x)['arm_tool0'];pe=float(np.linalg.norm(T[:3,3]-target[:3,3]));re=float(np.linalg.norm(Rotation.from_matrix(target[:3,:3].T@T[:3,:3]).as_rotvec()))
+   if pe<.001 and re<math.radians(.5):candidates.append(sol.x)
+  return candidates
+if __name__=='__main__':
+ p=argparse.ArgumentParser();p.add_argument('--initial-only',action='store_true');args=p.parse_args();m=Model();q=np.array(m.cfg['arm']['travel_candidate_rad']);m.set(q);rows=m.collisions()
+ report={'scope':'FCL collision proxies, source scales baked; adjacent/same-body pairs excluded; not exact CK213 CAD or continuous collision/physical grasp validation','initial_pose':{'q':q.tolist(),'collisions':rows},'travel_candidates':[]}
+ print('INITIAL_COLLISIONS',json.dumps(rows),flush=True)
+ for qdeg in [[0,-125,145,-110,-90,0],[0,-140,150,-100,-90,0],[180,-100,135,-125,-90,0],[180,-125,145,-110,-90,0],[0,-100,135,-125,-90,180],[0,-120,100,-70,-90,0]]:
+  candidate=np.deg2rad(qdeg);m.set(candidate);hits=m.collisions();entry={'degrees':qdeg,'collisions':hits};report['travel_candidates'].append(entry);print('TRAVEL',qdeg,len(hits),flush=True)
+ if not args.initial_only:
+  report['lower_slots']=[]
+  seeds=[q,np.deg2rad([0,-90,100,-100,-90,0]),np.deg2rad([0,-40,-100,-130,90,0]),np.deg2rad([90,-100,130,-120,-90,-90]),np.deg2rad([-90,-100,130,-120,-90,90])]
+  for slot in m.cfg['rack']['slots'][:2]:
+   center=np.array(slot['carrier_center_m']);gap=.2442;slot_rows=[]
+   for label,dx,dz,g in [('pre_approach',-.31125,0,gap),('grasp_open',0,0,gap),('grasp_contact',0,0,.2242),('lift',0,.017,.2242),('withdraw_half',-.155625,.017,.2242),('withdraw_full',-.31125,.017,.2242)]:
+    G=tf([center[0]+dx,center[1]+.16225-g/2,slot['support_xyz_m'][2]+.3618+dz],[math.pi,0,0]);target=G@tf([0,0,-.02]);candidates=m.solve(target,seeds);options=[]
+    for cand in candidates:
+     payload={'id':slot['id'],'center':(center+np.array([dx if label.startswith('withdraw') else 0,0,dz])).tolist()} if label in ['lift','withdraw_half','withdraw_full'] else None
+     m.set(cand,g,payload);hits=m.collisions(allow_carrier=slot['id'] if label in ['grasp_contact','lift','withdraw_half','withdraw_full'] else None);options.append({'q':cand.tolist(),'collisions':hits})
+    best=min(options,key=lambda a:(len(a['collisions']),sum(x['penetration_m'] for x in a['collisions']))) if options else None
+    if best:seeds=[np.array(best['q'])]+seeds[:4]
+    slot_rows.append({'phase':label,'target_tool0_matrix':target.tolist(),'gap_m':g,'IK_solutions':len(options),'best':best});print('SLOT',slot['id'],label,'IK',len(options),'collisions',len(best['collisions']) if best else None,flush=True)
+   report['lower_slots'].append({'id':slot['id'],'samples':slot_rows})
+ (OUT/'geometry_review.json').write_text(json.dumps(report,indent=2)+'\n')

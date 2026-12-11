@@ -1,0 +1,249 @@
+{
+  "date": "2026-12-11",
+  "primary_USD": "robot.usd",
+  "scene": "scene.usda",
+  "layout": "single-level XY2x2",
+  "validation": "incomplete; known grasp/path interference",
+  "files": [
+    {
+      "path": "README.md",
+      "bytes": 2398,
+      "sha256": "abd7056c1a5c4cfb3d5911d0fd603aa22ba95c4d2ce658e5d2fb1b415e4f8007"
+    },
+    {
+      "path": "assets/components.usdc",
+      "bytes": 1116116,
+      "sha256": "d59a8be12526057b0f2e1f808085e2005fdf8bc58ede354665e1b1f96dfe0362"
+    },
+    {
+      "path": "config/display_pose_candidates.json",
+      "bytes": 2544,
+      "sha256": "5b5180833c1bb001131931d9a6708b5e8f0dfd808a79b50f7ead1ea8682f5004"
+    },
+    {
+      "path": "config/joints.json",
+      "bytes": 5404,
+      "sha256": "9510f0a5178e5985b8e0398c6f7aa32b173495ea18783b370370842d1e5b79b4"
+    },
+    {
+      "path": "config/material_texture_dependencies.json",
+      "bytes": 4623,
+      "sha256": "a05cfcd3048c67fef70628f2a208681dcb7a98e83519d2f2b5cc9e99e34123e0"
+    },
+    {
+      "path": "config/native_sensor_dependencies.json",
+      "bytes": 7387,
+      "sha256": "65fe78d86777f9e48ebbbad7ff9ee92d5d5a0d9bb39192ada286020d8d0bba7b"
+    },
+    {
+      "path": "config/robot.json",
+      "bytes": 12392,
+      "sha256": "6032083f1c6966fbba2b9a94a05ee4fdbd00efb73afe3ed47ab7b577c4226ced"
+    },
+    {
+      "path": "config/ros2_contract.json",
+      "bytes": 4661,
+      "sha256": "94b320860f7570b0cff9462cbb965b6248c4e91fc998e0b3d5099e979df1eda5"
+    },
+    {
+      "path": "config/sensors.json",
+      "bytes": 13013,
+      "sha256": "feba01c41910121b6a6bf461acde045a273d8361f102d8bb2c8b892e283df3c7"
+    },
+    {
+      "path": "config/source_snapshot.json",
+      "bytes": 1104,
+      "sha256": "45c8d58356749e8416e93187f109268071381b4de22312f4c4a2e42505da47b4"
+    },
+    {
+      "path": "config/validation_status.json",
+      "bytes": 668,
+      "sha256": "8154b770a9fab5a6370dee40f7d2c38bcab695f702670984f61e281406584a08"
+    },
+    {
+      "path": "evidence/asset_preview.png",
+      "bytes": 131319,
+      "sha256": "aac20bc8ed94f2643874ba4e7ae23370f50d96528407a90952266f4fd73f0abb"
+    },
+    {
+      "path": "evidence/file_authoring.json",
+      "bytes": 7348,
+      "sha256": "0f7d72d873e358e500c8d18024b43098ad0a9e3c32dbf8555dbc3ab753ed6ac0"
+    },
+    {
+      "path": "evidence/layout_revision.json",
+      "bytes": 2141,
+      "sha256": "fe9b1219dbbc7b643517e6146ce14ab1e1600d5ad38ada94c7b39d7945766e55"
+    },
+    {
+      "path": "evidence/near_slots_review.json",
+      "bytes": 546202,
+      "sha256": "08874a4619c1c48881af48747a0ac6fc02e2d56a6cd9387d1e94951468daadc1"
+    },
+    {
+      "path": "evidence/near_slots_review.log",
+      "bytes": 876,
+      "sha256": "8aeebe8c6d0eeadabf6cca308f568b19f76f5b838941d7f31def8e4c16914a0f"
+    },
+    {
+      "path": "external/isaac51/Isaac/Materials/Base/Metals/Aluminum_Anodized/Aluminum_Anodized_BaseColor.png",
+      "bytes": 16903,
+      "sha256": "d1d042502d7d94bca13cee10c63ab5b3801fb0a46e26d79169e13f5b9c7b5a31"
+    },
+    {
+      "path": "external/isaac51/Isaac/Materials/Base/Metals/Aluminum_Anodized/Aluminum_Anodized_Normal.png",
+      "bytes": 3321558,
+      "sha256": "6dc1cb1b23a9abd766188a85ccbad1a2639d0a9a334f284e359c6c5d4438608e"
+    },
+    {
+      "path": "external/isaac51/Isaac/Materials/Base/Metals/Aluminum_Anodized/Aluminum_Anodized_ORM.png",
+      "bytes": 637843,
+      "sha256": "768f2dbb4f702a9624b912b431efd1a6a8e0ff3e93744cf54f3866ef8f7986e9"
+    },
+    {
+      "path": "external/isaac51/Isaac/Materials/Base/Metals/Aluminum_Anodized.mdl",
+      "bytes": 1586,
+      "sha256": "5469bfef01fbd8c4b1784ed90884a29d93eb68ce6f27a8ae61803411ea3fb713"
+    },
+    {
+      "path": "external/isaac51/Isaac/Materials/Base/Metals/Aluminum_Cast/Aluminum_Cast_BaseColor.png",
+      "bytes": 1154931,
+      "sha256": "03ab7494d37e1f6551a26894628c5fe03a65b4d85a09ed11337e184852a580b3"
+    },
+    {
+      "path": "external/isaac51/Isaac/Materials/Base/Metals/Aluminum_Cast/Aluminum_Cast_N.png",
+      "bytes": 6557833,
+      "sha256": "812c0161ea14abc581cb35c47b33dc6005c089f8e82dca6cb4dd4832deb0556c"
+    },
+    {
+      "path": "external/isaac51/Isaac/Materials/Base/Metals/Aluminum_Cast/Aluminum_Cast_ORM.png",
+      "bytes": 4198310,
+      "sha256": "571eba5a99da444b681609a722a29914490c6dae45d230dac471a45875211a4c"
+    },
+    {
+      "path": "external/isaac51/Isaac/Materials/Base/Metals/Aluminum_Cast.mdl",
+      "bytes": 2006,
+      "sha256": "78c3edb2398c7a48618ebe011a9a9d09802e56e1af041ea7797b115f934bce53"
+    },
+    {
+      "path": "external/isaac51/Isaac/Materials/Base/Plastics/Plastic_ABS.mdl",
+      "bytes": 1522,
+      "sha256": "996caa235e62010e15fcf8c820ffdf502a3c276fc416d3f95298e325adf44616"
+    },
+    {
+      "path": "external/isaac51/Isaac/Sensors/Intel/RealSense/rsd455.usd",
+      "bytes": 4463997,
+      "sha256": "0546588c4c33e54975ddb1ef5bb9924c75948e1f6da81e249ca844874f2ca0e1"
+    },
+    {
+      "path": "external/isaac51/Isaac/Sensors/SICK/microScan3/SICK_microScan3.usd",
+      "bytes": 6102,
+      "sha256": "7e26fad19f9ee65acbe41c7bd4a9b81446d3d07c4b3aaf3c964fbaf8f7d51004"
+    },
+    {
+      "path": "external/isaac51/Isaac/Sensors/SICK/microScan3/SICK_microScan3_Profile_1_4.0m_33.3Hz.usd",
+      "bytes": 8355,
+      "sha256": "3a38f06bdd4cbc1f00dd8467809e7ad0e4ea1775e729b8f35294b2c7b38fb329"
+    },
+    {
+      "path": "external/isaac51/Isaac/Sensors/SICK/microScan3/SICK_microScan3_Profile_2_4.0m_25.0Hz.usd",
+      "bytes": 9083,
+      "sha256": "b76e25008e05e61f97a5178c67e642728fd5c4f956f7dd2f816498d646d9a22c"
+    },
+    {
+      "path": "external/isaac51/Isaac/Sensors/SICK/microScan3/SICK_microScan3_Profile_3_5.5m_33.3Hz.usd",
+      "bytes": 8355,
+      "sha256": "3a38f06bdd4cbc1f00dd8467809e7ad0e4ea1775e729b8f35294b2c7b38fb329"
+    },
+    {
+      "path": "external/isaac51/Isaac/Sensors/SICK/microScan3/SICK_microScan3_Profile_4_5.5m_25.0Hz.usd",
+      "bytes": 9083,
+      "sha256": "b76e25008e05e61f97a5178c67e642728fd5c4f956f7dd2f816498d646d9a22c"
+    },
+    {
+      "path": "external/isaac51/Isaac/Sensors/SICK/microScan3/SICK_microScan3_Profile_5_9.0m_25.0Hz.usd",
+      "bytes": 15018,
+      "sha256": "ce7a0bad6a1e4946562582a9091a5cf91d165451962a664b779d98d3baefc26e"
+    },
+    {
+      "path": "external/isaac51/Isaac/Sensors/SICK/microScan3/SICK_microScan3_Profile_6_9.0m_20.0Hz.usd",
+      "bytes": 17214,
+      "sha256": "c286481ab5f2a860f542f956eb544ca05503432b457211e4565c153078f4c691"
+    },
+    {
+      "path": "external/isaac51/Isaac/Sensors/SICK/microScan3/SICK_microScan3_case.usd",
+      "bytes": 5700816,
+      "sha256": "450379cae8abfe4eb41bd0977603c3f2cf1f1d914c2913e0b7814ab4da7b6133"
+    },
+    {
+      "path": "layers/navigation_sensors.usda",
+      "bytes": 8612,
+      "sha256": "cde31c95f80b5d6dbc5f53fb72792f5210b21f513630cd603d3c192f7ab8b5d6"
+    },
+    {
+      "path": "layers/robot_core.usdc",
+      "bytes": 679266,
+      "sha256": "b6657123e7e43a519b1a1248cfe0828381c5e7e50638e6093794281490f32780"
+    },
+    {
+      "path": "licenses/NOTICE.md",
+      "bytes": 1879,
+      "sha256": "3bf230f8a4530ba730e6c2fdb22e92742f1735cad64e86b5664a35c6c45883f9"
+    },
+    {
+      "path": "licenses/UR_Description_BSD_LICENSE.txt",
+      "bytes": 1459,
+      "sha256": "143077f9f6a8de5a99f78c2c2472801fb53cf240277ef661642f079b9acdfff8"
+    },
+    {
+      "path": "licenses/UR_Graphical_Documentation_Terms_preserved_reference.txt",
+      "bytes": 13520,
+      "sha256": "f173efc8bd4b0ffaec2280b2dd126805ff7dddee8758b3d869132afc1776daa8"
+    },
+    {
+      "path": "robot.usd",
+      "bytes": 956,
+      "sha256": "c0f08dea8368f5fa7e7ec8614c75d4b4d2b252e5345a1acfde69f6a86305c1d6"
+    },
+    {
+      "path": "scene.usda",
+      "bytes": 1479,
+      "sha256": "c8180351b8a24485e4cffd10665d78370f1b02a6db56109ecb3a6cd0a080eccb"
+    },
+    {
+      "path": "scripts/inspect_file.py",
+      "bytes": 7531,
+      "sha256": "745f2c8bfe155c8d8c15fe233b5a3a95c432dd91affa0dbb80a36a34f48f25bb"
+    },
+    {
+      "path": "scripts/raster_preview.py",
+      "bytes": 2000,
+      "sha256": "594ae6d2b6f1a92d65f34953d62c0eb2c542e687e5420c3d4fa6391c0065f885"
+    },
+    {
+      "path": "scripts/reconfigure_layout.py",
+      "bytes": 5371,
+      "sha256": "ecd03291c2895e9a7f52bc873c9453016c6395cba38ad64baa907295bb80cd5f"
+    },
+    {
+      "path": "scripts/review_near_slots.py",
+      "bytes": 4149,
+      "sha256": "6df9ef51ea07c8642a836afd512288a713e54972c527f725cfea9dd3b5fa2584"
+    },
+    {
+      "path": "scripts/ros2_io.py",
+      "bytes": 7573,
+      "sha256": "d8a44804b8913d70388af37f74f77b6ae96c89f9ceb11b9509e0dd6af828ea78"
+    },
+    {
+      "path": "scripts/run_asset.py",
+      "bytes": 6167,
+      "sha256": "cc1eec744bb7800665af38999ce484367720a6671dfcfc3a2df544dc18fc59b4"
+    },
+    {
+      "path": "source_manifest.json",
+      "bytes": 21359,
+      "sha256": "73f6e5b81f497f98f3e5e65b785dd0b1a206820fb0c56e2dbe458ddcf431b7ad"
+    }
+  ]
+}

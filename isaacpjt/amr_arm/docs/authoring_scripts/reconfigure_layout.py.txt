@@ -1,0 +1,48 @@
+"""User revision: common deck, single-level XY 2x2; original input untouched."""
+from pathlib import Path
+import sys,json,math,shutil
+sys.dont_write_bytecode=True;sys.path[:0]=['/tmp/cobot3_usd_runtime','/home/rokey/Codex/Cobot3/output/fabmover_validation_20261211']
+from geometry_review import Model,tf,np,Rotation
+from pxr import Usd,UsdGeom,UsdPhysics,UsdShade,Gf
+OUT=Path(__file__).resolve().parents[1];shutil.copy2('/home/rokey/Codex/FAB-Backup-Runner/isaacpjt/amr_arm/layers/robot_core.usdc',OUT/'layers/robot_core.usdc');s=Usd.Stage.Open(str(OUT/'layers/robot_core.usdc'));base='/FABMOVER/links/base_link'
+cfg=json.loads((OUT/'config/robot.json').read_text());contract=json.loads((OUT/'config/joints.json').read_text())
+def pose(p,T):
+ xf=UsdGeom.Xformable(p);xf.ClearXformOpOrder();xf.AddTransformOp(opSuffix='revision').Set(Gf.Matrix4d(np.asarray(T).T.tolist()))
+def box(name,size,xyz,color='rack',collision=True):
+ for kind in ['visual','collision'] if collision else ['visual']:
+  g=UsdGeom.Cube.Define(s,base+'/'+kind+'/'+name);g.CreateSizeAttr(1.);xf=UsdGeom.Xformable(g);xf.AddTranslateOp().Set(Gf.Vec3d(*xyz));xf.AddScaleOp().Set(Gf.Vec3f(*size))
+  if kind=='collision':
+   UsdPhysics.CollisionAPI.Apply(g.GetPrim());UsdGeom.Imageable(g).CreateVisibilityAttr('invisible');UsdShade.MaterialBindingAPI.Apply(g.GetPrim()).Bind(UsdShade.Material(s.GetPrimAtPath('/FABMOVER/materials/contact_assumed')),materialPurpose='physics')
+  else:UsdShade.MaterialBindingAPI.Apply(g.GetPrim()).Bind(UsdShade.Material(s.GetPrimAtPath('/FABMOVER/looks/'+color)))
+for kind in ['visual','collision']:
+ for p in list(s.GetPrimAtPath(base+'/'+kind).GetChildren()):
+  if p.GetName().startswith(('arm_pedestal','arm_mount_plate','rack_rear','fixed_shelf_','S1_','S2_','S3_','S4_','upper_deck')):s.RemovePrim(p.GetPath())
+s.RemovePrim(base+'/rack_frames')
+deck=.435;mount=[-.370,0,deck];box('upper_deck',[1.11,.675,.006],[0,0,.420],'metal');box('flat_arm_mount',[.20,.21,.012],[-.370,0,.429],'metal')
+slots=[]
+for row,x in enumerate([-.015,.300]):
+ for col,y in enumerate([-.160,.160]):
+  sid=f'S{row*2+col+1}';slots.append({'id':sid,'level':1,'row':row+1,'column':col+1,'near_arm':row==0,'support_xyz_m':[x,y,deck],'carrier_center_m':[x,y,deck+.1065],'open_face_direction':[-1,0,0],'vertical_lift_proposal_m':.013,'withdrawal_proposal_m':.29,'path_IK_or_collision_tested':False})
+  box(sid+'_flush_tray',[.2775,.2482,.012],[x,y,.429])
+  for sign in [-1,1]:box(sid+'_guide_'+str(sign).replace('-','n'),[.27,.006,.008],[x,y+sign*.124,deck+.004])
+  box(sid+'_rear_stop',[.008,.15,.008],[x+.13425,y,deck+.004]);box(sid+'_release_pin',[.008,.04,.008],[x-.13425,y,deck+.004],'red',False)
+  frame=UsdGeom.Xform.Define(s,base+'/rack_frames/'+sid);pose(frame.GetPrim(),tf([x,y,deck]))
+  pose(s.GetPrimAtPath('/FABMOVER/links/carrier_'+sid),tf([x,y,deck+.1065]));UsdPhysics.Joint(s.GetPrimAtPath('/FABMOVER/joints/'+sid+'_VIRTUAL_TRANSPORT_LOCK')).GetLocalPos0Attr().Set(Gf.Vec3f(x,y,deck+.1065))
+m=Model();m.cfg['arm']['mount_proposal_m']=mount;q=np.deg2rad([0, -100, 70, -100, -90, 0]);poses=m.fk(q);poses['tool_adapter']=poses['arm_tool0'];poses['gripper_fixed']=poses['arm_tool0']@tf([0,0,.020]);poses['gripper_moving']=poses['gripper_fixed']@tf([0,.0065+.1738,0])
+for name,T in poses.items():
+ p=s.GetPrimAtPath('/FABMOVER/links/'+name)
+ if p:pose(p,T)
+UsdPhysics.Joint(s.GetPrimAtPath('/FABMOVER/joints/arm_mount')).GetLocalPos0Attr().Set(Gf.Vec3f(*poses['arm_base_link_inertia'][:3,3]))
+for name,angle in zip(cfg['arm']['joint_names'],q):
+ UsdPhysics.DriveAPI(s.GetPrimAtPath('/FABMOVER/joints/'+name),'angular').GetTargetPositionAttr().Set(float(np.degrees(angle)))
+ for row in contract:
+  if row['name']==name:row['initial_q_rad_or_m']=float(angle)
+for owner,groups in [('gripper_fixed',['housing','cover','quick_changer','fixed_metal','fixed_pads']),('gripper_moving',['moving_metal','moving_pads'])]:
+ for group in groups:s.GetPrimAtPath('/FABMOVER/links/'+owner+'/visual/'+group).SetInstanceable(False)
+a=UsdPhysics.MassAPI(s.GetPrimAtPath(base));a.GetMassAttr().Set(202.6);a.GetCenterOfMassAttr().Set(Gf.Vec3f(.02,0,.25));a.GetDiagonalInertiaAttr().Set(Gf.Vec3f(*[202.6*(.695**2+.43**2)/12,202.6*(1.15**2+.43**2)/12,202.6*(1.15**2+.695**2)/12]));a.GetPrincipalAxesAttr().Set(Gf.Quatf(1.,Gf.Vec3f(0,0,0)))
+s.GetRootLayer().Save()
+cfg['identity']='FABMOVER-inspired + UR16e + 2FGP20 + SINGLE LEVEL XY 2x2 CK213';cfg['arm']['mount_proposal_m']=mount;cfg['arm']['travel_candidate_rad']=q.tolist();cfg['arm']['travel_pose_approved']=False
+cfg['rack'].update({'layout':'single level x 2 rows x 2 columns (XY plane)','slots':slots,'support_plane_m':deck,'arm_mount_plane_m':deck,'pedestal':False,'level_pitch_proposal_m':None,'width_depth_proposal_m':[.5682,.5925]})
+cfg['runtime_validation']='revision_not_yet_tested';cfg['mass_model']['links'][0]['mass_kg']=202.6;cfg['mass_model']['links'][0]['basis']='ASSUMED: bare190 incl moving/support10 + flush fixtures6 + mount2 + electronics12 + sensors2.6 - moving/support10 =202.6kg';cfg['mass_model']['sum_kg']=sum(r['mass_kg'] for r in cfg['mass_model']['links'])
+(OUT/'config/robot.json').write_text(json.dumps(cfg,ensure_ascii=False,indent=2)+'\n');(OUT/'config/joints.json').write_text(json.dumps(contract,ensure_ascii=False,indent=2)+'\n')
+print('Reconfigured: common deck Z=.435m, no pedestal, single level 2x2; near arm S1/S2.')
