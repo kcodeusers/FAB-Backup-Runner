@@ -22,7 +22,7 @@ try:
     panel=ui.Window('FABMOVER asset status',width=670,height=120)
     with panel.frame:
         with ui.VStack():
-            ui.Label('FABMOVER + UR16e + 2FGP20 | SINGLE LEVEL 2 x 2 / common deck Z=0.435m')
+            ui.Label('FABMOVER + UR16e + 2FGP20 | TWO LEVELS x 2 / custom80 / Gemini2 / base deck Z=0.435m')
             ui.Label('AUTHORING DELIVERY: runtime/drive/sensors/grasp NOT VALIDATED')
             ui.Label('Four carriers use SIMULATED FIXED TRANSPORT ATTACHMENTS.')
     if args.ros2 and not args.simulate:raise ValueError('--ros2 requires --simulate')
@@ -53,6 +53,7 @@ try:
         prefix=lambda path:path.replace('/FABMOVER','/World/fabmover_01',1)
         cameras={};lidars={}
         for c in sensors['cameras']:
+            if not c.get('enabled_in_legacy_bridge',True):continue
             for stream,setting in c['streams'].items():
                 camera=Camera(prim_path=prefix(setting['camera_prim']),frequency=15,resolution=(640,360));camera.initialize()
                 if stream=='depth':camera.add_distance_to_image_plane_to_frame()

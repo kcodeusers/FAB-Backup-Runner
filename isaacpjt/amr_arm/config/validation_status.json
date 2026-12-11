@@ -1,12 +1,15 @@
 {
-  "date": "2026-12-11",
-  "user_instruction": "일단 로봇 구성은 이대로 진행하고 usd 파일로 빨리 만들어줘",
-  "layout": "single level,2 rows x2 columns; arm mounting and carrier support Z=0.435m; no pedestal",
-  "authoring_integrity": "USD composition, units and source meshes checked",
-  "initial_display_pose_proxy_collision_count": 0,
-  "grasp_placement": "unresolved: limited FCL/IK samples show interference; no completed collision-free path",
-  "runtime_of_this_revision": "not executed; user prioritized USD delivery",
-  "no_real_grasp_or_wafer_protection_claim": true,
-  "virtual_carrier_locks": true,
-  "whole_robot_ISO_class": null
+  "asset_integration": "completed_design_candidate",
+  "offline_composition_and_authored_settings": "checked; evidence/file_checks.json",
+  "display_pose_arm_vs_loaded_rack": "no triangle intersections at authored pose",
+  "runtime_Isaac": "not_run",
+  "RGB_depth_output": "not_run",
+  "ROS2": "not_run",
+  "grasp_path_and_IK": "not_run",
+  "stationary_stability_driving_emergency_stop_grasp_dynamics": "paused_by_user;not_resumed",
+  "wafer_shock_protection": "not_verified",
+  "whole_robot_ISO_class": null,
+  "source_originals": "preserved",
+  "body_centered_adapter": "unresolved_existing_mount_retained",
+  "AGE_Z": "not_installed"
 }

@@ -7,13 +7,15 @@
 
 def Xform "World"
 {
-    def Xform "fabmover_01" (
-        prepend references = @./robot.usd@
+    def Cube "Floor" (
+        prepend apiSchemas = ["PhysicsCollisionAPI"]
     )
     {
-        quatf xformOp:orient = (1, 0, 0, 0)
-        double3 xformOp:translate = (0, 0, 0.003)
-        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+        color3f[] primvars:displayColor = [(0.3, 0.33, 0.35)]
+        double size = 1
+        float3 xformOp:scale = (6, 6, 0.05)
+        double3 xformOp:translate = (0, 0, -0.025)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
     }
 
     def PhysicsScene "PhysicsScene"
@@ -22,30 +24,22 @@ def Xform "World"
         float physics:gravityMagnitude = 9.81
     }
 
-    def Cube "Floor" (
-        prepend apiSchemas = ["PhysicsCollisionAPI"]
-    )
-    {
-        color3f[] primvars:displayColor = [(0.23, 0.26, 0.29)]
-        double size = 1
-        quatf xformOp:orient = (1, 0, 0, 0)
-        float3 xformOp:scale = (8, 8, 0.05)
-        double3 xformOp:translate = (0, 0, -0.025)
-        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
-    }
-
     def DomeLight "Light"
     {
-        float inputs:intensity = 500
+        float inputs:intensity = 1800
+    }
+
+    def "fabmover_01" (
+        prepend references = @robot.usda@</FABMOVER>
+    )
+    {
     }
 
     def Camera "Overview"
     {
-        float2 clippingRange = (0.01, 100)
-        float focalLength = 35
-        float horizontalAperture = 36
-        matrix4d xformOp:transform = ( (0.768221279597376, 0.6401843996644799, 0, 0), (-0.19516365870176683, 0.2341963904421202, 0.9523986544646221, -0), (0.6097107608496924, -0.7316529130196309, 0.3048553804248462, 0), (2.5, -2.9999999999999996, 2.1, 1) )
-        uniform token[] xformOpOrder = ["xformOp:transform"]
+        float2 clippingRange = (0.05, 100)
+        matrix4d xformOp:transform:currentDesign = ( (0.7556890827898175, -0.6549305384178419, 0, 0), (0.23819855683548105, 0.27484448865632427, 0.9315159443491763, 0), (-0.6100782389774105, -0.7039364295893198, 0.3637004886211486, 0), (-2.7, -3, 2.2, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform:currentDesign"]
     }
 }
 
