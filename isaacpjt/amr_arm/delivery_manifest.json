@@ -1,0 +1,271 @@
+{
+  "date": "2026-12-11",
+  "repository": "kcodeusers/FAB-Backup-Runner",
+  "repository_directory": "isaacpjt/amr_arm",
+  "primary_USD": "robot.usd",
+  "independent_scene": "scene.usda",
+  "keep_relative_dependencies": true,
+  "runtime_validation": "deferred_by_user",
+  "files": [
+    {
+      "path": ".gitattributes",
+      "bytes": 183,
+      "sha256": "99741508da66f7195bd47a5ab6f3dc920af8bdac0239f76e781b3ba34ea14844"
+    },
+    {
+      "path": "README.md",
+      "bytes": 9150,
+      "sha256": "7add568b0f943784c06607ede62d770748d6463948420fecca97382977e66884"
+    },
+    {
+      "path": "assets/components.usdc",
+      "bytes": 1116116,
+      "sha256": "d59a8be12526057b0f2e1f808085e2005fdf8bc58ede354665e1b1f96dfe0362"
+    },
+    {
+      "path": "config/change_inventory.json",
+      "bytes": 4773,
+      "sha256": "272b9d83ddeaa3f925395a7f591681b2beec7174303dcb27192d244157295508"
+    },
+    {
+      "path": "config/joints.json",
+      "bytes": 5403,
+      "sha256": "780a54e31884946e438303dc2857ce38f7b7406ada20e9dba818f99c375eb13d"
+    },
+    {
+      "path": "config/legacy_deletion_manifest.json",
+      "bytes": 21118,
+      "sha256": "3af0b1257bb4f8faa24d4b5dd074f74c58c486f6343d133a8544013425355987"
+    },
+    {
+      "path": "config/native_sensor_dependencies.json",
+      "bytes": 7387,
+      "sha256": "65fe78d86777f9e48ebbbad7ff9ee92d5d5a0d9bb39192ada286020d8d0bba7b"
+    },
+    {
+      "path": "config/robot.json",
+      "bytes": 12039,
+      "sha256": "c5939b33bf389ad141654c0c414b57ef6de30a0c601ee16594142ce53eac34d5"
+    },
+    {
+      "path": "config/ros2_contract.json",
+      "bytes": 4661,
+      "sha256": "94b320860f7570b0cff9462cbb965b6248c4e91fc998e0b3d5099e979df1eda5"
+    },
+    {
+      "path": "config/sensor_preparation.log",
+      "bytes": 944,
+      "sha256": "1b41682435d0a45b4c5bdf1d16146b53a17e7be393eb0054f625cadf03d28c0d"
+    },
+    {
+      "path": "config/sensors.json",
+      "bytes": 13013,
+      "sha256": "feba01c41910121b6a6bf461acde045a273d8361f102d8bb2c8b892e283df3c7"
+    },
+    {
+      "path": "config/source_snapshot.json",
+      "bytes": 1104,
+      "sha256": "45c8d58356749e8416e93187f109268071381b4de22312f4c4a2e42505da47b4"
+    },
+    {
+      "path": "config/validation_status.json",
+      "bytes": 1207,
+      "sha256": "d057020140d33ef41c98a2934f9e511d45e7acaeac4e0e575ba2d6800489d219"
+    },
+    {
+      "path": "docs/FABMOVER_에셋제작_지시서_20261211.md",
+      "bytes": 29610,
+      "sha256": "f011f7c0b58471b953e5bdc522792b8203e298c31dafa66c8a03d3c22b0b2fc6"
+    },
+    {
+      "path": "docs/PACKAGING.md",
+      "bytes": 4701,
+      "sha256": "90a0da542deedec44fdba4e2a13eb6b17669de295b5a2c5dba8df8fc735c00dc"
+    },
+    {
+      "path": "docs/original_delivery_manifest.json",
+      "bytes": 8028,
+      "sha256": "984564a0fb6624814124c228626d8ae26ebaa70b578b9ad705f0d996ee625899"
+    },
+    {
+      "path": "docs/retire_legacy_assets.py.txt",
+      "bytes": 3376,
+      "sha256": "256c0e7f8efcca975fd5e5f6ca2f20b7297b151c8e9a3a20d66273395df9a960"
+    },
+    {
+      "path": "docs/source_references.json",
+      "bytes": 2155,
+      "sha256": "20d6a65dafa9c2fbbfdfd27521cb425b488db6adf90a99426d4ef0e2608c8b6f"
+    },
+    {
+      "path": "evidence/asset_preview.png",
+      "bytes": 111264,
+      "sha256": "dd6e851f897930245c84fcce41e28b6cc1a90c6ba87d97a6795a075bf44ed39e"
+    },
+    {
+      "path": "evidence/dependencies.json",
+      "bytes": 357,
+      "sha256": "1a650852981709dfa4fc5d8702667feaf36640980ea0927e4c9acda044e55199"
+    },
+    {
+      "path": "evidence/file_authoring.json",
+      "bytes": 7389,
+      "sha256": "f9c34641434cafa93ff2e14b4e7594c4112b7212f5e700251a6393829d9a5239"
+    },
+    {
+      "path": "evidence/git_packaging.json",
+      "bytes": 1943,
+      "sha256": "18033586ea96f7708b7492b42db929d7b0a19ea0e368a80664706d24a886f29d"
+    },
+    {
+      "path": "evidence/self_review.json",
+      "bytes": 1137,
+      "sha256": "0743a81a976534aed18e13b85879e84bdee7a1f17ae4372da109d00d941f2243"
+    },
+    {
+      "path": "external/isaac51/Isaac/Materials/Base/Metals/Aluminum_Anodized.mdl",
+      "bytes": 1586,
+      "sha256": "5469bfef01fbd8c4b1784ed90884a29d93eb68ce6f27a8ae61803411ea3fb713"
+    },
+    {
+      "path": "external/isaac51/Isaac/Materials/Base/Metals/Aluminum_Cast.mdl",
+      "bytes": 2006,
+      "sha256": "78c3edb2398c7a48618ebe011a9a9d09802e56e1af041ea7797b115f934bce53"
+    },
+    {
+      "path": "external/isaac51/Isaac/Materials/Base/Plastics/Plastic_ABS.mdl",
+      "bytes": 1522,
+      "sha256": "996caa235e62010e15fcf8c820ffdf502a3c276fc416d3f95298e325adf44616"
+    },
+    {
+      "path": "external/isaac51/Isaac/Sensors/Intel/RealSense/rsd455.usd",
+      "bytes": 4463997,
+      "sha256": "0546588c4c33e54975ddb1ef5bb9924c75948e1f6da81e249ca844874f2ca0e1"
+    },
+    {
+      "path": "external/isaac51/Isaac/Sensors/SICK/microScan3/SICK_microScan3.usd",
+      "bytes": 6102,
+      "sha256": "7e26fad19f9ee65acbe41c7bd4a9b81446d3d07c4b3aaf3c964fbaf8f7d51004"
+    },
+    {
+      "path": "external/isaac51/Isaac/Sensors/SICK/microScan3/SICK_microScan3_Profile_1_4.0m_33.3Hz.usd",
+      "bytes": 8355,
+      "sha256": "3a38f06bdd4cbc1f00dd8467809e7ad0e4ea1775e729b8f35294b2c7b38fb329"
+    },
+    {
+      "path": "external/isaac51/Isaac/Sensors/SICK/microScan3/SICK_microScan3_Profile_2_4.0m_25.0Hz.usd",
+      "bytes": 9083,
+      "sha256": "b76e25008e05e61f97a5178c67e642728fd5c4f956f7dd2f816498d646d9a22c"
+    },
+    {
+      "path": "external/isaac51/Isaac/Sensors/SICK/microScan3/SICK_microScan3_Profile_3_5.5m_33.3Hz.usd",
+      "bytes": 8355,
+      "sha256": "3a38f06bdd4cbc1f00dd8467809e7ad0e4ea1775e729b8f35294b2c7b38fb329"
+    },
+    {
+      "path": "external/isaac51/Isaac/Sensors/SICK/microScan3/SICK_microScan3_Profile_4_5.5m_25.0Hz.usd",
+      "bytes": 9083,
+      "sha256": "b76e25008e05e61f97a5178c67e642728fd5c4f956f7dd2f816498d646d9a22c"
+    },
+    {
+      "path": "external/isaac51/Isaac/Sensors/SICK/microScan3/SICK_microScan3_Profile_5_9.0m_25.0Hz.usd",
+      "bytes": 15018,
+      "sha256": "ce7a0bad6a1e4946562582a9091a5cf91d165451962a664b779d98d3baefc26e"
+    },
+    {
+      "path": "external/isaac51/Isaac/Sensors/SICK/microScan3/SICK_microScan3_Profile_6_9.0m_20.0Hz.usd",
+      "bytes": 17214,
+      "sha256": "c286481ab5f2a860f542f956eb544ca05503432b457211e4565c153078f4c691"
+    },
+    {
+      "path": "external/isaac51/Isaac/Sensors/SICK/microScan3/SICK_microScan3_case.usd",
+      "bytes": 5700816,
+      "sha256": "450379cae8abfe4eb41bd0977603c3f2cf1f1d914c2913e0b7814ab4da7b6133"
+    },
+    {
+      "path": "handoff_manipulation.md",
+      "bytes": 2483,
+      "sha256": "4c9ce339a2f1d4d7eb9a89c243037952c5650de4c754d733b1db094d9205c274"
+    },
+    {
+      "path": "handoff_navigation.md",
+      "bytes": 2159,
+      "sha256": "57eb54df22955f816d774b9a3f2489a5b141f37b9ebe392462f54bf7fe0df1f8"
+    },
+    {
+      "path": "layers/navigation_sensors.usda",
+      "bytes": 8612,
+      "sha256": "cde31c95f80b5d6dbc5f53fb72792f5210b21f513630cd603d3c192f7ab8b5d6"
+    },
+    {
+      "path": "layers/robot_core.usdc",
+      "bytes": 673878,
+      "sha256": "a766517788ae0cc83abd8738aa56794adedde2d988d33927ebda1a7b1ab4af4d"
+    },
+    {
+      "path": "licenses/NOTICE.md",
+      "bytes": 1879,
+      "sha256": "3bf230f8a4530ba730e6c2fdb22e92742f1735cad64e86b5664a35c6c45883f9"
+    },
+    {
+      "path": "licenses/UR_Description_BSD_LICENSE.txt",
+      "bytes": 1459,
+      "sha256": "143077f9f6a8de5a99f78c2c2472801fb53cf240277ef661642f079b9acdfff8"
+    },
+    {
+      "path": "licenses/UR_Graphical_Documentation_Terms_preserved_reference.txt",
+      "bytes": 13520,
+      "sha256": "f173efc8bd4b0ffaec2280b2dd126805ff7dddee8758b3d869132afc1776daa8"
+    },
+    {
+      "path": "robot.usd",
+      "bytes": 956,
+      "sha256": "c0f08dea8368f5fa7e7ec8614c75d4b4d2b252e5345a1acfde69f6a86305c1d6"
+    },
+    {
+      "path": "scene.usda",
+      "bytes": 1479,
+      "sha256": "c8180351b8a24485e4cffd10665d78370f1b02a6db56109ecb3a6cd0a080eccb"
+    },
+    {
+      "path": "scripts/build_asset.py",
+      "bytes": 26035,
+      "sha256": "892341fbfbb88172a1c11d698e395b14ec94cfdb9cbccbc8ea56df63fa828116"
+    },
+    {
+      "path": "scripts/build_sensors.py",
+      "bytes": 7684,
+      "sha256": "d706097e750d4e08473e7352b3c76133500750328fd7b52da199c6d54f961e7b"
+    },
+    {
+      "path": "scripts/inspect_file.py",
+      "bytes": 7529,
+      "sha256": "d1beeb21c982483f4cc1e66715b1944e32e9cef7bf6e43aa1a8434a8074bfd34"
+    },
+    {
+      "path": "scripts/prepare_native_sensors.py",
+      "bytes": 2756,
+      "sha256": "2dcd4343003f5d3c402800a9130da09fb844225e2e85b5b30c6ec5231dc28269"
+    },
+    {
+      "path": "scripts/raster_preview.py",
+      "bytes": 2000,
+      "sha256": "594ae6d2b6f1a92d65f34953d62c0eb2c542e687e5420c3d4fa6391c0065f885"
+    },
+    {
+      "path": "scripts/ros2_io.py",
+      "bytes": 7573,
+      "sha256": "d8a44804b8913d70388af37f74f77b6ae96c89f9ceb11b9509e0dd6af828ea78"
+    },
+    {
+      "path": "scripts/run_asset.py",
+      "bytes": 6142,
+      "sha256": "045b7be3023033ed8ca6bce2b5509b42b6723deea4bd4bf848cd8bffe62a5c78"
+    },
+    {
+      "path": "source_manifest.json",
+      "bytes": 20893,
+      "sha256": "b0b101e7c8cdc666ac787cc6a8aa2016e3332ffaa41eabf29082b3e52eb79385"
+    }
+  ]
+}

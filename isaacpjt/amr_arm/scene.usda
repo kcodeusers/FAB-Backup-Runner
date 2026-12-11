@@ -1,0 +1,51 @@
+#usda 1.0
+(
+    defaultPrim = "World"
+    metersPerUnit = 1
+    upAxis = "Z"
+)
+
+def Xform "World"
+{
+    def Xform "fabmover_01" (
+        prepend references = @./robot.usd@
+    )
+    {
+        quatf xformOp:orient = (1, 0, 0, 0)
+        double3 xformOp:translate = (0, 0, 0.003)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+    }
+
+    def PhysicsScene "PhysicsScene"
+    {
+        vector3f physics:gravityDirection = (0, 0, -1)
+        float physics:gravityMagnitude = 9.81
+    }
+
+    def Cube "Floor" (
+        prepend apiSchemas = ["PhysicsCollisionAPI"]
+    )
+    {
+        color3f[] primvars:displayColor = [(0.23, 0.26, 0.29)]
+        double size = 1
+        quatf xformOp:orient = (1, 0, 0, 0)
+        float3 xformOp:scale = (8, 8, 0.05)
+        double3 xformOp:translate = (0, 0, -0.025)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+    }
+
+    def DomeLight "Light"
+    {
+        float inputs:intensity = 500
+    }
+
+    def Camera "Overview"
+    {
+        float2 clippingRange = (0.01, 100)
+        float focalLength = 35
+        float horizontalAperture = 36
+        matrix4d xformOp:transform = ( (0.768221279597376, 0.6401843996644799, 0, 0), (-0.19516365870176683, 0.2341963904421202, 0.9523986544646221, -0), (0.6097107608496924, -0.7316529130196309, 0.3048553804248462, 0), (2.5, -2.9999999999999996, 2.1, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+}
+

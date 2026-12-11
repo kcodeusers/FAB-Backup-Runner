@@ -1,0 +1,41 @@
+"""One-off deletion explicitly requested by user on 2026-12-11.
+Only assembled legacy output USD and their delivery archives are retired.
+Original CAD/meshes/licenses/source USD, reports and other conversations remain.
+"""
+from pathlib import Path
+import json,hashlib,zipfile
+OUT=Path(__file__).resolve().parents[1];ROOT=OUT.parents[1]
+folders=['asset_preparation_continuation_20261211','dual_amr_robots_20261211','isaac_dual_robot_validation_20261211','ld250_suspension_retention_20261211','ur16e_2fgp20_ck213_fit_20261211']
+files=[]
+for folder in folders:
+    for p in (ROOT/'output'/folder).rglob('*'):
+        if p.is_file() and p.suffix.lower() in ['.usd','.usda','.usdc'] and not {'source','vendor','external'}&set(p.relative_to(ROOT/'output'/folder).parts):files.append(p)
+files+=list((ROOT/'output/robot_asset_review_20261211').rglob('rbkairos_*.usda'))
+archives=[ROOT/'output/robot_asset_review_20261211/FAB_Robot_Asset_Review_200mm_CK213_20261211.zip',ROOT/'output/isaac_dual_robot_validation_20261211/LD250_Isaac_검증본_20261211.zip']
+archives+=list((ROOT/'output/dual_amr_robots_20261211/packages').glob('*.zip'))
+manifest=OUT/'config/legacy_deletion_manifest.json'
+if manifest.exists():raise SystemExit('Already recorded; do not overwrite deletion history.')
+rows=[];archive_rows=[]
+for p in sorted(set(files)):
+    rows.append({'path':str(p.relative_to(ROOT)),'bytes':p.stat().st_size,'sha256':hashlib.sha256(p.read_bytes()).hexdigest(),'action':'delete_superseded_assembled_USD'})
+for p in archives:
+    if not p.exists():continue
+    with zipfile.ZipFile(p) as source:
+        removed=[info for info in source.infolist() if Path(info.filename).suffix.lower() in ['.usd','.usda','.usdc']]
+        if not removed:continue
+        kept=Path(str(p.with_suffix(''))+'_sources_reports_only.zip')
+        assert not kept.exists(),kept
+        with zipfile.ZipFile(kept,'w',compression=zipfile.ZIP_DEFLATED) as target:
+            for info in source.infolist():
+                if info not in removed:target.writestr(info,source.read(info.filename))
+        archive_rows.append({'path':str(p.relative_to(ROOT)),'bytes':p.stat().st_size,'sha256':hashlib.sha256(p.read_bytes()).hexdigest(),
+            'removed_USD_entries':[i.filename for i in removed],'all_other_entries_preserved_in':str(kept.relative_to(ROOT)),'preserved_archive_sha256':hashlib.sha256(kept.read_bytes()).hexdigest()})
+record={'date':'2026-12-11','authorization':'Latest explicit user request: delete existing assets and create independent FABMOVER + UR16e +2FGP20 +2x2 rack USD; defer validation',
+        'preserved':'Original STEP/STL/DAE/URDF/NPZ, official source USD, licenses, inspection JSON, reports, screenshots, video, unrelated shared work',
+        'files':rows,'archives':archive_rows,'shared_configuration_changed':False,'status':'catalogued_before_deletion'}
+manifest.write_text(json.dumps(record,indent=2,ensure_ascii=False)+'\n')
+for p in sorted(set(files)):p.unlink()
+for a in archive_rows:(ROOT/a['path']).unlink()
+record['status']='deleted';record['assembled_USD_deleted_count']=len(rows);record['old_delivery_archives_deleted_count']=len(archive_rows)
+manifest.write_text(json.dumps(record,indent=2,ensure_ascii=False)+'\n')
+print(json.dumps({'USD_deleted':len(rows),'archives_retired':len(archive_rows),'non_USD_archive_contents':'preserved in sources_reports_only.zip'}))

@@ -1,0 +1,14 @@
+{
+  "scope": "file reference resolution only, no Isaac execution",
+  "layer_count": 14,
+  "resolved_asset_count": 3,
+  "unresolved": [
+    "OmniGlass.mdl",
+    "OmniPBR.mdl"
+  ],
+  "runtime_builtin_materials": [
+    "OmniPBR.mdl",
+    "OmniGlass.mdl"
+  ],
+  "interpretation": "MDL runtime builtins require installed Isaac renderer; renderer not executed"
+}

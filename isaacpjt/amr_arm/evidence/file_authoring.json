@@ -1,0 +1,344 @@
+{
+  "scope": "file authoring integrity only; NOT Isaac runtime or physical/collision validation",
+  "units_m": 1.0,
+  "up_axis": "Z",
+  "root": "/FABMOVER",
+  "rigid_body_count": 21,
+  "joint_count": 20,
+  "articulation_roots": [
+    "/FABMOVER/links/base_link"
+  ],
+  "active_camera_prims": [
+    "/FABMOVER/links/base_link/sensors/camera_front/D455/Camera_Pseudo_Depth",
+    "/FABMOVER/links/base_link/sensors/camera_front/D455/Camera_OmniVision_OV9782_Color",
+    "/FABMOVER/links/base_link/sensors/camera_rear/D455/Camera_Pseudo_Depth",
+    "/FABMOVER/links/base_link/sensors/camera_rear/D455/Camera_OmniVision_OV9782_Color"
+  ],
+  "native_OmniLidar_prims": [
+    "/FABMOVER/links/base_link/sensors/lidar_front/microScan3/sensor",
+    "/FABMOVER/links/base_link/sensors/lidar_rear/microScan3/sensor"
+  ],
+  "used_local_layers": [
+    "robot.usd",
+    "layers/robot_core.usdc",
+    "external/isaac51/Isaac/Sensors/SICK/microScan3/SICK_microScan3.usd",
+    "external/isaac51/Isaac/Sensors/SICK/microScan3/SICK_microScan3_case.usd",
+    "layers/navigation_sensors.usda",
+    "assets/components.usdc",
+    "external/isaac51/Isaac/Sensors/SICK/microScan3/SICK_microScan3_Profile_6_9.0m_20.0Hz.usd",
+    "external/isaac51/Isaac/Sensors/Intel/RealSense/rsd455.usd"
+  ],
+  "visible_mesh_count": 94,
+  "gripper_STEP_visible_group_count": 7,
+  "material_binding_errors": [],
+  "composition_errors": [],
+  "authored_initial_visual_bbox_m": {
+    "min": [
+      -0.6549014197656199,
+      -0.3651062752032252,
+      0.0
+    ],
+    "max": [
+      0.6549014197623216,
+      0.3651062751734556,
+      1.6599361390956504
+    ],
+    "size": [
+      1.3098028395279415,
+      0.7302125503766808,
+      1.6599361390956504
+    ],
+    "interpretation": "initial authored pose only; includes sensors/tool; NOT collision clearance, swept footprint, or approved navigation footprint"
+  },
+  "visual_bounds_by_link_m": {
+    "base_link": [
+      [
+        -0.6549014197656199,
+        -0.3651062752032252,
+        0.04500000178813934
+      ],
+      [
+        0.6549014197623216,
+        0.3651062751734556,
+        1.3125
+      ]
+    ],
+    "right_wheel": [
+      [
+        -0.1,
+        -0.2625,
+        0.0
+      ],
+      [
+        0.1,
+        -0.2175,
+        0.2
+      ]
+    ],
+    "left_wheel": [
+      [
+        -0.1,
+        0.2175,
+        0.0
+      ],
+      [
+        0.1,
+        0.2625,
+        0.2
+      ]
+    ],
+    "support_0": [
+      [
+        -0.46,
+        -0.2625,
+        0.0
+      ],
+      [
+        -0.34,
+        -0.22749999999999998,
+        0.12
+      ]
+    ],
+    "support_1": [
+      [
+        -0.46,
+        0.22749999999999998,
+        0.0
+      ],
+      [
+        -0.34,
+        0.2625,
+        0.12
+      ]
+    ],
+    "support_2": [
+      [
+        0.34,
+        -0.2625,
+        0.0
+      ],
+      [
+        0.46,
+        -0.22749999999999998,
+        0.12
+      ]
+    ],
+    "support_3": [
+      [
+        0.34,
+        0.22749999999999998,
+        0.0
+      ],
+      [
+        0.46,
+        0.2625,
+        0.12
+      ]
+    ],
+    "carrier_S1": [
+      [
+        0.20875000119209292,
+        -0.28209999769926075,
+        0.5300000002384186
+      ],
+      [
+        0.4612499988079071,
+        -0.0579000023007393,
+        0.7429999997615815
+      ]
+    ],
+    "carrier_S2": [
+      [
+        0.20875000119209292,
+        0.0579000023007393,
+        0.5300000002384186
+      ],
+      [
+        0.4612499988079071,
+        0.28209999769926075,
+        0.7429999997615815
+      ]
+    ],
+    "carrier_S3": [
+      [
+        0.20875000119209292,
+        -0.28209999769926075,
+        1.0100000002384186
+      ],
+      [
+        0.4612499988079071,
+        -0.0579000023007393,
+        1.2229999997615815
+      ]
+    ],
+    "carrier_S4": [
+      [
+        0.20875000119209292,
+        0.0579000023007393,
+        1.0100000002384186
+      ],
+      [
+        0.4612499988079071,
+        0.28209999769926075,
+        1.2229999997615815
+      ]
+    ],
+    "arm_base_link_inertia": [
+      [
+        -0.4649825346469879,
+        -0.09498748183250427,
+        0.96999999585031
+      ],
+      [
+        -0.2750174653530121,
+        0.0949338898062706,
+        1.0692987155914306
+      ]
+    ],
+    "arm_shoulder_link": [
+      [
+        -0.4463712450861931,
+        -0.0763862356543541,
+        1.0689987585663796
+      ],
+      [
+        -0.2936225262284279,
+        0.09459880739450453,
+        1.2446278975129128
+      ]
+    ],
+    "arm_upper_arm_link": [
+      [
+        -0.593547673086425,
+        0.09459880040536646,
+        1.0740699768402666
+      ],
+      [
+        -0.2935643157681821,
+        0.26919123481239315,
+        1.6599361390956504
+      ]
+    ],
+    "arm_forearm_link": [
+      [
+        -0.5922339055520706,
+        -0.01815859165023221,
+        1.3737211515906358
+      ],
+      [
+        -0.17569400360446186,
+        0.1067487183215897,
+        1.6585242109052079
+      ]
+    ],
+    "arm_wrist_1_link": [
+      [
+        -0.27937425818148287,
+        0.10589857651755429,
+        1.3732613714754403
+      ],
+      [
+        -0.15528713684383064,
+        0.2212811286644659,
+        1.467243114334327
+      ]
+    ],
+    "arm_wrist_2_link": [
+      [
+        -0.15543731670084623,
+        0.12713761504978677,
+        1.3523019867360413
+      ],
+      [
+        -0.05556246633830692,
+        0.2211453939625695,
+        1.4772321375429451
+      ]
+    ],
+    "arm_wrist_3_link": [
+      [
+        -0.14702634511114687,
+        0.12931012610686865,
+        1.3037145734887579
+      ],
+      [
+        -0.05042931807170183,
+        0.2189900303889617,
+        1.3525522390717415
+      ]
+    ],
+    "tool_adapter": [
+      [
+        -0.13950329272272485,
+        0.13664999851258078,
+        1.2836989501799116
+      ],
+      [
+        -0.0645032897383905,
+        0.2116500014969151,
+        1.3036989497636424
+      ]
+    ],
+    "gripper_fixed": [
+      [
+        -0.27525329595331127,
+        0.08015000320731384,
+        0.9348991250520408
+      ],
+      [
+        0.14799669384232111,
+        0.2681499967740937,
+        1.283698949757613
+      ]
+    ],
+    "gripper_moving": [
+      [
+        -0.08980328112726199,
+        0.081149997803786,
+        0.9348990951951281
+      ],
+      [
+        -0.009053277673269189,
+        0.26715000221863183,
+        1.1618989517731109
+      ]
+    ]
+  },
+  "source_integrity": [
+    {
+      "path": "output/robot_asset_review_20261211/ur16e/derived/ur16e_expanded.urdf",
+      "unchanged": true
+    },
+    {
+      "path": "output/robot_asset_review_20261211/ur16e/derived/scene_meshes.npz",
+      "unchanged": true
+    },
+    {
+      "path": "output/robot_asset_review_20261211/ur16e/derived/scene_metadata.json",
+      "unchanged": true
+    },
+    {
+      "path": "output/ur16e_2fgp20_ck213_fit_20261211/derived/gripper_meshes.npz",
+      "unchanged": true
+    },
+    {
+      "path": "output/ur16e_2fgp20_ck213_fit_20261211/derived/gripper_geometry.json",
+      "unchanged": true
+    },
+    {
+      "path": "output/ur16e_2fgp20_ck213_fit_20261211/source/2fgp20_original.step",
+      "unchanged": true
+    }
+  ],
+  "python_syntax_only": [
+    "prepare_native_sensors.py",
+    "ros2_io.py",
+    "build_sensors.py",
+    "inspect_file.py",
+    "build_asset.py",
+    "run_asset.py",
+    "retire_legacy_assets.py"
+  ],
+  "runtime_validation": "not_tested_by_user_request",
+  "IK_and_interference": "not_tested_by_user_request"
+}

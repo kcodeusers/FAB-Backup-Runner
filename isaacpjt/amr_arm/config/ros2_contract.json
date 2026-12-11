@@ -1,0 +1,135 @@
+{
+  "status": "authored only; not executed, no data/output verified",
+  "namespace_default": "fabmover_01",
+  "topic_prefix": "/{namespace}/",
+  "topics": [
+    {
+      "suffix": "cmd_vel",
+      "type": "geometry_msgs/msg/Twist",
+      "direction": "subscribe",
+      "qos": "reliable volatile depth10"
+    },
+    {
+      "suffix": "odom",
+      "type": "nav_msgs/msg/Odometry",
+      "direction": "publish",
+      "qos": "reliable volatile depth10",
+      "meaning": "wheel joint integration; not ground truth localization"
+    },
+    {
+      "suffix": "joint_states",
+      "type": "sensor_msgs/msg/JointState",
+      "direction": "publish",
+      "qos": "reliable volatile depth10"
+    },
+    {
+      "suffix": "lidar_front/scan",
+      "type": "sensor_msgs/msg/LaserScan",
+      "direction": "publish",
+      "qos": "sensor_data best_effort volatile depth5",
+      "rate_hz_proposal": 20,
+      "point_geometry": null
+    },
+    {
+      "suffix": "lidar_front/points",
+      "type": "sensor_msgs/msg/PointCloud2",
+      "direction": "publish",
+      "qos": "sensor_data best_effort volatile depth5",
+      "rate_hz_proposal": 20,
+      "point_geometry": "planar scan-derived XY Z=0; not a 3D LiDAR"
+    },
+    {
+      "suffix": "lidar_rear/scan",
+      "type": "sensor_msgs/msg/LaserScan",
+      "direction": "publish",
+      "qos": "sensor_data best_effort volatile depth5",
+      "rate_hz_proposal": 20,
+      "point_geometry": null
+    },
+    {
+      "suffix": "lidar_rear/points",
+      "type": "sensor_msgs/msg/PointCloud2",
+      "direction": "publish",
+      "qos": "sensor_data best_effort volatile depth5",
+      "rate_hz_proposal": 20,
+      "point_geometry": "planar scan-derived XY Z=0; not a 3D LiDAR"
+    },
+    {
+      "suffix": "camera_front/color/image_raw",
+      "type": "sensor_msgs/msg/Image",
+      "direction": "publish",
+      "qos": "sensor_data best_effort volatile depth5",
+      "rate_hz_proposal": 15
+    },
+    {
+      "suffix": "camera_front/color/camera_info",
+      "type": "sensor_msgs/msg/CameraInfo",
+      "direction": "publish",
+      "qos": "sensor_data best_effort volatile depth5",
+      "rate_hz_proposal": 15
+    },
+    {
+      "suffix": "camera_front/depth/image_raw",
+      "type": "sensor_msgs/msg/Image",
+      "direction": "publish",
+      "qos": "sensor_data best_effort volatile depth5",
+      "rate_hz_proposal": 15
+    },
+    {
+      "suffix": "camera_front/depth/camera_info",
+      "type": "sensor_msgs/msg/CameraInfo",
+      "direction": "publish",
+      "qos": "sensor_data best_effort volatile depth5",
+      "rate_hz_proposal": 15
+    },
+    {
+      "suffix": "camera_rear/color/image_raw",
+      "type": "sensor_msgs/msg/Image",
+      "direction": "publish",
+      "qos": "sensor_data best_effort volatile depth5",
+      "rate_hz_proposal": 15
+    },
+    {
+      "suffix": "camera_rear/color/camera_info",
+      "type": "sensor_msgs/msg/CameraInfo",
+      "direction": "publish",
+      "qos": "sensor_data best_effort volatile depth5",
+      "rate_hz_proposal": 15
+    },
+    {
+      "suffix": "camera_rear/depth/image_raw",
+      "type": "sensor_msgs/msg/Image",
+      "direction": "publish",
+      "qos": "sensor_data best_effort volatile depth5",
+      "rate_hz_proposal": 15
+    },
+    {
+      "suffix": "camera_rear/depth/camera_info",
+      "type": "sensor_msgs/msg/CameraInfo",
+      "direction": "publish",
+      "qos": "sensor_data best_effort volatile depth5",
+      "rate_hz_proposal": 15
+    }
+  ],
+  "global_topics": {
+    "/clock": "rosgraph_msgs/msg/Clock; one simulation publisher for entire stage",
+    "/tf": "namespaced frame IDs; odom->base_link + articulated link transforms",
+    "/tf_static": "base_link->native LiDAR frame and separate RGB/depth optical frames"
+  },
+  "time": "simulation seconds, external subscribers use_sim_time=true",
+  "clock_owner": "single run_asset.py process only; do not start two clock publishers",
+  "odom": "wheel odometry assumption covariance diagonal0.01; map->odom belongs localization branch",
+  "sensor_calibration": "config/sensors.json; native transforms and authored optical K",
+  "RGB_depth_aligned": false,
+  "depth": "32FC1 optical-Z metres, invalid NaN; ideal renderer not physical stereo",
+  "laser_invalid": "inf",
+  "command_limits": {
+    "linear_m_s": 0.2,
+    "angular_rad_s": 0.4,
+    "simulation_timeout_s": 0.5,
+    "additional_wall_timeout_s": 2.0
+  },
+  "two_robot_runtime": "not implemented/tested in launcher; namespace parameter alone is not a two-robot proof",
+  "arm_control": "hold authored candidate only; no full grasp controller",
+  "safety_status": "simulation proposal, no safety PLC/USB driver emulation"
+}
