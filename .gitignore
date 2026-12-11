@@ -1,0 +1,23 @@
+# colcon 결과물
+build/
+install/
+log/
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+# Frontend
+node_modules/
+dist/
+# 개인 설정·비밀값
+.env
+.env.*
+.vscode/
+.idea/
+.claude/settings.local.json
+# 대용량·임시
+*.bag
+*.mcap
+*.mp4
+/tmp/

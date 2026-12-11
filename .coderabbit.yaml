@@ -1,0 +1,28 @@
+# CodeRabbit 설정 — GitHub App 설치 후 자동 적용
+language: "ko-KR"
+reviews:
+  profile: "chill"
+  request_changes_workflow: false
+  high_level_summary: true
+  poem: false
+  review_status: true
+  auto_review:
+    enabled: true
+    drafts: false
+    base_branches:
+      - main
+  path_filters:
+    - "!**/build/**"
+    - "!**/install/**"
+    - "!**/log/**"
+    - "!**/*.usd"
+    - "!**/*.usda"
+  path_instructions:
+    - path: "isaacpjt/**/*.py"
+      instructions: "Isaac Sim 스크립트는 Task(환경)/Controller(판단)/main(연결) 구조를 지키는지 확인. 하드코딩된 절대 경로가 있으면 지적."
+    - path: "src/**/*.py"
+      instructions: "ROS 2 노드: 토픽 이름과 메시지 타입이 fab_interfaces 정의와 맞는지, QoS·콜백 블로킹·예외 처리를 확인."
+    - path: "app/frontend/**"
+      instructions: "관제 화면: 상태 갱신 주기와 오류 표시를 확인."
+chat:
+  auto_reply: true
