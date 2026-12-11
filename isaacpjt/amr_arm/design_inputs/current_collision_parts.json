@@ -1,0 +1,808 @@
+[
+  {
+    "key": "h000",
+    "group": "/FABMOVER/Manipulator/links/arm_base_link_inertia",
+    "label": "visual_part_0",
+    "source": {
+      "visual_path": "/FABMOVER/Manipulator/links/arm_base_link_inertia/visual/UR16e/part_0",
+      "reason": "matching original collision STL absent"
+    },
+    "method": "separate official visual/LOD part convex envelope; no across-part hull",
+    "vertices": 190,
+    "triangles": 373,
+    "bounds_m": [
+      [
+        -0.09498263464698795,
+        -0.0949339898062706,
+        -1.0414968992789042e-07
+      ],
+      [
+        0.09498263464698793,
+        0.09498758183250426,
+        0.0849483342600823
+      ]
+    ],
+    "volume_m3": 0.0020593286360420533
+  },
+  {
+    "key": "h001",
+    "group": "/FABMOVER/Manipulator/links/arm_base_link_inertia",
+    "label": "visual_part_1",
+    "source": {
+      "visual_path": "/FABMOVER/Manipulator/links/arm_base_link_inertia/visual/UR16e/part_1",
+      "reason": "matching original collision STL absent"
+    },
+    "method": "separate official visual/LOD part convex envelope; no across-part hull",
+    "vertices": 200,
+    "triangles": 395,
+    "bounds_m": [
+      [
+        -0.07494373188743592,
+        -0.07499912695417404,
+        0.08493139280548101
+      ],
+      [
+        0.07493571506271363,
+        0.07499911950359345,
+        0.09929881559143072
+      ]
+    ],
+    "volume_m3": 0.0002546236006259241
+  },
+  {
+    "key": "h002",
+    "group": "/FABMOVER/Manipulator/links/arm_shoulder_link",
+    "label": "visual_part_0",
+    "source": {
+      "visual_path": "/FABMOVER/Manipulator/links/arm_shoulder_link/visual/UR16e/part_0",
+      "reason": "matching original collision STL absent"
+    },
+    "method": "separate official visual/LOD part convex envelope; no across-part hull",
+    "vertices": 198,
+    "triangles": 391,
+    "bounds_m": [
+      [
+        -0.07499987946281433,
+        -0.08020055608282092,
+        -0.08170134143362047
+      ],
+      [
+        0.07499928341636661,
+        0.07499912695417406,
+        0.08410831110010147
+      ]
+    ],
+    "volume_m3": 0.002896254298873967
+  },
+  {
+    "key": "h003",
+    "group": "/FABMOVER/Manipulator/links/arm_shoulder_link",
+    "label": "visual_part_1",
+    "source": {
+      "visual_path": "/FABMOVER/Manipulator/links/arm_shoulder_link/visual/UR16e/part_1",
+      "reason": "matching original collision STL absent"
+    },
+    "method": "separate official visual/LOD part convex envelope; no across-part hull",
+    "vertices": 202,
+    "triangles": 395,
+    "bounds_m": [
+      [
+        -0.07499909715185166,
+        -0.09459890739450455,
+        -0.07530144171247484
+      ],
+      [
+        0.07497910724411012,
+        -0.08019485755434036,
+        0.07469248340854646
+      ]
+    ],
+    "volume_m3": 0.00025517707817340046
+  },
+  {
+    "key": "h004",
+    "group": "/FABMOVER/Manipulator/links/arm_shoulder_link",
+    "label": "visual_part_2",
+    "source": {
+      "visual_path": "/FABMOVER/Manipulator/links/arm_shoulder_link/visual/UR16e/part_2",
+      "reason": "matching original collision STL absent"
+    },
+    "method": "separate official visual/LOD part convex envelope; no across-part hull",
+    "vertices": 203,
+    "triangles": 401,
+    "bounds_m": [
+      [
+        -0.07637757377157217,
+        -0.07640175090560913,
+        0.028254563571715352
+      ],
+      [
+        0.07637134508619309,
+        0.07638633565435411,
+        0.09392799751291275
+      ]
+    ],
+    "volume_m3": 0.0005774140225857514
+  },
+  {
+    "key": "h005",
+    "group": "/FABMOVER/Manipulator/links/arm_upper_arm_link",
+    "label": "official_convex",
+    "source": {
+      "path": "/home/rokey/Codex/Cobot3/output/robot_asset_review_20261211/vendor/ur/meshes/ur16e/collision/upperarm.stl",
+      "sha256": "5c1eacd146739265039ccb0b75649b83719f67cb36cca42d1d11a8e4cd929175",
+      "units": "m",
+      "URDF_collision_origin_applied": true,
+      "original_is_convex": true
+    },
+    "method": "official collision STL already convex; no unnecessary decomposition; finite outer support approximation to bound vertices",
+    "vertices": 204,
+    "triangles": 403,
+    "bounds_m": [
+      [
+        -0.5380919383598328,
+        -0.07635780738124848,
+        0.09459870089759823
+      ],
+      [
+        0.07667772786149987,
+        0.07637274579534531,
+        0.26919578425416946
+      ]
+    ],
+    "volume_m3": 0.012924601867994772
+  },
+  {
+    "key": "h006",
+    "group": "/FABMOVER/Manipulator/links/arm_forearm_link",
+    "label": "official_convex",
+    "source": {
+      "path": "/home/rokey/Codex/Cobot3/output/robot_asset_review_20261211/vendor/ur/meshes/ur16e/collision/forearm.stl",
+      "sha256": "fc1c07390183b3874d66e3005795063980bc4f4a786504999f2e86250dcbfe0f",
+      "units": "m",
+      "URDF_collision_origin_applied": true,
+      "original_is_convex": true
+    },
+    "method": "official collision STL already convex; no unnecessary decomposition; finite outer support approximation to bound vertices",
+    "vertices": 204,
+    "triangles": 404,
+    "bounds_m": [
+      [
+        -0.4060523317886353,
+        -0.057996831251478205,
+        -0.01815869138965606
+      ],
+      [
+        0.058798800571060184,
+        0.057997226132249835,
+        0.1067488233877183
+      ]
+    ],
+    "volume_m3": 0.005024941091153597
+  },
+  {
+    "key": "h007",
+    "group": "/FABMOVER/Manipulator/links/arm_wrist_1_link",
+    "label": "visual_part_0",
+    "source": {
+      "visual_path": "/FABMOVER/Manipulator/links/arm_wrist_1_link/visual/UR16e/part_0",
+      "reason": "matching original collision STL absent"
+    },
+    "method": "separate official visual/LOD part convex envelope; no across-part hull",
+    "vertices": 185,
+    "triangles": 366,
+    "bounds_m": [
+      [
+        -0.045064877718687,
+        -0.05651653185486798,
+        -0.06825142353773114
+      ],
+      [
+        0.04504205286502841,
+        0.04808973893523212,
+        0.04516665637493132
+      ]
+    ],
+    "volume_m3": 0.0007935310321062249
+  },
+  {
+    "key": "h008",
+    "group": "/FABMOVER/Manipulator/links/arm_wrist_1_link",
+    "label": "visual_part_1",
+    "source": {
+      "visual_path": "/FABMOVER/Manipulator/links/arm_wrist_1_link/visual/UR16e/part_1",
+      "reason": "matching original collision STL absent"
+    },
+    "method": "separate official visual/LOD part convex envelope; no across-part hull",
+    "vertices": 204,
+    "triangles": 404,
+    "bounds_m": [
+      [
+        -0.04699426458606729,
+        0.010373877944254872,
+        -0.04689000861177446
+      ],
+      [
+        0.04698767827281948,
+        0.05752106697688107,
+        0.047131228609180446
+      ]
+    ],
+    "volume_m3": 0.00016199910519654575
+  },
+  {
+    "key": "h009",
+    "group": "/FABMOVER/Manipulator/links/arm_wrist_1_link",
+    "label": "visual_part_2",
+    "source": {
+      "visual_path": "/FABMOVER/Manipulator/links/arm_wrist_1_link/visual/UR16e/part_2",
+      "reason": "matching original collision STL absent"
+    },
+    "method": "separate official visual/LOD part convex envelope; no across-part hull",
+    "vertices": 202,
+    "triangles": 398,
+    "bounds_m": [
+      [
+        -0.044980801059103064,
+        -0.06656625436077118,
+        -0.04485170112380982
+      ],
+      [
+        0.04499903262982369,
+        -0.056494922028684585,
+        0.04514735878834725
+      ]
+    ],
+    "volume_m3": 6.427368943056379e-05
+  },
+  {
+    "key": "h010",
+    "group": "/FABMOVER/Manipulator/links/arm_wrist_2_link",
+    "label": "visual_part_0",
+    "source": {
+      "visual_path": "/FABMOVER/Manipulator/links/arm_wrist_2_link/visual/UR16e/part_0",
+      "reason": "matching original collision STL absent"
+    },
+    "method": "separate official visual/LOD part convex envelope; no across-part hull",
+    "vertices": 202,
+    "triangles": 397,
+    "bounds_m": [
+      [
+        -0.04501796455512046,
+        -0.047588526619768104,
+        -0.053434125496244475
+      ],
+      [
+        0.04500378610024452,
+        0.057047198875045856,
+        0.044467962695455616
+      ]
+    ],
+    "volume_m3": 0.0006747941247544903
+  },
+  {
+    "key": "h011",
+    "group": "/FABMOVER/Manipulator/links/arm_wrist_2_link",
+    "label": "visual_part_1",
+    "source": {
+      "visual_path": "/FABMOVER/Manipulator/links/arm_wrist_2_link/visual/UR16e/part_1",
+      "reason": "matching original collision STL absent"
+    },
+    "method": "separate official visual/LOD part convex envelope; no across-part hull",
+    "vertices": 204,
+    "triangles": 401,
+    "bounds_m": [
+      [
+        -0.04699549393186569,
+        -0.056983287794685464,
+        -0.04756582470068933
+      ],
+      [
+        0.04701248498091698,
+        -0.00986644963344329,
+        0.04644092486629493
+      ]
+    ],
+    "volume_m3": 0.00016122159378744816
+  },
+  {
+    "key": "h012",
+    "group": "/FABMOVER/Manipulator/links/arm_wrist_2_link",
+    "label": "visual_part_2",
+    "source": {
+      "visual_path": "/FABMOVER/Manipulator/links/arm_wrist_2_link/visual/UR16e/part_2",
+      "reason": "matching original collision STL absent"
+    },
+    "method": "separate official visual/LOD part convex envelope; no across-part hull",
+    "vertices": 198,
+    "triangles": 392,
+    "bounds_m": [
+      [
+        -0.04499959514865877,
+        0.05703705607523921,
+        -0.04552211181650161
+      ],
+      [
+        0.04499943496117591,
+        0.06794706301221859,
+        0.04445296095142363
+      ]
+    ],
+    "volume_m3": 6.967528242610593e-05
+  },
+  {
+    "key": "h013",
+    "group": "/FABMOVER/Manipulator/links/arm_wrist_3_link",
+    "label": "visual_part_0",
+    "source": {
+      "visual_path": "/FABMOVER/Manipulator/links/arm_wrist_3_link/visual/UR16e/part_0",
+      "reason": "matching original collision STL absent"
+    },
+    "method": "separate official visual/LOD part convex envelope; no across-part hull",
+    "vertices": 100,
+    "triangles": 196,
+    "bounds_m": [
+      [
+        -0.044840030372142764,
+        -0.051573973149061154,
+        -0.048853289335966096
+      ],
+      [
+        0.04483987390995024,
+        0.045023053884506226,
+        -1.5623749277438037e-05
+      ]
+    ],
+    "volume_m3": 0.00029727154226366517
+  },
+  {
+    "key": "h014",
+    "group": "gripper_fixed",
+    "label": "housing",
+    "source": {
+      "existing_visual": "/FABMOVER/Manipulator/links/gripper_fixed/visual/housing"
+    },
+    "method": "unmodified housing/cover/changer separate convex outer envelope",
+    "vertices": 201,
+    "triangles": 398,
+    "bounds_m": [
+      [
+        -0.09399999678134917,
+        -0.24999998509883886,
+        0.033479500561952535
+      ],
+      [
+        0.09399999678134917,
+        0.15119999647140514,
+        0.12880000472068798
+      ]
+    ],
+    "volume_m3": 0.005805799751536633
+  },
+  {
+    "key": "h015",
+    "group": "gripper_fixed",
+    "label": "cover",
+    "source": {
+      "existing_visual": "/FABMOVER/Manipulator/links/gripper_fixed/visual/cover"
+    },
+    "method": "unmodified housing/cover/changer separate convex outer envelope",
+    "vertices": 200,
+    "triangles": 395,
+    "bounds_m": [
+      [
+        -0.09390428976545336,
+        -0.24996383057365432,
+        0.013199899928474347
+      ],
+      [
+        0.09390428976545334,
+        0.1499382363391878,
+        0.09840009675750742
+      ]
+    ],
+    "volume_m3": 0.004259548854425339
+  },
+  {
+    "key": "h016",
+    "group": "gripper_fixed",
+    "label": "quick_changer",
+    "source": {
+      "existing_visual": "/FABMOVER/Manipulator/links/gripper_fixed/visual/quick_changer"
+    },
+    "method": "unmodified housing/cover/changer separate convex outer envelope",
+    "vertices": 190,
+    "triangles": 376,
+    "bounds_m": [
+      [
+        -0.03550010116229056,
+        -0.03548451082239146,
+        -1.0000000008961174e-07
+      ],
+      [
+        0.03939090610871314,
+        0.0354845108223915,
+        0.018800099728798918
+      ]
+    ],
+    "volume_m3": 6.474287306762148e-05
+  },
+  {
+    "key": "h017",
+    "group": "gripper_fixed",
+    "label": "retained_mount",
+    "source": {
+      "existing_visual": "/FABMOVER/Manipulator/links/gripper_fixed/visual/fixed_metal",
+      "retained_until_toolZ_m": 0.1588
+    },
+    "method": "original wide mounting geometry; internal root cavities conservatively filled",
+    "vertices": 146,
+    "triangles": 288,
+    "bounds_m": [
+      [
+        -0.09300000220537186,
+        0.09250002354383466,
+        0.12179999798536295
+      ],
+      [
+        0.09300000220537184,
+        0.17325000464916235,
+        0.1588
+      ]
+    ],
+    "volume_m3": 0.00032244765677357434
+  },
+  {
+    "key": "h018",
+    "group": "gripper_moving",
+    "label": "retained_mount",
+    "source": {
+      "existing_visual": "/FABMOVER/Manipulator/links/gripper_moving/visual/moving_metal",
+      "retained_until_toolZ_m": 0.1588
+    },
+    "method": "original wide mounting geometry; internal root cavities conservatively filled",
+    "vertices": 148,
+    "triangles": 292,
+    "bounds_m": [
+      [
+        -0.09300000220537186,
+        -0.27325001358985906,
+        0.12179999798536295
+      ],
+      [
+        0.09300000220537184,
+        -0.1925000101327897,
+        0.1588
+      ]
+    ],
+    "volume_m3": 0.00032245883273700936
+  },
+  {
+    "key": "h019",
+    "group": "gripper_fixed",
+    "label": "taper",
+    "source": {
+      "proposal": "finger80_inward_concept/review.py",
+      "new_manufacturer_part": false
+    },
+    "method": "80mm proposal exact convex subvolume; no hook, no pad spanning across fingers",
+    "vertices": 8,
+    "triangles": 12,
+    "bounds_m": [
+      [
+        -0.093,
+        0.16825,
+        0.1588
+      ],
+      [
+        0.093,
+        0.17325,
+        0.1788
+      ]
+    ],
+    "volume_m3": 1.3299999999999932e-05
+  },
+  {
+    "key": "h020",
+    "group": "gripper_fixed",
+    "label": "straight_tip",
+    "source": {
+      "proposal": "finger80_inward_concept/review.py",
+      "new_manufacturer_part": false
+    },
+    "method": "80mm proposal exact convex subvolume; no hook, no pad spanning across fingers",
+    "vertices": 8,
+    "triangles": 12,
+    "bounds_m": [
+      [
+        -0.04,
+        0.16825,
+        0.17879999999999996
+      ],
+      [
+        0.04,
+        0.17325000000000002,
+        0.3488
+      ]
+    ],
+    "volume_m3": 6.800000000000007e-05
+  },
+  {
+    "key": "h021",
+    "group": "gripper_fixed",
+    "label": "pad",
+    "source": {
+      "proposal": "finger80_inward_concept/review.py",
+      "new_manufacturer_part": false
+    },
+    "method": "80mm proposal exact convex subvolume; no hook, no pad spanning across fingers",
+    "vertices": 8,
+    "triangles": 12,
+    "bounds_m": [
+      [
+        -0.04,
+        0.16225,
+        0.1788
+      ],
+      [
+        0.04,
+        0.16825,
+        0.3487
+      ]
+    ],
+    "volume_m3": 8.155200000000008e-05
+  },
+  {
+    "key": "h022",
+    "group": "gripper_moving",
+    "label": "taper",
+    "source": {
+      "proposal": "finger80_inward_concept/review.py",
+      "new_manufacturer_part": false
+    },
+    "method": "80mm proposal exact convex subvolume; no hook, no pad spanning across fingers",
+    "vertices": 8,
+    "triangles": 12,
+    "bounds_m": [
+      [
+        -0.093,
+        -0.27325,
+        0.1588
+      ],
+      [
+        0.093,
+        -0.26825,
+        0.1788
+      ]
+    ],
+    "volume_m3": 1.3300000000000006e-05
+  },
+  {
+    "key": "h023",
+    "group": "gripper_moving",
+    "label": "straight_tip",
+    "source": {
+      "proposal": "finger80_inward_concept/review.py",
+      "new_manufacturer_part": false
+    },
+    "method": "80mm proposal exact convex subvolume; no hook, no pad spanning across fingers",
+    "vertices": 8,
+    "triangles": 12,
+    "bounds_m": [
+      [
+        -0.04,
+        -0.27325,
+        0.17879999999999996
+      ],
+      [
+        0.04,
+        -0.26825,
+        0.3488
+      ]
+    ],
+    "volume_m3": 6.800000000000007e-05
+  },
+  {
+    "key": "h024",
+    "group": "gripper_moving",
+    "label": "pad",
+    "source": {
+      "proposal": "finger80_inward_concept/review.py",
+      "new_manufacturer_part": false
+    },
+    "method": "80mm proposal exact convex subvolume; no hook, no pad spanning across fingers",
+    "vertices": 8,
+    "triangles": 12,
+    "bounds_m": [
+      [
+        -0.04,
+        -0.26825,
+        0.1788
+      ],
+      [
+        0.04,
+        -0.26225,
+        0.3487
+      ]
+    ],
+    "volume_m3": 8.155200000000008e-05
+  },
+  {
+    "key": "h025",
+    "group": "custom_FOUP",
+    "label": "body",
+    "source": {
+      "width_m": 0.2125,
+      "height_m": 0.213,
+      "depth_m": 0.254,
+      "depth_status": "ASSUMED symmetric from MD frontY≈-127mm; exact custom USD missing",
+      "door_rear_feet": "UNRESOLVED; no invented separate projections"
+    },
+    "method": "document-based rectangular proposal,not manufacturer detail",
+    "vertices": 8,
+    "triangles": 12,
+    "bounds_m": [
+      [
+        -0.10625,
+        -0.127,
+        0.0
+      ],
+      [
+        0.10625,
+        0.127,
+        0.213
+      ]
+    ],
+    "volume_m3": 0.011496674999999998
+  },
+  {
+    "key": "h026",
+    "group": "custom_FOUP",
+    "label": "left_lower",
+    "source": {
+      "source_MD": "/home/rokey/Downloads/그리퍼_갈고리_설계치수.md",
+      "status": "project-modified handle dimensions,not original CK213"
+    },
+    "method": "document-based rectangular proposal,not manufacturer detail",
+    "vertices": 8,
+    "triangles": 12,
+    "bounds_m": [
+      [
+        -0.16625,
+        -0.011,
+        0.035
+      ],
+      [
+        -0.10625000000000001,
+        0.011,
+        0.05
+      ]
+    ],
+    "volume_m3": 1.9799999999999997e-05
+  },
+  {
+    "key": "h027",
+    "group": "custom_FOUP",
+    "label": "left_upper",
+    "source": {
+      "source_MD": "/home/rokey/Downloads/그리퍼_갈고리_설계치수.md",
+      "status": "project-modified handle dimensions,not original CK213"
+    },
+    "method": "document-based rectangular proposal,not manufacturer detail",
+    "vertices": 8,
+    "triangles": 12,
+    "bounds_m": [
+      [
+        -0.16625,
+        -0.011,
+        0.15999999999999998
+      ],
+      [
+        -0.10625000000000001,
+        0.011,
+        0.175
+      ]
+    ],
+    "volume_m3": 1.9800000000000017e-05
+  },
+  {
+    "key": "h028",
+    "group": "custom_FOUP",
+    "label": "left_bar",
+    "source": {
+      "source_MD": "/home/rokey/Downloads/그리퍼_갈고리_설계치수.md",
+      "status": "project-modified handle dimensions,not original CK213"
+    },
+    "method": "document-based rectangular proposal,not manufacturer detail",
+    "vertices": 8,
+    "triangles": 12,
+    "bounds_m": [
+      [
+        -0.16625,
+        -0.011,
+        0.05000000000000001
+      ],
+      [
+        -0.15125,
+        0.011,
+        0.16
+      ]
+    ],
+    "volume_m3": 3.629999999999996e-05
+  },
+  {
+    "key": "h029",
+    "group": "custom_FOUP",
+    "label": "right_lower",
+    "source": {
+      "source_MD": "/home/rokey/Downloads/그리퍼_갈고리_설계치수.md",
+      "status": "project-modified handle dimensions,not original CK213"
+    },
+    "method": "document-based rectangular proposal,not manufacturer detail",
+    "vertices": 8,
+    "triangles": 12,
+    "bounds_m": [
+      [
+        0.10625000000000001,
+        -0.011,
+        0.035
+      ],
+      [
+        0.16625,
+        0.011,
+        0.05
+      ]
+    ],
+    "volume_m3": 1.9799999999999997e-05
+  },
+  {
+    "key": "h030",
+    "group": "custom_FOUP",
+    "label": "right_upper",
+    "source": {
+      "source_MD": "/home/rokey/Downloads/그리퍼_갈고리_설계치수.md",
+      "status": "project-modified handle dimensions,not original CK213"
+    },
+    "method": "document-based rectangular proposal,not manufacturer detail",
+    "vertices": 8,
+    "triangles": 12,
+    "bounds_m": [
+      [
+        0.10625000000000001,
+        -0.011,
+        0.15999999999999998
+      ],
+      [
+        0.16625,
+        0.011,
+        0.175
+      ]
+    ],
+    "volume_m3": 1.9800000000000017e-05
+  },
+  {
+    "key": "h031",
+    "group": "custom_FOUP",
+    "label": "right_bar",
+    "source": {
+      "source_MD": "/home/rokey/Downloads/그리퍼_갈고리_설계치수.md",
+      "status": "project-modified handle dimensions,not original CK213"
+    },
+    "method": "document-based rectangular proposal,not manufacturer detail",
+    "vertices": 8,
+    "triangles": 12,
+    "bounds_m": [
+      [
+        0.15125,
+        -0.011,
+        0.05000000000000001
+      ],
+      [
+        0.16625,
+        0.011,
+        0.16
+      ]
+    ],
+    "volume_m3": 3.629999999999996e-05
+  }
+]

@@ -1,0 +1,92 @@
+[
+  {
+    "owner": "gripper_fixed",
+    "name": "housing",
+    "color": [
+      0.17000000178813934,
+      0.20000000298023224,
+      0.23999999463558197
+    ],
+    "proposed": false
+  },
+  {
+    "owner": "gripper_fixed",
+    "name": "cover",
+    "color": [
+      0.1899999976158142,
+      0.23000000417232513,
+      0.2800000011920929
+    ],
+    "proposed": false
+  },
+  {
+    "owner": "gripper_fixed",
+    "name": "quick_changer",
+    "color": [
+      0.20000000298023224,
+      0.5,
+      0.6899999976158142
+    ],
+    "proposed": false
+  },
+  {
+    "owner": "gripper_fixed",
+    "name": "fixed_metal",
+    "color": [
+      0.6499999761581421,
+      0.6800000071525574,
+      0.7200000286102295
+    ],
+    "proposed": false
+  },
+  {
+    "owner": "gripper_moving",
+    "name": "moving_metal",
+    "color": [
+      0.6499999761581421,
+      0.6800000071525574,
+      0.7200000286102295
+    ],
+    "proposed": false
+  },
+  {
+    "owner": "gripper_fixed",
+    "name": "80mm_blade",
+    "color": [
+      0.1,
+      0.63,
+      0.7
+    ],
+    "proposed": true
+  },
+  {
+    "owner": "gripper_fixed",
+    "name": "80mm_pad",
+    "color": [
+      0.1,
+      0.72,
+      0.48
+    ],
+    "proposed": true
+  },
+  {
+    "owner": "gripper_moving",
+    "name": "80mm_blade",
+    "color": [
+      0.1,
+      0.63,
+      0.7
+    ],
+    "proposed": true
+  },
+  {
+    "owner": "gripper_moving",
+    "name": "80mm_pad",
+    "color": [
+      0.1,
+      0.72,
+      0.48
+    ],
+    "proposed": true
+  }
+]

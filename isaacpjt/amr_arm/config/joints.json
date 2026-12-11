@@ -10,7 +10,8 @@
       0.0
     ],
     "limits_rad_or_m": null,
-    "initial_q_rad_or_m": 0
+    "initial_q_rad_or_m": 0,
+    "prim_path": "/FABMOVER/joints/right_wheel_joint"
   },
   {
     "name": "left_wheel_joint",
@@ -23,7 +24,8 @@
       0.0
     ],
     "limits_rad_or_m": null,
-    "initial_q_rad_or_m": 0
+    "initial_q_rad_or_m": 0,
+    "prim_path": "/FABMOVER/joints/left_wheel_joint"
   },
   {
     "name": "support_0_mount",
@@ -36,7 +38,8 @@
       1.0
     ],
     "limits_rad_or_m": null,
-    "initial_q_rad_or_m": 0
+    "initial_q_rad_or_m": 0,
+    "prim_path": "/FABMOVER/joints/support_0_mount"
   },
   {
     "name": "support_1_mount",
@@ -49,7 +52,8 @@
       1.0
     ],
     "limits_rad_or_m": null,
-    "initial_q_rad_or_m": 0
+    "initial_q_rad_or_m": 0,
+    "prim_path": "/FABMOVER/joints/support_1_mount"
   },
   {
     "name": "support_2_mount",
@@ -62,7 +66,8 @@
       1.0
     ],
     "limits_rad_or_m": null,
-    "initial_q_rad_or_m": 0
+    "initial_q_rad_or_m": 0,
+    "prim_path": "/FABMOVER/joints/support_2_mount"
   },
   {
     "name": "support_3_mount",
@@ -75,7 +80,8 @@
       1.0
     ],
     "limits_rad_or_m": null,
-    "initial_q_rad_or_m": 0
+    "initial_q_rad_or_m": 0,
+    "prim_path": "/FABMOVER/joints/support_3_mount"
   },
   {
     "name": "S1_VIRTUAL_TRANSPORT_LOCK",
@@ -88,7 +94,8 @@
       1.0
     ],
     "limits_rad_or_m": null,
-    "initial_q_rad_or_m": 0
+    "initial_q_rad_or_m": 0,
+    "prim_path": "/FABMOVER/joints/S1_VIRTUAL_TRANSPORT_LOCK"
   },
   {
     "name": "S2_VIRTUAL_TRANSPORT_LOCK",
@@ -101,7 +108,8 @@
       1.0
     ],
     "limits_rad_or_m": null,
-    "initial_q_rad_or_m": 0
+    "initial_q_rad_or_m": 0,
+    "prim_path": "/FABMOVER/joints/S2_VIRTUAL_TRANSPORT_LOCK"
   },
   {
     "name": "S3_VIRTUAL_TRANSPORT_LOCK",
@@ -114,7 +122,8 @@
       1.0
     ],
     "limits_rad_or_m": null,
-    "initial_q_rad_or_m": 0
+    "initial_q_rad_or_m": 0,
+    "prim_path": "/FABMOVER/joints/S3_VIRTUAL_TRANSPORT_LOCK"
   },
   {
     "name": "S4_VIRTUAL_TRANSPORT_LOCK",
@@ -127,7 +136,8 @@
       1.0
     ],
     "limits_rad_or_m": null,
-    "initial_q_rad_or_m": 0
+    "initial_q_rad_or_m": 0,
+    "prim_path": "/FABMOVER/joints/S4_VIRTUAL_TRANSPORT_LOCK"
   },
   {
     "name": "arm_mount",
@@ -140,7 +150,8 @@
       1.0
     ],
     "limits_rad_or_m": null,
-    "initial_q_rad_or_m": 0
+    "initial_q_rad_or_m": 0,
+    "prim_path": "/FABMOVER/Manipulator/joints/arm_mount"
   },
   {
     "name": "arm_shoulder_pan_joint",
@@ -156,7 +167,8 @@
       -6.283185307179586,
       6.283185307179586
     ],
-    "initial_q_rad_or_m": 0.0
+    "initial_q_rad_or_m": 3.141592653589793,
+    "prim_path": "/FABMOVER/Manipulator/joints/arm_shoulder_pan_joint"
   },
   {
     "name": "arm_shoulder_lift_joint",
@@ -172,7 +184,8 @@
       -6.283185307179586,
       6.283185307179586
     ],
-    "initial_q_rad_or_m": -1.7453292519943295
+    "initial_q_rad_or_m": -1.7453292519943295,
+    "prim_path": "/FABMOVER/Manipulator/joints/arm_shoulder_lift_joint"
   },
   {
     "name": "arm_elbow_joint",
@@ -188,7 +201,8 @@
       -3.141592653589793,
       3.141592653589793
     ],
-    "initial_q_rad_or_m": 1.2217304763960306
+    "initial_q_rad_or_m": 1.2217304763960306,
+    "prim_path": "/FABMOVER/Manipulator/joints/arm_elbow_joint"
   },
   {
     "name": "arm_wrist_1_joint",
@@ -204,7 +218,8 @@
       -6.283185307179586,
       6.283185307179586
     ],
-    "initial_q_rad_or_m": -1.7453292519943295
+    "initial_q_rad_or_m": -1.7453292519943295,
+    "prim_path": "/FABMOVER/Manipulator/joints/arm_wrist_1_joint"
   },
   {
     "name": "arm_wrist_2_joint",
@@ -220,7 +235,8 @@
       -6.283185307179586,
       6.283185307179586
     ],
-    "initial_q_rad_or_m": -1.5707963267948966
+    "initial_q_rad_or_m": -1.5707963267948966,
+    "prim_path": "/FABMOVER/Manipulator/joints/arm_wrist_2_joint"
   },
   {
     "name": "arm_wrist_3_joint",
@@ -236,7 +252,8 @@
       -6.283185307179586,
       6.283185307179586
     ],
-    "initial_q_rad_or_m": 0.0
+    "initial_q_rad_or_m": 0.0,
+    "prim_path": "/FABMOVER/Manipulator/joints/arm_wrist_3_joint"
   },
   {
     "name": "adapter_mount",
@@ -249,7 +266,8 @@
       1.0
     ],
     "limits_rad_or_m": null,
-    "initial_q_rad_or_m": 0
+    "initial_q_rad_or_m": 0,
+    "prim_path": "/FABMOVER/Manipulator/joints/adapter_mount"
   },
   {
     "name": "gripper_mount",
@@ -262,7 +280,8 @@
       1.0
     ],
     "limits_rad_or_m": null,
-    "initial_q_rad_or_m": 0
+    "initial_q_rad_or_m": 0,
+    "prim_path": "/FABMOVER/Manipulator/joints/gripper_mount"
   },
   {
     "name": "gripper_stroke_joint",
@@ -278,6 +297,7 @@
       0,
       0.26
     ],
-    "initial_q_rad_or_m": 0.17379999999999998
+    "initial_q_rad_or_m": 0.17379999999999998,
+    "prim_path": "/FABMOVER/Manipulator/joints/gripper_stroke_joint"
   }
 ]

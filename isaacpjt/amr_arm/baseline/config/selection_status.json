@@ -1,0 +1,11 @@
+{
+  "mount_style": "B_rear_plate",
+  "user_selection": "B안으로 진행해",
+  "status": "USER_SELECTED_DESIGN_CANDIDATE",
+  "canonical_team_asset_modified": false,
+  "dynamics_validation": "not_run_user_paused",
+  "fastener_registration_verified": false,
+  "structural_strength_verified": false,
+  "camera_TF_changed_from_B_preview": false,
+  "design_only_no_new_collision_or_mass_model": true
+}

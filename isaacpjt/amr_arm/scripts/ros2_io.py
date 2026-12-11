@@ -23,6 +23,7 @@ class ROS2IO:
         self.pub['joints']=self.node.create_publisher(JointState,'/'+self.ns+'/joint_states',10)
         self.tf=TransformBroadcaster(self.node);self.static=StaticTransformBroadcaster(self.node)
         for c in sensors['cameras']:
+            if not c.get('enabled_in_legacy_bridge',True):continue
             for stream in c['streams']:
                 for suffix,typ in [('image_raw',Image),('camera_info',CameraInfo)]:
                     key=(c['id'],stream,suffix);self.pub[key]=self.node.create_publisher(typ,f'/{self.ns}/{c["id"]}/{stream}/{suffix}',qos_profile_sensor_data)
@@ -31,6 +32,7 @@ class ROS2IO:
             self.pub[(c['id'],'points')]=self.node.create_publisher(PointCloud2,f'/{self.ns}/{c["id"]}/points',qos_profile_sensor_data)
         transforms=[]
         for c in sensors['cameras']:
+            if not c.get('enabled_in_legacy_bridge',True):continue
             for stream,setting in c['streams'].items():transforms.append(self.transform(0.,'base_link',setting['frame'],np.array(setting['base_T_optical'])))
         for c in sensors['lidars']:
             transforms.append(self.transform(0.,'base_link',c['frame'],np.asarray(c['base_T_sensor'])))
@@ -58,9 +60,10 @@ class ROS2IO:
         self.pub['odom'].publish(odom)
         js=JointState();js.header.stamp=self.stamp(t);js.name=names;js.position=list(map(float,positions));js.velocity=list(map(float,velocities));self.pub['joints'].publish(js)
         T=np.eye(4);T[:3,:3]=Rotation.from_euler('z',pose[2]).as_matrix();T[:2,3]=pose[:2];transforms=[self.transform(t,'odom','base_link',T)]
-        cache=UsdGeom.XformCache();prefix='/World/fabmover_01/links/'
+        cache=UsdGeom.XformCache()
         for j in self.config['_joint_contract']:
-            parent=stage.GetPrimAtPath(prefix+j['parent']);child=stage.GetPrimAtPath(prefix+j['child'])
+            joint=stage.GetPrimAtPath(j['prim_path'].replace('/FABMOVER','/World/fabmover_01',1))
+            parent=stage.GetPrimAtPath(joint.GetRelationship('physics:body0').GetTargets()[0]);child=stage.GetPrimAtPath(joint.GetRelationship('physics:body1').GetTargets()[0])
             P=np.asarray(cache.GetLocalToWorldTransform(parent)).T;C=np.asarray(cache.GetLocalToWorldTransform(child)).T
             transforms.append(self.transform(t,j['parent'],j['child'],np.linalg.inv(P)@C))
         self.tf.sendTransform(transforms)

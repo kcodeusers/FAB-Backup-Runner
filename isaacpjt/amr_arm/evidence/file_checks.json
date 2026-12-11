@@ -1,0 +1,623 @@
+{
+  "scope": "Offline USD composition/settings and static triangle overlap only; no Isaac, PhysX, dynamics, RGB/depth or ROS execution",
+  "units": {
+    "metres": 1.0,
+    "up": "Z"
+  },
+  "visual_bounds_m": [
+    [
+      -1.1230698736196367,
+      -0.4099999997764826,
+      0.0
+    ],
+    [
+      0.6549014197623216,
+      0.4099999997764826,
+      1.4050044692857653
+    ]
+  ],
+  "dependency_check": {
+    "layer_count": 19,
+    "asset_count": 3,
+    "unresolved": [
+      "OmniGlass.mdl",
+      "OmniPBR.mdl"
+    ],
+    "unresolved_local_files": []
+  },
+  "counts": {
+    "rigid_bodies": 21,
+    "joints": 20,
+    "articulation_roots": 1,
+    "colliders": 80,
+    "camera_prims": 8,
+    "visible_triangle_count": 515562
+  },
+  "joint_checks": [
+    {
+      "path": "/FABMOVER/joints/right_wheel_joint",
+      "type": "PhysicsRevoluteJoint",
+      "anchor_separation_m": 5.567533272078359e-09
+    },
+    {
+      "path": "/FABMOVER/joints/left_wheel_joint",
+      "type": "PhysicsRevoluteJoint",
+      "anchor_separation_m": 5.567533272078359e-09
+    },
+    {
+      "path": "/FABMOVER/joints/support_0_mount",
+      "type": "PhysicsFixedJoint",
+      "anchor_separation_m": 7.750036477586355e-09
+    },
+    {
+      "path": "/FABMOVER/joints/support_1_mount",
+      "type": "PhysicsFixedJoint",
+      "anchor_separation_m": 7.750036477586355e-09
+    },
+    {
+      "path": "/FABMOVER/joints/support_2_mount",
+      "type": "PhysicsFixedJoint",
+      "anchor_separation_m": 7.750036477586355e-09
+    },
+    {
+      "path": "/FABMOVER/joints/support_3_mount",
+      "type": "PhysicsFixedJoint",
+      "anchor_separation_m": 7.750036477586355e-09
+    },
+    {
+      "path": "/FABMOVER/joints/S1_VIRTUAL_TRANSPORT_LOCK",
+      "type": "PhysicsFixedJoint",
+      "anchor_separation_m": 3.816559448966505e-09
+    },
+    {
+      "path": "/FABMOVER/joints/S2_VIRTUAL_TRANSPORT_LOCK",
+      "type": "PhysicsFixedJoint",
+      "anchor_separation_m": 3.816559448966505e-09
+    },
+    {
+      "path": "/FABMOVER/joints/S3_VIRTUAL_TRANSPORT_LOCK",
+      "type": "PhysicsFixedJoint",
+      "anchor_separation_m": 1.2287812263542101e-08
+    },
+    {
+      "path": "/FABMOVER/joints/S4_VIRTUAL_TRANSPORT_LOCK",
+      "type": "PhysicsFixedJoint",
+      "anchor_separation_m": 1.2287812263542101e-08
+    },
+    {
+      "path": "/FABMOVER/Manipulator/joints/arm_mount",
+      "type": "PhysicsFixedJoint",
+      "anchor_separation_m": 5.331201504665113e-09
+    },
+    {
+      "path": "/FABMOVER/Manipulator/joints/arm_shoulder_pan_joint",
+      "type": "PhysicsRevoluteJoint",
+      "anchor_separation_m": 4.100799588790949e-09
+    },
+    {
+      "path": "/FABMOVER/Manipulator/joints/arm_shoulder_lift_joint",
+      "type": "PhysicsRevoluteJoint",
+      "anchor_separation_m": 0.0
+    },
+    {
+      "path": "/FABMOVER/Manipulator/joints/arm_elbow_joint",
+      "type": "PhysicsRevoluteJoint",
+      "anchor_separation_m": 8.010864351151604e-09
+    },
+    {
+      "path": "/FABMOVER/Manipulator/joints/arm_wrist_1_joint",
+      "type": "PhysicsRevoluteJoint",
+      "anchor_separation_m": 1.5148137951724504e-08
+    },
+    {
+      "path": "/FABMOVER/Manipulator/joints/arm_wrist_2_joint",
+      "type": "PhysicsRevoluteJoint",
+      "anchor_separation_m": 2.2292137642725337e-09
+    },
+    {
+      "path": "/FABMOVER/Manipulator/joints/arm_wrist_3_joint",
+      "type": "PhysicsRevoluteJoint",
+      "anchor_separation_m": 1.478195236185763e-09
+    },
+    {
+      "path": "/FABMOVER/Manipulator/joints/adapter_mount",
+      "type": "PhysicsFixedJoint",
+      "anchor_separation_m": 0.0
+    },
+    {
+      "path": "/FABMOVER/Manipulator/joints/gripper_mount",
+      "type": "PhysicsFixedJoint",
+      "anchor_separation_m": 4.470348941027934e-10
+    },
+    {
+      "path": "/FABMOVER/Manipulator/joints/gripper_stroke_joint",
+      "type": "PhysicsPrismaticJoint",
+      "anchor_separation_m": 0.17379999986588962,
+      "q_m": 0.17379999986588962,
+      "transverse_error_m": 2.5568694984515156e-17
+    }
+  ],
+  "mass_kg_assumed_total": 279.08001977205276,
+  "mass_properties": [
+    {
+      "path": "/FABMOVER/links/base_link",
+      "mass_kg": 217.666748046875,
+      "CG_local_m": [
+        0.04446915537118912,
+        0.0,
+        0.29095950722694397
+      ],
+      "principal_inertia_kg_m2": [
+        16.045913696289062,
+        30.265487670898438,
+        32.512550354003906
+      ],
+      "principal_axes_wxyz": [
+        0.9979684948921204,
+        0.0,
+        -0.06370909512042999,
+        -0.0
+      ],
+      "basis": "ASSUMED base202.6kg minus old6kg fixture allowance plus new uniform-Al rack boxes; measured rack/chassis CG/inertia unavailable. Moving/support mass remains excluded as before.",
+      "kinematic": false
+    },
+    {
+      "path": "/FABMOVER/links/right_wheel",
+      "mass_kg": 3.0,
+      "CG_local_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "principal_inertia_kg_m2": [
+        0.010506249964237213,
+        0.010506249964237213,
+        0.019999999552965164
+      ],
+      "principal_axes_wxyz": [
+        0.0,
+        0.0,
+        0.7071067690849304,
+        0.7071067690849304
+      ],
+      "basis": "ASSUMED drive wheel mass/inertia",
+      "kinematic": false
+    },
+    {
+      "path": "/FABMOVER/links/left_wheel",
+      "mass_kg": 3.0,
+      "CG_local_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "principal_inertia_kg_m2": [
+        0.010506249964237213,
+        0.010506249964237213,
+        0.019999999552965164
+      ],
+      "principal_axes_wxyz": [
+        0.0,
+        0.0,
+        0.7071067690849304,
+        0.7071067690849304
+      ],
+      "basis": "ASSUMED drive wheel mass/inertia",
+      "kinematic": false
+    },
+    {
+      "path": "/FABMOVER/links/support_0",
+      "mass_kg": 1.0,
+      "CG_local_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "principal_inertia_kg_m2": [
+        0.0013333333190530539,
+        0.0013333333190530539,
+        0.002400000113993883
+      ],
+      "principal_axes_wxyz": [
+        0.0,
+        0.0,
+        0.7071067690849304,
+        0.7071067690849304
+      ],
+      "basis": "ASSUMED simplified omnidirectional ground support; not a real caster/suspension",
+      "kinematic": false
+    },
+    {
+      "path": "/FABMOVER/links/support_1",
+      "mass_kg": 1.0,
+      "CG_local_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "principal_inertia_kg_m2": [
+        0.0013333333190530539,
+        0.0013333333190530539,
+        0.002400000113993883
+      ],
+      "principal_axes_wxyz": [
+        0.0,
+        0.0,
+        0.7071067690849304,
+        0.7071067690849304
+      ],
+      "basis": "ASSUMED simplified omnidirectional ground support; not a real caster/suspension",
+      "kinematic": false
+    },
+    {
+      "path": "/FABMOVER/links/support_2",
+      "mass_kg": 1.0,
+      "CG_local_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "principal_inertia_kg_m2": [
+        0.0013333333190530539,
+        0.0013333333190530539,
+        0.002400000113993883
+      ],
+      "principal_axes_wxyz": [
+        0.0,
+        0.0,
+        0.7071067690849304,
+        0.7071067690849304
+      ],
+      "basis": "ASSUMED simplified omnidirectional ground support; not a real caster/suspension",
+      "kinematic": false
+    },
+    {
+      "path": "/FABMOVER/links/support_3",
+      "mass_kg": 1.0,
+      "CG_local_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "principal_inertia_kg_m2": [
+        0.0013333333190530539,
+        0.0013333333190530539,
+        0.002400000113993883
+      ],
+      "principal_axes_wxyz": [
+        0.0,
+        0.0,
+        0.7071067690849304,
+        0.7071067690849304
+      ],
+      "basis": "ASSUMED simplified omnidirectional ground support; not a real caster/suspension",
+      "kinematic": false
+    },
+    {
+      "path": "/FABMOVER/links/carrier_S1",
+      "mass_kg": 3.619999885559082,
+      "CG_local_m": [
+        0.0,
+        0.0,
+        0.10649999976158142
+      ],
+      "principal_inertia_kg_m2": [
+        0.033148642629384995,
+        0.04703744873404503,
+        0.052813462913036346
+      ],
+      "principal_axes_wxyz": [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "basis": "ASSUMED total loaded custom FOUP3.62kg placeholder; not manufacturer/measured custom mass. CG/envelope-box inertia approximate; handles/wafer distribution unknown.",
+      "kinematic": false
+    },
+    {
+      "path": "/FABMOVER/links/carrier_S2",
+      "mass_kg": 3.619999885559082,
+      "CG_local_m": [
+        0.0,
+        0.0,
+        0.10649999976158142
+      ],
+      "principal_inertia_kg_m2": [
+        0.033148642629384995,
+        0.04703744873404503,
+        0.052813462913036346
+      ],
+      "principal_axes_wxyz": [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "basis": "ASSUMED total loaded custom FOUP3.62kg placeholder; not manufacturer/measured custom mass. CG/envelope-box inertia approximate; handles/wafer distribution unknown.",
+      "kinematic": false
+    },
+    {
+      "path": "/FABMOVER/links/carrier_S3",
+      "mass_kg": 3.619999885559082,
+      "CG_local_m": [
+        0.0,
+        0.0,
+        0.10649999976158142
+      ],
+      "principal_inertia_kg_m2": [
+        0.033148642629384995,
+        0.04703744873404503,
+        0.052813462913036346
+      ],
+      "principal_axes_wxyz": [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "basis": "ASSUMED total loaded custom FOUP3.62kg placeholder; not manufacturer/measured custom mass. CG/envelope-box inertia approximate; handles/wafer distribution unknown.",
+      "kinematic": false
+    },
+    {
+      "path": "/FABMOVER/links/carrier_S4",
+      "mass_kg": 3.619999885559082,
+      "CG_local_m": [
+        0.0,
+        0.0,
+        0.10649999976158142
+      ],
+      "principal_inertia_kg_m2": [
+        0.033148642629384995,
+        0.04703744873404503,
+        0.052813462913036346
+      ],
+      "principal_axes_wxyz": [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "basis": "ASSUMED total loaded custom FOUP3.62kg placeholder; not manufacturer/measured custom mass. CG/envelope-box inertia approximate; handles/wafer distribution unknown.",
+      "kinematic": false
+    },
+    {
+      "path": "/FABMOVER/Manipulator/links/arm_base_link_inertia",
+      "mass_kg": 4.0,
+      "CG_local_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "principal_inertia_kg_m2": [
+        0.006106331013143063,
+        0.006106331013143063,
+        0.011250000447034836
+      ],
+      "principal_axes_wxyz": [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "basis": "UR official description inertial data; not measured integrated hardware",
+      "kinematic": false
+    },
+    {
+      "path": "/FABMOVER/Manipulator/links/arm_shoulder_link",
+      "mass_kg": 7.36899995803833,
+      "CG_local_m": [
+        0.0,
+        -0.029999999329447746,
+        -0.01600000075995922
+      ],
+      "principal_inertia_kg_m2": [
+        0.01998320408165455,
+        0.03350979462265968,
+        0.03475700318813324
+      ],
+      "principal_axes_wxyz": [
+        -0.08893658965826035,
+        0.701883852481842,
+        -0.699860692024231,
+        -0.09820593893527985
+      ],
+      "basis": "UR official description inertial data; not measured integrated hardware",
+      "kinematic": false
+    },
+    {
+      "path": "/FABMOVER/Manipulator/links/arm_upper_arm_link",
+      "mass_kg": 10.449999809265137,
+      "CG_local_m": [
+        -0.17640000581741333,
+        0.0,
+        0.1599999964237213
+      ],
+      "principal_inertia_kg_m2": [
+        0.027844393625855446,
+        0.4755789041519165,
+        0.47646671533584595
+      ],
+      "principal_axes_wxyz": [
+        0.9998091459274292,
+        -0.017811667174100876,
+        -0.008026578463613987,
+        -3.1851908715907484e-05
+      ],
+      "basis": "UR official description inertial data; not measured integrated hardware",
+      "kinematic": false
+    },
+    {
+      "path": "/FABMOVER/Manipulator/links/arm_forearm_link",
+      "mass_kg": 4.321000099182129,
+      "CG_local_m": [
+        -0.16599999368190765,
+        0.0,
+        0.06499999761581421
+      ],
+      "principal_inertia_kg_m2": [
+        0.00995448138564825,
+        0.11809539049863815,
+        0.120600126683712
+      ],
+      "principal_axes_wxyz": [
+        0.7041300535202026,
+        0.7085103988647461,
+        0.03297805041074753,
+        -0.033560529351234436
+      ],
+      "basis": "UR official description inertial data; not measured integrated hardware",
+      "kinematic": false
+    },
+    {
+      "path": "/FABMOVER/Manipulator/links/arm_wrist_1_link",
+      "mass_kg": 2.180000066757202,
+      "CG_local_m": [
+        0.0,
+        -0.010999999940395355,
+        -0.008999999612569809
+      ],
+      "principal_inertia_kg_m2": [
+        0.0022550891153514385,
+        0.005984836257994175,
+        0.006090074311941862
+      ],
+      "principal_axes_wxyz": [
+        0.7041453123092651,
+        -0.07381504774093628,
+        -0.7005946636199951,
+        0.08886992186307907
+      ],
+      "basis": "UR official description inertial data; not measured integrated hardware",
+      "kinematic": false
+    },
+    {
+      "path": "/FABMOVER/Manipulator/links/arm_wrist_2_link",
+      "mass_kg": 2.0329999923706055,
+      "CG_local_m": [
+        0.0,
+        0.012000000104308128,
+        -0.017999999225139618
+      ],
+      "principal_inertia_kg_m2": [
+        0.002060891129076481,
+        0.0037590002175420523,
+        0.003890108549967408
+      ],
+      "principal_axes_wxyz": [
+        -0.09129345417022705,
+        0.7030598521232605,
+        0.10550369322299957,
+        -0.6973100900650024
+      ],
+      "basis": "UR official description inertial data; not measured integrated hardware",
+      "kinematic": false
+    },
+    {
+      "path": "/FABMOVER/Manipulator/links/arm_wrist_3_link",
+      "mass_kg": 0.9070000052452087,
+      "CG_local_m": [
+        0.0,
+        0.0,
+        -0.04399999976158142
+      ],
+      "principal_inertia_kg_m2": [
+        0.0008399999933317304,
+        0.0011699999449774623,
+        0.001180000021122396
+      ],
+      "principal_axes_wxyz": [
+        -0.5,
+        0.5,
+        0.5,
+        0.5
+      ],
+      "basis": "UR official description inertial data; not measured integrated hardware",
+      "kinematic": false
+    },
+    {
+      "path": "/FABMOVER/Manipulator/links/tool_adapter",
+      "mass_kg": 0.44999998807907104,
+      "CG_local_m": [
+        0.0,
+        0.0,
+        0.009999999776482582
+      ],
+      "principal_inertia_kg_m2": [
+        0.00022593750327359885,
+        0.00022593750327359885,
+        0.00042187501094304025
+      ],
+      "principal_axes_wxyz": [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "basis": "ASSUMED adapter+quick-changer allowance mass, not confirmed compatible mounting hardware",
+      "kinematic": false
+    },
+    {
+      "path": "/FABMOVER/Manipulator/links/gripper_fixed",
+      "mass_kg": 4.553272247314453,
+      "CG_local_m": [
+        -2.931048129539704e-06,
+        -0.03400919586420059,
+        0.14818888902664185
+      ],
+      "principal_inertia_kg_m2": [
+        0.05794726312160492,
+        0.08283507078886032,
+        0.11485006660223007
+      ],
+      "principal_axes_wxyz": [
+        -0.4786955416202545,
+        -0.5204026699066162,
+        0.4787217974662781,
+        0.5204393267631531
+      ],
+      "basis": "ASSUMED old4.4kg fixed-jaw standard-finger placeholder retained for unmeasured80mm replacement; +Gemini98g +uniform-Al bracket +cable30g. Geometry centre used only as assumed camera CG,not measured CG.",
+      "kinematic": false
+    },
+    {
+      "path": "/FABMOVER/Manipulator/links/gripper_moving",
+      "mass_kg": 0.6700000166893005,
+      "CG_local_m": [
+        0.0,
+        -0.26100000739097595,
+        0.2160000056028366
+      ],
+      "principal_inertia_kg_m2": [
+        0.002295674756169319,
+        0.0032411005813628435,
+        0.004808645695447922
+      ],
+      "principal_axes_wxyz": [
+        -0.5,
+        0.5,
+        0.5,
+        0.5
+      ],
+      "basis": "ASSUMED old0.67kg moving-jaw placeholder retained;80mm replacement actual material/mass/CG/inertia unmeasured. Not a confirmed standard-finger total5.07kg model.",
+      "kinematic": false
+    }
+  ],
+  "preserved_arm_joint_frames_and_limits": [
+    "/FABMOVER/Manipulator/joints/arm_mount",
+    "/FABMOVER/Manipulator/joints/arm_shoulder_pan_joint",
+    "/FABMOVER/Manipulator/joints/arm_shoulder_lift_joint",
+    "/FABMOVER/Manipulator/joints/arm_elbow_joint",
+    "/FABMOVER/Manipulator/joints/arm_wrist_1_joint",
+    "/FABMOVER/Manipulator/joints/arm_wrist_2_joint",
+    "/FABMOVER/Manipulator/joints/arm_wrist_3_joint",
+    "/FABMOVER/Manipulator/joints/adapter_mount",
+    "/FABMOVER/Manipulator/joints/gripper_mount",
+    "/FABMOVER/Manipulator/joints/gripper_stroke_joint"
+  ],
+  "B_camera_TF_unchanged": true,
+  "static_display_pose_arm_vs_loaded_rack": {
+    "overlap": false,
+    "pairs": [],
+    "scope": "Triangle intersection at authored display pose only; not swept trajectory/self-collision/clearance certification"
+  }
+}

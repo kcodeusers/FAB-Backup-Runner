@@ -1,0 +1,769 @@
+{
+  "materials": [
+    {
+      "path": "/FABMOVER/materials/contact_assumed",
+      "attributes": {
+        "outputs:displacement": "None",
+        "outputs:surface": "None",
+        "outputs:volume": "None",
+        "physics:density": "0.0",
+        "physics:dynamicFriction": "0.5",
+        "physics:restitution": "0.0",
+        "physics:staticFriction": "0.6499999761581421",
+        "physxMaterial:frictionCombineMode": "min"
+      },
+      "basis": "ASSUMED simulation coefficients,not measured surface properties"
+    },
+    {
+      "path": "/FABMOVER/materials/support_omni_assumed",
+      "attributes": {
+        "outputs:displacement": "None",
+        "outputs:surface": "None",
+        "outputs:volume": "None",
+        "physics:density": "0.0",
+        "physics:dynamicFriction": "0.0",
+        "physics:restitution": "0.0",
+        "physics:staticFriction": "0.0",
+        "physxMaterial:frictionCombineMode": "min"
+      },
+      "basis": "ASSUMED simulation coefficients,not measured surface properties"
+    },
+    {
+      "path": "/FABMOVER/materials/pad_assumed",
+      "attributes": {
+        "outputs:displacement": "None",
+        "outputs:surface": "None",
+        "outputs:volume": "None",
+        "physics:density": "0.0",
+        "physics:dynamicFriction": "0.4000000059604645",
+        "physics:restitution": "0.0",
+        "physics:staticFriction": "0.5",
+        "physxMaterial:frictionCombineMode": "min"
+      },
+      "basis": "ASSUMED simulation coefficients,not measured surface properties"
+    }
+  ],
+  "colliders": [
+    {
+      "path": "/FABMOVER/links/base_link/collision/chassis_body",
+      "approximation": "None",
+      "contact_offset_m": 0.0010000000474974513,
+      "rest_offset_m": 0.0,
+      "physics_material_targets": [
+        "/FABMOVER/materials/contact_assumed"
+      ]
+    },
+    {
+      "path": "/FABMOVER/links/base_link/collision/upper_deck",
+      "approximation": "None",
+      "contact_offset_m": null,
+      "rest_offset_m": null,
+      "physics_material_targets": [
+        "/FABMOVER/materials/contact_assumed"
+      ]
+    },
+    {
+      "path": "/FABMOVER/links/base_link/collision/flat_arm_mount",
+      "approximation": "None",
+      "contact_offset_m": null,
+      "rest_offset_m": null,
+      "physics_material_targets": [
+        "/FABMOVER/materials/contact_assumed"
+      ]
+    },
+    {
+      "path": "/FABMOVER/links/base_link/current_rack/collision/S1_tray",
+      "approximation": "None",
+      "contact_offset_m": 0.0005000000237487257,
+      "rest_offset_m": 0.0,
+      "physics_material_targets": [
+        "/FABMOVER/materials/contact_assumed"
+      ]
+    },
+    {
+      "path": "/FABMOVER/links/base_link/current_rack/collision/S2_tray",
+      "approximation": "None",
+      "contact_offset_m": 0.0005000000237487257,
+      "rest_offset_m": 0.0,
+      "physics_material_targets": [
+        "/FABMOVER/materials/contact_assumed"
+      ]
+    },
+    {
+      "path": "/FABMOVER/links/base_link/current_rack/collision/S3_tray",
+      "approximation": "None",
+      "contact_offset_m": 0.0005000000237487257,
+      "rest_offset_m": 0.0,
+      "physics_material_targets": [
+        "/FABMOVER/materials/contact_assumed"
+      ]
+    },
+    {
+      "path": "/FABMOVER/links/base_link/current_rack/collision/S4_tray",
+      "approximation": "None",
+      "contact_offset_m": 0.0005000000237487257,
+      "rest_offset_m": 0.0,
+      "physics_material_targets": [
+        "/FABMOVER/materials/contact_assumed"
+      ]
+    },
+    {
+      "path": "/FABMOVER/links/base_link/current_rack/collision/rear_post_n0p4",
+      "approximation": "None",
+      "contact_offset_m": 0.0005000000237487257,
+      "rest_offset_m": 0.0,
+      "physics_material_targets": [
+        "/FABMOVER/materials/contact_assumed"
+      ]
+    },
+    {
+      "path": "/FABMOVER/links/base_link/current_rack/collision/rear_post_0p4",
+      "approximation": "None",
+      "contact_offset_m": 0.0005000000237487257,
+      "rest_offset_m": 0.0,
+      "physics_material_targets": [
+        "/FABMOVER/materials/contact_assumed"
+      ]
+    },
+    {
+      "path": "/FABMOVER/links/base_link/current_rack/collision/rear_crossbar",
+      "approximation": "None",
+      "contact_offset_m": 0.0005000000237487257,
+      "rest_offset_m": 0.0,
+      "physics_material_targets": [
+        "/FABMOVER/materials/contact_assumed"
+      ]
+    },
+    {
+      "path": "/FABMOVER/links/right_wheel/collision/tire",
+      "approximation": "None",
+      "contact_offset_m": null,
+      "rest_offset_m": null,
+      "physics_material_targets": [
+        "/FABMOVER/materials/contact_assumed"
+      ]
+    },
+    {
+      "path": "/FABMOVER/links/left_wheel/collision/tire",
+      "approximation": "None",
+      "contact_offset_m": null,
+      "rest_offset_m": null,
+      "physics_material_targets": [
+        "/FABMOVER/materials/contact_assumed"
+      ]
+    },
+    {
+      "path": "/FABMOVER/links/support_0/collision/omni_support",
+      "approximation": "None",
+      "contact_offset_m": null,
+      "rest_offset_m": null,
+      "physics_material_targets": [
+        "/FABMOVER/materials/support_omni_assumed"
+      ]
+    },
+    {
+      "path": "/FABMOVER/links/support_1/collision/omni_support",
+      "approximation": "None",
+      "contact_offset_m": null,
+      "rest_offset_m": null,
+      "physics_material_targets": [
+        "/FABMOVER/materials/support_omni_assumed"
+      ]
+    },
+    {
+      "path": "/FABMOVER/links/support_2/collision/omni_support",
+      "approximation": "None",
+      "contact_offset_m": null,
+      "rest_offset_m": null,
+      "physics_material_targets": [
+        "/FABMOVER/materials/support_omni_assumed"
+      ]
+    },
+    {
+      "path": "/FABMOVER/links/support_3/collision/omni_support",
+      "approximation": "None",
+      "contact_offset_m": null,
+      "rest_offset_m": null,
+      "physics_material_targets": [
+        "/FABMOVER/materials/support_omni_assumed"
+      ]
+    },
+    {
+      "path": "/FABMOVER/links/carrier_S1/collision_current/body",
+      "approximation": "convexHull",
+      "contact_offset_m": 0.0005000000237487257,
+      "rest_offset_m": 0.0,
+      "physics_material_targets": [
+        "/FABMOVER/materials/contact_assumed"
+      ]
+    },
+    {
+      "path": "/FABMOVER/links/carrier_S1/collision_current/left_lower",
+      "approximation": "convexHull",
+      "contact_offset_m": 0.0005000000237487257,
+      "rest_offset_m": 0.0,
+      "physics_material_targets": [
+        "/FABMOVER/materials/contact_assumed"
+      ]
+    },
+    {
+      "path": "/FABMOVER/links/carrier_S1/collision_current/left_upper",
+      "approximation": "convexHull",
+      "contact_offset_m": 0.0005000000237487257,
+      "rest_offset_m": 0.0,
+      "physics_material_targets": [
+        "/FABMOVER/materials/contact_assumed"
+      ]
+    },
+    {
+      "path": "/FABMOVER/links/carrier_S1/collision_current/left_bar",
+      "approximation": "convexHull",
+      "contact_offset_m": 0.0005000000237487257,
+      "rest_offset_m": 0.0,
+      "physics_material_targets": [
+        "/FABMOVER/materials/contact_assumed"
+      ]
+    },
+    {
+      "path": "/FABMOVER/links/carrier_S1/collision_current/right_lower",
+      "approximation": "convexHull",
+      "contact_offset_m": 0.0005000000237487257,
+      "rest_offset_m": 0.0,
+      "physics_material_targets": [
+        "/FABMOVER/materials/contact_assumed"
+      ]
+    },
+    {
+      "path": "/FABMOVER/links/carrier_S1/collision_current/right_upper",
+      "approximation": "convexHull",
+      "contact_offset_m": 0.0005000000237487257,
+      "rest_offset_m": 0.0,
+      "physics_material_targets": [
+        "/FABMOVER/materials/contact_assumed"
+      ]
+    },
+    {
+      "path": "/FABMOVER/links/carrier_S1/collision_current/right_bar",
+      "approximation": "convexHull",
+      "contact_offset_m": 0.0005000000237487257,
+      "rest_offset_m": 0.0,
+      "physics_material_targets": [
+        "/FABMOVER/materials/contact_assumed"
+      ]
+    },
+    {
+      "path": "/FABMOVER/links/carrier_S2/collision_current/body",
+      "approximation": "convexHull",
+      "contact_offset_m": 0.0005000000237487257,
+      "rest_offset_m": 0.0,
+      "physics_material_targets": [
+        "/FABMOVER/materials/contact_assumed"
+      ]
+    },
+    {
+      "path": "/FABMOVER/links/carrier_S2/collision_current/left_lower",
+      "approximation": "convexHull",
+      "contact_offset_m": 0.0005000000237487257,
+      "rest_offset_m": 0.0,
+      "physics_material_targets": [
+        "/FABMOVER/materials/contact_assumed"
+      ]
+    },
+    {
+      "path": "/FABMOVER/links/carrier_S2/collision_current/left_upper",
+      "approximation": "convexHull",
+      "contact_offset_m": 0.0005000000237487257,
+      "rest_offset_m": 0.0,
+      "physics_material_targets": [
+        "/FABMOVER/materials/contact_assumed"
+      ]
+    },
+    {
+      "path": "/FABMOVER/links/carrier_S2/collision_current/left_bar",
+      "approximation": "convexHull",
+      "contact_offset_m": 0.0005000000237487257,
+      "rest_offset_m": 0.0,
+      "physics_material_targets": [
+        "/FABMOVER/materials/contact_assumed"
+      ]
+    },
+    {
+      "path": "/FABMOVER/links/carrier_S2/collision_current/right_lower",
+      "approximation": "convexHull",
+      "contact_offset_m": 0.0005000000237487257,
+      "rest_offset_m": 0.0,
+      "physics_material_targets": [
+        "/FABMOVER/materials/contact_assumed"
+      ]
+    },
+    {
+      "path": "/FABMOVER/links/carrier_S2/collision_current/right_upper",
+      "approximation": "convexHull",
+      "contact_offset_m": 0.0005000000237487257,
+      "rest_offset_m": 0.0,
+      "physics_material_targets": [
+        "/FABMOVER/materials/contact_assumed"
+      ]
+    },
+    {
+      "path": "/FABMOVER/links/carrier_S2/collision_current/right_bar",
+      "approximation": "convexHull",
+      "contact_offset_m": 0.0005000000237487257,
+      "rest_offset_m": 0.0,
+      "physics_material_targets": [
+        "/FABMOVER/materials/contact_assumed"
+      ]
+    },
+    {
+      "path": "/FABMOVER/links/carrier_S3/collision_current/body",
+      "approximation": "convexHull",
+      "contact_offset_m": 0.0005000000237487257,
+      "rest_offset_m": 0.0,
+      "physics_material_targets": [
+        "/FABMOVER/materials/contact_assumed"
+      ]
+    },
+    {
+      "path": "/FABMOVER/links/carrier_S3/collision_current/left_lower",
+      "approximation": "convexHull",
+      "contact_offset_m": 0.0005000000237487257,
+      "rest_offset_m": 0.0,
+      "physics_material_targets": [
+        "/FABMOVER/materials/contact_assumed"
+      ]
+    },
+    {
+      "path": "/FABMOVER/links/carrier_S3/collision_current/left_upper",
+      "approximation": "convexHull",
+      "contact_offset_m": 0.0005000000237487257,
+      "rest_offset_m": 0.0,
+      "physics_material_targets": [
+        "/FABMOVER/materials/contact_assumed"
+      ]
+    },
+    {
+      "path": "/FABMOVER/links/carrier_S3/collision_current/left_bar",
+      "approximation": "convexHull",
+      "contact_offset_m": 0.0005000000237487257,
+      "rest_offset_m": 0.0,
+      "physics_material_targets": [
+        "/FABMOVER/materials/contact_assumed"
+      ]
+    },
+    {
+      "path": "/FABMOVER/links/carrier_S3/collision_current/right_lower",
+      "approximation": "convexHull",
+      "contact_offset_m": 0.0005000000237487257,
+      "rest_offset_m": 0.0,
+      "physics_material_targets": [
+        "/FABMOVER/materials/contact_assumed"
+      ]
+    },
+    {
+      "path": "/FABMOVER/links/carrier_S3/collision_current/right_upper",
+      "approximation": "convexHull",
+      "contact_offset_m": 0.0005000000237487257,
+      "rest_offset_m": 0.0,
+      "physics_material_targets": [
+        "/FABMOVER/materials/contact_assumed"
+      ]
+    },
+    {
+      "path": "/FABMOVER/links/carrier_S3/collision_current/right_bar",
+      "approximation": "convexHull",
+      "contact_offset_m": 0.0005000000237487257,
+      "rest_offset_m": 0.0,
+      "physics_material_targets": [
+        "/FABMOVER/materials/contact_assumed"
+      ]
+    },
+    {
+      "path": "/FABMOVER/links/carrier_S4/collision_current/body",
+      "approximation": "convexHull",
+      "contact_offset_m": 0.0005000000237487257,
+      "rest_offset_m": 0.0,
+      "physics_material_targets": [
+        "/FABMOVER/materials/contact_assumed"
+      ]
+    },
+    {
+      "path": "/FABMOVER/links/carrier_S4/collision_current/left_lower",
+      "approximation": "convexHull",
+      "contact_offset_m": 0.0005000000237487257,
+      "rest_offset_m": 0.0,
+      "physics_material_targets": [
+        "/FABMOVER/materials/contact_assumed"
+      ]
+    },
+    {
+      "path": "/FABMOVER/links/carrier_S4/collision_current/left_upper",
+      "approximation": "convexHull",
+      "contact_offset_m": 0.0005000000237487257,
+      "rest_offset_m": 0.0,
+      "physics_material_targets": [
+        "/FABMOVER/materials/contact_assumed"
+      ]
+    },
+    {
+      "path": "/FABMOVER/links/carrier_S4/collision_current/left_bar",
+      "approximation": "convexHull",
+      "contact_offset_m": 0.0005000000237487257,
+      "rest_offset_m": 0.0,
+      "physics_material_targets": [
+        "/FABMOVER/materials/contact_assumed"
+      ]
+    },
+    {
+      "path": "/FABMOVER/links/carrier_S4/collision_current/right_lower",
+      "approximation": "convexHull",
+      "contact_offset_m": 0.0005000000237487257,
+      "rest_offset_m": 0.0,
+      "physics_material_targets": [
+        "/FABMOVER/materials/contact_assumed"
+      ]
+    },
+    {
+      "path": "/FABMOVER/links/carrier_S4/collision_current/right_upper",
+      "approximation": "convexHull",
+      "contact_offset_m": 0.0005000000237487257,
+      "rest_offset_m": 0.0,
+      "physics_material_targets": [
+        "/FABMOVER/materials/contact_assumed"
+      ]
+    },
+    {
+      "path": "/FABMOVER/links/carrier_S4/collision_current/right_bar",
+      "approximation": "convexHull",
+      "contact_offset_m": 0.0005000000237487257,
+      "rest_offset_m": 0.0,
+      "physics_material_targets": [
+        "/FABMOVER/materials/contact_assumed"
+      ]
+    },
+    {
+      "path": "/FABMOVER/Manipulator/links/arm_base_link_inertia/collision/visual_convex_approx",
+      "approximation": "convexHull",
+      "contact_offset_m": null,
+      "rest_offset_m": null,
+      "physics_material_targets": [
+        "/FABMOVER/materials/contact_assumed"
+      ]
+    },
+    {
+      "path": "/FABMOVER/Manipulator/links/arm_base_link_inertia/collision/refined/h000",
+      "approximation": "convexHull",
+      "contact_offset_m": 0.0010000000474974513,
+      "rest_offset_m": 0.0,
+      "physics_material_targets": [
+        "/FABMOVER/materials/contact_assumed"
+      ]
+    },
+    {
+      "path": "/FABMOVER/Manipulator/links/arm_base_link_inertia/collision/refined/h001",
+      "approximation": "convexHull",
+      "contact_offset_m": 0.0010000000474974513,
+      "rest_offset_m": 0.0,
+      "physics_material_targets": [
+        "/FABMOVER/materials/contact_assumed"
+      ]
+    },
+    {
+      "path": "/FABMOVER/Manipulator/links/arm_shoulder_link/collision/visual_convex_approx",
+      "approximation": "convexHull",
+      "contact_offset_m": null,
+      "rest_offset_m": null,
+      "physics_material_targets": [
+        "/FABMOVER/materials/contact_assumed"
+      ]
+    },
+    {
+      "path": "/FABMOVER/Manipulator/links/arm_shoulder_link/collision/refined/h002",
+      "approximation": "convexHull",
+      "contact_offset_m": 0.0010000000474974513,
+      "rest_offset_m": 0.0,
+      "physics_material_targets": [
+        "/FABMOVER/materials/contact_assumed"
+      ]
+    },
+    {
+      "path": "/FABMOVER/Manipulator/links/arm_shoulder_link/collision/refined/h003",
+      "approximation": "convexHull",
+      "contact_offset_m": 0.0010000000474974513,
+      "rest_offset_m": 0.0,
+      "physics_material_targets": [
+        "/FABMOVER/materials/contact_assumed"
+      ]
+    },
+    {
+      "path": "/FABMOVER/Manipulator/links/arm_shoulder_link/collision/refined/h004",
+      "approximation": "convexHull",
+      "contact_offset_m": 0.0010000000474974513,
+      "rest_offset_m": 0.0,
+      "physics_material_targets": [
+        "/FABMOVER/materials/contact_assumed"
+      ]
+    },
+    {
+      "path": "/FABMOVER/Manipulator/links/arm_upper_arm_link/collision/visual_convex_approx",
+      "approximation": "convexHull",
+      "contact_offset_m": null,
+      "rest_offset_m": null,
+      "physics_material_targets": [
+        "/FABMOVER/materials/contact_assumed"
+      ]
+    },
+    {
+      "path": "/FABMOVER/Manipulator/links/arm_upper_arm_link/collision/refined/h005",
+      "approximation": "convexHull",
+      "contact_offset_m": 0.0010000000474974513,
+      "rest_offset_m": 0.0,
+      "physics_material_targets": [
+        "/FABMOVER/materials/contact_assumed"
+      ]
+    },
+    {
+      "path": "/FABMOVER/Manipulator/links/arm_forearm_link/collision/visual_convex_approx",
+      "approximation": "convexHull",
+      "contact_offset_m": null,
+      "rest_offset_m": null,
+      "physics_material_targets": [
+        "/FABMOVER/materials/contact_assumed"
+      ]
+    },
+    {
+      "path": "/FABMOVER/Manipulator/links/arm_forearm_link/collision/refined/h006",
+      "approximation": "convexHull",
+      "contact_offset_m": 0.0010000000474974513,
+      "rest_offset_m": 0.0,
+      "physics_material_targets": [
+        "/FABMOVER/materials/contact_assumed"
+      ]
+    },
+    {
+      "path": "/FABMOVER/Manipulator/links/arm_wrist_1_link/collision/visual_convex_approx",
+      "approximation": "convexHull",
+      "contact_offset_m": null,
+      "rest_offset_m": null,
+      "physics_material_targets": [
+        "/FABMOVER/materials/contact_assumed"
+      ]
+    },
+    {
+      "path": "/FABMOVER/Manipulator/links/arm_wrist_1_link/collision/refined/h007",
+      "approximation": "convexHull",
+      "contact_offset_m": 0.0010000000474974513,
+      "rest_offset_m": 0.0,
+      "physics_material_targets": [
+        "/FABMOVER/materials/contact_assumed"
+      ]
+    },
+    {
+      "path": "/FABMOVER/Manipulator/links/arm_wrist_1_link/collision/refined/h008",
+      "approximation": "convexHull",
+      "contact_offset_m": 0.0010000000474974513,
+      "rest_offset_m": 0.0,
+      "physics_material_targets": [
+        "/FABMOVER/materials/contact_assumed"
+      ]
+    },
+    {
+      "path": "/FABMOVER/Manipulator/links/arm_wrist_1_link/collision/refined/h009",
+      "approximation": "convexHull",
+      "contact_offset_m": 0.0010000000474974513,
+      "rest_offset_m": 0.0,
+      "physics_material_targets": [
+        "/FABMOVER/materials/contact_assumed"
+      ]
+    },
+    {
+      "path": "/FABMOVER/Manipulator/links/arm_wrist_2_link/collision/visual_convex_approx",
+      "approximation": "convexHull",
+      "contact_offset_m": null,
+      "rest_offset_m": null,
+      "physics_material_targets": [
+        "/FABMOVER/materials/contact_assumed"
+      ]
+    },
+    {
+      "path": "/FABMOVER/Manipulator/links/arm_wrist_2_link/collision/refined/h010",
+      "approximation": "convexHull",
+      "contact_offset_m": 0.0010000000474974513,
+      "rest_offset_m": 0.0,
+      "physics_material_targets": [
+        "/FABMOVER/materials/contact_assumed"
+      ]
+    },
+    {
+      "path": "/FABMOVER/Manipulator/links/arm_wrist_2_link/collision/refined/h011",
+      "approximation": "convexHull",
+      "contact_offset_m": 0.0010000000474974513,
+      "rest_offset_m": 0.0,
+      "physics_material_targets": [
+        "/FABMOVER/materials/contact_assumed"
+      ]
+    },
+    {
+      "path": "/FABMOVER/Manipulator/links/arm_wrist_2_link/collision/refined/h012",
+      "approximation": "convexHull",
+      "contact_offset_m": 0.0010000000474974513,
+      "rest_offset_m": 0.0,
+      "physics_material_targets": [
+        "/FABMOVER/materials/contact_assumed"
+      ]
+    },
+    {
+      "path": "/FABMOVER/Manipulator/links/arm_wrist_3_link/collision/visual_convex_approx",
+      "approximation": "convexHull",
+      "contact_offset_m": null,
+      "rest_offset_m": null,
+      "physics_material_targets": [
+        "/FABMOVER/materials/contact_assumed"
+      ]
+    },
+    {
+      "path": "/FABMOVER/Manipulator/links/arm_wrist_3_link/collision/refined/h013",
+      "approximation": "convexHull",
+      "contact_offset_m": 0.0010000000474974513,
+      "rest_offset_m": 0.0,
+      "physics_material_targets": [
+        "/FABMOVER/materials/contact_assumed"
+      ]
+    },
+    {
+      "path": "/FABMOVER/Manipulator/links/tool_adapter/collision/adapter_plate",
+      "approximation": "None",
+      "contact_offset_m": 0.0010000000474974513,
+      "rest_offset_m": 0.0,
+      "physics_material_targets": [
+        "/FABMOVER/materials/contact_assumed"
+      ]
+    },
+    {
+      "path": "/FABMOVER/Manipulator/links/gripper_fixed/collision_current/housing",
+      "approximation": "convexHull",
+      "contact_offset_m": 0.0005000000237487257,
+      "rest_offset_m": 0.0,
+      "physics_material_targets": [
+        "/FABMOVER/materials/contact_assumed"
+      ]
+    },
+    {
+      "path": "/FABMOVER/Manipulator/links/gripper_fixed/collision_current/cover",
+      "approximation": "convexHull",
+      "contact_offset_m": 0.0005000000237487257,
+      "rest_offset_m": 0.0,
+      "physics_material_targets": [
+        "/FABMOVER/materials/contact_assumed"
+      ]
+    },
+    {
+      "path": "/FABMOVER/Manipulator/links/gripper_fixed/collision_current/quick_changer",
+      "approximation": "convexHull",
+      "contact_offset_m": 0.0005000000237487257,
+      "rest_offset_m": 0.0,
+      "physics_material_targets": [
+        "/FABMOVER/materials/contact_assumed"
+      ]
+    },
+    {
+      "path": "/FABMOVER/Manipulator/links/gripper_fixed/collision_current/retained_mount",
+      "approximation": "convexHull",
+      "contact_offset_m": 0.0005000000237487257,
+      "rest_offset_m": 0.0,
+      "physics_material_targets": [
+        "/FABMOVER/materials/contact_assumed"
+      ]
+    },
+    {
+      "path": "/FABMOVER/Manipulator/links/gripper_fixed/collision_current/taper",
+      "approximation": "convexHull",
+      "contact_offset_m": 0.0005000000237487257,
+      "rest_offset_m": 0.0,
+      "physics_material_targets": [
+        "/FABMOVER/materials/contact_assumed"
+      ]
+    },
+    {
+      "path": "/FABMOVER/Manipulator/links/gripper_fixed/collision_current/straight_tip",
+      "approximation": "convexHull",
+      "contact_offset_m": 0.0005000000237487257,
+      "rest_offset_m": 0.0,
+      "physics_material_targets": [
+        "/FABMOVER/materials/contact_assumed"
+      ]
+    },
+    {
+      "path": "/FABMOVER/Manipulator/links/gripper_fixed/collision_current/pad",
+      "approximation": "convexHull",
+      "contact_offset_m": 0.00019999999494757503,
+      "rest_offset_m": 0.0,
+      "physics_material_targets": [
+        "/FABMOVER/materials/pad_assumed"
+      ]
+    },
+    {
+      "path": "/FABMOVER/Manipulator/links/gripper_fixed/gemini2_bracket/collision/plate_0",
+      "approximation": "None",
+      "contact_offset_m": 0.0005000000237487257,
+      "rest_offset_m": 0.0,
+      "physics_material_targets": [
+        "/FABMOVER/materials/contact_assumed"
+      ]
+    },
+    {
+      "path": "/FABMOVER/Manipulator/links/gripper_fixed/gemini2_bracket/collision/plate_1",
+      "approximation": "None",
+      "contact_offset_m": 0.0005000000237487257,
+      "rest_offset_m": 0.0,
+      "physics_material_targets": [
+        "/FABMOVER/materials/contact_assumed"
+      ]
+    },
+    {
+      "path": "/FABMOVER/Manipulator/links/gripper_fixed/gemini2_bracket/collision/camera_envelope",
+      "approximation": "convexHull",
+      "contact_offset_m": 0.0005000000237487257,
+      "rest_offset_m": 0.0,
+      "physics_material_targets": [
+        "/FABMOVER/materials/contact_assumed"
+      ]
+    },
+    {
+      "path": "/FABMOVER/Manipulator/links/gripper_moving/collision_current/retained_mount",
+      "approximation": "convexHull",
+      "contact_offset_m": 0.0005000000237487257,
+      "rest_offset_m": 0.0,
+      "physics_material_targets": [
+        "/FABMOVER/materials/contact_assumed"
+      ]
+    },
+    {
+      "path": "/FABMOVER/Manipulator/links/gripper_moving/collision_current/taper",
+      "approximation": "convexHull",
+      "contact_offset_m": 0.0005000000237487257,
+      "rest_offset_m": 0.0,
+      "physics_material_targets": [
+        "/FABMOVER/materials/contact_assumed"
+      ]
+    },
+    {
+      "path": "/FABMOVER/Manipulator/links/gripper_moving/collision_current/straight_tip",
+      "approximation": "convexHull",
+      "contact_offset_m": 0.0005000000237487257,
+      "rest_offset_m": 0.0,
+      "physics_material_targets": [
+        "/FABMOVER/materials/contact_assumed"
+      ]
+    },
+    {
+      "path": "/FABMOVER/Manipulator/links/gripper_moving/collision_current/pad",
+      "approximation": "convexHull",
+      "contact_offset_m": 0.00019999999494757503,
+      "rest_offset_m": 0.0,
+      "physics_material_targets": [
+        "/FABMOVER/materials/pad_assumed"
+      ]
+    }
+  ],
+  "scope": "authored settings only; no physical contact execution"
+}

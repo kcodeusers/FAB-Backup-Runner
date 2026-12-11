@@ -1,0 +1,10 @@
+{
+  "current": "integrated_latest_design_candidate",
+  "navigation_camera_mount": "user_selected_B,retained",
+  "rack": "two levels,two columns,total4",
+  "gripper": "custom80mm replacement fingers,no hooks",
+  "grasp_camera": "native Gemini2 head-side;pose proposed,not calibrated",
+  "design_authoring_authorized": true,
+  "dynamics_authorized": false,
+  "baseline_metadata": "baseline/config/selection_status.json preserved historical"
+}
