@@ -1,0 +1,465 @@
+{
+  "date": "2026-12-11",
+  "authorization": "Latest explicit user request: delete existing assets and create independent FABMOVER + UR16e +2FGP20 +2x2 rack USD; defer validation",
+  "preserved": "Original STEP/STL/DAE/URDF/NPZ, official source USD, licenses, inspection JSON, reports, screenshots, video, unrelated shared work",
+  "files": [
+    {
+      "path": "output/asset_preparation_continuation_20261211/2fgp20_270mm_COMPARISON_ONLY.usda",
+      "bytes": 1880261,
+      "sha256": "c17e3a434234334efcb0446ef7df3de629fde7b6bf5d4873cca665a7935015af",
+      "action": "delete_superseded_assembled_USD"
+    },
+    {
+      "path": "output/asset_preparation_continuation_20261211/ld250_UR15_layout_VISUAL_ONLY.usda",
+      "bytes": 3433591,
+      "sha256": "c84044b0930fa37499486f9916f3d374c313af71f9618c95e9b8205bff28bd54",
+      "action": "delete_superseded_assembled_USD"
+    },
+    {
+      "path": "output/asset_preparation_continuation_20261211/ld250_base_m_Zup_VISUAL_ONLY.usda",
+      "bytes": 2308446,
+      "sha256": "a6f6e4202f8f601070e233b6d2ae73ae7a241eb2f7ad83ebd486b199f8863d81",
+      "action": "delete_superseded_assembled_USD"
+    },
+    {
+      "path": "output/asset_preparation_continuation_20261211/mir250_UR15_layout_VISUAL_ONLY.usda",
+      "bytes": 8407228,
+      "sha256": "4d3c680367fc76dbed5f2fe1b9a6f3971cc95172fe30a1d391113698a6aeddf8",
+      "action": "delete_superseded_assembled_USD"
+    },
+    {
+      "path": "output/asset_preparation_continuation_20261211/mir250_base_m_Zup_VISUAL_ONLY.usda",
+      "bytes": 7283735,
+      "sha256": "4351ba07a9091bded387324a30550fe6e4395aa607a0b1370a0403c019695d46",
+      "action": "delete_superseded_assembled_USD"
+    },
+    {
+      "path": "output/dual_amr_robots_20261211/ld250/inspection_pose.usda",
+      "bytes": 3613,
+      "sha256": "a4ea21f35cc724131cfa8c59fe68ee54dfdf63ebb5f905fc22b8f612aedd0102",
+      "action": "delete_superseded_assembled_USD"
+    },
+    {
+      "path": "output/dual_amr_robots_20261211/ld250/review_scene.usda",
+      "bytes": 3154,
+      "sha256": "988b9ea5a20d10debfb3196a9d47ed043b2514fe1ab6c0f0d13172db6496f25f",
+      "action": "delete_superseded_assembled_USD"
+    },
+    {
+      "path": "output/dual_amr_robots_20261211/ld250/robot.usda",
+      "bytes": 3920008,
+      "sha256": "3e85bc8abee53f9b030183d3041ca04b59a1edd14cf0fca6cd66a8ca50716b60",
+      "action": "delete_superseded_assembled_USD"
+    },
+    {
+      "path": "output/dual_amr_robots_20261211/ld250/robot.usdc",
+      "bytes": 830463,
+      "sha256": "e619076591e7ab085565a002204d683d4d96ede177cbbafee772d270b2dc4421",
+      "action": "delete_superseded_assembled_USD"
+    },
+    {
+      "path": "output/dual_amr_robots_20261211/mir250/inspection_pose.usda",
+      "bytes": 3621,
+      "sha256": "6156026f99f4c25a03e1173d3294f84b6c800b9c25e4e7b085296474068bd477",
+      "action": "delete_superseded_assembled_USD"
+    },
+    {
+      "path": "output/dual_amr_robots_20261211/mir250/review_scene.usda",
+      "bytes": 3154,
+      "sha256": "988b9ea5a20d10debfb3196a9d47ed043b2514fe1ab6c0f0d13172db6496f25f",
+      "action": "delete_superseded_assembled_USD"
+    },
+    {
+      "path": "output/dual_amr_robots_20261211/mir250/robot.usda",
+      "bytes": 9889621,
+      "sha256": "ae907cbdaa9ebcae0d65ea9b3574bf25b2ee13516c75f677ac2f9db32699b2d2",
+      "action": "delete_superseded_assembled_USD"
+    },
+    {
+      "path": "output/dual_amr_robots_20261211/mir250/robot.usdc",
+      "bytes": 1445732,
+      "sha256": "1a7f64276fd1a97ed968c1cad070b723d7876b69f44be9811718bec85034b284",
+      "action": "delete_superseded_assembled_USD"
+    },
+    {
+      "path": "output/isaac_dual_robot_validation_20261211/camera_fixed_assets/ld250/review_scene.usda",
+      "bytes": 3154,
+      "sha256": "988b9ea5a20d10debfb3196a9d47ed043b2514fe1ab6c0f0d13172db6496f25f",
+      "action": "delete_superseded_assembled_USD"
+    },
+    {
+      "path": "output/isaac_dual_robot_validation_20261211/camera_fixed_assets/ld250/robot.usdc",
+      "bytes": 830604,
+      "sha256": "d1d678d5815ac226d7b40263b09b2fb0f2bf28adf6b8bde5ff131e1fe16a7052",
+      "action": "delete_superseded_assembled_USD"
+    },
+    {
+      "path": "output/isaac_dual_robot_validation_20261211/camera_fixed_assets/mir250/review_scene.usda",
+      "bytes": 3154,
+      "sha256": "988b9ea5a20d10debfb3196a9d47ed043b2514fe1ab6c0f0d13172db6496f25f",
+      "action": "delete_superseded_assembled_USD"
+    },
+    {
+      "path": "output/isaac_dual_robot_validation_20261211/camera_fixed_assets/mir250/robot.usdc",
+      "bytes": 1445839,
+      "sha256": "086ef281b05f6018a38a49f4fb1daa77e457f6361869b79c2385839face44f65",
+      "action": "delete_superseded_assembled_USD"
+    },
+    {
+      "path": "output/isaac_dual_robot_validation_20261211/ld250/final_baseline/executed_scene.usdc",
+      "bytes": 842044,
+      "sha256": "44df807ba3c2e8096a6fcc59fa5221e0ad06ba5cff44a9dcb78135544728b480",
+      "action": "delete_superseded_assembled_USD"
+    },
+    {
+      "path": "output/isaac_dual_robot_validation_20261211/ld250/run01/executed_scene.usdc",
+      "bytes": 840206,
+      "sha256": "814a8d2addb5122b12017268c15b73ba263efbc75681cb72396a6749f77bff24",
+      "action": "delete_superseded_assembled_USD"
+    },
+    {
+      "path": "output/isaac_dual_robot_validation_20261211/ld250/run02/executed_scene.usdc",
+      "bytes": 840206,
+      "sha256": "727a0f5e67ffcc2e46d7a275f2808545c06498df33c66b4372f316a69133e23a",
+      "action": "delete_superseded_assembled_USD"
+    },
+    {
+      "path": "output/isaac_dual_robot_validation_20261211/ld250/run03_caster_material/executed_scene.usdc",
+      "bytes": 842142,
+      "sha256": "354b1f18c20abd848968499c70738d86a8f30205392a4daeacd32b740251a509",
+      "action": "delete_superseded_assembled_USD"
+    },
+    {
+      "path": "output/isaac_dual_robot_validation_20261211/ld250/verified_revision/executed_scene.usdc",
+      "bytes": 842298,
+      "sha256": "6f77ae01657dfaaf8d5d931d5075b7447af7da1f7ccd4beff3402459414851f6",
+      "action": "delete_superseded_assembled_USD"
+    },
+    {
+      "path": "output/isaac_dual_robot_validation_20261211/ld250_delivery/assets/ld250/review_scene.usda",
+      "bytes": 3154,
+      "sha256": "988b9ea5a20d10debfb3196a9d47ed043b2514fe1ab6c0f0d13172db6496f25f",
+      "action": "delete_superseded_assembled_USD"
+    },
+    {
+      "path": "output/isaac_dual_robot_validation_20261211/ld250_delivery/assets/ld250/robot.usdc",
+      "bytes": 830709,
+      "sha256": "8ef7348fe100b1387a4c5fa1c8d97f9b0ca6b5fd6ea0ae64b286ed35ff3f68b5",
+      "action": "delete_superseded_assembled_USD"
+    },
+    {
+      "path": "output/isaac_dual_robot_validation_20261211/mir250/final_baseline/executed_scene.usdc",
+      "bytes": 1457765,
+      "sha256": "d13818892cd05893003096875d14ec69aaf8e2f34cfd07f8cfcda9a7ca6161fe",
+      "action": "delete_superseded_assembled_USD"
+    },
+    {
+      "path": "output/isaac_dual_robot_validation_20261211/mir250/run01/executed_scene.usdc",
+      "bytes": 1455865,
+      "sha256": "bb09aaa67f8e694344ff0a89543f5ec5142d461d170a46b417b57ec1923e3b21",
+      "action": "delete_superseded_assembled_USD"
+    },
+    {
+      "path": "output/isaac_dual_robot_validation_20261211/mir250/run02/executed_scene.usdc",
+      "bytes": 1455846,
+      "sha256": "6739aaf2701ca436d6abf66ce9e90aedef4a10e4aebd009bd3d16317be6f737c",
+      "action": "delete_superseded_assembled_USD"
+    },
+    {
+      "path": "output/isaac_dual_robot_validation_20261211/mir250/run03_contact_sensitivity/executed_scene.usdc",
+      "bytes": 1455871,
+      "sha256": "1af9e9b5f1bbd05bb383b216edd6cf96fc5f0b553a3ac3af61937fb20c06497d",
+      "action": "delete_superseded_assembled_USD"
+    },
+    {
+      "path": "output/isaac_dual_robot_validation_20261211/mir250/run04_si_gains/executed_scene.usdc",
+      "bytes": 1457800,
+      "sha256": "b36f8372eab44bbd799883b45cbc1a3055cd33593042dfb1179542b4fbdd8687",
+      "action": "delete_superseded_assembled_USD"
+    },
+    {
+      "path": "output/ld250_suspension_retention_20261211/asset/review_scene.usda",
+      "bytes": 3154,
+      "sha256": "988b9ea5a20d10debfb3196a9d47ed043b2514fe1ab6c0f0d13172db6496f25f",
+      "action": "delete_superseded_assembled_USD"
+    },
+    {
+      "path": "output/ld250_suspension_retention_20261211/asset/robot.usda",
+      "bytes": 3988721,
+      "sha256": "88895ba0fa2d1d014b54f842956bff9b9b70595f2992dee559f2417a7c776092",
+      "action": "delete_superseded_assembled_USD"
+    },
+    {
+      "path": "output/ld250_suspension_retention_20261211/asset/robot.usdc",
+      "bytes": 840602,
+      "sha256": "0a020df74189203a797355eeff7e6ac01b4d0d4f09d5d3917e2ee07041f3032e",
+      "action": "delete_superseded_assembled_USD"
+    },
+    {
+      "path": "output/ld250_suspension_retention_20261211/asset_revision01_before_tuning/review_scene.usda",
+      "bytes": 3154,
+      "sha256": "988b9ea5a20d10debfb3196a9d47ed043b2514fe1ab6c0f0d13172db6496f25f",
+      "action": "delete_superseded_assembled_USD"
+    },
+    {
+      "path": "output/ld250_suspension_retention_20261211/asset_revision01_before_tuning/robot.usda",
+      "bytes": 3985920,
+      "sha256": "5d816c6df50b40c4b85ef06b904b3c5f67c7ebb8616021f8db7cd9db348a670c",
+      "action": "delete_superseded_assembled_USD"
+    },
+    {
+      "path": "output/ld250_suspension_retention_20261211/asset_revision01_before_tuning/robot.usdc",
+      "bytes": 840401,
+      "sha256": "cf85470d44ecac15d9149e357662f97ad8d3119bebcf854edf52abd026da05ad",
+      "action": "delete_superseded_assembled_USD"
+    },
+    {
+      "path": "output/ld250_suspension_retention_20261211/asset_revision02_rigid_tires/review_scene.usda",
+      "bytes": 3154,
+      "sha256": "988b9ea5a20d10debfb3196a9d47ed043b2514fe1ab6c0f0d13172db6496f25f",
+      "action": "delete_superseded_assembled_USD"
+    },
+    {
+      "path": "output/ld250_suspension_retention_20261211/asset_revision02_rigid_tires/robot.usda",
+      "bytes": 3988502,
+      "sha256": "d959dfa933b0d1eda60903df3a452c914af43c6a3a7bbed08889ff90c02744f7",
+      "action": "delete_superseded_assembled_USD"
+    },
+    {
+      "path": "output/ld250_suspension_retention_20261211/asset_revision02_rigid_tires/robot.usdc",
+      "bytes": 840464,
+      "sha256": "f56017c075473d2afac874d339b911bcffdf3b4abc449e891c989ef208ef1d08",
+      "action": "delete_superseded_assembled_USD"
+    },
+    {
+      "path": "output/ld250_suspension_retention_20261211/run02_visible/bump10_left/executed_scene.usdc",
+      "bytes": 855486,
+      "sha256": "7cfb334c13751de664bdda530f026f6f9441c45775fcb792280161c0fd2c8110",
+      "action": "delete_superseded_assembled_USD"
+    },
+    {
+      "path": "output/ld250_suspension_retention_20261211/run02_visible/bump5_full/executed_scene.usdc",
+      "bytes": 855486,
+      "sha256": "dd8093671125c88df31544790805bcd34374716b3864984c18da3be82da8c7fb",
+      "action": "delete_superseded_assembled_USD"
+    },
+    {
+      "path": "output/ld250_suspension_retention_20261211/run02_visible/emergency_stop/executed_scene.usdc",
+      "bytes": 855493,
+      "sha256": "56c4ffb127c3a745d23d2e0a55113d7630fe5e6497f2c0274802529de8e7b183",
+      "action": "delete_superseded_assembled_USD"
+    },
+    {
+      "path": "output/ld250_suspension_retention_20261211/run02_visible/turn/executed_scene.usdc",
+      "bytes": 855457,
+      "sha256": "a45b79cb41df3a7227ff09d74b413442c0bec423a7a23d94f79693764d76e69f",
+      "action": "delete_superseded_assembled_USD"
+    },
+    {
+      "path": "output/ld250_suspension_retention_20261211/run03_contact_debug/emergency_stop/executed_scene.usdc",
+      "bytes": 855493,
+      "sha256": "e62b602de8db36eb38565c0c3673e37e39ce2b76feefc256b542f945cb5e05e0",
+      "action": "delete_superseded_assembled_USD"
+    },
+    {
+      "path": "output/ld250_suspension_retention_20261211/run04_preload_fixed/emergency_stop/executed_scene.usdc",
+      "bytes": 855457,
+      "sha256": "261199b58124c51f501429e690d494f398a8152b7de54ff484cad82c1022f1c8",
+      "action": "delete_superseded_assembled_USD"
+    },
+    {
+      "path": "output/ld250_suspension_retention_20261211/run05_damped/emergency_stop/executed_scene.usdc",
+      "bytes": 855576,
+      "sha256": "afd0ad59e79432c0138ab5a18e285db4ac1a4ba189cd84b202f04c1bf2da49dd",
+      "action": "delete_superseded_assembled_USD"
+    },
+    {
+      "path": "output/ld250_suspension_retention_20261211/run06_compliant_visible/bump10_left/executed_scene.usdc",
+      "bytes": 855680,
+      "sha256": "29015bd16663652d9ebb1f7c3908bcd61d4cd426745cdc430284d9370890243c",
+      "action": "delete_superseded_assembled_USD"
+    },
+    {
+      "path": "output/ld250_suspension_retention_20261211/run06_compliant_visible/bump5_full/executed_scene.usdc",
+      "bytes": 855652,
+      "sha256": "3129d3ba1a756789ce6ccccd7d951cf3799937e135b7a057264c927c3b02a636",
+      "action": "delete_superseded_assembled_USD"
+    },
+    {
+      "path": "output/ld250_suspension_retention_20261211/run06_compliant_visible/emergency_stop/executed_scene.usdc",
+      "bytes": 855685,
+      "sha256": "d7c66d8f3c3e508b0a08ff0759abcaab298d59b628667caaabe69b7364d3cfb0",
+      "action": "delete_superseded_assembled_USD"
+    },
+    {
+      "path": "output/ld250_suspension_retention_20261211/run06_compliant_visible/turn/executed_scene.usdc",
+      "bytes": 855685,
+      "sha256": "eeca105bd19603e12c9cdf5d291fed20dbc3d1682c7699fc185e88044c72e8d5",
+      "action": "delete_superseded_assembled_USD"
+    },
+    {
+      "path": "output/ld250_suspension_retention_20261211/run07_si_dt480/emergency_stop/executed_scene.usdc",
+      "bytes": 855853,
+      "sha256": "a6f8440a7a484f5b97c50c34a4b7193d24c367c14d3091e3e435e4b8f0985f29",
+      "action": "delete_superseded_assembled_USD"
+    },
+    {
+      "path": "output/robot_asset_review_20261211/superseded_before_CK213_identified/rbkairos_ur16e_2fgp20_official_geometry.usda",
+      "bytes": 8038081,
+      "sha256": "395ed8770778a5403d9b42689020781bb9c3d50271fab805c150c04202b0393a",
+      "action": "delete_superseded_assembled_USD"
+    },
+    {
+      "path": "output/robot_asset_review_20261211/superseded_before_CK213_identified/rbkairos_ur16e_2fgp20_two_tray_LAYOUT_ONLY.usda",
+      "bytes": 8071870,
+      "sha256": "419d2de732eae66b44ea4d8fee88b595fab147f02c38b4ab43b02ae985addbfe",
+      "action": "delete_superseded_assembled_USD"
+    },
+    {
+      "path": "output/robot_asset_review_20261211/ur12e/rbkairos_ur12e_2fgp20_official_geometry.usda",
+      "bytes": 8416570,
+      "sha256": "985d0dee7cd31e67793501137eabb48b5bb2e3905a0fefdd283162cc30aa38dc",
+      "action": "delete_superseded_assembled_USD"
+    },
+    {
+      "path": "output/robot_asset_review_20261211/ur12e/rbkairos_ur12e_2fgp20_two_tray_LAYOUT_ONLY.usda",
+      "bytes": 8454978,
+      "sha256": "65cff2a1ce3ba6e7376326a770521f1c3f699011c114ede0f3e930d8b4b88bde",
+      "action": "delete_superseded_assembled_USD"
+    },
+    {
+      "path": "output/robot_asset_review_20261211/ur16e/rbkairos_ur16e_2fgp20_official_geometry.usda",
+      "bytes": 8394504,
+      "sha256": "4d412d491aa6f47b3c4f46db82a9da8a98967f6fb33a7110987f86440ca76d12",
+      "action": "delete_superseded_assembled_USD"
+    },
+    {
+      "path": "output/robot_asset_review_20261211/ur16e/rbkairos_ur16e_2fgp20_two_tray_LAYOUT_ONLY.usda",
+      "bytes": 8432916,
+      "sha256": "630cc1135b53f74ad445069fd45ad9aa31c74caf0ddccc812fbfda91e5a1b341",
+      "action": "delete_superseded_assembled_USD"
+    },
+    {
+      "path": "output/ur16e_2fgp20_ck213_fit_20261211/grasp_closeup.usdc",
+      "bytes": 433075,
+      "sha256": "05e3e244f9bc0379bafef7ad7e7e941925f6e5c42d3e55c578111cfa417b6570",
+      "action": "delete_superseded_assembled_USD"
+    },
+    {
+      "path": "output/ur16e_2fgp20_ck213_fit_20261211/lower_drawer_service.usdc",
+      "bytes": 1636140,
+      "sha256": "864c414987fc11e1f0e814f2a89c884a13acf14c982882452cb6426fa1b6b7cb",
+      "action": "delete_superseded_assembled_USD"
+    },
+    {
+      "path": "output/ur16e_2fgp20_ck213_fit_20261211/lower_right_drawer_service.usdc",
+      "bytes": 1636140,
+      "sha256": "975ed6d8a2d375a746350999649ef62f76d6e2aad949fc35536d15468c021d09",
+      "action": "delete_superseded_assembled_USD"
+    },
+    {
+      "path": "output/ur16e_2fgp20_ck213_fit_20261211/lower_stowed_blockage.usdc",
+      "bytes": 1636140,
+      "sha256": "99924a4ad267630a045c9a2da5d62abae0b78a2f2d3d150fc3454931aab75bfe",
+      "action": "delete_superseded_assembled_USD"
+    },
+    {
+      "path": "output/ur16e_2fgp20_ck213_fit_20261211/revision01_low_tray/lower_drawer_service.usdc",
+      "bytes": 1636142,
+      "sha256": "408a10dc326887fe638234f5e4fd295de64bff33147220326fc2067f20ec57cb",
+      "action": "delete_superseded_assembled_USD"
+    },
+    {
+      "path": "output/ur16e_2fgp20_ck213_fit_20261211/revision01_low_tray/lower_right_drawer_service.usdc",
+      "bytes": 1636142,
+      "sha256": "186971f4d0cecbf34e1d9b094fcdb1b5fd3539ef7180b44a7c0425a75299012f",
+      "action": "delete_superseded_assembled_USD"
+    },
+    {
+      "path": "output/ur16e_2fgp20_ck213_fit_20261211/revision01_low_tray/lower_stowed_blockage.usdc",
+      "bytes": 1636142,
+      "sha256": "013a35a5e4072ffb0f87ff76ce93293cc994383796e4c96e50e51923fa2f5d64",
+      "action": "delete_superseded_assembled_USD"
+    },
+    {
+      "path": "output/ur16e_2fgp20_ck213_fit_20261211/revision01_low_tray/upper_right_stowed.usdc",
+      "bytes": 1636142,
+      "sha256": "6fe087d4f843347b91820cf014e2f5407fd76823f20b61811b53afbfc95ec6a4",
+      "action": "delete_superseded_assembled_USD"
+    },
+    {
+      "path": "output/ur16e_2fgp20_ck213_fit_20261211/revision01_low_tray/upper_stowed.usdc",
+      "bytes": 1636142,
+      "sha256": "19c95e635e1908ca956cde5899349d04a62068b506d8f39a259f7ddc08de9964",
+      "action": "delete_superseded_assembled_USD"
+    },
+    {
+      "path": "output/ur16e_2fgp20_ck213_fit_20261211/upper_right_stowed.usdc",
+      "bytes": 1636140,
+      "sha256": "c6f2968941b665706cc3192adc4e1c781299bc7203e10ad28b09ba1cbd998a8e",
+      "action": "delete_superseded_assembled_USD"
+    },
+    {
+      "path": "output/ur16e_2fgp20_ck213_fit_20261211/upper_stowed.usdc",
+      "bytes": 1636140,
+      "sha256": "5f185502eb70affe462c0cd9afa0ea44ccd546f5c72a6934b3a19900749c2c03",
+      "action": "delete_superseded_assembled_USD"
+    }
+  ],
+  "archives": [
+    {
+      "path": "output/robot_asset_review_20261211/FAB_Robot_Asset_Review_200mm_CK213_20261211.zip",
+      "bytes": 21960102,
+      "sha256": "d25128342282c43b55a61b5baf1860c0b231bffb1b6af586cb9673c38c0f906d",
+      "removed_USD_entries": [
+        "ur16e/rbkairos_ur16e_2fgp20_official_geometry.usda",
+        "ur16e/rbkairos_ur16e_2fgp20_two_tray_LAYOUT_ONLY.usda",
+        "ur12e/rbkairos_ur12e_2fgp20_two_tray_LAYOUT_ONLY.usda",
+        "ur12e/rbkairos_ur12e_2fgp20_official_geometry.usda"
+      ],
+      "all_other_entries_preserved_in": "output/robot_asset_review_20261211/FAB_Robot_Asset_Review_200mm_CK213_20261211_sources_reports_only.zip",
+      "preserved_archive_sha256": "b71cbe2cdbdd5fa1cc10fa4fa9373edab302c53749f05317d3ec434684afbfd6"
+    },
+    {
+      "path": "output/isaac_dual_robot_validation_20261211/LD250_Isaac_검증본_20261211.zip",
+      "bytes": 21648829,
+      "sha256": "c63cb2137455096744a767e59af9c1a5eb3a930c8f5a65cd042eddb149bb96c1",
+      "removed_USD_entries": [
+        "LD250_Isaac_검증본_20261211/assets/ld250/review_scene.usda",
+        "LD250_Isaac_검증본_20261211/assets/ld250/robot.usdc"
+      ],
+      "all_other_entries_preserved_in": "output/isaac_dual_robot_validation_20261211/LD250_Isaac_검증본_20261211_sources_reports_only.zip",
+      "preserved_archive_sha256": "8945ba441ce9bf5bbd144b2a44320b760a244e6e213924f278c3e5f8c42b7562"
+    },
+    {
+      "path": "output/dual_amr_robots_20261211/packages/ld250_UR15_CK213_RGBD_prototype.zip",
+      "bytes": 1587429,
+      "sha256": "8a8649a40f6322929a6fedc70fb86a3a77dcea4e5432e7be8bbb2c2f6faf2c6d",
+      "removed_USD_entries": [
+        "ld250/robot.usdc",
+        "ld250/review_scene.usda",
+        "ld250/inspection_pose.usda",
+        "ld250/robot.usda"
+      ],
+      "all_other_entries_preserved_in": "output/dual_amr_robots_20261211/packages/ld250_UR15_CK213_RGBD_prototype_sources_reports_only.zip",
+      "preserved_archive_sha256": "4433377954892d3f3ee03d780d5f524623df3b3b17b8a363814cb1a2c08c419a"
+    },
+    {
+      "path": "output/dual_amr_robots_20261211/packages/mir250_UR15_CK213_RGBD_prototype.zip",
+      "bytes": 2072304,
+      "sha256": "4c4e3b18ea6bae22fe182a7be7e1282418bcc4ed59ccf8f6005c82c4eface59c",
+      "removed_USD_entries": [
+        "mir250/robot.usdc",
+        "mir250/review_scene.usda",
+        "mir250/inspection_pose.usda",
+        "mir250/robot.usda"
+      ],
+      "all_other_entries_preserved_in": "output/dual_amr_robots_20261211/packages/mir250_UR15_CK213_RGBD_prototype_sources_reports_only.zip",
+      "preserved_archive_sha256": "6c0545f9df23edbeb27c4928b7f9e54252ac2448cb0fce879a35cb502e66c777"
+    }
+  ],
+  "shared_configuration_changed": false,
+  "status": "deleted",
+  "assembled_USD_deleted_count": 67,
+  "old_delivery_archives_deleted_count": 4
+}

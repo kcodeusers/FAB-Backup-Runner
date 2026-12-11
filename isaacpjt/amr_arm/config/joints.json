@@ -1,0 +1,283 @@
+[
+  {
+    "name": "right_wheel_joint",
+    "parent": "base_link",
+    "child": "right_wheel",
+    "type": "revolute",
+    "axis_parent_joint": [
+      0.0,
+      1.0,
+      0.0
+    ],
+    "limits_rad_or_m": null,
+    "initial_q_rad_or_m": 0
+  },
+  {
+    "name": "left_wheel_joint",
+    "parent": "base_link",
+    "child": "left_wheel",
+    "type": "revolute",
+    "axis_parent_joint": [
+      0.0,
+      1.0,
+      0.0
+    ],
+    "limits_rad_or_m": null,
+    "initial_q_rad_or_m": 0
+  },
+  {
+    "name": "support_0_mount",
+    "parent": "base_link",
+    "child": "support_0",
+    "type": "fixed",
+    "axis_parent_joint": [
+      0.0,
+      0.0,
+      1.0
+    ],
+    "limits_rad_or_m": null,
+    "initial_q_rad_or_m": 0
+  },
+  {
+    "name": "support_1_mount",
+    "parent": "base_link",
+    "child": "support_1",
+    "type": "fixed",
+    "axis_parent_joint": [
+      0.0,
+      0.0,
+      1.0
+    ],
+    "limits_rad_or_m": null,
+    "initial_q_rad_or_m": 0
+  },
+  {
+    "name": "support_2_mount",
+    "parent": "base_link",
+    "child": "support_2",
+    "type": "fixed",
+    "axis_parent_joint": [
+      0.0,
+      0.0,
+      1.0
+    ],
+    "limits_rad_or_m": null,
+    "initial_q_rad_or_m": 0
+  },
+  {
+    "name": "support_3_mount",
+    "parent": "base_link",
+    "child": "support_3",
+    "type": "fixed",
+    "axis_parent_joint": [
+      0.0,
+      0.0,
+      1.0
+    ],
+    "limits_rad_or_m": null,
+    "initial_q_rad_or_m": 0
+  },
+  {
+    "name": "S1_VIRTUAL_TRANSPORT_LOCK",
+    "parent": "base_link",
+    "child": "carrier_S1",
+    "type": "fixed",
+    "axis_parent_joint": [
+      0.0,
+      0.0,
+      1.0
+    ],
+    "limits_rad_or_m": null,
+    "initial_q_rad_or_m": 0
+  },
+  {
+    "name": "S2_VIRTUAL_TRANSPORT_LOCK",
+    "parent": "base_link",
+    "child": "carrier_S2",
+    "type": "fixed",
+    "axis_parent_joint": [
+      0.0,
+      0.0,
+      1.0
+    ],
+    "limits_rad_or_m": null,
+    "initial_q_rad_or_m": 0
+  },
+  {
+    "name": "S3_VIRTUAL_TRANSPORT_LOCK",
+    "parent": "base_link",
+    "child": "carrier_S3",
+    "type": "fixed",
+    "axis_parent_joint": [
+      0.0,
+      0.0,
+      1.0
+    ],
+    "limits_rad_or_m": null,
+    "initial_q_rad_or_m": 0
+  },
+  {
+    "name": "S4_VIRTUAL_TRANSPORT_LOCK",
+    "parent": "base_link",
+    "child": "carrier_S4",
+    "type": "fixed",
+    "axis_parent_joint": [
+      0.0,
+      0.0,
+      1.0
+    ],
+    "limits_rad_or_m": null,
+    "initial_q_rad_or_m": 0
+  },
+  {
+    "name": "arm_mount",
+    "parent": "base_link",
+    "child": "arm_base_link_inertia",
+    "type": "fixed",
+    "axis_parent_joint": [
+      0.0,
+      0.0,
+      1.0
+    ],
+    "limits_rad_or_m": null,
+    "initial_q_rad_or_m": 0
+  },
+  {
+    "name": "arm_shoulder_pan_joint",
+    "parent": "arm_base_link_inertia",
+    "child": "arm_shoulder_link",
+    "type": "revolute",
+    "axis_parent_joint": [
+      0.0,
+      0.0,
+      1.0
+    ],
+    "limits_rad_or_m": [
+      -6.283185307179586,
+      6.283185307179586
+    ],
+    "initial_q_rad_or_m": 0.0
+  },
+  {
+    "name": "arm_shoulder_lift_joint",
+    "parent": "arm_shoulder_link",
+    "child": "arm_upper_arm_link",
+    "type": "revolute",
+    "axis_parent_joint": [
+      0.0,
+      0.0,
+      1.0
+    ],
+    "limits_rad_or_m": [
+      -6.283185307179586,
+      6.283185307179586
+    ],
+    "initial_q_rad_or_m": -1.9198621771937625
+  },
+  {
+    "name": "arm_elbow_joint",
+    "parent": "arm_upper_arm_link",
+    "child": "arm_forearm_link",
+    "type": "revolute",
+    "axis_parent_joint": [
+      0.0,
+      0.0,
+      1.0
+    ],
+    "limits_rad_or_m": [
+      -3.141592653589793,
+      3.141592653589793
+    ],
+    "initial_q_rad_or_m": 2.443460952792061
+  },
+  {
+    "name": "arm_wrist_1_joint",
+    "parent": "arm_forearm_link",
+    "child": "arm_wrist_1_link",
+    "type": "revolute",
+    "axis_parent_joint": [
+      0.0,
+      0.0,
+      1.0
+    ],
+    "limits_rad_or_m": [
+      -6.283185307179586,
+      6.283185307179586
+    ],
+    "initial_q_rad_or_m": -2.0943951023931953
+  },
+  {
+    "name": "arm_wrist_2_joint",
+    "parent": "arm_wrist_1_link",
+    "child": "arm_wrist_2_link",
+    "type": "revolute",
+    "axis_parent_joint": [
+      0.0,
+      0.0,
+      1.0
+    ],
+    "limits_rad_or_m": [
+      -6.283185307179586,
+      6.283185307179586
+    ],
+    "initial_q_rad_or_m": -1.5707963267948966
+  },
+  {
+    "name": "arm_wrist_3_joint",
+    "parent": "arm_wrist_2_link",
+    "child": "arm_wrist_3_link",
+    "type": "revolute",
+    "axis_parent_joint": [
+      0.0,
+      0.0,
+      1.0
+    ],
+    "limits_rad_or_m": [
+      -6.283185307179586,
+      6.283185307179586
+    ],
+    "initial_q_rad_or_m": 0.0
+  },
+  {
+    "name": "adapter_mount",
+    "parent": "arm_wrist_3_link",
+    "child": "tool_adapter",
+    "type": "fixed",
+    "axis_parent_joint": [
+      0.0,
+      0.0,
+      1.0
+    ],
+    "limits_rad_or_m": null,
+    "initial_q_rad_or_m": 0
+  },
+  {
+    "name": "gripper_mount",
+    "parent": "tool_adapter",
+    "child": "gripper_fixed",
+    "type": "fixed",
+    "axis_parent_joint": [
+      0.0,
+      0.0,
+      1.0
+    ],
+    "limits_rad_or_m": null,
+    "initial_q_rad_or_m": 0
+  },
+  {
+    "name": "gripper_stroke_joint",
+    "parent": "gripper_fixed",
+    "child": "gripper_moving",
+    "type": "prismatic",
+    "axis_parent_joint": [
+      0.0,
+      1.0,
+      0.0
+    ],
+    "limits_rad_or_m": [
+      0,
+      0.26
+    ],
+    "initial_q_rad_or_m": 0.17379999999999998
+  }
+]

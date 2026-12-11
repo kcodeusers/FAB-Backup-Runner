@@ -1,0 +1,239 @@
+#usda 1.0
+(
+    defaultPrim = "FABMOVER"
+    metersPerUnit = 1
+    upAxis = "Z"
+)
+
+def Xform "FABMOVER"
+{
+    def "links"
+    {
+        def "base_link"
+        {
+            def "sensors"
+            {
+                def Xform "lidar_front"
+                {
+                    quatf xformOp:orient = (0.9238795, 0, 0, 0.38268343)
+                    double3 xformOp:translate = (0.6, 0.31, 0.19)
+                    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+
+                    def Xform "microScan3" (
+                        prepend references = @../external/isaac51/Isaac/Sensors/SICK/microScan3/SICK_microScan3.usd@
+                        variants = {
+                            string sensor = "Profile_6"
+                        }
+                    )
+                    {
+                    }
+                }
+
+                def Xform "lidar_rear"
+                {
+                    quatf xformOp:orient = (-0.38268343, 0, 0, 0.9238795)
+                    double3 xformOp:translate = (-0.6, -0.31, 0.19)
+                    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+
+                    def Xform "microScan3" (
+                        prepend references = @../external/isaac51/Isaac/Sensors/SICK/microScan3/SICK_microScan3.usd@
+                        variants = {
+                            string sensor = "Profile_6"
+                        }
+                    )
+                    {
+                    }
+                }
+
+                def Xform "camera_front"
+                {
+                    quatf xformOp:orient = (0.9975641, 0, 0.06975647, 0)
+                    double3 xformOp:translate = (0.588, 0, 0.505)
+                    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+
+                    def Xform "D455" (
+                        delete apiSchemas = ["PhysicsRigidBodyAPI", "PhysicsMassAPI"]
+                        prepend references = @../external/isaac51/Isaac/Sensors/Intel/RealSense/rsd455.usd@</Root/RSD455>
+                    )
+                    {
+                        over "Visual"
+                        {
+                            over "Case_front" (
+                                delete apiSchemas = ["PhysicsMassAPI"]
+                            )
+                            {
+                            }
+
+                            over "Glass" (
+                                delete apiSchemas = ["PhysicsMassAPI"]
+                            )
+                            {
+                            }
+
+                            over "USB_C" (
+                                delete apiSchemas = ["PhysicsMassAPI"]
+                            )
+                            {
+                            }
+
+                            over "Mount" (
+                                delete apiSchemas = ["PhysicsMassAPI"]
+                            )
+                            {
+                            }
+
+                            over "Camera_module" (
+                                delete apiSchemas = ["PhysicsMassAPI"]
+                            )
+                            {
+                            }
+
+                            over "Front_mask" (
+                                delete apiSchemas = ["PhysicsMassAPI"]
+                            )
+                            {
+                            }
+
+                            over "camera_mask" (
+                                delete apiSchemas = ["PhysicsMassAPI"]
+                            )
+                            {
+                            }
+                        }
+
+                        over "Imu_Sensor" (
+                            active = false
+                        )
+                        {
+                        }
+
+                        over "Camera_OmniVision_OV9782_Left" (
+                            active = false
+                        )
+                        {
+                        }
+
+                        over "Camera_OmniVision_OV9782_Right" (
+                            active = false
+                        )
+                        {
+                        }
+
+                        over "Camera_OmniVision_OV9782_Color"
+                        {
+                            token cameraProjectionType = "pinhole"
+                            float2 clippingRange = (0.05, 50)
+                            float fStop = 0
+                            float horizontalAperture = 3.896
+                            float verticalAperture = 2.1915
+                        }
+
+                        over "Camera_Pseudo_Depth"
+                        {
+                            token cameraProjectionType = "pinhole"
+                            float2 clippingRange = (0.05, 20)
+                            float fStop = 0
+                            float horizontalAperture = 3.6630032
+                            float verticalAperture = 2.0604393
+                        }
+                    }
+                }
+
+                def Xform "camera_rear"
+                {
+                    quatf xformOp:orient = (6.108318e-17, -0.06975647, 4.2713522e-18, 0.9975641)
+                    double3 xformOp:translate = (-0.588, 0, 0.505)
+                    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+
+                    def Xform "D455" (
+                        delete apiSchemas = ["PhysicsRigidBodyAPI", "PhysicsMassAPI"]
+                        prepend references = @../external/isaac51/Isaac/Sensors/Intel/RealSense/rsd455.usd@</Root/RSD455>
+                    )
+                    {
+                        over "Visual"
+                        {
+                            over "Case_front" (
+                                delete apiSchemas = ["PhysicsMassAPI"]
+                            )
+                            {
+                            }
+
+                            over "Glass" (
+                                delete apiSchemas = ["PhysicsMassAPI"]
+                            )
+                            {
+                            }
+
+                            over "USB_C" (
+                                delete apiSchemas = ["PhysicsMassAPI"]
+                            )
+                            {
+                            }
+
+                            over "Mount" (
+                                delete apiSchemas = ["PhysicsMassAPI"]
+                            )
+                            {
+                            }
+
+                            over "Camera_module" (
+                                delete apiSchemas = ["PhysicsMassAPI"]
+                            )
+                            {
+                            }
+
+                            over "Front_mask" (
+                                delete apiSchemas = ["PhysicsMassAPI"]
+                            )
+                            {
+                            }
+
+                            over "camera_mask" (
+                                delete apiSchemas = ["PhysicsMassAPI"]
+                            )
+                            {
+                            }
+                        }
+
+                        over "Imu_Sensor" (
+                            active = false
+                        )
+                        {
+                        }
+
+                        over "Camera_OmniVision_OV9782_Left" (
+                            active = false
+                        )
+                        {
+                        }
+
+                        over "Camera_OmniVision_OV9782_Right" (
+                            active = false
+                        )
+                        {
+                        }
+
+                        over "Camera_OmniVision_OV9782_Color"
+                        {
+                            token cameraProjectionType = "pinhole"
+                            float2 clippingRange = (0.05, 50)
+                            float fStop = 0
+                            float horizontalAperture = 3.896
+                            float verticalAperture = 2.1915
+                        }
+
+                        over "Camera_Pseudo_Depth"
+                        {
+                            token cameraProjectionType = "pinhole"
+                            float2 clippingRange = (0.05, 20)
+                            float fStop = 0
+                            float horizontalAperture = 3.6630032
+                            float verticalAperture = 2.0604393
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+

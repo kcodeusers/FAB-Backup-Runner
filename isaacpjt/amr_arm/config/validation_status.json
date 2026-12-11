@@ -1,0 +1,25 @@
+{
+  "user_instruction": "검증은 에셋 제작 후에 따로 진행",
+  "status": {
+    "Isaac_load": "not_tested_by_user_request",
+    "basic_driving": "not_tested_by_user_request",
+    "emergency_stop_turn_bump": "not_tested_by_user_request",
+    "RGB_depth_render_output": "not_tested_by_user_request",
+    "LiDAR_output": "not_tested_by_user_request",
+    "ROS2_external_subscriber": "not_tested_by_user_request",
+    "sensor_occlusion_and_coverage": "not_tested_by_user_request",
+    "static_and_continuous_collision": "not_tested_by_user_request",
+    "lower_left_and_right_extraction": "not_tested_by_user_request",
+    "grasp_slip_retention": "not_tested_by_user_request",
+    "two_robot_namespaces": "not_tested_by_user_request",
+    "wafer_protection": "not_tested_by_user_request",
+    "docking_workspace": "not_tested_by_user_request",
+    "mount_strength": "not_tested_by_user_request"
+  },
+  "authoring_only": "evidence/file_authoring.json",
+  "preview": "evidence/asset_preview.png: CPU geometry projection, not Isaac screenshot",
+  "whole_robot_ISO_class": null,
+  "approved_travel_pose": false,
+  "runtime_script": "authored_only_not_executed",
+  "no_source_validation_inherited": true
+}

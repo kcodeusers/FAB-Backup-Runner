@@ -1,0 +1,46 @@
+{
+  "date": "2026-12-11",
+  "sources": [
+    {
+      "url": "https://www.bec-robotics.com/industry/fabmover",
+      "type": "manufacturer product page",
+      "used": "Configurable platform; iisy/iiwa; carrier handling and application-specific upper components"
+    },
+    {
+      "url": "https://exhibitors.productronica.com/download/1121_11_1_5901_1_1_228/productronica_bec-fabmover-datasheet_en_2025_04pdf.pdf",
+      "type": "BEC-authored MAX datasheet published by exhibition organizer",
+      "used": "Specific MAX complete-system dimensions and functionality, not upper-module interface"
+    },
+    {
+      "url": "https://github.com/kuka-ros/kuka_robot_descriptions/tree/4f5e87758cf97ca61deb1e67e87ac7d61449ab21",
+      "type": "public arm source repository",
+      "used": "Actual STL/Xacro/license/limits/inertia audit"
+    },
+    {
+      "url": "https://my.kuka.com/s/category/robots/cobots/lbr-iisy/0ZG1i000000XaVfGAK?language=en_US&ref_domain=kuka",
+      "type": "manufacturer product catalog",
+      "used": "11R1300/15R930 and separate CR variants; direct page returned CSS error, search-index product text available"
+    },
+    {
+      "url": "https://my.kuka.com/s/product/lbr-iiwa-14-r820/01t58000002hnktAAA?language=en_US",
+      "type": "manufacturer product catalog",
+      "used": "14kg/820mm/7 axes/Sunrise Cabinet"
+    },
+    {
+      "url": "https://www.ckplas.com/nen/foup_8.htm",
+      "type": "carrier manufacturer",
+      "used": "CK213 200mm,13 wafers,252.5x224.2x213mm,2930g"
+    },
+    {
+      "url": "https://files.omron.eu/downloads/latest/manual/en/22518-000_mobile_robot_ld-250_assembly_instructions_instruction_manual_en.pdf?v=2",
+      "type": "previously verified LD-250 official assembly manual",
+      "used": "T-slot load path; CG/rigid secure payload conditions"
+    }
+  ],
+  "public_BEC_asset_search_scope": [
+    "BEC official FABMOVER page and linked product descriptions",
+    "exhibitor BEC MAX datasheet",
+    "targeted FABMOVER CAD/STEP/URDF/gripper and CK213 searches"
+  ],
+  "BEC_CAD_result": "No public download confirmed within reviewed scope; no account sign-in, inquiry, or outbound message sent"
+}

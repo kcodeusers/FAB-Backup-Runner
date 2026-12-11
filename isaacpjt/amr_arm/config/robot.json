@@ -1,0 +1,450 @@
+{
+  "identity": "FABMOVER-inspired + UR16e + OnRobot2FGP20 + 4 CK213 proxies",
+  "robot_prim": "/FABMOVER",
+  "geometry_fidelity": "approximate_chassis_and_rack",
+  "units": {
+    "length": "m",
+    "mass": "kg",
+    "time": "s",
+    "up_axis": "Z",
+    "base_axes": "+X forward / +Y left / +Z up",
+    "base_link_origin": "ground-plane projection of drive axle midpoint at nominal level contact"
+  },
+  "base": {
+    "size_proposal_m": [
+      1.15,
+      0.695,
+      0.435
+    ],
+    "bare_mass_assumption_kg": 190.0,
+    "drive": "differential",
+    "wheel_radius_assumption_m": 0.1,
+    "wheel_track_assumption_m": 0.48,
+    "support_model": "4 fixed low-friction support spheres with caster visuals; no swivel/rolling/suspension model",
+    "drive_joint_names": [
+      "left_wheel_joint",
+      "right_wheel_joint"
+    ],
+    "wheel_drive_damping_assumption_SI_Nms_rad": 50.0,
+    "wheel_max_torque_assumption_Nm": 20.0,
+    "cmd_vel_limits_proposal": {
+      "linear_m_s": 0.2,
+      "angular_rad_s": 0.4,
+      "command_timeout_s": 0.5
+    }
+  },
+  "arm": {
+    "model": "UR16e",
+    "mount_proposal_m": [
+      -0.37,
+      0,
+      0.97
+    ],
+    "joint_names": [
+      "arm_shoulder_pan_joint",
+      "arm_shoulder_lift_joint",
+      "arm_elbow_joint",
+      "arm_wrist_1_joint",
+      "arm_wrist_2_joint",
+      "arm_wrist_3_joint"
+    ],
+    "travel_candidate_rad": [
+      0.0,
+      -1.9198621771937625,
+      2.443460952792061,
+      -2.0943951023931953,
+      -1.5707963267948966,
+      0.0
+    ],
+    "travel_pose_approved": false,
+    "manufacturer_mass_reference_kg": 33.1,
+    "URDF_declared_mass_sum_kg": 31.259999999999998,
+    "drive_K_SI_assumed_Nm_rad": 12000,
+    "drive_D_SI_assumed_Nms_rad": 1200,
+    "collision_geometry": "approximate convex visual LOD; original URDF missing collision files not silently assumed present"
+  },
+  "gripper": {
+    "model": "OnRobot2FGP20",
+    "joint": "gripper_stroke_joint",
+    "mechanism": "one fixed jaw + one translating jaw",
+    "gap_mapping": "gap_m=0.418-q_m",
+    "q_limits_m": [
+      0,
+      0.26
+    ],
+    "CAD_source_gap_m": 0.4245,
+    "moving_jaw_zero_shift_m": 0.0065,
+    "initial_gap_m": 0.2442,
+    "CK213_width_m": 0.2242,
+    "CK213_nominal_contact_q_m": 0.1938,
+    "pinch_axis_tool": "Y",
+    "fixed_pad_inner_tool_y_m": 0.16225,
+    "carrier_center_y_at_gap": "0.16225-gap_m/2",
+    "adapter_thickness_assumed_m": 0.02,
+    "manufacturer_gripper_mass_kg": 5.07,
+    "adapter_changer_additional_mass_assumed_kg": 0.45,
+    "joint_force_limit_assumed_N": 50.0,
+    "allowable_CK213_compression_known": false,
+    "manufacturer_mount_interface_verified": false,
+    "contact_geometry_verified": false,
+    "grasp_verified": false,
+    "vacuum_configuration": "excluded; no vacuum lifting assumption"
+  },
+  "rack": {
+    "layout": "2 levels x 2 columns",
+    "fixed_shelves": true,
+    "width_depth_proposal_m": [
+      0.66,
+      0.32
+    ],
+    "level_pitch_proposal_m": 0.48,
+    "shelf_thickness_m": 0.012,
+    "slots": [
+      {
+        "id": "S1",
+        "level": 1,
+        "column": 1,
+        "support_xyz_m": [
+          0.335,
+          -0.17,
+          0.53
+        ],
+        "carrier_center_m": [
+          0.335,
+          -0.17,
+          0.6365000000000001
+        ],
+        "open_face_direction": [
+          -1,
+          0,
+          0
+        ],
+        "vertical_lift_proposal_m": 0.017,
+        "withdrawal_proposal_m": 0.31125,
+        "path_IK_or_collision_tested": false
+      },
+      {
+        "id": "S2",
+        "level": 1,
+        "column": 2,
+        "support_xyz_m": [
+          0.335,
+          0.17,
+          0.53
+        ],
+        "carrier_center_m": [
+          0.335,
+          0.17,
+          0.6365000000000001
+        ],
+        "open_face_direction": [
+          -1,
+          0,
+          0
+        ],
+        "vertical_lift_proposal_m": 0.017,
+        "withdrawal_proposal_m": 0.31125,
+        "path_IK_or_collision_tested": false
+      },
+      {
+        "id": "S3",
+        "level": 2,
+        "column": 1,
+        "support_xyz_m": [
+          0.335,
+          -0.17,
+          1.01
+        ],
+        "carrier_center_m": [
+          0.335,
+          -0.17,
+          1.1165
+        ],
+        "open_face_direction": [
+          -1,
+          0,
+          0
+        ],
+        "vertical_lift_proposal_m": 0.017,
+        "withdrawal_proposal_m": 0.31125,
+        "path_IK_or_collision_tested": false
+      },
+      {
+        "id": "S4",
+        "level": 2,
+        "column": 2,
+        "support_xyz_m": [
+          0.335,
+          0.17,
+          1.01
+        ],
+        "carrier_center_m": [
+          0.335,
+          0.17,
+          1.1165
+        ],
+        "open_face_direction": [
+          -1,
+          0,
+          0
+        ],
+        "vertical_lift_proposal_m": 0.017,
+        "withdrawal_proposal_m": 0.31125,
+        "path_IK_or_collision_tested": false
+      }
+    ],
+    "open_face_towards_arm": true,
+    "drawers": false,
+    "mount_and_structural_strength_verified": false,
+    "contact_geometry_verified": false
+  },
+  "carrier": {
+    "model": "CK213",
+    "size_m": [
+      0.2525,
+      0.2242,
+      0.213
+    ],
+    "published_product_mass_kg": 2.93,
+    "loaded_mass_assumption_kg": 3.62,
+    "count": 4,
+    "geometry_fidelity": "envelope_proxy_not_manufacturer_CAD"
+  },
+  "transport_retention": "simulated_fixed_attachment",
+  "retention_joints": [
+    "S1_VIRTUAL_TRANSPORT_LOCK",
+    "S2_VIRTUAL_TRANSPORT_LOCK",
+    "S3_VIRTUAL_TRANSPORT_LOCK",
+    "S4_VIRTUAL_TRANSPORT_LOCK"
+  ],
+  "mass_model": {
+    "links": [
+      {
+        "link": "base_link",
+        "mass_kg": 222.6,
+        "basis": "ASSUMED: bare platform 190kg (including wheels/supports), rack18kg, pedestal10kg, electronics12kg, sensors2.6kg; base link excludes moving/support mass10kg"
+      },
+      {
+        "link": "right_wheel",
+        "mass_kg": 3.0,
+        "basis": "ASSUMED drive wheel mass/inertia"
+      },
+      {
+        "link": "left_wheel",
+        "mass_kg": 3.0,
+        "basis": "ASSUMED drive wheel mass/inertia"
+      },
+      {
+        "link": "support_0",
+        "mass_kg": 1.0,
+        "basis": "ASSUMED simplified omnidirectional ground support; not a real caster/suspension"
+      },
+      {
+        "link": "support_1",
+        "mass_kg": 1.0,
+        "basis": "ASSUMED simplified omnidirectional ground support; not a real caster/suspension"
+      },
+      {
+        "link": "support_2",
+        "mass_kg": 1.0,
+        "basis": "ASSUMED simplified omnidirectional ground support; not a real caster/suspension"
+      },
+      {
+        "link": "support_3",
+        "mass_kg": 1.0,
+        "basis": "ASSUMED simplified omnidirectional ground support; not a real caster/suspension"
+      },
+      {
+        "link": "carrier_S1",
+        "mass_kg": 3.62,
+        "basis": "ASSUMED loaded CK213 mass3.62kg; published product2.93kg; actual full-load/CG unknown"
+      },
+      {
+        "link": "carrier_S2",
+        "mass_kg": 3.62,
+        "basis": "ASSUMED loaded CK213 mass3.62kg; published product2.93kg; actual full-load/CG unknown"
+      },
+      {
+        "link": "carrier_S3",
+        "mass_kg": 3.62,
+        "basis": "ASSUMED loaded CK213 mass3.62kg; published product2.93kg; actual full-load/CG unknown"
+      },
+      {
+        "link": "carrier_S4",
+        "mass_kg": 3.62,
+        "basis": "ASSUMED loaded CK213 mass3.62kg; published product2.93kg; actual full-load/CG unknown"
+      },
+      {
+        "link": "arm_base_link_inertia",
+        "mass_kg": 4.0,
+        "basis": "UR official description inertial data; not measured integrated hardware"
+      },
+      {
+        "link": "arm_shoulder_link",
+        "mass_kg": 7.369,
+        "basis": "UR official description inertial data; not measured integrated hardware"
+      },
+      {
+        "link": "arm_upper_arm_link",
+        "mass_kg": 10.45,
+        "basis": "UR official description inertial data; not measured integrated hardware"
+      },
+      {
+        "link": "arm_forearm_link",
+        "mass_kg": 4.321,
+        "basis": "UR official description inertial data; not measured integrated hardware"
+      },
+      {
+        "link": "arm_wrist_1_link",
+        "mass_kg": 2.18,
+        "basis": "UR official description inertial data; not measured integrated hardware"
+      },
+      {
+        "link": "arm_wrist_2_link",
+        "mass_kg": 2.033,
+        "basis": "UR official description inertial data; not measured integrated hardware"
+      },
+      {
+        "link": "arm_wrist_3_link",
+        "mass_kg": 0.907,
+        "basis": "UR official description inertial data; not measured integrated hardware"
+      },
+      {
+        "link": "tool_adapter",
+        "mass_kg": 0.45,
+        "basis": "ASSUMED adapter+quick-changer allowance mass, not confirmed compatible mounting hardware"
+      },
+      {
+        "link": "gripper_fixed",
+        "mass_kg": 4.4,
+        "basis": "ASSUMED split of published total2FGP20 5.07kg: fixed4.40+moving0.67; CG/inertia approximate"
+      },
+      {
+        "link": "gripper_moving",
+        "mass_kg": 0.67,
+        "basis": "ASSUMED moving jaw mass/CG; source CAD geometry, not density-derived material assignment"
+      }
+    ],
+    "sum_kg": 283.86,
+    "status": "source approximations + explicit assumptions; not measured whole robot"
+  },
+  "runtime_validation": "not_tested_by_user_request",
+  "approved_docking_workspace": null,
+  "whole_robot_ISO_class": null,
+  "suspension": "not implemented; FABMOVER exact suspension not confirmed",
+  "shared_fab_configuration_changed": false,
+  "geometry_LOD": {
+    "housing": {
+      "source_triangles": 347444,
+      "derived_triangles": 7999,
+      "bounds_m": [
+        [
+          -0.0940000000000001,
+          -0.2499999850988388,
+          0.03347950056195259
+        ],
+        [
+          0.09400000000000007,
+          0.15119999647140503,
+          0.12880000000012767
+        ]
+      ]
+    },
+    "cover": {
+      "source_triangles": 1668876,
+      "derived_triangles": 8000,
+      "bounds_m": [
+        [
+          -0.09390418764989591,
+          -0.24996372973601932,
+          0.013200000000000038
+        ],
+        [
+          0.0939041876498959,
+          0.14993813189180583,
+          0.09839999999999999
+        ]
+      ]
+    },
+    "quick_changer": {
+      "source_triangles": 929488,
+      "derived_triangles": 8000,
+      "bounds_m": [
+        [
+          -0.03549999999999961,
+          -0.035484409696063354,
+          -2.0194839173657903e-31
+        ],
+        [
+          0.03939080610871315,
+          0.03548440969606108,
+          0.018800000000000105
+        ]
+      ]
+    },
+    "fixed_metal": {
+      "source_triangles": 47384,
+      "derived_triangles": 8000,
+      "bounds_m": [
+        [
+          -0.09299999999999996,
+          0.09250002354383469,
+          0.12180000000012448
+        ],
+        [
+          0.09300000000000042,
+          0.1732499999999997,
+          0.34879982471466064
+        ]
+      ]
+    },
+    "moving_metal": {
+      "source_triangles": 47384,
+      "derived_triangles": 8000,
+      "bounds_m": [
+        [
+          -0.09300000000000007,
+          -0.2732500000000017,
+          0.12180000000012474
+        ],
+        [
+          0.09299999999999997,
+          -0.1925000101327896,
+          0.34879985451698303
+        ]
+      ]
+    },
+    "fixed_pads": {
+      "source_triangles": 76592,
+      "derived_triangles": 3998,
+      "bounds_m": [
+        [
+          -0.09299980849027634,
+          0.16224999999999898,
+          0.16270016133785248
+        ],
+        [
+          0.09299977868795395,
+          0.16824999999999965,
+          0.34869980812072754
+        ]
+      ]
+    },
+    "moving_pads": {
+      "source_triangles": 76592,
+      "derived_triangles": 3999,
+      "bounds_m": [
+        [
+          -0.09299993515014648,
+          -0.26825000000000165,
+          0.1627003252506256
+        ],
+        [
+          0.09299980849027634,
+          -0.2622500000000008,
+          0.3486987352371216
+        ]
+      ]
+    }
+  }
+}

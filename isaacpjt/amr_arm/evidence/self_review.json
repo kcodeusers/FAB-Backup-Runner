@@ -1,0 +1,20 @@
+{
+  "date": "2026-12-11",
+  "authoring_integrity": "passed: USD composition, 94 visible meshes, 7 gripper CAD groups,21rigid/20joint/9moving,4camera/2lidar, Python syntax",
+  "scale": "m/Z-up and source scale preserved; CK213 1:1 envelope; approximate chassis/rack dimensions declared",
+  "interference": "not_tested_by_user_request; preview is not collision/reach proof",
+  "sources": "reused six-file input SHA unchanged; native cache hashes unchanged; UR original manifest hashes unchanged",
+  "physical_verification_scope": "none; no Isaac start/play, no driving, no rendering sensors, no ROS2 or grasp runs",
+  "assumptions": "mass/CG/inertia/friction/drives/rack/adapter, approximate chassis, simulated transport locks explicitly labeled",
+  "builtin_dependencies": "Only standalone unresolved files are Isaac runtime OmniPBR.mdl/OmniGlass.mdl; renderer resolution not tested",
+  "legacy_deletion_confirmed": {
+    "assembled_USD": 67,
+    "delivery_archives": 4,
+    "non_USD_archive_contents_preserved": true
+  },
+  "shared_config_changed": false,
+  "handoffs": [
+    "handoff_navigation.md",
+    "handoff_manipulation.md"
+  ]
+}

@@ -1,0 +1,6 @@
+# Preserve authored USD and official sensor/MDL cache bytes across platforms.
+*.usd -text
+*.usdc -text
+*.usda -text whitespace=-blank-at-eof
+external/** -text
+external/**/*.mdl -diff

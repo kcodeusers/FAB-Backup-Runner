@@ -1,0 +1,84 @@
+{
+  "date": "2026-12-11",
+  "scope": "Official material nested texture dependencies added for Git handoff; no sensor runtime testing",
+  "files": [
+    {
+      "referencing_mdl": "external/isaac51/Isaac/Materials/Base/Metals/Aluminum_Anodized.mdl",
+      "relative_texture_reference": "./Aluminum_Anodized/Aluminum_Anodized_BaseColor.png",
+      "url": "https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/5.1/Isaac/Materials/Base/Metals/Aluminum_Anodized/Aluminum_Anodized_BaseColor.png",
+      "path": "external/isaac51/Isaac/Materials/Base/Metals/Aluminum_Anodized/Aluminum_Anodized_BaseColor.png",
+      "bytes": 16903,
+      "sha256": "d1d042502d7d94bca13cee10c63ab5b3801fb0a46e26d79169e13f5b9c7b5a31",
+      "headers": {
+        "Content-Type": "image/png",
+        "Last-Modified": "Tue, 14 Oct 2025 19:50:13 GMT",
+        "ETag": "\"3afd07bb4cd58c25947679e09ec7c62c\""
+      }
+    },
+    {
+      "referencing_mdl": "external/isaac51/Isaac/Materials/Base/Metals/Aluminum_Anodized.mdl",
+      "relative_texture_reference": "./Aluminum_Anodized/Aluminum_Anodized_ORM.png",
+      "url": "https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/5.1/Isaac/Materials/Base/Metals/Aluminum_Anodized/Aluminum_Anodized_ORM.png",
+      "path": "external/isaac51/Isaac/Materials/Base/Metals/Aluminum_Anodized/Aluminum_Anodized_ORM.png",
+      "bytes": 637843,
+      "sha256": "768f2dbb4f702a9624b912b431efd1a6a8e0ff3e93744cf54f3866ef8f7986e9",
+      "headers": {
+        "Content-Type": "image/png",
+        "Last-Modified": "Tue, 14 Oct 2025 19:50:13 GMT",
+        "ETag": "\"307d1ec831e07ddd38fa54a3fae826db\""
+      }
+    },
+    {
+      "referencing_mdl": "external/isaac51/Isaac/Materials/Base/Metals/Aluminum_Anodized.mdl",
+      "relative_texture_reference": "./Aluminum_Anodized/Aluminum_Anodized_Normal.png",
+      "url": "https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/5.1/Isaac/Materials/Base/Metals/Aluminum_Anodized/Aluminum_Anodized_Normal.png",
+      "path": "external/isaac51/Isaac/Materials/Base/Metals/Aluminum_Anodized/Aluminum_Anodized_Normal.png",
+      "bytes": 3321558,
+      "sha256": "6dc1cb1b23a9abd766188a85ccbad1a2639d0a9a334f284e359c6c5d4438608e",
+      "headers": {
+        "Content-Type": "image/png",
+        "Last-Modified": "Tue, 14 Oct 2025 19:50:13 GMT",
+        "ETag": "\"6189741d208aa8c85f420db61f08de08\""
+      }
+    },
+    {
+      "referencing_mdl": "external/isaac51/Isaac/Materials/Base/Metals/Aluminum_Cast.mdl",
+      "relative_texture_reference": "./Aluminum_Cast/Aluminum_Cast_BaseColor.png",
+      "url": "https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/5.1/Isaac/Materials/Base/Metals/Aluminum_Cast/Aluminum_Cast_BaseColor.png",
+      "path": "external/isaac51/Isaac/Materials/Base/Metals/Aluminum_Cast/Aluminum_Cast_BaseColor.png",
+      "bytes": 1154931,
+      "sha256": "03ab7494d37e1f6551a26894628c5fe03a65b4d85a09ed11337e184852a580b3",
+      "headers": {
+        "Content-Type": "image/png",
+        "Last-Modified": "Tue, 14 Oct 2025 19:50:13 GMT",
+        "ETag": "\"23d7aa7dd5a7ed20580af7f8fa97bf88\""
+      }
+    },
+    {
+      "referencing_mdl": "external/isaac51/Isaac/Materials/Base/Metals/Aluminum_Cast.mdl",
+      "relative_texture_reference": "./Aluminum_Cast/Aluminum_Cast_ORM.png",
+      "url": "https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/5.1/Isaac/Materials/Base/Metals/Aluminum_Cast/Aluminum_Cast_ORM.png",
+      "path": "external/isaac51/Isaac/Materials/Base/Metals/Aluminum_Cast/Aluminum_Cast_ORM.png",
+      "bytes": 4198310,
+      "sha256": "571eba5a99da444b681609a722a29914490c6dae45d230dac471a45875211a4c",
+      "headers": {
+        "Content-Type": "image/png",
+        "Last-Modified": "Tue, 14 Oct 2025 19:50:13 GMT",
+        "ETag": "\"e3cc708f1a3e8eb2669de48fa909f22b\""
+      }
+    },
+    {
+      "referencing_mdl": "external/isaac51/Isaac/Materials/Base/Metals/Aluminum_Cast.mdl",
+      "relative_texture_reference": "./Aluminum_Cast/Aluminum_Cast_N.png",
+      "url": "https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/5.1/Isaac/Materials/Base/Metals/Aluminum_Cast/Aluminum_Cast_N.png",
+      "path": "external/isaac51/Isaac/Materials/Base/Metals/Aluminum_Cast/Aluminum_Cast_N.png",
+      "bytes": 6557833,
+      "sha256": "812c0161ea14abc581cb35c47b33dc6005c089f8e82dca6cb4dd4832deb0556c",
+      "headers": {
+        "Content-Type": "image/png",
+        "Last-Modified": "Tue, 14 Oct 2025 19:50:13 GMT",
+        "ETag": "\"c38e7c43469ff3b4c58e2548866445ed\""
+      }
+    }
+  ]
+}
