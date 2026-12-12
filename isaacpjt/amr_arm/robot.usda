@@ -4,6 +4,8 @@
     kilogramsPerUnit = 1
     metersPerUnit = 1
     subLayers = [
+        @layers/wheel_contact.usda@,
+        @layers/arm_initial_state.usda@,
         @layers/lower_rack_layout_20261212.usda@,
         @layers/empty_pod_20261212.usda@,
         @layers/centering_rack_20261212.usda@,
