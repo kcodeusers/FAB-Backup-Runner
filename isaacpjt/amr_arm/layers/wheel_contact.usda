@@ -1,6 +1,6 @@
 #usda 1.0
 (
-    doc = "Simulation contact correction: explicit 64-segment convex mesh tires (radial chord error <=0.121 mm), lift fixed frictionless support COLLIDERS by 2 mm to give the unchanged drive tires ground load. Not measured suspension or teammate implementation."
+    doc = "Simulation contact correction: explicit 64-segment convex mesh tires (authored radial chord error <=0.121 mm; cooked PhysX hull precision is separate and unverified), lift fixed frictionless support COLLIDERS by 2 mm to give the unchanged drive tires ground load. Not measured suspension or teammate implementation."
 )
 
 over "FABMOVER"

@@ -100,3 +100,17 @@ PYTHONDONTWRITEBYTECODE=1 python3 scripts/test_motion_limiter.py
 ## 2026-12-12 PLAY 초기화·접촉 수정
 
 [수정·재시험 결과](docs/drive_startup_fix_20261212.md): 팔 초기 급변과 바퀴 접촉을 수정했습니다. 저속 회전과 Nav2 접근은 아직 미완료입니다.
+
+## 2026-12-12 팹 재시험 (부분 개선)
+
+[재시험 결과·남은 문제](docs/fab_retest_20261212.md). **두 작업점 연속 완료는 미확인**이며, 접촉 후보는 선택형 시험으로만 유지한다.
+
+실제 수정본을 확인하려면 이 브랜치의 `../fab_scene/fab_practice_fabmover.usda`를 연다. CLI 재현은 저장소 루트에서 다음과 같다. 현재 로컬 설치 경로 `/home/rokey/isaacsim`과 `/opt/ros/jazzy`가 필요하다.
+
+```bash
+python3 -B isaacpjt/amr_arm/tests/run_navigation_trial.py --gui --domain-id 171 --output /tmp/fab_baseline_trial
+```
+
+출력 폴더는 매번 새 경로를 사용한다. 원본 Nav2·실행기는 `tests/nav_profile/`의 재현 스냅샷으로 보존하며, TF 준비를 확인한 뒤 하나의 실행기만 시작한다.
+
+접촉 후보 비교는 `--physics-candidate cylinder_mesh_d500`을 추가한다. `--low-speed-minimum`은 속도 상한 0.1과 두 전진 작업점으로 한정한 **실패한 비교 조건**이므로 운영 설정으로 사용하지 않는다. 센서 AMCL·실제 팔 작업·전체 운반 성공을 주장하지 않는다.

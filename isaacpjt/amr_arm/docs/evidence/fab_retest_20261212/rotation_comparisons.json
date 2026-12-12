@@ -1,0 +1,1209 @@
+{
+  "status": "diagnostics_only_no_candidate_adopted",
+  "cases": [
+    {
+      "case": "tgs_velocity0_d50_r2",
+      "requested_w_rps": 0.1,
+      "sdk_mean_w_rps": -0.0002627742336017036,
+      "pose_delta_w_rps": -1.29869961909026e-07,
+      "first_t": 5.0250002620741725,
+      "last_t": 8.925000465475023,
+      "metadata": {
+        "asset": "/home/rokey/.codex/worktrees/amr-play-init/FAB-Backup-Runner/isaacpjt/amr_arm/robot.usd",
+        "scene": "/home/rokey/.codex/worktrees/amr-play-init/FAB-Backup-Runner/isaacpjt/fab_scene/fab_practice_sector.usd",
+        "wrapper": "/home/rokey/.codex/worktrees/amr-play-init/FAB-Backup-Runner/isaacpjt/fab_scene/fab_practice_fabmover.usda",
+        "dof_names": [
+          "right_wheel_joint",
+          "left_wheel_joint",
+          "arm_shoulder_pan_joint",
+          "arm_shoulder_lift_joint",
+          "arm_elbow_joint",
+          "arm_wrist_1_joint",
+          "arm_wrist_2_joint",
+          "arm_wrist_3_joint",
+          "gripper_stroke_joint"
+        ],
+        "wheel_indices": [
+          1,
+          0
+        ],
+        "position_source": "simulator_ground_truth",
+        "commanded_dofs": [
+          "left_wheel_joint",
+          "right_wheel_joint"
+        ],
+        "arm_gripper": "authored USD drive targets unchanged",
+        "diagnostic_wheel_damping": null,
+        "runtime_wheel_damping": [
+          50.0,
+          50.0
+        ],
+        "actual_asset_trial": true,
+        "sensors_localization_validated": false,
+        "body_velocity_feedback": false,
+        "physics": {
+          "solver": "TGS",
+          "gpu_dynamics": false,
+          "position_iterations": 32,
+          "velocity_iterations": 0,
+          "runtime_max_force": [
+            20.0,
+            20.0
+          ]
+        }
+      },
+      "valid_for_adoption": false
+    },
+    {
+      "case": "tgs_velocity0_d500_r2",
+      "requested_w_rps": 0.1,
+      "sdk_mean_w_rps": 0.05045294475276023,
+      "pose_delta_w_rps": 0.046134039421650196,
+      "first_t": 5.0250002620741725,
+      "last_t": 8.925000465475023,
+      "metadata": {
+        "asset": "/home/rokey/.codex/worktrees/amr-play-init/FAB-Backup-Runner/isaacpjt/amr_arm/robot.usd",
+        "scene": "/home/rokey/.codex/worktrees/amr-play-init/FAB-Backup-Runner/isaacpjt/fab_scene/fab_practice_sector.usd",
+        "wrapper": "/home/rokey/.codex/worktrees/amr-play-init/FAB-Backup-Runner/isaacpjt/fab_scene/fab_practice_fabmover.usda",
+        "dof_names": [
+          "right_wheel_joint",
+          "left_wheel_joint",
+          "arm_shoulder_pan_joint",
+          "arm_shoulder_lift_joint",
+          "arm_elbow_joint",
+          "arm_wrist_1_joint",
+          "arm_wrist_2_joint",
+          "arm_wrist_3_joint",
+          "gripper_stroke_joint"
+        ],
+        "wheel_indices": [
+          1,
+          0
+        ],
+        "position_source": "simulator_ground_truth",
+        "commanded_dofs": [
+          "left_wheel_joint",
+          "right_wheel_joint"
+        ],
+        "arm_gripper": "authored USD drive targets unchanged",
+        "diagnostic_wheel_damping": 500.0,
+        "runtime_wheel_damping": [
+          500.0,
+          500.0
+        ],
+        "actual_asset_trial": true,
+        "sensors_localization_validated": false,
+        "body_velocity_feedback": false,
+        "physics": {
+          "solver": "TGS",
+          "gpu_dynamics": false,
+          "position_iterations": 32,
+          "velocity_iterations": 0,
+          "runtime_max_force": [
+            20.0,
+            20.0
+          ]
+        }
+      },
+      "valid_for_adoption": false
+    },
+    {
+      "case": "pgs_d50",
+      "requested_w_rps": 0.1,
+      "sdk_mean_w_rps": -7.90191907825033e-05,
+      "pose_delta_w_rps": 1.7290295273677156e-06,
+      "first_t": 5.0250002620741725,
+      "last_t": 8.925000465475023,
+      "metadata": {
+        "asset": "/home/rokey/.codex/worktrees/amr-play-init/FAB-Backup-Runner/isaacpjt/amr_arm/robot.usd",
+        "scene": "/home/rokey/.codex/worktrees/amr-play-init/FAB-Backup-Runner/isaacpjt/fab_scene/fab_practice_sector.usd",
+        "wrapper": "/home/rokey/.codex/worktrees/amr-play-init/FAB-Backup-Runner/isaacpjt/fab_scene/fab_practice_fabmover.usda",
+        "dof_names": [
+          "right_wheel_joint",
+          "left_wheel_joint",
+          "arm_shoulder_pan_joint",
+          "arm_shoulder_lift_joint",
+          "arm_elbow_joint",
+          "arm_wrist_1_joint",
+          "arm_wrist_2_joint",
+          "arm_wrist_3_joint",
+          "gripper_stroke_joint"
+        ],
+        "wheel_indices": [
+          1,
+          0
+        ],
+        "position_source": "simulator_ground_truth",
+        "commanded_dofs": [
+          "left_wheel_joint",
+          "right_wheel_joint"
+        ],
+        "arm_gripper": "authored USD drive targets unchanged",
+        "diagnostic_wheel_damping": null,
+        "runtime_wheel_damping": [
+          50.0,
+          50.0
+        ],
+        "actual_asset_trial": true,
+        "sensors_localization_validated": false,
+        "body_velocity_feedback": false,
+        "physics": {
+          "solver": "PGS",
+          "gpu_dynamics": false,
+          "position_iterations": 32,
+          "velocity_iterations": 4,
+          "runtime_max_force": [
+            20.0,
+            20.0
+          ]
+        }
+      },
+      "valid_for_adoption": false
+    },
+    {
+      "case": "pgs_d500",
+      "requested_w_rps": 0.1,
+      "sdk_mean_w_rps": 0.04250921138009289,
+      "pose_delta_w_rps": 0.04217506776702722,
+      "first_t": 5.0250002620741725,
+      "last_t": 8.925000465475023,
+      "metadata": {
+        "asset": "/home/rokey/.codex/worktrees/amr-play-init/FAB-Backup-Runner/isaacpjt/amr_arm/robot.usd",
+        "scene": "/home/rokey/.codex/worktrees/amr-play-init/FAB-Backup-Runner/isaacpjt/fab_scene/fab_practice_sector.usd",
+        "wrapper": "/home/rokey/.codex/worktrees/amr-play-init/FAB-Backup-Runner/isaacpjt/fab_scene/fab_practice_fabmover.usda",
+        "dof_names": [
+          "right_wheel_joint",
+          "left_wheel_joint",
+          "arm_shoulder_pan_joint",
+          "arm_shoulder_lift_joint",
+          "arm_elbow_joint",
+          "arm_wrist_1_joint",
+          "arm_wrist_2_joint",
+          "arm_wrist_3_joint",
+          "gripper_stroke_joint"
+        ],
+        "wheel_indices": [
+          1,
+          0
+        ],
+        "position_source": "simulator_ground_truth",
+        "commanded_dofs": [
+          "left_wheel_joint",
+          "right_wheel_joint"
+        ],
+        "arm_gripper": "authored USD drive targets unchanged",
+        "diagnostic_wheel_damping": 500.0,
+        "runtime_wheel_damping": [
+          500.0,
+          500.0
+        ],
+        "actual_asset_trial": true,
+        "sensors_localization_validated": false,
+        "body_velocity_feedback": false,
+        "physics": {
+          "solver": "PGS",
+          "gpu_dynamics": false,
+          "position_iterations": 32,
+          "velocity_iterations": 4,
+          "runtime_max_force": [
+            20.0,
+            20.0
+          ]
+        }
+      },
+      "valid_for_adoption": false
+    },
+    {
+      "case": "slop5_d50",
+      "requested_w_rps": 0.1,
+      "sdk_mean_w_rps": 0.01452667824778473,
+      "pose_delta_w_rps": 0.037410428933393164,
+      "first_t": 5.0250002620741725,
+      "last_t": 8.925000465475023,
+      "metadata": {
+        "asset": "/home/rokey/.codex/worktrees/amr-play-init/FAB-Backup-Runner/isaacpjt/amr_arm/robot.usd",
+        "scene": "/home/rokey/.codex/worktrees/amr-play-init/FAB-Backup-Runner/isaacpjt/fab_scene/fab_practice_sector.usd",
+        "wrapper": "/home/rokey/.codex/worktrees/amr-play-init/FAB-Backup-Runner/isaacpjt/fab_scene/fab_practice_fabmover.usda",
+        "dof_names": [
+          "right_wheel_joint",
+          "left_wheel_joint",
+          "arm_shoulder_pan_joint",
+          "arm_shoulder_lift_joint",
+          "arm_elbow_joint",
+          "arm_wrist_1_joint",
+          "arm_wrist_2_joint",
+          "arm_wrist_3_joint",
+          "gripper_stroke_joint"
+        ],
+        "wheel_indices": [
+          1,
+          0
+        ],
+        "position_source": "simulator_ground_truth",
+        "commanded_dofs": [
+          "left_wheel_joint",
+          "right_wheel_joint"
+        ],
+        "arm_gripper": "authored USD drive targets unchanged",
+        "diagnostic_wheel_damping": null,
+        "runtime_wheel_damping": [
+          50.0,
+          50.0
+        ],
+        "actual_asset_trial": true,
+        "sensors_localization_validated": false,
+        "body_velocity_feedback": false,
+        "physics": {
+          "solver": "TGS",
+          "gpu_dynamics": false,
+          "position_iterations": 32,
+          "velocity_iterations": 4,
+          "runtime_max_force": [
+            20.0,
+            20.0
+          ]
+        }
+      },
+      "valid_for_adoption": false
+    },
+    {
+      "case": "sphere_d50",
+      "requested_w_rps": 0.1,
+      "sdk_mean_w_rps": 0.0982496090233326,
+      "pose_delta_w_rps": 0.09811556487649872,
+      "first_t": 5.0250002620741725,
+      "last_t": 8.925000465475023,
+      "metadata": {
+        "asset": "/home/rokey/.codex/worktrees/amr-play-init/FAB-Backup-Runner/isaacpjt/amr_arm/robot.usd",
+        "scene": "/home/rokey/.codex/worktrees/amr-play-init/FAB-Backup-Runner/isaacpjt/fab_scene/fab_practice_sector.usd",
+        "wrapper": "/home/rokey/.codex/worktrees/amr-play-init/FAB-Backup-Runner/isaacpjt/fab_scene/fab_practice_fabmover.usda",
+        "dof_names": [
+          "right_wheel_joint",
+          "left_wheel_joint",
+          "arm_shoulder_pan_joint",
+          "arm_shoulder_lift_joint",
+          "arm_elbow_joint",
+          "arm_wrist_1_joint",
+          "arm_wrist_2_joint",
+          "arm_wrist_3_joint",
+          "gripper_stroke_joint"
+        ],
+        "wheel_indices": [
+          1,
+          0
+        ],
+        "position_source": "simulator_ground_truth",
+        "commanded_dofs": [
+          "left_wheel_joint",
+          "right_wheel_joint"
+        ],
+        "arm_gripper": "authored USD drive targets unchanged",
+        "diagnostic_wheel_damping": null,
+        "runtime_wheel_damping": [
+          50.0,
+          50.0
+        ],
+        "actual_asset_trial": true,
+        "sensors_localization_validated": false,
+        "body_velocity_feedback": false,
+        "physics": {
+          "solver": "TGS",
+          "gpu_dynamics": false,
+          "position_iterations": 32,
+          "velocity_iterations": 4,
+          "runtime_max_force": [
+            20.0,
+            20.0
+          ]
+        }
+      },
+      "valid_for_adoption": false
+    },
+    {
+      "case": "cylinder_d50",
+      "requested_w_rps": 0.1,
+      "sdk_mean_w_rps": -0.00207210328662768,
+      "pose_delta_w_rps": -0.002121014350842253,
+      "first_t": 5.0250002620741725,
+      "last_t": 8.925000465475023,
+      "metadata": {
+        "asset": "/home/rokey/.codex/worktrees/amr-play-init/FAB-Backup-Runner/isaacpjt/amr_arm/robot.usd",
+        "scene": "/home/rokey/.codex/worktrees/amr-play-init/FAB-Backup-Runner/isaacpjt/fab_scene/fab_practice_sector.usd",
+        "wrapper": "/home/rokey/.codex/worktrees/amr-play-init/FAB-Backup-Runner/isaacpjt/fab_scene/fab_practice_fabmover.usda",
+        "dof_names": [
+          "right_wheel_joint",
+          "left_wheel_joint",
+          "arm_shoulder_pan_joint",
+          "arm_shoulder_lift_joint",
+          "arm_elbow_joint",
+          "arm_wrist_1_joint",
+          "arm_wrist_2_joint",
+          "arm_wrist_3_joint",
+          "gripper_stroke_joint"
+        ],
+        "wheel_indices": [
+          1,
+          0
+        ],
+        "position_source": "simulator_ground_truth",
+        "commanded_dofs": [
+          "left_wheel_joint",
+          "right_wheel_joint"
+        ],
+        "arm_gripper": "authored USD drive targets unchanged",
+        "diagnostic_wheel_damping": null,
+        "runtime_wheel_damping": [
+          50.0,
+          50.0
+        ],
+        "actual_asset_trial": true,
+        "sensors_localization_validated": false,
+        "body_velocity_feedback": false,
+        "physics": {
+          "solver": "TGS",
+          "gpu_dynamics": false,
+          "position_iterations": 32,
+          "velocity_iterations": 4,
+          "runtime_max_force": [
+            20.0,
+            20.0
+          ]
+        }
+      },
+      "valid_for_adoption": false
+    },
+    {
+      "case": "fresh_cylinder",
+      "requested_w_rps": 0.1,
+      "sdk_mean_w_rps": -0.00207210328662768,
+      "pose_delta_w_rps": -0.002121014350842253,
+      "first_t": 5.0250002620741725,
+      "last_t": 8.925000465475023,
+      "metadata": {
+        "asset": "/home/rokey/.codex/worktrees/amr-play-init/FAB-Backup-Runner/isaacpjt/amr_arm/robot.usd",
+        "scene": "/home/rokey/.codex/worktrees/amr-play-init/FAB-Backup-Runner/isaacpjt/fab_scene/fab_practice_sector.usd",
+        "wrapper": "/home/rokey/.codex/worktrees/amr-play-init/FAB-Backup-Runner/isaacpjt/fab_scene/fab_practice_fabmover.usda",
+        "dof_names": [
+          "right_wheel_joint",
+          "left_wheel_joint",
+          "arm_shoulder_pan_joint",
+          "arm_shoulder_lift_joint",
+          "arm_elbow_joint",
+          "arm_wrist_1_joint",
+          "arm_wrist_2_joint",
+          "arm_wrist_3_joint",
+          "gripper_stroke_joint"
+        ],
+        "wheel_indices": [
+          1,
+          0
+        ],
+        "position_source": "simulator_ground_truth",
+        "commanded_dofs": [
+          "left_wheel_joint",
+          "right_wheel_joint"
+        ],
+        "arm_gripper": "authored USD drive targets unchanged",
+        "diagnostic_wheel_damping": null,
+        "runtime_wheel_damping": [
+          50.0,
+          50.0
+        ],
+        "actual_asset_trial": true,
+        "sensors_localization_validated": false,
+        "body_velocity_feedback": false,
+        "diagnostic_options": {
+          "diagnostic_no_supports": false,
+          "diagnostic_wheel_damping": null,
+          "diagnostic_solver_api": false,
+          "diagnostic_no_tires": false,
+          "diagnostic_substeps": 1,
+          "diagnostic_hull_vertices": null,
+          "diagnostic_wheel_max_force": null,
+          "diagnostic_tire_friction_model": false,
+          "diagnostic_yaw_feedback": false,
+          "diagnostic_velocity_iterations": null,
+          "diagnostic_solver_type": null,
+          "diagnostic_tire_shape": null,
+          "diagnostic_contact_slop": null,
+          "diagnostic_tire_contact_offset": null,
+          "diagnostic_friction_type": null,
+          "diagnostic_fresh_cylinder": true
+        },
+        "tires": {
+          "left": {
+            "shape": "Mesh",
+            "contact_offset": null,
+            "rest_offset": null
+          },
+          "right": {
+            "shape": "Mesh",
+            "contact_offset": null,
+            "rest_offset": null
+          }
+        },
+        "physics": {
+          "solver": "TGS",
+          "gpu_dynamics": false,
+          "position_iterations": 32,
+          "velocity_iterations": 4,
+          "runtime_max_force": [
+            20.0,
+            20.0
+          ]
+        }
+      },
+      "valid_for_adoption": false
+    },
+    {
+      "case": "contact_offset_05mm",
+      "requested_w_rps": 0.1,
+      "sdk_mean_w_rps": -3.113785203368025e-05,
+      "pose_delta_w_rps": -6.051432614076558e-07,
+      "first_t": 5.0250002620741725,
+      "last_t": 8.925000465475023,
+      "metadata": {
+        "asset": "/home/rokey/.codex/worktrees/amr-play-init/FAB-Backup-Runner/isaacpjt/amr_arm/robot.usd",
+        "scene": "/home/rokey/.codex/worktrees/amr-play-init/FAB-Backup-Runner/isaacpjt/fab_scene/fab_practice_sector.usd",
+        "wrapper": "/home/rokey/.codex/worktrees/amr-play-init/FAB-Backup-Runner/isaacpjt/fab_scene/fab_practice_fabmover.usda",
+        "dof_names": [
+          "right_wheel_joint",
+          "left_wheel_joint",
+          "arm_shoulder_pan_joint",
+          "arm_shoulder_lift_joint",
+          "arm_elbow_joint",
+          "arm_wrist_1_joint",
+          "arm_wrist_2_joint",
+          "arm_wrist_3_joint",
+          "gripper_stroke_joint"
+        ],
+        "wheel_indices": [
+          1,
+          0
+        ],
+        "position_source": "simulator_ground_truth",
+        "commanded_dofs": [
+          "left_wheel_joint",
+          "right_wheel_joint"
+        ],
+        "arm_gripper": "authored USD drive targets unchanged",
+        "diagnostic_wheel_damping": null,
+        "runtime_wheel_damping": [
+          50.0,
+          50.0
+        ],
+        "actual_asset_trial": true,
+        "sensors_localization_validated": false,
+        "body_velocity_feedback": false,
+        "physics": {
+          "solver": "TGS",
+          "gpu_dynamics": false,
+          "position_iterations": 32,
+          "velocity_iterations": 4,
+          "runtime_max_force": [
+            20.0,
+            20.0
+          ]
+        }
+      },
+      "valid_for_adoption": false
+    },
+    {
+      "case": "friction_correlation01mm",
+      "requested_w_rps": 0.1,
+      "sdk_mean_w_rps": 0.0009652217044276767,
+      "pose_delta_w_rps": -0.00017073525583540208,
+      "first_t": 5.0250002620741725,
+      "last_t": 8.925000465475023,
+      "metadata": {
+        "asset": "/home/rokey/.codex/worktrees/amr-play-init/FAB-Backup-Runner/isaacpjt/amr_arm/robot.usd",
+        "scene": "/home/rokey/.codex/worktrees/amr-play-init/FAB-Backup-Runner/isaacpjt/fab_scene/fab_practice_sector.usd",
+        "wrapper": "/home/rokey/.codex/worktrees/amr-play-init/FAB-Backup-Runner/isaacpjt/fab_scene/fab_practice_fabmover.usda",
+        "dof_names": [
+          "right_wheel_joint",
+          "left_wheel_joint",
+          "arm_shoulder_pan_joint",
+          "arm_shoulder_lift_joint",
+          "arm_elbow_joint",
+          "arm_wrist_1_joint",
+          "arm_wrist_2_joint",
+          "arm_wrist_3_joint",
+          "gripper_stroke_joint"
+        ],
+        "wheel_indices": [
+          1,
+          0
+        ],
+        "position_source": "simulator_ground_truth",
+        "commanded_dofs": [
+          "left_wheel_joint",
+          "right_wheel_joint"
+        ],
+        "arm_gripper": "authored USD drive targets unchanged",
+        "diagnostic_wheel_damping": null,
+        "runtime_wheel_damping": [
+          50.0,
+          50.0
+        ],
+        "actual_asset_trial": true,
+        "sensors_localization_validated": false,
+        "body_velocity_feedback": false,
+        "diagnostic_options": {
+          "diagnostic_no_supports": false,
+          "diagnostic_wheel_damping": null,
+          "diagnostic_solver_api": false,
+          "diagnostic_no_tires": false,
+          "diagnostic_substeps": 1,
+          "diagnostic_hull_vertices": null,
+          "diagnostic_wheel_max_force": null,
+          "diagnostic_tire_friction_model": false,
+          "diagnostic_yaw_feedback": false,
+          "diagnostic_velocity_iterations": null,
+          "diagnostic_solver_type": null,
+          "diagnostic_tire_shape": null,
+          "diagnostic_contact_slop": null,
+          "diagnostic_tire_contact_offset": null,
+          "diagnostic_friction_type": null,
+          "diagnostic_fresh_cylinder": false,
+          "diagnostic_friction_correlation": 0.0001
+        },
+        "tires": {
+          "left": {
+            "shape": "Mesh",
+            "contact_offset": null,
+            "rest_offset": null
+          },
+          "right": {
+            "shape": "Mesh",
+            "contact_offset": null,
+            "rest_offset": null
+          }
+        },
+        "physics": {
+          "solver": "TGS",
+          "gpu_dynamics": false,
+          "position_iterations": 32,
+          "velocity_iterations": 4,
+          "runtime_max_force": [
+            20.0,
+            20.0
+          ]
+        }
+      },
+      "valid_for_adoption": false
+    },
+    {
+      "case": "narrow_tire5mm",
+      "requested_w_rps": 0.1,
+      "sdk_mean_w_rps": 0.0035564730860642157,
+      "pose_delta_w_rps": -3.751555996149373e-05,
+      "first_t": 5.0250002620741725,
+      "last_t": 8.925000465475023,
+      "metadata": {
+        "asset": "/home/rokey/.codex/worktrees/amr-play-init/FAB-Backup-Runner/isaacpjt/amr_arm/robot.usd",
+        "scene": "/home/rokey/.codex/worktrees/amr-play-init/FAB-Backup-Runner/isaacpjt/fab_scene/fab_practice_sector.usd",
+        "wrapper": "/home/rokey/.codex/worktrees/amr-play-init/FAB-Backup-Runner/isaacpjt/fab_scene/fab_practice_fabmover.usda",
+        "dof_names": [
+          "right_wheel_joint",
+          "left_wheel_joint",
+          "arm_shoulder_pan_joint",
+          "arm_shoulder_lift_joint",
+          "arm_elbow_joint",
+          "arm_wrist_1_joint",
+          "arm_wrist_2_joint",
+          "arm_wrist_3_joint",
+          "gripper_stroke_joint"
+        ],
+        "wheel_indices": [
+          1,
+          0
+        ],
+        "position_source": "simulator_ground_truth",
+        "commanded_dofs": [
+          "left_wheel_joint",
+          "right_wheel_joint"
+        ],
+        "arm_gripper": "authored USD drive targets unchanged",
+        "diagnostic_wheel_damping": null,
+        "runtime_wheel_damping": [
+          50.0,
+          50.0
+        ],
+        "actual_asset_trial": true,
+        "sensors_localization_validated": false,
+        "body_velocity_feedback": false,
+        "diagnostic_options": {
+          "diagnostic_no_supports": false,
+          "diagnostic_wheel_damping": null,
+          "diagnostic_solver_api": false,
+          "diagnostic_no_tires": false,
+          "diagnostic_substeps": 1,
+          "diagnostic_hull_vertices": null,
+          "diagnostic_wheel_max_force": null,
+          "diagnostic_tire_friction_model": false,
+          "diagnostic_yaw_feedback": false,
+          "diagnostic_velocity_iterations": null,
+          "diagnostic_solver_type": null,
+          "diagnostic_tire_shape": null,
+          "diagnostic_contact_slop": null,
+          "diagnostic_tire_contact_offset": null,
+          "diagnostic_friction_type": null,
+          "diagnostic_fresh_cylinder": false,
+          "diagnostic_friction_correlation": null,
+          "diagnostic_tire_width": 0.005
+        },
+        "tires": {
+          "left": {
+            "shape": "Mesh",
+            "contact_offset": null,
+            "rest_offset": null
+          },
+          "right": {
+            "shape": "Mesh",
+            "contact_offset": null,
+            "rest_offset": null
+          }
+        },
+        "physics": {
+          "solver": "TGS",
+          "gpu_dynamics": false,
+          "position_iterations": 32,
+          "velocity_iterations": 4,
+          "runtime_max_force": [
+            20.0,
+            20.0
+          ]
+        }
+      },
+      "valid_for_adoption": false
+    },
+    {
+      "case": "crowned_contact_r2",
+      "requested_w_rps": 0.1,
+      "sdk_mean_w_rps": -0.07513390816748142,
+      "pose_delta_w_rps": -0.07943979370099039,
+      "first_t": 5.0250002620741725,
+      "last_t": 8.925000465475023,
+      "metadata": {
+        "asset": "/home/rokey/.codex/worktrees/amr-play-init/FAB-Backup-Runner/isaacpjt/amr_arm/robot.usd",
+        "scene": "/home/rokey/.codex/worktrees/amr-play-init/FAB-Backup-Runner/isaacpjt/fab_scene/fab_practice_sector.usd",
+        "wrapper": "/home/rokey/.codex/worktrees/amr-play-init/FAB-Backup-Runner/isaacpjt/fab_scene/fab_practice_fabmover.usda",
+        "dof_names": [
+          "right_wheel_joint",
+          "left_wheel_joint",
+          "arm_shoulder_pan_joint",
+          "arm_shoulder_lift_joint",
+          "arm_elbow_joint",
+          "arm_wrist_1_joint",
+          "arm_wrist_2_joint",
+          "arm_wrist_3_joint",
+          "gripper_stroke_joint"
+        ],
+        "wheel_indices": [
+          1,
+          0
+        ],
+        "position_source": "simulator_ground_truth",
+        "commanded_dofs": [
+          "left_wheel_joint",
+          "right_wheel_joint"
+        ],
+        "arm_gripper": "authored USD drive targets unchanged",
+        "diagnostic_wheel_damping": null,
+        "runtime_wheel_damping": [
+          50.0,
+          50.0
+        ],
+        "actual_asset_trial": true,
+        "sensors_localization_validated": false,
+        "body_velocity_feedback": false,
+        "diagnostic_options": {
+          "diagnostic_no_supports": false,
+          "diagnostic_wheel_damping": null,
+          "diagnostic_solver_api": false,
+          "diagnostic_no_tires": false,
+          "diagnostic_substeps": 1,
+          "diagnostic_hull_vertices": null,
+          "diagnostic_wheel_max_force": null,
+          "diagnostic_tire_friction_model": false,
+          "diagnostic_yaw_feedback": false,
+          "diagnostic_velocity_iterations": null,
+          "diagnostic_solver_type": null,
+          "diagnostic_tire_shape": null,
+          "diagnostic_contact_slop": null,
+          "diagnostic_tire_contact_offset": null,
+          "diagnostic_friction_type": null,
+          "diagnostic_fresh_cylinder": false,
+          "diagnostic_friction_correlation": null,
+          "diagnostic_tire_width": null,
+          "diagnostic_crowned_tire": true
+        },
+        "tires": {
+          "left": {
+            "shape": "Mesh",
+            "contact_offset": null,
+            "rest_offset": null
+          },
+          "right": {
+            "shape": "Mesh",
+            "contact_offset": null,
+            "rest_offset": null
+          }
+        },
+        "physics": {
+          "solver": "TGS",
+          "gpu_dynamics": false,
+          "position_iterations": 32,
+          "velocity_iterations": 4,
+          "runtime_max_force": [
+            20.0,
+            20.0
+          ]
+        }
+      },
+      "valid_for_adoption": false
+    },
+    {
+      "case": "sdf_tire256",
+      "requested_w_rps": 0.1,
+      "sdk_mean_w_rps": 0.0021707166190026326,
+      "pose_delta_w_rps": 2.1621393216789806e-06,
+      "first_t": 5.0250002620741725,
+      "last_t": 8.925000465475023,
+      "metadata": {
+        "asset": "/home/rokey/.codex/worktrees/amr-play-init/FAB-Backup-Runner/isaacpjt/amr_arm/robot.usd",
+        "scene": "/home/rokey/.codex/worktrees/amr-play-init/FAB-Backup-Runner/isaacpjt/fab_scene/fab_practice_sector.usd",
+        "wrapper": "/home/rokey/.codex/worktrees/amr-play-init/FAB-Backup-Runner/isaacpjt/fab_scene/fab_practice_fabmover.usda",
+        "dof_names": [
+          "right_wheel_joint",
+          "left_wheel_joint",
+          "arm_shoulder_pan_joint",
+          "arm_shoulder_lift_joint",
+          "arm_elbow_joint",
+          "arm_wrist_1_joint",
+          "arm_wrist_2_joint",
+          "arm_wrist_3_joint",
+          "gripper_stroke_joint"
+        ],
+        "wheel_indices": [
+          1,
+          0
+        ],
+        "position_source": "simulator_ground_truth",
+        "commanded_dofs": [
+          "left_wheel_joint",
+          "right_wheel_joint"
+        ],
+        "arm_gripper": "authored USD drive targets unchanged",
+        "diagnostic_wheel_damping": null,
+        "runtime_wheel_damping": [
+          50.0,
+          50.0
+        ],
+        "actual_asset_trial": true,
+        "sensors_localization_validated": false,
+        "body_velocity_feedback": false,
+        "diagnostic_options": {
+          "diagnostic_no_supports": false,
+          "diagnostic_wheel_damping": null,
+          "diagnostic_solver_api": false,
+          "diagnostic_no_tires": false,
+          "diagnostic_substeps": 1,
+          "diagnostic_hull_vertices": null,
+          "diagnostic_wheel_max_force": null,
+          "diagnostic_tire_friction_model": false,
+          "diagnostic_yaw_feedback": false,
+          "diagnostic_velocity_iterations": null,
+          "diagnostic_solver_type": null,
+          "diagnostic_tire_shape": null,
+          "diagnostic_contact_slop": null,
+          "diagnostic_tire_contact_offset": null,
+          "diagnostic_friction_type": null,
+          "diagnostic_fresh_cylinder": false,
+          "diagnostic_friction_correlation": null,
+          "diagnostic_tire_width": null,
+          "diagnostic_crowned_tire": false,
+          "diagnostic_sdf_tires": true
+        },
+        "tires": {
+          "left": {
+            "shape": "Mesh",
+            "contact_offset": null,
+            "rest_offset": null
+          },
+          "right": {
+            "shape": "Mesh",
+            "contact_offset": null,
+            "rest_offset": null
+          }
+        },
+        "physics": {
+          "solver": "TGS",
+          "gpu_dynamics": false,
+          "position_iterations": 32,
+          "velocity_iterations": 4,
+          "runtime_max_force": [
+            20.0,
+            20.0
+          ]
+        }
+      },
+      "valid_for_adoption": false
+    },
+    {
+      "case": "friction_offset_zero",
+      "requested_w_rps": 0.1,
+      "sdk_mean_w_rps": 0.0005370658703213848,
+      "pose_delta_w_rps": -2.033930065501219e-06,
+      "first_t": 5.0250002620741725,
+      "last_t": 8.925000465475023,
+      "metadata": {
+        "asset": "/home/rokey/.codex/worktrees/amr-play-init/FAB-Backup-Runner/isaacpjt/amr_arm/robot.usd",
+        "scene": "/home/rokey/.codex/worktrees/amr-play-init/FAB-Backup-Runner/isaacpjt/fab_scene/fab_practice_sector.usd",
+        "wrapper": "/home/rokey/.codex/worktrees/amr-play-init/FAB-Backup-Runner/isaacpjt/fab_scene/fab_practice_fabmover.usda",
+        "dof_names": [
+          "right_wheel_joint",
+          "left_wheel_joint",
+          "arm_shoulder_pan_joint",
+          "arm_shoulder_lift_joint",
+          "arm_elbow_joint",
+          "arm_wrist_1_joint",
+          "arm_wrist_2_joint",
+          "arm_wrist_3_joint",
+          "gripper_stroke_joint"
+        ],
+        "wheel_indices": [
+          1,
+          0
+        ],
+        "position_source": "simulator_ground_truth",
+        "commanded_dofs": [
+          "left_wheel_joint",
+          "right_wheel_joint"
+        ],
+        "arm_gripper": "authored USD drive targets unchanged",
+        "diagnostic_wheel_damping": null,
+        "runtime_wheel_damping": [
+          50.0,
+          50.0
+        ],
+        "actual_asset_trial": true,
+        "sensors_localization_validated": false,
+        "body_velocity_feedback": false,
+        "diagnostic_options": {
+          "diagnostic_no_supports": false,
+          "diagnostic_wheel_damping": null,
+          "diagnostic_solver_api": false,
+          "diagnostic_no_tires": false,
+          "diagnostic_substeps": 1,
+          "diagnostic_hull_vertices": null,
+          "diagnostic_wheel_max_force": null,
+          "diagnostic_tire_friction_model": false,
+          "diagnostic_yaw_feedback": false,
+          "diagnostic_velocity_iterations": null,
+          "diagnostic_solver_type": null,
+          "diagnostic_tire_shape": null,
+          "diagnostic_contact_slop": null,
+          "diagnostic_tire_contact_offset": null,
+          "diagnostic_friction_type": null,
+          "diagnostic_fresh_cylinder": false,
+          "diagnostic_friction_correlation": null,
+          "diagnostic_tire_width": null,
+          "diagnostic_crowned_tire": false,
+          "diagnostic_sdf_tires": false,
+          "diagnostic_friction_offset": 0.0
+        },
+        "tires": {
+          "left": {
+            "shape": "Mesh",
+            "contact_offset": null,
+            "rest_offset": null
+          },
+          "right": {
+            "shape": "Mesh",
+            "contact_offset": null,
+            "rest_offset": null
+          }
+        },
+        "physics": {
+          "solver": "TGS",
+          "gpu_dynamics": false,
+          "position_iterations": 32,
+          "velocity_iterations": 4,
+          "runtime_max_force": [
+            20.0,
+            20.0
+          ]
+        }
+      },
+      "valid_for_adoption": false
+    },
+    {
+      "case": "cylinder_mesh_floor",
+      "requested_w_rps": 0.1,
+      "sdk_mean_w_rps": 0.05821681208908558,
+      "pose_delta_w_rps": 0.05836506403137254,
+      "metadata": {
+        "asset": "/home/rokey/.codex/worktrees/amr-play-init/FAB-Backup-Runner/isaacpjt/amr_arm/robot.usd",
+        "scene": "/home/rokey/.codex/worktrees/amr-play-init/FAB-Backup-Runner/isaacpjt/fab_scene/fab_practice_sector.usd",
+        "wrapper": "/home/rokey/.codex/worktrees/amr-play-init/FAB-Backup-Runner/isaacpjt/fab_scene/fab_practice_fabmover.usda",
+        "dof_names": [
+          "right_wheel_joint",
+          "left_wheel_joint",
+          "arm_shoulder_pan_joint",
+          "arm_shoulder_lift_joint",
+          "arm_elbow_joint",
+          "arm_wrist_1_joint",
+          "arm_wrist_2_joint",
+          "arm_wrist_3_joint",
+          "gripper_stroke_joint"
+        ],
+        "wheel_indices": [
+          1,
+          0
+        ],
+        "position_source": "simulator_ground_truth",
+        "commanded_dofs": [
+          "left_wheel_joint",
+          "right_wheel_joint"
+        ],
+        "arm_gripper": "authored USD drive targets unchanged",
+        "diagnostic_wheel_damping": null,
+        "runtime_wheel_damping": [
+          50.0,
+          50.0
+        ],
+        "actual_asset_trial": true,
+        "sensors_localization_validated": false,
+        "body_velocity_feedback": false,
+        "diagnostic_options": {
+          "diagnostic_no_supports": false,
+          "diagnostic_wheel_damping": null,
+          "diagnostic_solver_api": false,
+          "diagnostic_no_tires": false,
+          "diagnostic_substeps": 1,
+          "diagnostic_hull_vertices": null,
+          "diagnostic_wheel_max_force": null,
+          "diagnostic_tire_friction_model": false,
+          "diagnostic_yaw_feedback": false,
+          "diagnostic_velocity_iterations": null,
+          "diagnostic_solver_type": null,
+          "diagnostic_tire_shape": null,
+          "diagnostic_contact_slop": null,
+          "diagnostic_tire_contact_offset": null,
+          "diagnostic_friction_type": null,
+          "diagnostic_fresh_cylinder": true,
+          "diagnostic_friction_correlation": null,
+          "diagnostic_tire_width": null,
+          "diagnostic_crowned_tire": false,
+          "diagnostic_sdf_tires": false,
+          "diagnostic_friction_offset": null,
+          "diagnostic_mesh_floor": true
+        },
+        "tires": {
+          "left": {
+            "shape": "Mesh",
+            "contact_offset": null,
+            "rest_offset": null
+          },
+          "right": {
+            "shape": "Mesh",
+            "contact_offset": null,
+            "rest_offset": null
+          }
+        },
+        "physics": {
+          "solver": "TGS",
+          "gpu_dynamics": false,
+          "position_iterations": 32,
+          "velocity_iterations": 4,
+          "runtime_max_force": [
+            20.0,
+            20.0
+          ]
+        }
+      },
+      "valid_for_adoption": false
+    },
+    {
+      "case": "cylinder_mesh_floor_d500",
+      "requested_w_rps": 0.1,
+      "sdk_mean_w_rps": 0.08099476769566535,
+      "pose_delta_w_rps": 0.08066511185607443,
+      "metadata": {
+        "asset": "/home/rokey/.codex/worktrees/amr-play-init/FAB-Backup-Runner/isaacpjt/amr_arm/robot.usd",
+        "scene": "/home/rokey/.codex/worktrees/amr-play-init/FAB-Backup-Runner/isaacpjt/fab_scene/fab_practice_sector.usd",
+        "wrapper": "/home/rokey/.codex/worktrees/amr-play-init/FAB-Backup-Runner/isaacpjt/fab_scene/fab_practice_fabmover.usda",
+        "dof_names": [
+          "right_wheel_joint",
+          "left_wheel_joint",
+          "arm_shoulder_pan_joint",
+          "arm_shoulder_lift_joint",
+          "arm_elbow_joint",
+          "arm_wrist_1_joint",
+          "arm_wrist_2_joint",
+          "arm_wrist_3_joint",
+          "gripper_stroke_joint"
+        ],
+        "wheel_indices": [
+          1,
+          0
+        ],
+        "position_source": "simulator_ground_truth",
+        "commanded_dofs": [
+          "left_wheel_joint",
+          "right_wheel_joint"
+        ],
+        "arm_gripper": "authored USD drive targets unchanged",
+        "diagnostic_wheel_damping": 500.0,
+        "runtime_wheel_damping": [
+          500.0,
+          500.0
+        ],
+        "actual_asset_trial": true,
+        "sensors_localization_validated": false,
+        "body_velocity_feedback": false,
+        "diagnostic_options": {
+          "diagnostic_no_supports": false,
+          "diagnostic_wheel_damping": 500.0,
+          "diagnostic_solver_api": false,
+          "diagnostic_no_tires": false,
+          "diagnostic_substeps": 1,
+          "diagnostic_hull_vertices": null,
+          "diagnostic_wheel_max_force": null,
+          "diagnostic_tire_friction_model": false,
+          "diagnostic_yaw_feedback": false,
+          "diagnostic_velocity_iterations": null,
+          "diagnostic_solver_type": null,
+          "diagnostic_tire_shape": null,
+          "diagnostic_contact_slop": null,
+          "diagnostic_tire_contact_offset": null,
+          "diagnostic_friction_type": null,
+          "diagnostic_fresh_cylinder": true,
+          "diagnostic_friction_correlation": null,
+          "diagnostic_tire_width": null,
+          "diagnostic_crowned_tire": false,
+          "diagnostic_sdf_tires": false,
+          "diagnostic_friction_offset": null,
+          "diagnostic_mesh_floor": true
+        },
+        "tires": {
+          "left": {
+            "shape": "Mesh",
+            "contact_offset": null,
+            "rest_offset": null
+          },
+          "right": {
+            "shape": "Mesh",
+            "contact_offset": null,
+            "rest_offset": null
+          }
+        },
+        "physics": {
+          "solver": "TGS",
+          "gpu_dynamics": false,
+          "position_iterations": 32,
+          "velocity_iterations": 4,
+          "runtime_max_force": [
+            20.0,
+            20.0
+          ]
+        }
+      },
+      "valid_for_adoption": false
+    },
+    {
+      "case": "cylinder_mesh_floor_d5000",
+      "requested_w_rps": 0.1,
+      "sdk_mean_w_rps": 0.08338200654834509,
+      "pose_delta_w_rps": 0.08317384763679417,
+      "metadata": {
+        "asset": "/home/rokey/.codex/worktrees/amr-play-init/FAB-Backup-Runner/isaacpjt/amr_arm/robot.usd",
+        "scene": "/home/rokey/.codex/worktrees/amr-play-init/FAB-Backup-Runner/isaacpjt/fab_scene/fab_practice_sector.usd",
+        "wrapper": "/home/rokey/.codex/worktrees/amr-play-init/FAB-Backup-Runner/isaacpjt/fab_scene/fab_practice_fabmover.usda",
+        "dof_names": [
+          "right_wheel_joint",
+          "left_wheel_joint",
+          "arm_shoulder_pan_joint",
+          "arm_shoulder_lift_joint",
+          "arm_elbow_joint",
+          "arm_wrist_1_joint",
+          "arm_wrist_2_joint",
+          "arm_wrist_3_joint",
+          "gripper_stroke_joint"
+        ],
+        "wheel_indices": [
+          1,
+          0
+        ],
+        "position_source": "simulator_ground_truth",
+        "commanded_dofs": [
+          "left_wheel_joint",
+          "right_wheel_joint"
+        ],
+        "arm_gripper": "authored USD drive targets unchanged",
+        "diagnostic_wheel_damping": 5000.0,
+        "runtime_wheel_damping": [
+          5000.0,
+          5000.0
+        ],
+        "actual_asset_trial": true,
+        "sensors_localization_validated": false,
+        "body_velocity_feedback": false,
+        "diagnostic_options": {
+          "diagnostic_no_supports": false,
+          "diagnostic_wheel_damping": 5000.0,
+          "diagnostic_solver_api": false,
+          "diagnostic_no_tires": false,
+          "diagnostic_substeps": 1,
+          "diagnostic_hull_vertices": null,
+          "diagnostic_wheel_max_force": null,
+          "diagnostic_tire_friction_model": false,
+          "diagnostic_yaw_feedback": false,
+          "diagnostic_velocity_iterations": null,
+          "diagnostic_solver_type": null,
+          "diagnostic_tire_shape": null,
+          "diagnostic_contact_slop": null,
+          "diagnostic_tire_contact_offset": null,
+          "diagnostic_friction_type": null,
+          "diagnostic_fresh_cylinder": true,
+          "diagnostic_friction_correlation": null,
+          "diagnostic_tire_width": null,
+          "diagnostic_crowned_tire": false,
+          "diagnostic_sdf_tires": false,
+          "diagnostic_friction_offset": null,
+          "diagnostic_mesh_floor": true
+        },
+        "tires": {
+          "left": {
+            "shape": "Mesh",
+            "contact_offset": null,
+            "rest_offset": null
+          },
+          "right": {
+            "shape": "Mesh",
+            "contact_offset": null,
+            "rest_offset": null
+          }
+        },
+        "physics": {
+          "solver": "TGS",
+          "gpu_dynamics": false,
+          "position_iterations": 32,
+          "velocity_iterations": 4,
+          "runtime_max_force": [
+            20.0,
+            20.0
+          ]
+        }
+      },
+      "valid_for_adoption": false
+    }
+  ],
+  "invalid_trials": {
+    "crowned_contact": "Missing mesh face data; collision not created. Not a physics result.",
+    "friction_two_directional": "Installed schema permits patch only; stopped.",
+    "tgs_velocity0_d50": "JSON int32 serialization failed before observations.",
+    "tgs_velocity0_d500": "JSON int32 serialization failed before observations."
+  }
+}
