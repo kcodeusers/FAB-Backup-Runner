@@ -1,0 +1,15 @@
+-- location은 배차 서비스 ROUTE의 위치 번호입니다. processed는 해당 위치의 공정이 끝났는지 나타냅니다.
+CREATE TABLE IF NOT EXISTS pods (
+    id TEXT PRIMARY KEY, location INTEGER NOT NULL, processed INTEGER NOT NULL
+);
+-- device와 pod를 각각 유일하게 유지해 동일 장치나 Pod에 두 작업이 동시에 배정되는 것을 방지합니다.
+CREATE TABLE IF NOT EXISTS jobs (
+    device TEXT PRIMARY KEY, id TEXT NOT NULL, pod TEXT UNIQUE NOT NULL,
+    source INTEGER NOT NULL, destination INTEGER NOT NULL, seconds REAL NOT NULL
+);
+-- 시험용 장애 상태를 저장합니다. 장치 연결 여부는 최근 보고 시각으로 판단합니다.
+CREATE TABLE IF NOT EXISTS faults (device TEXT PRIMARY KEY);
+-- 라인 보류는 설비별 값과 별개로 단일 행에 저장합니다.
+CREATE TABLE IF NOT EXISTS line (
+    id INTEGER PRIMARY KEY CHECK (id = 1), paused INTEGER NOT NULL
+);
