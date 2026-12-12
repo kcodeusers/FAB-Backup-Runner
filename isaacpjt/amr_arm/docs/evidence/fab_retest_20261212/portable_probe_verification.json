@@ -1,0 +1,33 @@
+{
+  "trial": "portable_opt_in_candidate_forward_stop_not_nav2",
+  "pose_displacement_m": 0.6006187213059455,
+  "final_observation": {
+    "t": 13.908334058709443,
+    "phase": "shutdown_zero",
+    "position": [
+      4.280889334040694e-05,
+      0.600712239742279,
+      3.933906555175781e-06
+    ],
+    "velocity": [
+      8.528179478162201e-07,
+      -0.0003251394664403051,
+      -0.0001103989634430036
+    ],
+    "angular": [
+      -0.00022049037215765566,
+      5.128424891154282e-05,
+      0.0002822426613420248
+    ],
+    "requested": [
+      0.0,
+      0.0
+    ],
+    "shaped": [
+      0.0,
+      0.0
+    ]
+  },
+  "isaac_errors": [],
+  "all_navigation_goals_verified": false
+}

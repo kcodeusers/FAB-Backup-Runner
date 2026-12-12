@@ -1,0 +1,168 @@
+{
+  "result": {
+    "status": "FAULT",
+    "failure": "nav_result_6",
+    "events": [
+      {
+        "event": "move_accepted",
+        "stamp": 3.358333508,
+        "run_id": "run",
+        "command_id": "smoke_0",
+        "leg": 0
+      },
+      {
+        "event": "approach_arrived",
+        "stamp": 17.741667591,
+        "run_id": "run",
+        "command_id": "smoke_0",
+        "leg": 0
+      },
+      {
+        "event": "amr_arrived_docked",
+        "stamp": 30.258334911,
+        "run_id": "run",
+        "command_id": "smoke_0",
+        "leg": 0
+      },
+      {
+        "event": "mock_arm_started",
+        "stamp": 30.258334911,
+        "run_id": "run",
+        "command_id": "smoke_0",
+        "leg": 0
+      },
+      {
+        "event": "mock_arm_finished",
+        "stamp": 32.258335015,
+        "run_id": "run",
+        "command_id": "smoke_0",
+        "leg": 0
+      },
+      {
+        "event": "mock_fleet_departure_permitted",
+        "stamp": 32.758335041,
+        "run_id": "run",
+        "command_id": "smoke_0",
+        "leg": 0
+      },
+      {
+        "event": "move_accepted",
+        "stamp": 32.758335041,
+        "run_id": "run",
+        "command_id": "smoke_1",
+        "leg": 1
+      },
+      {
+        "event": "move_failed:nav_result_6",
+        "stamp": 63.058336622,
+        "run_id": "run",
+        "command_id": "smoke_1",
+        "leg": 1
+      }
+    ],
+    "timing": {
+      "travel_s": 44.650002328999996,
+      "wait_s": 0.5333333610000022,
+      "dock_s": 12.550000654999998
+    },
+    "mock_arm_max_drift_m": 0.00010766793317468344,
+    "isaac_physics": true,
+    "nav2": true,
+    "localization": "ground_truth_not_AMCL",
+    "robot": "actual_FABMOVER_empty_pod_authored_candidate_pose",
+    "arm": "mock",
+    "fleet": "mock",
+    "transport_complete_claimed": false
+  },
+  "arm_hold_samples": 40,
+  "hold_max_dock_error_m": 0.021233763774782383,
+  "hold_max_sdk_v_mps": 0.00043027035910268597,
+  "hold_max_abs_sdk_w_rps": 0.00033023086143657565,
+  "isaac_errors": [],
+  "final_pose": [
+    0.03532085940241814,
+    3.6793203353881836,
+    3.993511199951172e-06
+  ],
+  "final_yaw": 2.9692946294748976,
+  "physics_metadata": {
+    "asset": "/home/rokey/.codex/worktrees/amr-play-init/FAB-Backup-Runner/isaacpjt/amr_arm/robot.usd",
+    "scene": "/home/rokey/.codex/worktrees/amr-play-init/FAB-Backup-Runner/isaacpjt/fab_scene/fab_practice_sector.usd",
+    "wrapper": "/home/rokey/.codex/worktrees/amr-play-init/FAB-Backup-Runner/isaacpjt/fab_scene/fab_practice_fabmover.usda",
+    "dof_names": [
+      "right_wheel_joint",
+      "left_wheel_joint",
+      "arm_shoulder_pan_joint",
+      "arm_shoulder_lift_joint",
+      "arm_elbow_joint",
+      "arm_wrist_1_joint",
+      "arm_wrist_2_joint",
+      "arm_wrist_3_joint",
+      "gripper_stroke_joint"
+    ],
+    "wheel_indices": [
+      1,
+      0
+    ],
+    "position_source": "simulator_ground_truth",
+    "commanded_dofs": [
+      "left_wheel_joint",
+      "right_wheel_joint"
+    ],
+    "arm_gripper": "authored USD drive targets unchanged",
+    "diagnostic_wheel_damping": 500.0,
+    "runtime_wheel_damping": [
+      500.0,
+      500.0
+    ],
+    "actual_asset_trial": true,
+    "sensors_localization_validated": false,
+    "body_velocity_feedback": false,
+    "diagnostic_options": {
+      "diagnostic_no_supports": false,
+      "diagnostic_wheel_damping": 500.0,
+      "diagnostic_solver_api": false,
+      "diagnostic_no_tires": false,
+      "diagnostic_substeps": 1,
+      "diagnostic_hull_vertices": null,
+      "diagnostic_wheel_max_force": null,
+      "diagnostic_tire_friction_model": false,
+      "diagnostic_yaw_feedback": false,
+      "diagnostic_velocity_iterations": null,
+      "diagnostic_solver_type": null,
+      "diagnostic_tire_shape": null,
+      "diagnostic_contact_slop": null,
+      "diagnostic_tire_contact_offset": null,
+      "diagnostic_friction_type": null,
+      "diagnostic_fresh_cylinder": true,
+      "diagnostic_friction_correlation": null,
+      "diagnostic_tire_width": null,
+      "diagnostic_crowned_tire": false,
+      "diagnostic_sdf_tires": false,
+      "diagnostic_friction_offset": null,
+      "diagnostic_mesh_floor": true
+    },
+    "tires": {
+      "left": {
+        "shape": "Mesh",
+        "contact_offset": null,
+        "rest_offset": null
+      },
+      "right": {
+        "shape": "Mesh",
+        "contact_offset": null,
+        "rest_offset": null
+      }
+    },
+    "physics": {
+      "solver": "TGS",
+      "gpu_dynamics": false,
+      "position_iterations": 32,
+      "velocity_iterations": 4,
+      "runtime_max_force": [
+        20.0,
+        20.0
+      ]
+    }
+  }
+}

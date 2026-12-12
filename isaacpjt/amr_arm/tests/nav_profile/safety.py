@@ -1,0 +1,58 @@
+"""Transport independent gates. Names/values are a local test proposal."""
+from math import atan2, sin, cos, hypot, isfinite
+
+
+def angle(value):
+    return atan2(sin(value), cos(value))
+
+
+def fresh(stamp, now, max_age):
+    return isfinite(stamp) and isfinite(now) and 0 <= now - stamp <= max_age
+
+
+def sample_at_clock(samples, now):
+    eligible = [sample for sample in samples if sample[0] <= now]
+    return max(eligible, key=lambda x:x[0]) if eligible else None
+
+
+def stopped(v, w, cfg):
+    return abs(v) <= cfg['linear_mps'] and abs(w) <= cfg['angular_rps']
+
+
+def dock_ok(pose, target, v, w, permission, cfg):
+    return (permission and hypot(pose[0]-target[0], pose[1]-target[1]) <= cfg['position_m']
+            and abs(angle(pose[2]-target[2])) <= cfg['yaw_rad'] and stopped(v, w, cfg))
+
+
+def departure_ok(done, travel_posture, load_valid, permission):
+    return all((done, travel_posture, load_valid, permission))
+
+
+def within(pose, bounds):
+    return bounds[0] <= pose[0] <= bounds[1] and bounds[2] <= pose[1] <= bounds[3]
+
+
+class CommandLedger:
+    """Reject conflicting reuse and suppress identical retransmission per run."""
+    def __init__(self):
+        self.commands = {}
+
+    def accept(self, command_id, payload):
+        if command_id in self.commands:
+            if self.commands[command_id] != payload:
+                raise ValueError('command_id_conflict')
+            return False
+        self.commands[command_id] = payload.copy()
+        return True
+
+
+class DockHold:
+    def __init__(self):
+        self.since = None
+
+    def update(self, valid, now, duration):
+        if not valid or (self.since is not None and now < self.since):
+            self.since = None
+        if valid and self.since is None:
+            self.since = now
+        return valid and now - self.since >= duration
