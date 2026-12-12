@@ -1,0 +1,13 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>fab_interfaces</name>
+  <version>0.1.0</version>
+  <description>FabFlow prototype device job action</description>
+  <maintainer email="maintainer@example.com">FabFlow</maintainer>
+  <license>UNLICENSED</license>
+  <!-- ROS 2 인터페이스 빌드와 생성 타입의 런타임 의존성을 선언 -->
+  <buildtool_depend>ament_cmake</buildtool_depend>
+  <buildtool_depend>rosidl_default_generators</buildtool_depend>
+  <exec_depend>rosidl_default_runtime</exec_depend>
+  <member_of_group>rosidl_interface_packages</member_of_group>
+</package>

@@ -1,0 +1,12 @@
+# 목표. 작업 ID로 일시정지 이후 같은 배정을 이어가며, 출발지·도착지와 모사 시간을 전달
+string job_id
+string pod
+string source
+string destination
+float64 seconds
+---
+# 결과. true는 장치 작업이 끝났다는 뜻입니다. 취소된 목표는 완료로 보고하지 않음
+bool completed
+---
+# 피드백. 완료 전까지 진행 정도를 0~1 사이 비율로 발행
+float32 progress
