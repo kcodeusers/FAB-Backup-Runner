@@ -56,7 +56,7 @@
   "arm": {
     "model": "UR16e",
     "mount_proposal_m": [
-      -0.37,
+      -0.47,
       0,
       0.435
     ],
@@ -136,7 +136,7 @@
     "layout": "two levels,2 side-by-side per level,total4",
     "fixed_shelves": true,
     "width_depth_proposal_m": [
-      0.695,
+      0.74,
       0.365
     ],
     "level_pitch_proposal_m": 0.39,
@@ -147,13 +147,13 @@
         "level": 1,
         "column": 1,
         "support_xyz_m": [
-          0.26,
-          -0.17125,
+          0.36,
+          -0.2,
           0.435
         ],
         "FOUP_bottom_origin_m": [
-          0.26,
-          -0.17125,
+          0.36,
+          -0.2,
           0.435
         ],
         "support_plane_m": 0.435,
@@ -168,13 +168,13 @@
         "level": 1,
         "column": 2,
         "support_xyz_m": [
-          0.26,
-          0.17125,
+          0.36,
+          0.2,
           0.435
         ],
         "FOUP_bottom_origin_m": [
-          0.26,
-          0.17125,
+          0.36,
+          0.2,
           0.435
         ],
         "support_plane_m": 0.435,
@@ -189,13 +189,13 @@
         "level": 2,
         "column": 1,
         "support_xyz_m": [
-          0.25,
-          -0.17125,
+          0.36,
+          -0.2,
           0.825
         ],
         "FOUP_bottom_origin_m": [
-          0.25,
-          -0.17125,
+          0.36,
+          -0.2,
           0.825
         ],
         "support_plane_m": 0.825,
@@ -210,13 +210,13 @@
         "level": 2,
         "column": 2,
         "support_xyz_m": [
-          0.25,
-          0.17125,
+          0.36,
+          0.2,
           0.825
         ],
         "FOUP_bottom_origin_m": [
-          0.25,
-          0.17125,
+          0.36,
+          0.2,
           0.825
         ],
         "support_plane_m": 0.825,
@@ -236,7 +236,7 @@
     "pedestal": false,
     "slot_center_pitch_XY_m": [
       0,
-      0.3425
+      0.4
     ],
     "upper_support_plane_m": 0.825,
     "dimensions_status": "project assumptions; structural/robotic reach not validated",
@@ -245,17 +245,18 @@
       0.018
     ],
     "lower_support_offset_from_previous_m": [
-      0.01,
+      0.1,
       0,
       0
     ],
-    "handle_to_handle_gap_m": 0.01,
-    "FOUP_outer_pair_width_m": 0.675,
+    "handle_to_handle_gap_m": 0.0675,
+    "FOUP_outer_pair_width_m": 0.7325,
     "tray_width_m": 0.34,
-    "rack_outer_width_m": 0.695,
+    "rack_outer_width_m": 0.74,
     "narrowing_path_clearance": "static loaded geometry only;arm IK and approach not verified",
     "capacity": 4,
-    "initial_occupancy": 0
+    "initial_occupancy": 0,
+    "revision_note": "rack frame+100mm;upper trays+110mm align allX360mm;tray sizes and heights retained;camera local mount retained"
   },
   "carrier": {
     "model": "project-custom CK213-derived handle-gap proxy",
@@ -296,22 +297,22 @@
         "path": "/FABMOVER/links/base_link",
         "mass_kg": 215.51181030273438,
         "CG_local_m": [
-          0.04253963753581047,
+          0.05114355310797691,
           0.0,
           0.28707751631736755
         ],
         "principal_inertia_kg_m2": [
-          15.286969184875488,
-          29.75922966003418,
-          31.958213806152344
+          15.286953926086426,
+          31.006494522094727,
+          33.5582275390625
         ],
         "principal_axes_wxyz": [
-          0.9983640909194946,
-          -7.78429525394688e-16,
-          -0.057176005095243454,
-          -5.980752733285825e-17
+          1.3637210333761738e-15,
+          0.9972884058952332,
+          -1.317180702210168e-16,
+          0.07359202206134796
         ],
-        "basis": "ASSUMED prior base budget with signed uniformAl tray/crossbar width and post-position deltas. Sensor2.6kg budget, panel removals, fastening and true base CG/inertia remain unmeasured.",
+        "basis": "ASSUMED retained base mass;uniformAl tray/post/crossbar +X and mount-plate -X position deltas only. Sensor/chassis/removed-panel actual mass and CG remain unmeasured. No new part mass.",
         "kinematic": false
       },
       {

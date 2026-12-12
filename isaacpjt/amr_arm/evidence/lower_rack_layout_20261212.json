@@ -1,0 +1,341 @@
+{
+  "scope": "document-listed layout and two body colliders only",
+  "request_SHA256": "578a394b2c99aa129e4ffa6f8a1410d9b546324590e34653c279a3744dfb7824",
+  "base_main": "4a4ac2833be05741fca52c764bd8aaa9ae3a86ea",
+  "changed_prims": [
+    "/FABMOVER/links/base_link/current_rack/visual/S1_tray",
+    "/FABMOVER/links/base_link/current_rack/visual/S2_tray",
+    "/FABMOVER/links/base_link/current_rack/visual/S3_tray",
+    "/FABMOVER/links/base_link/current_rack/visual/S4_tray",
+    "/FABMOVER/links/base_link/current_rack/visual/rear_post_n0p4",
+    "/FABMOVER/links/base_link/current_rack/visual/rear_post_0p4",
+    "/FABMOVER/links/base_link/current_rack/visual/rear_crossbar",
+    "/FABMOVER/links/base_link/current_rack/collision/S1_tray",
+    "/FABMOVER/links/base_link/current_rack/collision/S2_tray",
+    "/FABMOVER/links/base_link/current_rack/collision/S3_tray",
+    "/FABMOVER/links/base_link/current_rack/collision/S4_tray",
+    "/FABMOVER/links/base_link/current_rack/collision/rear_post_n0p4",
+    "/FABMOVER/links/base_link/current_rack/collision/rear_post_0p4",
+    "/FABMOVER/links/base_link/current_rack/collision/rear_crossbar",
+    "/FABMOVER/Manipulator",
+    "/FABMOVER/links/base_link/visual/flat_arm_mount",
+    "/FABMOVER/links/base_link/collision/flat_arm_mount",
+    "/FABMOVER/Manipulator/joints/arm_mount",
+    "/FABMOVER/Manipulator/links/gripper_fixed/collision_current/housing",
+    "/FABMOVER/Manipulator/links/gripper_fixed/collision_current/cover"
+  ],
+  "changed_composed_existing_attributes": [
+    [
+      "/FABMOVER/links/base_link",
+      "cobot:mass_basis"
+    ],
+    [
+      "/FABMOVER/links/base_link",
+      "physics:centerOfMass"
+    ],
+    [
+      "/FABMOVER/links/base_link",
+      "physics:diagonalInertia"
+    ],
+    [
+      "/FABMOVER/links/base_link",
+      "physics:principalAxes"
+    ],
+    [
+      "/FABMOVER/links/base_link/visual/flat_arm_mount",
+      "xformOpOrder"
+    ],
+    [
+      "/FABMOVER/links/base_link/collision/flat_arm_mount",
+      "xformOpOrder"
+    ],
+    [
+      "/FABMOVER/links/base_link/current_rack/visual/S1_tray",
+      "xformOpOrder"
+    ],
+    [
+      "/FABMOVER/links/base_link/current_rack/visual/S2_tray",
+      "xformOpOrder"
+    ],
+    [
+      "/FABMOVER/links/base_link/current_rack/visual/S3_tray",
+      "xformOpOrder"
+    ],
+    [
+      "/FABMOVER/links/base_link/current_rack/visual/S4_tray",
+      "xformOpOrder"
+    ],
+    [
+      "/FABMOVER/links/base_link/current_rack/visual/rear_post_n0p4",
+      "xformOpOrder"
+    ],
+    [
+      "/FABMOVER/links/base_link/current_rack/visual/rear_post_0p4",
+      "xformOpOrder"
+    ],
+    [
+      "/FABMOVER/links/base_link/current_rack/visual/rear_crossbar",
+      "xformOpOrder"
+    ],
+    [
+      "/FABMOVER/links/base_link/current_rack/collision/S1_tray",
+      "xformOpOrder"
+    ],
+    [
+      "/FABMOVER/links/base_link/current_rack/collision/S2_tray",
+      "xformOpOrder"
+    ],
+    [
+      "/FABMOVER/links/base_link/current_rack/collision/S3_tray",
+      "xformOpOrder"
+    ],
+    [
+      "/FABMOVER/links/base_link/current_rack/collision/S4_tray",
+      "xformOpOrder"
+    ],
+    [
+      "/FABMOVER/links/base_link/current_rack/collision/rear_post_n0p4",
+      "xformOpOrder"
+    ],
+    [
+      "/FABMOVER/links/base_link/current_rack/collision/rear_post_0p4",
+      "xformOpOrder"
+    ],
+    [
+      "/FABMOVER/links/base_link/current_rack/collision/rear_crossbar",
+      "xformOpOrder"
+    ],
+    [
+      "/FABMOVER/Manipulator",
+      "xformOpOrder"
+    ],
+    [
+      "/FABMOVER/Manipulator/links/gripper_fixed/collision_current/housing",
+      "xformOpOrder"
+    ],
+    [
+      "/FABMOVER/Manipulator/links/gripper_fixed/collision_current/cover",
+      "xformOpOrder"
+    ],
+    [
+      "/FABMOVER/Manipulator/joints/arm_mount",
+      "physics:localPos0"
+    ]
+  ],
+  "unlisted_existing_prims_unchanged": true,
+  "previous_layers_and_sources_unchanged": true,
+  "slots": [
+    {
+      "id": "S1",
+      "level": 1,
+      "column": 1,
+      "support_xyz_m": [
+        0.36,
+        -0.2,
+        0.435
+      ],
+      "FOUP_bottom_origin_m": [
+        0.36,
+        -0.2,
+        0.435
+      ],
+      "support_plane_m": 0.435,
+      "open_face_robot_direction": [
+        -1,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "S2",
+      "level": 1,
+      "column": 2,
+      "support_xyz_m": [
+        0.36,
+        0.2,
+        0.435
+      ],
+      "FOUP_bottom_origin_m": [
+        0.36,
+        0.2,
+        0.435
+      ],
+      "support_plane_m": 0.435,
+      "open_face_robot_direction": [
+        -1,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "S3",
+      "level": 2,
+      "column": 1,
+      "support_xyz_m": [
+        0.36,
+        -0.2,
+        0.825
+      ],
+      "FOUP_bottom_origin_m": [
+        0.36,
+        -0.2,
+        0.825
+      ],
+      "support_plane_m": 0.825,
+      "open_face_robot_direction": [
+        -1,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "S4",
+      "level": 2,
+      "column": 2,
+      "support_xyz_m": [
+        0.36,
+        0.2,
+        0.825
+      ],
+      "FOUP_bottom_origin_m": [
+        0.36,
+        0.2,
+        0.825
+      ],
+      "support_plane_m": 0.825,
+      "open_face_robot_direction": [
+        -1,
+        0,
+        0
+      ]
+    }
+  ],
+  "rack_frame_delta_X_m": 0.1,
+  "upper_tray_delta_X_m": 0.11,
+  "arm_mount_m": [
+    -0.47,
+    0,
+    0.435
+  ],
+  "Gemini_parent_mount_unchanged": true,
+  "width_m": {
+    "chassis": 0.695,
+    "rack_trays": 0.74,
+    "external_loaded_FOUP_reference": 0.7325,
+    "tray_overhang_each": 0.0225,
+    "FOUP_overhang_each": 0.01875
+  },
+  "physics": "not run",
+  "external_MD_planning_results": "provided by user;not independently reproduced;FOUP5kg/10mm clearance is that planning condition,not a mass/contact-setting edit",
+  "cable": "No validated routing/service-loop model;100mm mount relocation requires cable slack/strain check;no cable geometry redesigned",
+  "base_mass_kg_unchanged": 215.51181030273438,
+  "base_CG_local_m_assumed": [
+    0.05114355213723422,
+    0.0,
+    0.28707751578153784
+  ],
+  "geometry_bounds_m": {
+    "upper_deck": [
+      [
+        -0.5550000071525574,
+        -0.3375000059604645,
+        0.41699999997392295
+      ],
+      [
+        0.5550000071525574,
+        0.3375000059604645,
+        0.423000000026077
+      ]
+    ],
+    "arm_plate": [
+      [
+        -0.5700000014901161,
+        -0.10499999672174454,
+        0.42299999994784593
+      ],
+      [
+        -0.36999999850988385,
+        0.10499999672174454,
+        0.43500000005215406
+      ]
+    ],
+    "UR_base": [
+      [
+        -0.5649825346469879,
+        -0.09498748183250427,
+        0.4349999958503101
+      ],
+      [
+        -0.37501746535301206,
+        0.0949338898062706,
+        0.5342987155914307
+      ]
+    ],
+    "post_left": [
+      [
+        0.5224999998137355,
+        -0.3474999997764826,
+        0.4350000059604645
+      ],
+      [
+        0.5475000001862645,
+        -0.32750000022351744,
+        0.8849999940395356
+      ]
+    ],
+    "post_right": [
+      [
+        0.5224999998137355,
+        0.32750000022351744,
+        0.4350000059604645
+      ],
+      [
+        0.5475000001862645,
+        0.3474999997764826,
+        0.8849999940395356
+      ]
+    ],
+    "crossbar": [
+      [
+        0.5224999998137355,
+        -0.3475,
+        0.8324999998137355
+      ],
+      [
+        0.5475000001862645,
+        0.3475,
+        0.8575000001862645
+      ]
+    ]
+  },
+  "CG_before_assumed": {
+    "assumed_mass_kg": 262.4426482319832,
+    "world_CG_m": [
+      -0.033920736296122404,
+      -0.015307285834551944,
+      0.3632204250288353
+    ],
+    "basis": "sum of unmeasured link CG/mass assumptions at stored display pose;not stability/dynamics proof"
+  },
+  "CG_after_assumed": {
+    "assumed_mass_kg": 262.4426482319832,
+    "world_CG_m": [
+      -0.040927365686060514,
+      -0.015307285834551944,
+      0.3632204250288353
+    ],
+    "basis": "sum of unmeasured link CG/mass assumptions at stored display pose;not stability/dynamics proof"
+  },
+  "CG_delta_m": [
+    -0.00700662938993811,
+    0.0,
+    0.0
+  ],
+  "cable_prim_names": [],
+  "post_rear_margin_to_deck_m": 0.007500006966292827,
+  "arm_plate_rear_margin_to_chassis_m": 0.004999998509883863,
+  "arm_plate_overhang_beyond_upper_deck_m": 0.015000001490116044,
+  "UR_base_rear_margin_to_chassis_m": 0.010017465353012067,
+  "requested_rack_vs_estop_visual_overlap": false,
+  "motion_sensor_camera_local_config_unchanged": true
+}

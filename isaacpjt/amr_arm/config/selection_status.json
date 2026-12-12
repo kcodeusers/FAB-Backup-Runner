@@ -1,17 +1,18 @@
 {
   "current": "approved_changes_integrated_in_active_robot",
   "navigation_camera_mount": "manual front2/rear2 usingD455 substitutes",
-  "rack": "empty two-level4-slot rack,width695mm;use fab-scene FOUPs",
+  "rack": "empty two-level4slots,allX.36/Y+-.20;tray envelope740mm",
   "gripper": "custom245mm blackhousing,80mm fingers,nohooks,noAGE-Z",
   "Gemini2": "approved long-side position",
   "publication": "user-authorized PR preparation;no main merge",
   "latest_centering_rack_revision": "APPLIED_LOCAL:695mm POD,centred initial jaw pose,square Gemini2;no physics",
-  "latest_evidence": "evidence/centering_rack_20261212.json",
+  "latest_evidence": "evidence/lower_rack_layout_20261212.json",
   "empty_POD": {
     "built_in_FOUP_count": 0,
     "capacity": 4,
     "test_carriers_and_virtual_joints": "removed from active composition",
     "external_fab_FOUPs": "preserved;runtime pickup/loading not implemented",
     "latest_evidence": "evidence/empty_pod_20261212.json"
-  }
+  },
+  "lower_rack_request": "applied:allslotsX.36/Y+-.20,armX-.47,housing/cover collision Yoffset corrected;camera local mount retained"
 }

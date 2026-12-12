@@ -6,18 +6,18 @@
   },
   "visual_bounds_m": [
     [
-      -1.0910380002841047,
-      -0.3475,
+      -1.1910380002841046,
+      -0.37,
       0.0
     ],
     [
       0.574999988079071,
-      0.3475,
+      0.37,
       1.4050044692857653
     ]
   ],
   "dependency_check": {
-    "layer_count": 23,
+    "layer_count": 24,
     "asset_count": 3,
     "unresolved": [
       "OmniGlass.mdl",
@@ -67,7 +67,7 @@
     {
       "path": "/FABMOVER/Manipulator/joints/arm_mount",
       "type": "PhysicsFixedJoint",
-      "anchor_separation_m": 5.331201504665113e-09
+      "anchor_separation_m": 2.665600739919886e-09
     },
     {
       "path": "/FABMOVER/Manipulator/joints/arm_shoulder_pan_joint",
@@ -97,7 +97,7 @@
     {
       "path": "/FABMOVER/Manipulator/joints/arm_wrist_3_joint",
       "type": "PhysicsRevoluteJoint",
-      "anchor_separation_m": 1.478195236185763e-09
+      "anchor_separation_m": 1.4781953075495197e-09
     },
     {
       "path": "/FABMOVER/Manipulator/joints/adapter_mount",
@@ -107,14 +107,14 @@
     {
       "path": "/FABMOVER/Manipulator/joints/gripper_mount",
       "type": "PhysicsFixedJoint",
-      "anchor_separation_m": 4.470348941027934e-10
+      "anchor_separation_m": 4.470347513752561e-10
     },
     {
       "path": "/FABMOVER/Manipulator/joints/gripper_stroke_joint",
       "type": "PhysicsPrismaticJoint",
-      "anchor_separation_m": 0.17379999986588962,
-      "q_m": 0.17379999986588962,
-      "transverse_error_m": 2.5568694984515156e-17
+      "anchor_separation_m": 0.17379999986588954,
+      "q_m": 0.1737999998658895,
+      "transverse_error_m": 9.035975291010068e-17
     }
   ],
   "mass_kg_assumed_total": 262.4426482319832,
@@ -123,22 +123,22 @@
       "path": "/FABMOVER/links/base_link",
       "mass_kg": 215.51181030273438,
       "CG_local_m": [
-        0.04253963753581047,
+        0.05114355310797691,
         0.0,
         0.28707751631736755
       ],
       "principal_inertia_kg_m2": [
-        15.286969184875488,
-        29.75922966003418,
-        31.958213806152344
+        15.286953926086426,
+        31.006494522094727,
+        33.5582275390625
       ],
       "principal_axes_wxyz": [
-        0.9983640909194946,
-        -7.78429525394688e-16,
-        -0.057176005095243454,
-        -5.980752733285825e-17
+        1.3637210333761738e-15,
+        0.9972884058952332,
+        -1.317180702210168e-16,
+        0.07359202206134796
       ],
-      "basis": "ASSUMED prior base budget with signed uniformAl tray/crossbar width and post-position deltas. Sensor2.6kg budget, panel removals, fastening and true base CG/inertia remain unmeasured.",
+      "basis": "ASSUMED retained base mass;uniformAl tray/post/crossbar +X and mount-plate -X position deltas only. Sensor/chassis/removed-panel actual mass and CG remain unmeasured. No new part mass.",
       "kinematic": false
     },
     {
@@ -494,7 +494,7 @@
       "kinematic": false
     }
   ],
-  "preserved_arm_joint_frames_and_limits": [
+  "preserved_arm_joint_frames_and_limits_except_requested_base_anchor": [
     "/FABMOVER/Manipulator/joints/arm_mount",
     "/FABMOVER/Manipulator/joints/arm_shoulder_pan_joint",
     "/FABMOVER/Manipulator/joints/arm_shoulder_lift_joint",
@@ -511,13 +511,13 @@
     "pairs": [],
     "scope": "Triangle intersection at authored display pose only; not swept trajectory/self-collision/clearance certification"
   },
-  "current_revision": "empty POD;centred fingers/square camera/695mm rack,local2026-12-12",
+  "current_revision": "requested lower rack:X360,Y+-200;armX-470;body collider offset corrected,local2026-12-12",
   "slots": [
     {
       "id": "S1",
       "support_origin_m": [
-        0.26,
-        -0.17125,
+        0.36,
+        -0.2,
         0.435
       ],
       "occupied": false
@@ -525,8 +525,8 @@
     {
       "id": "S2",
       "support_origin_m": [
-        0.26,
-        0.17125,
+        0.36,
+        0.2,
         0.435
       ],
       "occupied": false
@@ -534,8 +534,8 @@
     {
       "id": "S3",
       "support_origin_m": [
-        0.25,
-        -0.17125,
+        0.36,
+        -0.2,
         0.825
       ],
       "occupied": false
@@ -543,8 +543,8 @@
     {
       "id": "S4",
       "support_origin_m": [
-        0.25,
-        0.17125,
+        0.36,
+        0.2,
         0.825
       ],
       "occupied": false
@@ -585,12 +585,36 @@
   "native_OmniLidar": 2,
   "display_Gemini_vs_gripper_overlap": false,
   "full_stroke_IK_dynamics_and_wafer_protection": "not_verified_user_paused",
+  "body_collider_alignment": [
+    {
+      "name": "housing",
+      "visual_Y_m": [
+        -0.10499999672174454,
+        0.14000000059604645
+      ],
+      "collision_Y_m": [
+        -0.10499999672174454,
+        0.14000000059604645
+      ]
+    },
+    {
+      "name": "cover",
+      "visual_Y_m": [
+        -0.10499999672174454,
+        0.14000000059604645
+      ],
+      "collision_Y_m": [
+        -0.10499999672174454,
+        0.14000000059604645
+      ]
+    }
+  ],
   "centering_rack_checks": {
     "finger_pair_center_toolY_m": 0.017499995529651757,
     "head_center_toolY_m": 0.0175,
     "initial_gap_only": true,
     "camera_body_square_to_head": true,
-    "rack_width_m": 0.695,
+    "rack_width_m": 0.74,
     "built_in_FOUP_count": 0,
     "slot_capacity": 4,
     "loaded_handle_clearance": "layout reference only;no active FOUPs",

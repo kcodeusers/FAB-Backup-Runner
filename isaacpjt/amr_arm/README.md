@@ -16,24 +16,39 @@ Isaac Sim의 `File > Open`에서 이 폴더의 **`scene.usda`**를 열면 로봇
 | 부분 | 현재 상태 |
 |---|---|
 | AMR | FABMOVER 참고 차체, 1,150 × 695 × 435 mm. 제조사 원본 차체 CAD 복제본은 아닙니다. |
-| 팔 | UR16e. 기존 관절 연결과 낮은 장착 높이 유지 |
+| 팔 | UR16e. 기존 관절 연결·높이 유지, 받침 X−0.47 m로 이동 |
 | 그리퍼 | 2FGP20 기반 프로젝트 수정 모델. 헤드 길이245 mm, 손가락 폭80 mm |
 | 손가락 정렬 | 쌍을22.65 mm 이동해 현재 개방량244.2 mm에서 헤드 중앙과 일치. 장착 뿌리는 양끝10.6 mm씩 남습니다. |
 | 파지 관찰 카메라 | Gemini 2를 헤드 긴 측면에 반듯하게 장착. 브래킷·광학 TF 함께 갱신 |
-| POD | **빈 2단 × 2열, 최대4개 공간. 폭695 mm로 차체와 동일** |
-| 적재 위치 | Y±171.25 mm. 하단X260/Z435 mm, 상단X250/Z825 mm. 하단의 기존+10 mm 이동 유지 |
+| POD | **빈 2단 × 2열, 최대4개 공간. 트레이 포함 폭740 mm(차체보다 양쪽22.5 mm 돌출)** |
+| 적재 위치 | Y±200 mm. 상·하단 모두X360 mm. 하단Z435, 상단Z825 mm 유지 |
 | 테스트 FOUP | **0개. 시각 형상뿐 아니라 강체·충돌체와 운반 고정 조인트4개도 제거** |
 | 주행 카메라 | 전방2개·후방2개 D455 기능 대체 모델 |
 | LiDAR | 대각2개, 스캔 높이170 mm. 기존 native RTX 센서 유지 |
 
-팹의 `fab_practice_fabmover.usda` 하위 장면에 있는 수정 FOUP를 기준으로 간격을 정했습니다. 그 형상의 손잡이 포함 폭332.5 mm와 중심 간격342.5 mm를 적용하면 적재 시 손잡이 사이10 mm가 남습니다. **이 수치는 배치 기준이며, 현재 로봇에 FOUP를 미리 생성하거나 팹 FOUP를 자동 연결하지 않습니다.** 팹 장면 파일은 변경하지 않았습니다.
+팹의 `fab_practice_fabmover.usda` 하위 장면에 있는 수정 FOUP를 기준으로 간격을 정했습니다. 그 형상의 손잡이 포함 폭332.5 mm와 이번 요청의 중심 간격400 mm를 적용하면 적재 시 손잡이 사이67.5 mm가 남습니다. 적재품 참고 외곽732.5 mm, 트레이 외곽740 mm를 구분합니다. **이 수치는 배치 기준이며, 현재 로봇에 FOUP를 미리 생성하거나 팹 FOUP를 자동 연결하지 않습니다.** 팹 장면 파일은 변경하지 않았습니다.
 
-![현재 빈 POD 로봇: 실제 USD 메시 CPU 투영, Isaac 화면 아님](evidence/robot_empty_pod_20261212.png)
+![현재 빈 POD 로봇: 실제 USD 메시 CPU 투영, Isaac 화면 아님](evidence/robot_lower_rack_layout_20261212.png)
+
+## 아랫단 접근을 위한 이번 수정
+
+사용자 제공 [수정 요청](design_inputs/FABMOVER_랙아랫단_수정요청_20261212.md)의 항목만 반영했습니다. `layers/lower_rack_layout_20261212.usda`가 최상위 레이어입니다.
+
+- 랙 프레임·기둥·가로대는+X100 mm, 하단 트레이는X260→360 mm, 상단은X250→360 mm로 이동했습니다. 트레이 폭/깊이·높이와 카메라 옆면 장착은 그대로입니다.
+- 팔 조립체·받침판·받침 충돌체를X−370→−470 mm로 이동하고, 팔 바닥 고정 조인트의 결합점도 함께 갱신했습니다. 다른 팔 관절/TCP/손가락/카메라의 로컬 장착 설정은 바꾸지 않았습니다.
+- 슬롯 Y는±171.25→±200 mm입니다. 빈4슬롯은 유지하며 테스트 FOUP는 다시 추가하지 않았습니다.
+- 문서에 명시된 그리퍼 `housing`·`cover` 충돌체만+Y22.65 mm 보정했습니다. 손가락 충돌체 이동은 유지하며, 몸체 충돌체의 toolY 범위가 시각 메시와 같은−105…+140 mm인지 검사했습니다. 기존 convex 근사형상을 정밀 CAD로 바꾼 것은 아닙니다.
+
+뒤 기둥/가로대의 X끝은547.5 mm로 상판 끝555 mm보다7.5 mm 안쪽입니다. 팔 받침판 뒤끝은−570 mm로 차체 뒤끝−575 mm 안쪽5 mm이지만, 상판 뒤끝−555 mm보다15 mm 돌출됩니다. 이 부분의 실제 지지/체결 강도를 검증한 것은 아닙니다. 케이블 경로·서비스 루프 형상은 없어100 mm 받침 이동에 필요한 배선 여유는 미확정입니다.
+
+트레이 외곽폭740 mm와 적재 FOUP 참고폭732.5 mm 때문에 주행 폭을 기존695 mm로 잡으면 안 됩니다. 공유 Nav2/팹 설정은 변경하지 않았으며 주행 담당자에게 새 외곽을 전달합니다. 실제 운반 자세의 팔·카메라 돌출도 별도로 반영해야 합니다.
+
+질량 합은 유지하고 이동한 랙/받침판의 기존 균일Al 가정을 따라 base CG/관성만 계산 갱신했습니다. 팔이 이동하면서 전체 가정CG도 변합니다. 수치는 `evidence/lower_rack_layout_20261212.json`에 있으며 실측 무게중심·정지 안정성 검증이 아닙니다. 첨부 문서의 FOUP5 kg·여유10 mm·시간/토크 결과는 사용자 측 계획 결과로 구분하고, 이번에 다시 검증하거나 실제 FOUP 질량/접촉 설정을5 kg/10 mm로 바꾸지 않았습니다.
 
 ## 어디까지 확인했나요?
 
 - 최신 빈 POD: USD 참조·단위·관절 연결·질량 설정, 테스트 FOUP/고정 조인트가 활성 구성에서 빠졌는지 확인했습니다. 빈 랙·팔·카메라의 현재 표시 자세에서 정적 메시 겹침도 검사했습니다.
-- FOUP 제거 전: 실제 Isaac Sim에서 0초·정지 상태로 열어 손가락 정렬, 카메라 방향, POD 폭을 확인했습니다. [전체 화면](evidence/actual_isaac_centered_rack_20261212.png)과 [그리퍼 확대](evidence/actual_isaac_centered_tool_20261212.png)는 **테스트 FOUP 제거 전 화면**입니다.
+- FOUP 제거 전: 실제 Isaac Sim에서 0초·정지 상태로 열어 손가락 정렬, 카메라 방향, POD 폭을 확인했습니다. [전체 화면](evidence/actual_isaac_centered_rack_20261212.png)과 [그리퍼 확대](evidence/actual_isaac_centered_tool_20261212.png)는 **테스트 FOUP 제거 및 이번 랙/팔 받침 이동 전 화면**입니다.
 - 실제 주행, 파지·인출 경로, 전체 스트로크, 동역학, 진동·웨이퍼 보호, RGB/깊이·LiDAR 출력 및 ROS 송수신은 미검증입니다. Isaac 시작 시 ROS2 Bridge 오류도 남아 있습니다.
 - 현재 활성 설정: 강체17개, 조인트16개, 충돌체83개, 로봇 내 Camera12개, OmniLidar2개. 전체 빈 로봇 질량 약262.44 kg는 **미실측 계산 예산**입니다.
 
@@ -78,6 +93,6 @@ PYTHONDONTWRITEBYTECODE=1 python3 scripts/test_motion_limiter.py
 /path/to/isaacsim/isaac-sim.sh --exec /absolute/path/to/amr_arm/scripts/open_paused_stage.py
 ```
 
-`robot.usda`의 레이어 순서는 `empty_pod → centering_rack → approved_revision → manual_sensor_mounts → current_design → arm_collision → baseline`입니다. 테스트 FOUP 원본은 이전 레이어에 보존하고 최상위에서 비활성화해 활성 물리/렌더 구성에서 제외했습니다. 새 레이어를 빼면 과거 테스트 물체가 다시 나타날 수 있습니다.
+`robot.usda`의 레이어 순서는 `lower_rack_layout → empty_pod → centering_rack → approved_revision → manual_sensor_mounts → current_design → arm_collision → baseline`입니다. 테스트 FOUP 원본은 이전 레이어에 보존하고 최상위에서 비활성화해 활성 물리/렌더 구성에서 제외했습니다. 새 레이어를 빼면 과거 테스트 물체가 다시 나타날 수 있습니다.
 
 원본 CAD·메시·출처·해시·라이선스는 보존했습니다. 다른 기능 폴더, 팹 FOUP, OHT 정상/AMR 보조 공급 흐름과 공유 Nav2 설정은 변경하지 않았습니다. **이 변경은 PR 검토용이며 main에 직접 병합하지 않습니다.**
