@@ -16,7 +16,7 @@ from pxr import UsdGeom
 class ROS2IO:
     def __init__(self,namespace,config,sensors):
         rclpy.init();self.ns=namespace.strip('/');self.config=config;self.sensors=sensors
-        self.node=rclpy.create_node(self.ns+'_asset_io');self.pub={};self.v=0.;self.w=0.;self.last_wall=-1.;self.sim_time=0.;self.last_command_sim=-1.
+        self.node=rclpy.create_node(self.ns+'_asset_io');self.pub={};self.v=0.;self.w=0.;self.last_wall=-1.;self.sim_time=0.;self.last_command_sim=-1.;self.last_command_valid=False
         self.node.create_subscription(Twist,'/'+self.ns+'/cmd_vel',self.cmd,10)
         self.pub['clock']=self.node.create_publisher(Clock,'/clock',10)
         self.pub['odom']=self.node.create_publisher(Odometry,'/'+self.ns+'/odom',10)
@@ -40,8 +40,12 @@ class ROS2IO:
     def cmd(self,message):self.v=message.linear.x;self.w=message.angular.z;self.last_wall=time.monotonic();self.last_command_sim=self.sim_time
     def command(self,sim_time):
         self.sim_time=sim_time
-        valid=self.last_command_sim>=0 and 0<=sim_time-self.last_command_sim<.5 and time.monotonic()-self.last_wall<2.
-        return (self.v,self.w) if valid and math.isfinite(self.v) and math.isfinite(self.w) else (0.,0.)
+        cap=self.config['base']['cmd_vel_limits_proposal']
+        self.last_command_valid=(self.last_command_sim>=0
+            and 0<=sim_time-self.last_command_sim<cap['command_timeout_s']
+            and 0<=time.monotonic()-self.last_wall<cap['wall_command_timeout_s']
+            and math.isfinite(self.v) and math.isfinite(self.w))
+        return (self.v,self.w) if self.last_command_valid else (0.,0.)
     def spin(self):rclpy.spin_once(self.node,timeout_sec=0.)
     def stamp(self,t):
         value=Time();value.sec=int(t);value.nanosec=int((t-int(t))*1e9);return value

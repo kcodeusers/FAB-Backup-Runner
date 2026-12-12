@@ -28,9 +28,29 @@
     "wheel_drive_damping_assumption_SI_Nms_rad": 50.0,
     "wheel_max_torque_assumption_Nm": 20.0,
     "cmd_vel_limits_proposal": {
-      "linear_m_s": 0.2,
-      "angular_rad_s": 0.4,
-      "command_timeout_s": 0.5
+      "linear_m_s": 1.5,
+      "angular_rad_s": 0.6981317007977318,
+      "command_timeout_s": 0.5,
+      "wall_command_timeout_s": 2.0,
+      "speed_source": "KMR iisy-2 V2 Korean manual2025-11-04,page142 §5.1.3; matching values pp151/160/169",
+      "angular_limit_deg_s": 40.0,
+      "status": "authored command limits;not runtime validated"
+    },
+    "command_smoothing": {
+      "control_period_s": 0.008333333333333333,
+      "linear_accel_decel_m_s2": 0.3,
+      "linear_jerk_m_s3": 0.3,
+      "angular_accel_decel_rad_s2": 0.2,
+      "angular_jerk_rad_s3": 0.4,
+      "linear_acceleration_basis": "manualp142 acceleration0.3m/s2",
+      "normal_linear_deceleration_basis": "project assumption0.3m/s2; manual safety-stop1 deceleration1.25m/s2 is separate",
+      "linear_jerk_basis": "project initial assumption; not supplied by manual or wafer-protection validation",
+      "angular_acceleration_and_jerk_basis": "project initial assumptions; not manufacturer values",
+      "policy": "normal commands only, fixed-step trapezoidal integration with anticipatory jerk unwind",
+      "fault_stop_policy": "invalid/missing/stale command -> immediate zero request, bypass comfort shaper; not certified emergency braking",
+      "lateral_acceleration_and_lateral_jerk": "not bounded by this longitudinal/yaw command filter; combined cornering still requires planning/verification",
+      "wafer_protection_verified": false,
+      "runtime_validation": "not_run_user_paused"
     }
   },
   "arm": {

@@ -9,6 +9,9 @@ p=argparse.ArgumentParser();p.add_argument('--simulate',action='store_true');p.a
 args,_=p.parse_known_args();OUT=Path(__file__).resolve().parents[1]
 cfg=json.loads((OUT/'config/robot.json').read_text());sensors=json.loads((OUT/'config/sensors.json').read_text())
 cfg['_joint_contract']=json.loads((OUT/'config/joints.json').read_text())
+from motion_limiter import MotionLimiter
+limiter=MotionLimiter(cfg['base'])
+physics_dt=limiter.period
 from isaacsim import SimulationApp
 app=SimulationApp({'headless':args.headless,'width':1440,'height':1000,'renderer':'RayTracedLighting'})
 try:
@@ -43,7 +46,7 @@ try:
             from ros2_io import ROS2IO
             io=ROS2IO(args.namespace,cfg,sensors)
         else:io=None
-        world=World(stage_units_in_meters=1.,physics_dt=1/120,rendering_dt=1/60,physics_prim_path='/World/PhysicsScene')
+        world=World(stage_units_in_meters=1.,physics_dt=physics_dt,rendering_dt=1/60,physics_prim_path='/World/PhysicsScene')
         robot=world.scene.add(SingleArticulation('/World/fabmover_01',name=args.namespace))
         world.reset();names=list(robot.dof_names)
         index=lambda ns:np.array([names.index(n) for n in ns])
@@ -65,13 +68,15 @@ try:
         while app.is_running():
             if io:io.spin()
             now=float(world.current_time)
-            v,w=(io.command(now) if io else (0.,0.));r=cfg['base']['wheel_radius_assumption_m'];b=cfg['base']['wheel_track_assumption_m']
-            v=float(np.clip(v,-.2,.2));w=float(np.clip(w,-.4,.4))
+            requested_v,requested_w=(io.command(now) if io else (0.,0.))
+            v,w=(limiter.fault_zero_request() if io and not io.last_command_valid
+                 else limiter.step(requested_v,requested_w))
+            r=cfg['base']['wheel_radius_assumption_m'];b=cfg['base']['wheel_track_assumption_m']
             robot.apply_action(ArticulationAction(joint_positions=hold,joint_indices=ai));robot.apply_action(ArticulationAction(joint_positions=np.array([gq]),joint_indices=gi))
             robot.apply_action(ArticulationAction(joint_velocities=np.array([(v-w*b/2)/r,(v+w*b/2)/r]),joint_indices=wi))
             world.step(render=False);step+=1
             velocities=robot.get_joint_velocities()[wi];linear=r*(velocities[0]+velocities[1])/2;angular=r*(velocities[1]-velocities[0])/b
-            dt=1/120;mid=odom[2]+angular*dt/2;odom+=np.array([linear*math.cos(mid)*dt,linear*math.sin(mid)*dt,angular*dt])
+            dt=physics_dt;mid=odom[2]+angular*dt/2;odom+=np.array([linear*math.cos(mid)*dt,linear*math.sin(mid)*dt,angular*dt])
             if step%2:continue
             world.render();now=float(world.current_time)
             if io:io.state(now,odom,float(linear),float(angular),names,robot.get_joint_positions(),robot.get_joint_velocities(),ctx.get_stage())

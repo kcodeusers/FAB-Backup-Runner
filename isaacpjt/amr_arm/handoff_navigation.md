@@ -1,5 +1,7 @@
 # 주행 분기 인계 — 최신 통합본
 
+2026-12-12 명령 제한 추가: 설명서 p142 기준 최대선속도1.5m/s, 최대각속도40deg/s. 정상 선형 가감속0.3m/s², 선형jerk0.3m/s³, 각가감속0.2rad/s², 각jerk0.4rad/s³(감속/jerk/각가감속은 프로젝트 가정). `base.command_smoothing`과 `cmd_vel_limits_proposal`을 runner가 직접 사용한다. 정상cmd_vel=0은 완만정지, 통신 이상/타임아웃은 기존 즉시0요청을 유지하며 완충필터 우회. 120Hz 명령 수치 단위검사만 실행했고 실제주행 미실행. 횡가속v×ω/전체3Djerk는 별도 경로 계획 조건이며 이 필터로 제한됐다고 주장하지 않는다. 이 Python runner를 우회하는 제어기는 동일한 명령 제한을 별도 적용해야 한다. wheel radius0.1m와 track0.48m 가정 및 USD 물성은 유지했다.
+
 - 기본 흐름: OHT 정상 공급 / AMR 보조 공급. 공유 fab/nav 설정을 변경하지 않았다.
 - 진입점 `robot.usd`, root `/FABMOVER`; 독립 장면 `/World/fabmover_01`. 단위 m/kg/s, Z-up, +X 전방/+Y 좌측. 기준점은 기존 구동축 중앙의 명목 접지면 투영점이다.
 - 구동은 기존 differential 2개 바퀴, 반지름 0.100 m/트랙 0.480 m 가정. 받침 구는 기존 저마찰 근사로 실제 캐스터·서스펜션 모델이 아니다. FABMOVER 실기구/진동 재현으로 취급하지 않는다.

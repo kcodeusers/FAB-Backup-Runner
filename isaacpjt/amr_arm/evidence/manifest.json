@@ -11,8 +11,8 @@
   },
   {
     "path": "README.md",
-    "bytes": 14356,
-    "sha256": "b3ae2fb4ad5cc159ce2134929013470b235dfd8df21f7186ada7e91feb715f30"
+    "bytes": 18303,
+    "sha256": "df5470b7d3967b3fc7a54c5aae45c0dc0b949b5aa9c1661b21b65cf69420acf7"
   },
   {
     "path": "assets/components.usdc",
@@ -96,13 +96,13 @@
   },
   {
     "path": "config/robot.json",
-    "bytes": 22209,
-    "sha256": "32e9b2df89abb1aea3486d72d75af554edd0401eeb99bc81bdc8fc80a03c3e78"
+    "bytes": 23603,
+    "sha256": "9daf3121b1e0c3398772c22ccb4bedb5946e311fac6a45ee4f8da52ca0317beb"
   },
   {
     "path": "config/ros2_contract.json",
-    "bytes": 4661,
-    "sha256": "94b320860f7570b0cff9462cbb965b6248c4e91fc998e0b3d5099e979df1eda5"
+    "bytes": 5018,
+    "sha256": "7a68a094addbb0d9a6ab421293bd612f3ed62d675544ac979954cfa4ccc31d50"
   },
   {
     "path": "config/selection_status.json",
@@ -121,8 +121,8 @@
   },
   {
     "path": "config/validation_status.json",
-    "bytes": 641,
-    "sha256": "d278372ee2e0d0049f186dbfa15161718d5fa65d8c43c7356545889518ac20d7"
+    "bytes": 830,
+    "sha256": "ee39cf819ad42502ba216ea730d36784ec92341e6a9aa7a2293310a819f33e13"
   },
   {
     "path": "delivery_manifest.json",
@@ -280,6 +280,16 @@
     "sha256": "fe9b1219dbbc7b643517e6146ce14ab1e1600d5ad38ada94c7b39d7945766e55"
   },
   {
+    "path": "evidence/motion_command_checks.json",
+    "bytes": 541,
+    "sha256": "d55e5d7b47a5098ffa50a906c24a30cfa28dea0e7087f82fa8200e5cb64e2fe5"
+  },
+  {
+    "path": "evidence/motion_settings_sources.json",
+    "bytes": 1726,
+    "sha256": "4c50f64f06d519b669b4b05d2ed9cee54cbe48ffeef7181089ecf7a961c5a637"
+  },
+  {
     "path": "evidence/near_slots_review.json",
     "bytes": 546202,
     "sha256": "08874a4619c1c48881af48747a0ac6fc02e2d56a6cd9387d1e94951468daadc1"
@@ -293,6 +303,11 @@
     "path": "evidence/robot_before_after.png",
     "bytes": 186852,
     "sha256": "deea20ca9c56e57b92077ee73e71a9dc8ec2593b5626f3f973495c2e38daa6c8"
+  },
+  {
+    "path": "external/isaac51/Isaac/Materials/Base/Metals/Aluminum_Anodized.mdl",
+    "bytes": 1586,
+    "sha256": "5469bfef01fbd8c4b1784ed90884a29d93eb68ce6f27a8ae61803411ea3fb713"
   },
   {
     "path": "external/isaac51/Isaac/Materials/Base/Metals/Aluminum_Anodized/Aluminum_Anodized_BaseColor.png",
@@ -310,9 +325,9 @@
     "sha256": "768f2dbb4f702a9624b912b431efd1a6a8e0ff3e93744cf54f3866ef8f7986e9"
   },
   {
-    "path": "external/isaac51/Isaac/Materials/Base/Metals/Aluminum_Anodized.mdl",
-    "bytes": 1586,
-    "sha256": "5469bfef01fbd8c4b1784ed90884a29d93eb68ce6f27a8ae61803411ea3fb713"
+    "path": "external/isaac51/Isaac/Materials/Base/Metals/Aluminum_Cast.mdl",
+    "bytes": 2006,
+    "sha256": "78c3edb2398c7a48618ebe011a9a9d09802e56e1af041ea7797b115f934bce53"
   },
   {
     "path": "external/isaac51/Isaac/Materials/Base/Metals/Aluminum_Cast/Aluminum_Cast_BaseColor.png",
@@ -328,11 +343,6 @@
     "path": "external/isaac51/Isaac/Materials/Base/Metals/Aluminum_Cast/Aluminum_Cast_ORM.png",
     "bytes": 4198310,
     "sha256": "571eba5a99da444b681609a722a29914490c6dae45d230dac471a45875211a4c"
-  },
-  {
-    "path": "external/isaac51/Isaac/Materials/Base/Metals/Aluminum_Cast.mdl",
-    "bytes": 2006,
-    "sha256": "78c3edb2398c7a48618ebe011a9a9d09802e56e1af041ea7797b115f934bce53"
   },
   {
     "path": "external/isaac51/Isaac/Materials/Base/Plastics/Plastic_ABS.mdl",
@@ -391,8 +401,8 @@
   },
   {
     "path": "handoff_navigation.md",
-    "bytes": 2147,
-    "sha256": "9a1047c10de5210994d04d9185804e5f37a888ba76348f18d60788b78d3873ce"
+    "bytes": 2968,
+    "sha256": "29111f08ab4e89ee599818e341556582b63af63ee5fd6d4682e7d41bf2dd5e9e"
   },
   {
     "path": "layers/arm_collision.usda",
@@ -470,6 +480,11 @@
     "sha256": "796016622bade7fad7286db598574844ffda211963a5b3dee29f51eb27094380"
   },
   {
+    "path": "scripts/motion_limiter.py",
+    "bytes": 4550,
+    "sha256": "486871bbe031f2407a390ca23968747cd1b3330724c94ead7436f583bb446734"
+  },
+  {
     "path": "scripts/prepare_native_sensors.py",
     "bytes": 2948,
     "sha256": "769abaf172a3f58fbafaf990fc05ef7a851eebac6096574ca8f281cd05951d02"
@@ -491,18 +506,28 @@
   },
   {
     "path": "scripts/ros2_io.py",
-    "bytes": 7843,
-    "sha256": "794fd07a415e20ce7afcc852562463ec57659304ae1de2d5b752d0eb12661a5c"
+    "bytes": 8058,
+    "sha256": "4195587d59cfc396f1c89d76a7fd342f90e3bcd2db2f93d631132a9d4cb26769"
   },
   {
     "path": "scripts/run_asset.py",
-    "bytes": 6249,
-    "sha256": "ed14936684752a987c6ba8f5dd6b81ec68bbd7014fae235a3dff8a9603ff3eab"
+    "bytes": 6470,
+    "sha256": "c9da37af0213ed468144bc9ca292117a02ab18ae28ed04ab4fa04f7f8e78aa5f"
+  },
+  {
+    "path": "scripts/test_motion_limiter.py",
+    "bytes": 4614,
+    "sha256": "cb3a8bde09384262cbf82278446f2889a1558c8bfae0ee4a04fae8fae1e09370"
   },
   {
     "path": "source_asset/assets/components.usdc",
     "bytes": 1116116,
     "sha256": "d59a8be12526057b0f2e1f808085e2005fdf8bc58ede354665e1b1f96dfe0362"
+  },
+  {
+    "path": "source_asset/external/isaac51/Isaac/Materials/Base/Metals/Aluminum_Anodized.mdl",
+    "bytes": 1586,
+    "sha256": "5469bfef01fbd8c4b1784ed90884a29d93eb68ce6f27a8ae61803411ea3fb713"
   },
   {
     "path": "source_asset/external/isaac51/Isaac/Materials/Base/Metals/Aluminum_Anodized/Aluminum_Anodized_BaseColor.png",
@@ -520,9 +545,9 @@
     "sha256": "768f2dbb4f702a9624b912b431efd1a6a8e0ff3e93744cf54f3866ef8f7986e9"
   },
   {
-    "path": "source_asset/external/isaac51/Isaac/Materials/Base/Metals/Aluminum_Anodized.mdl",
-    "bytes": 1586,
-    "sha256": "5469bfef01fbd8c4b1784ed90884a29d93eb68ce6f27a8ae61803411ea3fb713"
+    "path": "source_asset/external/isaac51/Isaac/Materials/Base/Metals/Aluminum_Cast.mdl",
+    "bytes": 2006,
+    "sha256": "78c3edb2398c7a48618ebe011a9a9d09802e56e1af041ea7797b115f934bce53"
   },
   {
     "path": "source_asset/external/isaac51/Isaac/Materials/Base/Metals/Aluminum_Cast/Aluminum_Cast_BaseColor.png",
@@ -538,11 +563,6 @@
     "path": "source_asset/external/isaac51/Isaac/Materials/Base/Metals/Aluminum_Cast/Aluminum_Cast_ORM.png",
     "bytes": 4198310,
     "sha256": "571eba5a99da444b681609a722a29914490c6dae45d230dac471a45875211a4c"
-  },
-  {
-    "path": "source_asset/external/isaac51/Isaac/Materials/Base/Metals/Aluminum_Cast.mdl",
-    "bytes": 2006,
-    "sha256": "78c3edb2398c7a48618ebe011a9a9d09802e56e1af041ea7797b115f934bce53"
   },
   {
     "path": "source_asset/external/isaac51/Isaac/Materials/Base/Plastics/Plastic_ABS.mdl",

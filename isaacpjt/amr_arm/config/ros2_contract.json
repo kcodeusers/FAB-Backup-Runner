@@ -131,5 +131,12 @@
   },
   "two_robot_runtime": "not implemented/tested in launcher; namespace parameter alone is not a two-robot proof",
   "arm_control": "hold authored candidate only; no full grasp controller",
-  "safety_status": "simulation proposal, no safety PLC/USB driver emulation"
+  "safety_status": "simulation proposal, no safety PLC/USB driver emulation",
+  "motion_command_policy": {
+    "settings": "config/robot.json base.cmd_vel_limits_proposal + base.command_smoothing",
+    "normal_zero": "jerk-limited stop request",
+    "invalid_stale_missing": "immediate zero request bypasses comfort shaping;not certified safety braking",
+    "new_topics": "none",
+    "actual_ROS_output_or_driving_tested": false
+  }
 }

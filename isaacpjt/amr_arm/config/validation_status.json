@@ -11,5 +11,7 @@
   "whole_robot_ISO_class": null,
   "source_originals": "preserved",
   "body_centered_adapter": "unresolved_existing_mount_retained",
-  "AGE_Z": "not_installed"
+  "AGE_Z": "not_installed",
+  "motion_command_settings": "manual speed ceiling+project acceleration/jerk shaper applied2026-12-12",
+  "motion_command_numeric_unit_checks": "6 passed; no Isaac,ROS,physics or driving"
 }
