@@ -1,0 +1,175 @@
+{
+  "publication": "user-authorized PR preparation;no main merge",
+  "current_branch": "feat/fabmover-pod",
+  "previous_branch": "feat/motion-limits",
+  "main_base": "2ff03813fbcbfdb54de438e779d033d12f868b74",
+  "included_prior_closed_PR": 12,
+  "latest_layer": "layers/empty_pod_20261212.usda",
+  "files": [
+    {
+      "status": " M",
+      "path": "isaacpjt/amr_arm/README.md"
+    },
+    {
+      "status": " M",
+      "path": "isaacpjt/amr_arm/config/current_integration.json"
+    },
+    {
+      "status": " M",
+      "path": "isaacpjt/amr_arm/config/robot.json"
+    },
+    {
+      "status": " M",
+      "path": "isaacpjt/amr_arm/config/ros2_contract.json"
+    },
+    {
+      "status": " M",
+      "path": "isaacpjt/amr_arm/config/selection_status.json"
+    },
+    {
+      "status": " M",
+      "path": "isaacpjt/amr_arm/config/sensors.json"
+    },
+    {
+      "status": " M",
+      "path": "isaacpjt/amr_arm/config/validation_status.json"
+    },
+    {
+      "status": " M",
+      "path": "isaacpjt/amr_arm/delivery_manifest.json"
+    },
+    {
+      "status": " M",
+      "path": "isaacpjt/amr_arm/docs/PACKAGING.md"
+    },
+    {
+      "status": " M",
+      "path": "isaacpjt/amr_arm/evidence/contact_settings.json"
+    },
+    {
+      "status": " M",
+      "path": "isaacpjt/amr_arm/evidence/file_checks.json"
+    },
+    {
+      "status": " M",
+      "path": "isaacpjt/amr_arm/evidence/manifest.json"
+    },
+    {
+      "status": " M",
+      "path": "isaacpjt/amr_arm/handoff_manipulation.md"
+    },
+    {
+      "status": " M",
+      "path": "isaacpjt/amr_arm/handoff_navigation.md"
+    },
+    {
+      "status": " M",
+      "path": "isaacpjt/amr_arm/robot.usda"
+    },
+    {
+      "status": " M",
+      "path": "isaacpjt/amr_arm/scripts/check_asset.py"
+    },
+    {
+      "status": " M",
+      "path": "isaacpjt/amr_arm/scripts/mesh_tools.py"
+    },
+    {
+      "status": "??",
+      "path": "isaacpjt/amr_arm/docs/REVIEW_BEFORE_TEST_FOUP_REMOVAL_20261212.md"
+    },
+    {
+      "status": "??",
+      "path": "isaacpjt/amr_arm/evidence/actual_isaac_centered_check_20261212.json"
+    },
+    {
+      "status": "??",
+      "path": "isaacpjt/amr_arm/evidence/actual_isaac_centered_rack_20261212.png"
+    },
+    {
+      "status": "??",
+      "path": "isaacpjt/amr_arm/evidence/actual_isaac_centered_tool_20261212.png"
+    },
+    {
+      "status": "??",
+      "path": "isaacpjt/amr_arm/evidence/actual_isaac_full_gui_20261212.json"
+    },
+    {
+      "status": "??",
+      "path": "isaacpjt/amr_arm/evidence/actual_isaac_paused_20261212.png"
+    },
+    {
+      "status": "??",
+      "path": "isaacpjt/amr_arm/evidence/actual_isaac_paused_check_20261212.json"
+    },
+    {
+      "status": "??",
+      "path": "isaacpjt/amr_arm/evidence/approved_revision_20261212.json"
+    },
+    {
+      "status": "??",
+      "path": "isaacpjt/amr_arm/evidence/centering_rack_20261212.json"
+    },
+    {
+      "status": "??",
+      "path": "isaacpjt/amr_arm/evidence/centering_rack_before_after_20261212.png"
+    },
+    {
+      "status": "??",
+      "path": "isaacpjt/amr_arm/evidence/changed_files_20261212.json"
+    },
+    {
+      "status": "??",
+      "path": "isaacpjt/amr_arm/evidence/empty_pod_20261212.json"
+    },
+    {
+      "status": "??",
+      "path": "isaacpjt/amr_arm/evidence/mounts_formal_revision_20261212.png"
+    },
+    {
+      "status": "??",
+      "path": "isaacpjt/amr_arm/evidence/robot_centered_rack_20261212.png"
+    },
+    {
+      "status": "??",
+      "path": "isaacpjt/amr_arm/evidence/robot_empty_pod_20261212.png"
+    },
+    {
+      "status": "??",
+      "path": "isaacpjt/amr_arm/evidence/robot_formal_revision_20261212.png"
+    },
+    {
+      "status": "??",
+      "path": "isaacpjt/amr_arm/evidence/scene_foup_measurements_20261212.json"
+    },
+    {
+      "status": "??",
+      "path": "isaacpjt/amr_arm/layers/approved_revision_20261212.usda"
+    },
+    {
+      "status": "??",
+      "path": "isaacpjt/amr_arm/layers/centering_rack_20261212.usda"
+    },
+    {
+      "status": "??",
+      "path": "isaacpjt/amr_arm/layers/empty_pod_20261212.usda"
+    },
+    {
+      "status": "??",
+      "path": "isaacpjt/amr_arm/layers/manual_sensor_mounts_20261212.usda"
+    },
+    {
+      "status": "??",
+      "path": "isaacpjt/amr_arm/scripts/inspect_active_paused.py"
+    },
+    {
+      "status": "??",
+      "path": "isaacpjt/amr_arm/scripts/open_paused_stage.py"
+    },
+    {
+      "status": "??",
+      "path": "isaacpjt/amr_arm/scripts/preview_active_asset.py"
+    }
+  ],
+  "unrelated_untracked_D405": "preserved,excluded"
+}

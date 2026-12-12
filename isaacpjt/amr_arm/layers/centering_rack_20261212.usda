@@ -1,0 +1,1358 @@
+#usda 1.0
+(
+    customLayerData = {
+        string physics = "not_run"
+        string scope = "finger centering,orthogonalGemini2,meter-matched scene FOUP and695mm rack"
+        string source = "FAB-Backup-Runner main2ff0381, fab_practice_sector.usd:/World/FOUPs/E0_L0_0"
+        string status = "local_geometry_revision_not_published"
+    }
+    kilogramsPerUnit = 1
+    metersPerUnit = 1
+    upAxis = "Z"
+)
+
+def "FABMOVER"
+{
+    def "Manipulator"
+    {
+        def "links"
+        {
+            def "gripper_fixed" (
+                prepend apiSchemas = ["PhysicsMassAPI"]
+            )
+            {
+                custom string cobot:mass_basis = "ASSUMED original4.4kg core fixed-jaw allowance;new98g camera +uniformAl Lbracket +30g cable. Fixed-jaw mass split/CG shift after centering is unknown and not derived from appearance;must measure before dynamics. Camera geometric-centre CG assumption only."
+                point3f physics:centerOfMass = (0.0035718128, -0.023591334, 0.14824162)
+                float3 physics:diagonalInertia = (0.059752423, 0.07400469, 0.10449365)
+                float physics:mass = 4.550838
+                quatf physics:principalAxes = (-0.49097136, 0.5163662, 0.49677283, -0.4955097)
+
+                over Xform "visual_current"
+                {
+                    matrix4d xformOp:transform:centeringRack = ( (1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 1, 0), (0, -0.02265, 0, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform:centeringRack"]
+                }
+
+                over Xform "collision_current"
+                {
+                    matrix4d xformOp:transform:centeringRack = ( (1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 1, 0), (0, -0.02265, 0, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform:centeringRack"]
+                }
+
+                over "gemini2_mount"
+                {
+                    matrix4d xformOp:transform:centeringRack = ( (0, -1, 0, 0), (1, 0, 0, 0), (0, 0, 1, 0), (0.11214382470077669, 0.01749999929917978, 0.1116500004608184, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform:centeringRack"]
+                }
+
+                def "gemini2_long_side_bracket"
+                {
+                    def "visual"
+                    {
+                        def Cube "plate_0" (
+                            prepend apiSchemas = ["MaterialBindingAPI"]
+                        )
+                        {
+                            rel material:binding = </FABMOVER/looks/white>
+                            double size = 1
+                            matrix4d xformOp:transform:centeringRack = ( (0.00524382527298127, 0, 0, 0), (0, 0.06, 0, 0), (0, 0, 0.004, 0), (0.09662191263649064, 0.0175, 0.087, 1) )
+                            uniform token[] xformOpOrder = ["xformOp:transform:centeringRack"]
+                        }
+
+                        def Cube "plate_1" (
+                            prepend apiSchemas = ["MaterialBindingAPI"]
+                        )
+                        {
+                            rel material:binding = </FABMOVER/looks/white>
+                            double size = 1
+                            matrix4d xformOp:transform:centeringRack = ( (0.004, 0, 0, 0), (0, 0.06, 0, 0), (0, 0, 0.03, 0), (0.09724382527298127, 0.0175, 0.1, 1) )
+                            uniform token[] xformOpOrder = ["xformOp:transform:centeringRack"]
+                        }
+                    }
+
+                    def "collision"
+                    {
+                        def Cube "plate_0" (
+                            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+                        )
+                        {
+                            rel material:binding:physics = </FABMOVER/materials/contact_assumed>
+                            bool physics:collisionEnabled = 1
+                            custom float physxCollision:contactOffset = 0.0005
+                            custom float physxCollision:restOffset = 0
+                            double size = 1
+                            token visibility = "invisible"
+                            matrix4d xformOp:transform:centeringRack = ( (0.00524382527298127, 0, 0, 0), (0, 0.06, 0, 0), (0, 0, 0.004, 0), (0.09662191263649064, 0.0175, 0.087, 1) )
+                            uniform token[] xformOpOrder = ["xformOp:transform:centeringRack"]
+                        }
+
+                        def Cube "plate_1" (
+                            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+                        )
+                        {
+                            rel material:binding:physics = </FABMOVER/materials/contact_assumed>
+                            bool physics:collisionEnabled = 1
+                            custom float physxCollision:contactOffset = 0.0005
+                            custom float physxCollision:restOffset = 0
+                            double size = 1
+                            token visibility = "invisible"
+                            matrix4d xformOp:transform:centeringRack = ( (0.004, 0, 0, 0), (0, 0.06, 0, 0), (0, 0, 0.03, 0), (0.09724382527298127, 0.0175, 0.1, 1) )
+                            uniform token[] xformOpOrder = ["xformOp:transform:centeringRack"]
+                        }
+
+                        over "camera_envelope"
+                        {
+                            float3[] extent = [(0.09934383, -0.027222708, 0.093), (0.12465618, 0.062222708, 0.123)]
+                            int[] faceVertexCounts = [3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3]
+                            int[] faceVertexIndices = [1, 3, 0, 4, 1, 0, 0, 3, 2, 2, 4, 0, 1, 7, 3, 5, 1, 4, 5, 7, 1, 3, 7, 2, 6, 4, 2, 2, 7, 6, 6, 5, 4, 7, 5, 6]
+                            point3f[] points = [(0.09934383, -0.027222708, 0.093), (0.09934383, -0.027222708, 0.123), (0.09934383, 0.062222708, 0.093), (0.09934383, 0.062222708, 0.123), (0.12465618, -0.027222708, 0.093), (0.12465618, -0.027222708, 0.123), (0.12465618, 0.062222708, 0.093), (0.12465618, 0.062222708, 0.123)]
+                        }
+                    }
+                }
+            }
+
+            over "gripper_moving" (
+                prepend apiSchemas = ["PhysicsMassAPI"]
+            )
+            {
+                custom string cobot:mass_basis = "ASSUMED retained0.67kg moving-jaw mass/inertia;CG translated with entire jaw geometry -22.65mm toolY. Not a measured custom finger mass."
+                point3f physics:centerOfMass = (0, -0.28365, 0.216)
+                float3 physics:diagonalInertia = (0.0022956748, 0.0032411006, 0.0048086457)
+                float physics:mass = 0.67
+                quatf physics:principalAxes = (-0.5, 0.5, 0.5, 0.5)
+
+                over Xform "visual_current"
+                {
+                    matrix4d xformOp:transform:centeringRack = ( (1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 1, 0), (0, -0.02265, 0, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform:centeringRack"]
+                }
+
+                over Xform "collision_current"
+                {
+                    matrix4d xformOp:transform:centeringRack = ( (1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 1, 0), (0, -0.02265, 0, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform:centeringRack"]
+                }
+            }
+        }
+    }
+
+    over "looks"
+    {
+        over "white"
+        {
+        }
+
+        over "steel"
+        {
+        }
+    }
+
+    over "materials"
+    {
+        over "contact_assumed"
+        {
+        }
+    }
+
+    def "links"
+    {
+        def "carrier_S1"
+        {
+            matrix4d xformOp:transform:centeringRack = ( (2.220446049250313e-16, -1, 0, 0), (1, 2.220446049250313e-16, 0, 0), (0, 0, 1, 0), (0.26, -0.17125, 0.435, 1) )
+            uniform token[] xformOpOrder = ["xformOp:transform:centeringRack"]
+
+            over "visual_current" (
+                active = false
+            )
+            {
+            }
+
+            over "collision_current" (
+                active = false
+            )
+            {
+            }
+
+            def "visual_scene"
+            {
+                def Cube "BasePlate" (
+                    prepend apiSchemas = ["MaterialBindingAPI"]
+                )
+                {
+                    rel material:binding = </FABMOVER/looks/white>
+                    double size = 1
+                    matrix4d xformOp:transform:centeringRack = ( (0.23250000178813934, 0, 0, 0), (0, 0.2542000114917755, 0, 0), (0, 0, 0.014999999664723873, 0), (-4.440892098500626e-16, 0, 0.007499999999999951, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform:centeringRack"]
+                }
+
+                def Cube "Shell" (
+                    prepend apiSchemas = ["MaterialBindingAPI"]
+                )
+                {
+                    rel material:binding = </FABMOVER/looks/white>
+                    double size = 1
+                    matrix4d xformOp:transform:centeringRack = ( (0.21250000596046445, 0, 0, 0), (0, 0.2021999955177307, 0, 0), (0, 0, 0.1979999989271164, 0), (0, -0.01100000000000012, 0.11399999999999988, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform:centeringRack"]
+                }
+
+                def Cube "Door" (
+                    prepend apiSchemas = ["MaterialBindingAPI"]
+                )
+                {
+                    rel material:binding = </FABMOVER/looks/white>
+                    double size = 1
+                    matrix4d xformOp:transform:centeringRack = ( (0.2524999976158142, 0, 0, 0), (0, 0.02199999988079071, 0, 0), (0, 0, 0.1979999989271164, 0), (0, 0.10110000000000063, 0.11399999999999988, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform:centeringRack"]
+                }
+
+                def "Handle_L"
+                {
+                    def Cube "Grip" (
+                        prepend apiSchemas = ["MaterialBindingAPI"]
+                    )
+                    {
+                        rel material:binding = </FABMOVER/looks/metal>
+                        double size = 1
+                        matrix4d xformOp:transform:centeringRack = ( (0.014999999664723873, 0, 0, 0), (0, 0.021999999880790707, 0, 0), (0, 0, 0.125, 0), (-0.15874999999999995, 0, 0.10499999999999998, 1) )
+                        uniform token[] xformOpOrder = ["xformOp:transform:centeringRack"]
+                    }
+
+                    def Cube "Top" (
+                        prepend apiSchemas = ["MaterialBindingAPI"]
+                    )
+                    {
+                        rel material:binding = </FABMOVER/looks/metal>
+                        double size = 1
+                        matrix4d xformOp:transform:centeringRack = ( (0.05249999836087227, 0, 0, 0), (0, 0.021999999880790707, 0, 0), (0, 0, 0.014999999664723873, 0), (-0.13250000000000028, 0, 0.16749999999999987, 1) )
+                        uniform token[] xformOpOrder = ["xformOp:transform:centeringRack"]
+                    }
+
+                    def Cube "Bot" (
+                        prepend apiSchemas = ["MaterialBindingAPI"]
+                    )
+                    {
+                        rel material:binding = </FABMOVER/looks/metal>
+                        double size = 1
+                        matrix4d xformOp:transform:centeringRack = ( (0.05249999836087227, 0, 0, 0), (0, 0.021999999880790707, 0, 0), (0, 0, 0.014999999664723873, 0), (-0.13249999999999984, -8.881784197001252e-16, 0.04249999999999987, 1) )
+                        uniform token[] xformOpOrder = ["xformOp:transform:centeringRack"]
+                    }
+                }
+
+                def "Handle_R"
+                {
+                    def Cube "Grip" (
+                        prepend apiSchemas = ["MaterialBindingAPI"]
+                    )
+                    {
+                        rel material:binding = </FABMOVER/looks/metal>
+                        double size = 1
+                        matrix4d xformOp:transform:centeringRack = ( (0.014999999664723873, 0, 0, 0), (0, 0.021999999880790707, 0, 0), (0, 0, 0.125, 0), (0.15874999999999995, -8.881784197001252e-16, 0.10499999999999998, 1) )
+                        uniform token[] xformOpOrder = ["xformOp:transform:centeringRack"]
+                    }
+
+                    def Cube "Top" (
+                        prepend apiSchemas = ["MaterialBindingAPI"]
+                    )
+                    {
+                        rel material:binding = </FABMOVER/looks/metal>
+                        double size = 1
+                        matrix4d xformOp:transform:centeringRack = ( (0.05249999836087227, 0, 0, 0), (0, 0.021999999880790707, 0, 0), (0, 0, 0.014999999664723873, 0), (0.13249999999999984, 0, 0.16749999999999998, 1) )
+                        uniform token[] xformOpOrder = ["xformOp:transform:centeringRack"]
+                    }
+
+                    def Cube "Bot" (
+                        prepend apiSchemas = ["MaterialBindingAPI"]
+                    )
+                    {
+                        rel material:binding = </FABMOVER/looks/metal>
+                        double size = 1
+                        matrix4d xformOp:transform:centeringRack = ( (0.05249999836087227, 0, 0, 0), (0, 0.021999999880790707, 0, 0), (0, 0, 0.014999999664723873, 0), (0.13249999999999984, 0, 0.04249999999999998, 1) )
+                        uniform token[] xformOpOrder = ["xformOp:transform:centeringRack"]
+                    }
+                }
+            }
+
+            def "collision_scene"
+            {
+                def Cube "BasePlate" (
+                    prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+                )
+                {
+                    rel material:binding:physics = </FABMOVER/materials/contact_assumed>
+                    bool physics:collisionEnabled = 1
+                    custom float physxCollision:contactOffset = 0.0005
+                    custom float physxCollision:restOffset = 0
+                    double size = 1
+                    token visibility = "invisible"
+                    matrix4d xformOp:transform:centeringRack = ( (0.23250000178813934, 0, 0, 0), (0, 0.2542000114917755, 0, 0), (0, 0, 0.014999999664723873, 0), (-4.440892098500626e-16, 0, 0.007499999999999951, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform:centeringRack"]
+                }
+
+                def Cube "Shell" (
+                    prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+                )
+                {
+                    rel material:binding:physics = </FABMOVER/materials/contact_assumed>
+                    bool physics:collisionEnabled = 1
+                    custom float physxCollision:contactOffset = 0.0005
+                    custom float physxCollision:restOffset = 0
+                    double size = 1
+                    token visibility = "invisible"
+                    matrix4d xformOp:transform:centeringRack = ( (0.21250000596046445, 0, 0, 0), (0, 0.2021999955177307, 0, 0), (0, 0, 0.1979999989271164, 0), (0, -0.01100000000000012, 0.11399999999999988, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform:centeringRack"]
+                }
+
+                def Cube "Door" (
+                    prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+                )
+                {
+                    rel material:binding:physics = </FABMOVER/materials/contact_assumed>
+                    bool physics:collisionEnabled = 1
+                    custom float physxCollision:contactOffset = 0.0005
+                    custom float physxCollision:restOffset = 0
+                    double size = 1
+                    token visibility = "invisible"
+                    matrix4d xformOp:transform:centeringRack = ( (0.2524999976158142, 0, 0, 0), (0, 0.02199999988079071, 0, 0), (0, 0, 0.1979999989271164, 0), (0, 0.10110000000000063, 0.11399999999999988, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform:centeringRack"]
+                }
+
+                def "Handle_L"
+                {
+                    def Cube "Grip" (
+                        prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+                    )
+                    {
+                        rel material:binding:physics = </FABMOVER/materials/contact_assumed>
+                        bool physics:collisionEnabled = 1
+                        custom float physxCollision:contactOffset = 0.0005
+                        custom float physxCollision:restOffset = 0
+                        double size = 1
+                        token visibility = "invisible"
+                        matrix4d xformOp:transform:centeringRack = ( (0.014999999664723873, 0, 0, 0), (0, 0.021999999880790707, 0, 0), (0, 0, 0.125, 0), (-0.15874999999999995, 0, 0.10499999999999998, 1) )
+                        uniform token[] xformOpOrder = ["xformOp:transform:centeringRack"]
+                    }
+
+                    def Cube "Top" (
+                        prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+                    )
+                    {
+                        rel material:binding:physics = </FABMOVER/materials/contact_assumed>
+                        bool physics:collisionEnabled = 1
+                        custom float physxCollision:contactOffset = 0.0005
+                        custom float physxCollision:restOffset = 0
+                        double size = 1
+                        token visibility = "invisible"
+                        matrix4d xformOp:transform:centeringRack = ( (0.05249999836087227, 0, 0, 0), (0, 0.021999999880790707, 0, 0), (0, 0, 0.014999999664723873, 0), (-0.13250000000000028, 0, 0.16749999999999987, 1) )
+                        uniform token[] xformOpOrder = ["xformOp:transform:centeringRack"]
+                    }
+
+                    def Cube "Bot" (
+                        prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+                    )
+                    {
+                        rel material:binding:physics = </FABMOVER/materials/contact_assumed>
+                        bool physics:collisionEnabled = 1
+                        custom float physxCollision:contactOffset = 0.0005
+                        custom float physxCollision:restOffset = 0
+                        double size = 1
+                        token visibility = "invisible"
+                        matrix4d xformOp:transform:centeringRack = ( (0.05249999836087227, 0, 0, 0), (0, 0.021999999880790707, 0, 0), (0, 0, 0.014999999664723873, 0), (-0.13249999999999984, -8.881784197001252e-16, 0.04249999999999987, 1) )
+                        uniform token[] xformOpOrder = ["xformOp:transform:centeringRack"]
+                    }
+                }
+
+                def "Handle_R"
+                {
+                    def Cube "Grip" (
+                        prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+                    )
+                    {
+                        rel material:binding:physics = </FABMOVER/materials/contact_assumed>
+                        bool physics:collisionEnabled = 1
+                        custom float physxCollision:contactOffset = 0.0005
+                        custom float physxCollision:restOffset = 0
+                        double size = 1
+                        token visibility = "invisible"
+                        matrix4d xformOp:transform:centeringRack = ( (0.014999999664723873, 0, 0, 0), (0, 0.021999999880790707, 0, 0), (0, 0, 0.125, 0), (0.15874999999999995, -8.881784197001252e-16, 0.10499999999999998, 1) )
+                        uniform token[] xformOpOrder = ["xformOp:transform:centeringRack"]
+                    }
+
+                    def Cube "Top" (
+                        prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+                    )
+                    {
+                        rel material:binding:physics = </FABMOVER/materials/contact_assumed>
+                        bool physics:collisionEnabled = 1
+                        custom float physxCollision:contactOffset = 0.0005
+                        custom float physxCollision:restOffset = 0
+                        double size = 1
+                        token visibility = "invisible"
+                        matrix4d xformOp:transform:centeringRack = ( (0.05249999836087227, 0, 0, 0), (0, 0.021999999880790707, 0, 0), (0, 0, 0.014999999664723873, 0), (0.13249999999999984, 0, 0.16749999999999998, 1) )
+                        uniform token[] xformOpOrder = ["xformOp:transform:centeringRack"]
+                    }
+
+                    def Cube "Bot" (
+                        prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+                    )
+                    {
+                        rel material:binding:physics = </FABMOVER/materials/contact_assumed>
+                        bool physics:collisionEnabled = 1
+                        custom float physxCollision:contactOffset = 0.0005
+                        custom float physxCollision:restOffset = 0
+                        double size = 1
+                        token visibility = "invisible"
+                        matrix4d xformOp:transform:centeringRack = ( (0.05249999836087227, 0, 0, 0), (0, 0.021999999880790707, 0, 0), (0, 0, 0.014999999664723873, 0), (0.13249999999999984, 0, 0.04249999999999998, 1) )
+                        uniform token[] xformOpOrder = ["xformOp:transform:centeringRack"]
+                    }
+                }
+            }
+        }
+
+        def "base_link" (
+            prepend apiSchemas = ["PhysicsMassAPI"]
+        )
+        {
+            custom string cobot:mass_basis = "ASSUMED prior base budget with signed uniformAl tray/crossbar width and post-position deltas. Sensor2.6kg budget, panel removals, fastening and true base CG/inertia remain unmeasured."
+            point3f physics:centerOfMass = (0.042539638, 0, 0.28707752)
+            float3 physics:diagonalInertia = (15.286969, 29.75923, 31.958214)
+            float physics:mass = 215.51181
+            quatf physics:principalAxes = (0.9983641, -7.784295e-16, -0.057176005, -5.980753e-17)
+
+            def "current_rack"
+            {
+                def "visual"
+                {
+                    def Cube "S1_tray"
+                    {
+                        double size = 1
+                        matrix4d xformOp:transform:centeringRack = ( (0.30000001192092896, 0, 0, 0), (0, 0.34, 0, 0), (0, 0, 0.012000000104308128, 0), (0.26, -0.17125, 0.429, 1) )
+                        uniform token[] xformOpOrder = ["xformOp:transform:centeringRack"]
+                    }
+
+                    def Cube "S2_tray"
+                    {
+                        double size = 1
+                        matrix4d xformOp:transform:centeringRack = ( (0.30000001192092896, 0, 0, 0), (0, 0.34, 0, 0), (0, 0, 0.012000000104308128, 0), (0.26, 0.17125, 0.429, 1) )
+                        uniform token[] xformOpOrder = ["xformOp:transform:centeringRack"]
+                    }
+
+                    def Cube "S3_tray"
+                    {
+                        double size = 1
+                        matrix4d xformOp:transform:centeringRack = ( (0.30000001192092896, 0, 0, 0), (0, 0.34, 0, 0), (0, 0, 0.017999999225139618, 0), (0.25, -0.17125, 0.816, 1) )
+                        uniform token[] xformOpOrder = ["xformOp:transform:centeringRack"]
+                    }
+
+                    def Cube "S4_tray"
+                    {
+                        double size = 1
+                        matrix4d xformOp:transform:centeringRack = ( (0.30000001192092896, 0, 0, 0), (0, 0.34, 0, 0), (0, 0, 0.017999999225139618, 0), (0.25, 0.17125, 0.816, 1) )
+                        uniform token[] xformOpOrder = ["xformOp:transform:centeringRack"]
+                    }
+
+                    def Cube "rear_post_n0p4"
+                    {
+                        double size = 1
+                        matrix4d xformOp:transform:centeringRack = ( (0.02500000037252903, 0, 0, 0), (0, 0.019999999552965164, 0, 0), (0, 0, 0.44999998807907104, 0), (0.435, -0.3375, 0.66, 1) )
+                        uniform token[] xformOpOrder = ["xformOp:transform:centeringRack"]
+                    }
+
+                    def Cube "rear_post_0p4"
+                    {
+                        double size = 1
+                        matrix4d xformOp:transform:centeringRack = ( (0.02500000037252903, 0, 0, 0), (0, 0.019999999552965164, 0, 0), (0, 0, 0.44999998807907104, 0), (0.435, 0.3375, 0.66, 1) )
+                        uniform token[] xformOpOrder = ["xformOp:transform:centeringRack"]
+                    }
+
+                    def Cube "rear_crossbar"
+                    {
+                        double size = 1
+                        matrix4d xformOp:transform:centeringRack = ( (0.02500000037252903, 0, 0, 0), (0, 0.695, 0, 0), (0, 0, 0.02500000037252903, 0), (0.435, 0, 0.845, 1) )
+                        uniform token[] xformOpOrder = ["xformOp:transform:centeringRack"]
+                    }
+                }
+
+                def "collision"
+                {
+                    def Cube "S1_tray" (
+                        prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+                    )
+                    {
+                        rel material:binding:physics = </FABMOVER/materials/contact_assumed>
+                        bool physics:collisionEnabled = 1
+                        custom float physxCollision:contactOffset = 0.0005
+                        custom float physxCollision:restOffset = 0
+                        double size = 1
+                        token visibility = "invisible"
+                        matrix4d xformOp:transform:centeringRack = ( (0.30000001192092896, 0, 0, 0), (0, 0.34, 0, 0), (0, 0, 0.012000000104308128, 0), (0.26, -0.17125, 0.429, 1) )
+                        uniform token[] xformOpOrder = ["xformOp:transform:centeringRack"]
+                    }
+
+                    def Cube "S2_tray" (
+                        prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+                    )
+                    {
+                        rel material:binding:physics = </FABMOVER/materials/contact_assumed>
+                        bool physics:collisionEnabled = 1
+                        custom float physxCollision:contactOffset = 0.0005
+                        custom float physxCollision:restOffset = 0
+                        double size = 1
+                        token visibility = "invisible"
+                        matrix4d xformOp:transform:centeringRack = ( (0.30000001192092896, 0, 0, 0), (0, 0.34, 0, 0), (0, 0, 0.012000000104308128, 0), (0.26, 0.17125, 0.429, 1) )
+                        uniform token[] xformOpOrder = ["xformOp:transform:centeringRack"]
+                    }
+
+                    def Cube "S3_tray" (
+                        prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+                    )
+                    {
+                        rel material:binding:physics = </FABMOVER/materials/contact_assumed>
+                        bool physics:collisionEnabled = 1
+                        custom float physxCollision:contactOffset = 0.0005
+                        custom float physxCollision:restOffset = 0
+                        double size = 1
+                        token visibility = "invisible"
+                        matrix4d xformOp:transform:centeringRack = ( (0.30000001192092896, 0, 0, 0), (0, 0.34, 0, 0), (0, 0, 0.017999999225139618, 0), (0.25, -0.17125, 0.816, 1) )
+                        uniform token[] xformOpOrder = ["xformOp:transform:centeringRack"]
+                    }
+
+                    def Cube "S4_tray" (
+                        prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+                    )
+                    {
+                        rel material:binding:physics = </FABMOVER/materials/contact_assumed>
+                        bool physics:collisionEnabled = 1
+                        custom float physxCollision:contactOffset = 0.0005
+                        custom float physxCollision:restOffset = 0
+                        double size = 1
+                        token visibility = "invisible"
+                        matrix4d xformOp:transform:centeringRack = ( (0.30000001192092896, 0, 0, 0), (0, 0.34, 0, 0), (0, 0, 0.017999999225139618, 0), (0.25, 0.17125, 0.816, 1) )
+                        uniform token[] xformOpOrder = ["xformOp:transform:centeringRack"]
+                    }
+
+                    def Cube "rear_post_n0p4" (
+                        prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+                    )
+                    {
+                        rel material:binding:physics = </FABMOVER/materials/contact_assumed>
+                        bool physics:collisionEnabled = 1
+                        custom float physxCollision:contactOffset = 0.0005
+                        custom float physxCollision:restOffset = 0
+                        double size = 1
+                        token visibility = "invisible"
+                        matrix4d xformOp:transform:centeringRack = ( (0.02500000037252903, 0, 0, 0), (0, 0.019999999552965164, 0, 0), (0, 0, 0.44999998807907104, 0), (0.435, -0.3375, 0.66, 1) )
+                        uniform token[] xformOpOrder = ["xformOp:transform:centeringRack"]
+                    }
+
+                    def Cube "rear_post_0p4" (
+                        prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+                    )
+                    {
+                        rel material:binding:physics = </FABMOVER/materials/contact_assumed>
+                        bool physics:collisionEnabled = 1
+                        custom float physxCollision:contactOffset = 0.0005
+                        custom float physxCollision:restOffset = 0
+                        double size = 1
+                        token visibility = "invisible"
+                        matrix4d xformOp:transform:centeringRack = ( (0.02500000037252903, 0, 0, 0), (0, 0.019999999552965164, 0, 0), (0, 0, 0.44999998807907104, 0), (0.435, 0.3375, 0.66, 1) )
+                        uniform token[] xformOpOrder = ["xformOp:transform:centeringRack"]
+                    }
+
+                    def Cube "rear_crossbar" (
+                        prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+                    )
+                    {
+                        rel material:binding:physics = </FABMOVER/materials/contact_assumed>
+                        bool physics:collisionEnabled = 1
+                        custom float physxCollision:contactOffset = 0.0005
+                        custom float physxCollision:restOffset = 0
+                        double size = 1
+                        token visibility = "invisible"
+                        matrix4d xformOp:transform:centeringRack = ( (0.02500000037252903, 0, 0, 0), (0, 0.695, 0, 0), (0, 0, 0.02500000037252903, 0), (0.435, 0, 0.845, 1) )
+                        uniform token[] xformOpOrder = ["xformOp:transform:centeringRack"]
+                    }
+                }
+            }
+        }
+
+        def "carrier_S2"
+        {
+            matrix4d xformOp:transform:centeringRack = ( (2.220446049250313e-16, -1, 0, 0), (1, 2.220446049250313e-16, 0, 0), (0, 0, 1, 0), (0.26, 0.17125, 0.435, 1) )
+            uniform token[] xformOpOrder = ["xformOp:transform:centeringRack"]
+
+            over "visual_current" (
+                active = false
+            )
+            {
+            }
+
+            over "collision_current" (
+                active = false
+            )
+            {
+            }
+
+            def "visual_scene"
+            {
+                def Cube "BasePlate" (
+                    prepend apiSchemas = ["MaterialBindingAPI"]
+                )
+                {
+                    rel material:binding = </FABMOVER/looks/white>
+                    double size = 1
+                    matrix4d xformOp:transform:centeringRack = ( (0.23250000178813934, 0, 0, 0), (0, 0.2542000114917755, 0, 0), (0, 0, 0.014999999664723873, 0), (-4.440892098500626e-16, 0, 0.007499999999999951, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform:centeringRack"]
+                }
+
+                def Cube "Shell" (
+                    prepend apiSchemas = ["MaterialBindingAPI"]
+                )
+                {
+                    rel material:binding = </FABMOVER/looks/white>
+                    double size = 1
+                    matrix4d xformOp:transform:centeringRack = ( (0.21250000596046445, 0, 0, 0), (0, 0.2021999955177307, 0, 0), (0, 0, 0.1979999989271164, 0), (0, -0.01100000000000012, 0.11399999999999988, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform:centeringRack"]
+                }
+
+                def Cube "Door" (
+                    prepend apiSchemas = ["MaterialBindingAPI"]
+                )
+                {
+                    rel material:binding = </FABMOVER/looks/white>
+                    double size = 1
+                    matrix4d xformOp:transform:centeringRack = ( (0.2524999976158142, 0, 0, 0), (0, 0.02199999988079071, 0, 0), (0, 0, 0.1979999989271164, 0), (0, 0.10110000000000063, 0.11399999999999988, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform:centeringRack"]
+                }
+
+                def "Handle_L"
+                {
+                    def Cube "Grip" (
+                        prepend apiSchemas = ["MaterialBindingAPI"]
+                    )
+                    {
+                        rel material:binding = </FABMOVER/looks/metal>
+                        double size = 1
+                        matrix4d xformOp:transform:centeringRack = ( (0.014999999664723873, 0, 0, 0), (0, 0.021999999880790707, 0, 0), (0, 0, 0.125, 0), (-0.15874999999999995, 0, 0.10499999999999998, 1) )
+                        uniform token[] xformOpOrder = ["xformOp:transform:centeringRack"]
+                    }
+
+                    def Cube "Top" (
+                        prepend apiSchemas = ["MaterialBindingAPI"]
+                    )
+                    {
+                        rel material:binding = </FABMOVER/looks/metal>
+                        double size = 1
+                        matrix4d xformOp:transform:centeringRack = ( (0.05249999836087227, 0, 0, 0), (0, 0.021999999880790707, 0, 0), (0, 0, 0.014999999664723873, 0), (-0.13250000000000028, 0, 0.16749999999999987, 1) )
+                        uniform token[] xformOpOrder = ["xformOp:transform:centeringRack"]
+                    }
+
+                    def Cube "Bot" (
+                        prepend apiSchemas = ["MaterialBindingAPI"]
+                    )
+                    {
+                        rel material:binding = </FABMOVER/looks/metal>
+                        double size = 1
+                        matrix4d xformOp:transform:centeringRack = ( (0.05249999836087227, 0, 0, 0), (0, 0.021999999880790707, 0, 0), (0, 0, 0.014999999664723873, 0), (-0.13249999999999984, -8.881784197001252e-16, 0.04249999999999987, 1) )
+                        uniform token[] xformOpOrder = ["xformOp:transform:centeringRack"]
+                    }
+                }
+
+                def "Handle_R"
+                {
+                    def Cube "Grip" (
+                        prepend apiSchemas = ["MaterialBindingAPI"]
+                    )
+                    {
+                        rel material:binding = </FABMOVER/looks/metal>
+                        double size = 1
+                        matrix4d xformOp:transform:centeringRack = ( (0.014999999664723873, 0, 0, 0), (0, 0.021999999880790707, 0, 0), (0, 0, 0.125, 0), (0.15874999999999995, -8.881784197001252e-16, 0.10499999999999998, 1) )
+                        uniform token[] xformOpOrder = ["xformOp:transform:centeringRack"]
+                    }
+
+                    def Cube "Top" (
+                        prepend apiSchemas = ["MaterialBindingAPI"]
+                    )
+                    {
+                        rel material:binding = </FABMOVER/looks/metal>
+                        double size = 1
+                        matrix4d xformOp:transform:centeringRack = ( (0.05249999836087227, 0, 0, 0), (0, 0.021999999880790707, 0, 0), (0, 0, 0.014999999664723873, 0), (0.13249999999999984, 0, 0.16749999999999998, 1) )
+                        uniform token[] xformOpOrder = ["xformOp:transform:centeringRack"]
+                    }
+
+                    def Cube "Bot" (
+                        prepend apiSchemas = ["MaterialBindingAPI"]
+                    )
+                    {
+                        rel material:binding = </FABMOVER/looks/metal>
+                        double size = 1
+                        matrix4d xformOp:transform:centeringRack = ( (0.05249999836087227, 0, 0, 0), (0, 0.021999999880790707, 0, 0), (0, 0, 0.014999999664723873, 0), (0.13249999999999984, 0, 0.04249999999999998, 1) )
+                        uniform token[] xformOpOrder = ["xformOp:transform:centeringRack"]
+                    }
+                }
+            }
+
+            def "collision_scene"
+            {
+                def Cube "BasePlate" (
+                    prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+                )
+                {
+                    rel material:binding:physics = </FABMOVER/materials/contact_assumed>
+                    bool physics:collisionEnabled = 1
+                    custom float physxCollision:contactOffset = 0.0005
+                    custom float physxCollision:restOffset = 0
+                    double size = 1
+                    token visibility = "invisible"
+                    matrix4d xformOp:transform:centeringRack = ( (0.23250000178813934, 0, 0, 0), (0, 0.2542000114917755, 0, 0), (0, 0, 0.014999999664723873, 0), (-4.440892098500626e-16, 0, 0.007499999999999951, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform:centeringRack"]
+                }
+
+                def Cube "Shell" (
+                    prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+                )
+                {
+                    rel material:binding:physics = </FABMOVER/materials/contact_assumed>
+                    bool physics:collisionEnabled = 1
+                    custom float physxCollision:contactOffset = 0.0005
+                    custom float physxCollision:restOffset = 0
+                    double size = 1
+                    token visibility = "invisible"
+                    matrix4d xformOp:transform:centeringRack = ( (0.21250000596046445, 0, 0, 0), (0, 0.2021999955177307, 0, 0), (0, 0, 0.1979999989271164, 0), (0, -0.01100000000000012, 0.11399999999999988, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform:centeringRack"]
+                }
+
+                def Cube "Door" (
+                    prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+                )
+                {
+                    rel material:binding:physics = </FABMOVER/materials/contact_assumed>
+                    bool physics:collisionEnabled = 1
+                    custom float physxCollision:contactOffset = 0.0005
+                    custom float physxCollision:restOffset = 0
+                    double size = 1
+                    token visibility = "invisible"
+                    matrix4d xformOp:transform:centeringRack = ( (0.2524999976158142, 0, 0, 0), (0, 0.02199999988079071, 0, 0), (0, 0, 0.1979999989271164, 0), (0, 0.10110000000000063, 0.11399999999999988, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform:centeringRack"]
+                }
+
+                def "Handle_L"
+                {
+                    def Cube "Grip" (
+                        prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+                    )
+                    {
+                        rel material:binding:physics = </FABMOVER/materials/contact_assumed>
+                        bool physics:collisionEnabled = 1
+                        custom float physxCollision:contactOffset = 0.0005
+                        custom float physxCollision:restOffset = 0
+                        double size = 1
+                        token visibility = "invisible"
+                        matrix4d xformOp:transform:centeringRack = ( (0.014999999664723873, 0, 0, 0), (0, 0.021999999880790707, 0, 0), (0, 0, 0.125, 0), (-0.15874999999999995, 0, 0.10499999999999998, 1) )
+                        uniform token[] xformOpOrder = ["xformOp:transform:centeringRack"]
+                    }
+
+                    def Cube "Top" (
+                        prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+                    )
+                    {
+                        rel material:binding:physics = </FABMOVER/materials/contact_assumed>
+                        bool physics:collisionEnabled = 1
+                        custom float physxCollision:contactOffset = 0.0005
+                        custom float physxCollision:restOffset = 0
+                        double size = 1
+                        token visibility = "invisible"
+                        matrix4d xformOp:transform:centeringRack = ( (0.05249999836087227, 0, 0, 0), (0, 0.021999999880790707, 0, 0), (0, 0, 0.014999999664723873, 0), (-0.13250000000000028, 0, 0.16749999999999987, 1) )
+                        uniform token[] xformOpOrder = ["xformOp:transform:centeringRack"]
+                    }
+
+                    def Cube "Bot" (
+                        prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+                    )
+                    {
+                        rel material:binding:physics = </FABMOVER/materials/contact_assumed>
+                        bool physics:collisionEnabled = 1
+                        custom float physxCollision:contactOffset = 0.0005
+                        custom float physxCollision:restOffset = 0
+                        double size = 1
+                        token visibility = "invisible"
+                        matrix4d xformOp:transform:centeringRack = ( (0.05249999836087227, 0, 0, 0), (0, 0.021999999880790707, 0, 0), (0, 0, 0.014999999664723873, 0), (-0.13249999999999984, -8.881784197001252e-16, 0.04249999999999987, 1) )
+                        uniform token[] xformOpOrder = ["xformOp:transform:centeringRack"]
+                    }
+                }
+
+                def "Handle_R"
+                {
+                    def Cube "Grip" (
+                        prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+                    )
+                    {
+                        rel material:binding:physics = </FABMOVER/materials/contact_assumed>
+                        bool physics:collisionEnabled = 1
+                        custom float physxCollision:contactOffset = 0.0005
+                        custom float physxCollision:restOffset = 0
+                        double size = 1
+                        token visibility = "invisible"
+                        matrix4d xformOp:transform:centeringRack = ( (0.014999999664723873, 0, 0, 0), (0, 0.021999999880790707, 0, 0), (0, 0, 0.125, 0), (0.15874999999999995, -8.881784197001252e-16, 0.10499999999999998, 1) )
+                        uniform token[] xformOpOrder = ["xformOp:transform:centeringRack"]
+                    }
+
+                    def Cube "Top" (
+                        prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+                    )
+                    {
+                        rel material:binding:physics = </FABMOVER/materials/contact_assumed>
+                        bool physics:collisionEnabled = 1
+                        custom float physxCollision:contactOffset = 0.0005
+                        custom float physxCollision:restOffset = 0
+                        double size = 1
+                        token visibility = "invisible"
+                        matrix4d xformOp:transform:centeringRack = ( (0.05249999836087227, 0, 0, 0), (0, 0.021999999880790707, 0, 0), (0, 0, 0.014999999664723873, 0), (0.13249999999999984, 0, 0.16749999999999998, 1) )
+                        uniform token[] xformOpOrder = ["xformOp:transform:centeringRack"]
+                    }
+
+                    def Cube "Bot" (
+                        prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+                    )
+                    {
+                        rel material:binding:physics = </FABMOVER/materials/contact_assumed>
+                        bool physics:collisionEnabled = 1
+                        custom float physxCollision:contactOffset = 0.0005
+                        custom float physxCollision:restOffset = 0
+                        double size = 1
+                        token visibility = "invisible"
+                        matrix4d xformOp:transform:centeringRack = ( (0.05249999836087227, 0, 0, 0), (0, 0.021999999880790707, 0, 0), (0, 0, 0.014999999664723873, 0), (0.13249999999999984, 0, 0.04249999999999998, 1) )
+                        uniform token[] xformOpOrder = ["xformOp:transform:centeringRack"]
+                    }
+                }
+            }
+        }
+
+        def "carrier_S3"
+        {
+            matrix4d xformOp:transform:centeringRack = ( (2.220446049250313e-16, -1, 0, 0), (1, 2.220446049250313e-16, 0, 0), (0, 0, 1, 0), (0.25, -0.17125, 0.825, 1) )
+            uniform token[] xformOpOrder = ["xformOp:transform:centeringRack"]
+
+            over "visual_current" (
+                active = false
+            )
+            {
+            }
+
+            over "collision_current" (
+                active = false
+            )
+            {
+            }
+
+            def "visual_scene"
+            {
+                def Cube "BasePlate" (
+                    prepend apiSchemas = ["MaterialBindingAPI"]
+                )
+                {
+                    rel material:binding = </FABMOVER/looks/white>
+                    double size = 1
+                    matrix4d xformOp:transform:centeringRack = ( (0.23250000178813934, 0, 0, 0), (0, 0.2542000114917755, 0, 0), (0, 0, 0.014999999664723873, 0), (-4.440892098500626e-16, 0, 0.007499999999999951, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform:centeringRack"]
+                }
+
+                def Cube "Shell" (
+                    prepend apiSchemas = ["MaterialBindingAPI"]
+                )
+                {
+                    rel material:binding = </FABMOVER/looks/white>
+                    double size = 1
+                    matrix4d xformOp:transform:centeringRack = ( (0.21250000596046445, 0, 0, 0), (0, 0.2021999955177307, 0, 0), (0, 0, 0.1979999989271164, 0), (0, -0.01100000000000012, 0.11399999999999988, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform:centeringRack"]
+                }
+
+                def Cube "Door" (
+                    prepend apiSchemas = ["MaterialBindingAPI"]
+                )
+                {
+                    rel material:binding = </FABMOVER/looks/white>
+                    double size = 1
+                    matrix4d xformOp:transform:centeringRack = ( (0.2524999976158142, 0, 0, 0), (0, 0.02199999988079071, 0, 0), (0, 0, 0.1979999989271164, 0), (0, 0.10110000000000063, 0.11399999999999988, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform:centeringRack"]
+                }
+
+                def "Handle_L"
+                {
+                    def Cube "Grip" (
+                        prepend apiSchemas = ["MaterialBindingAPI"]
+                    )
+                    {
+                        rel material:binding = </FABMOVER/looks/metal>
+                        double size = 1
+                        matrix4d xformOp:transform:centeringRack = ( (0.014999999664723873, 0, 0, 0), (0, 0.021999999880790707, 0, 0), (0, 0, 0.125, 0), (-0.15874999999999995, 0, 0.10499999999999998, 1) )
+                        uniform token[] xformOpOrder = ["xformOp:transform:centeringRack"]
+                    }
+
+                    def Cube "Top" (
+                        prepend apiSchemas = ["MaterialBindingAPI"]
+                    )
+                    {
+                        rel material:binding = </FABMOVER/looks/metal>
+                        double size = 1
+                        matrix4d xformOp:transform:centeringRack = ( (0.05249999836087227, 0, 0, 0), (0, 0.021999999880790707, 0, 0), (0, 0, 0.014999999664723873, 0), (-0.13250000000000028, 0, 0.16749999999999987, 1) )
+                        uniform token[] xformOpOrder = ["xformOp:transform:centeringRack"]
+                    }
+
+                    def Cube "Bot" (
+                        prepend apiSchemas = ["MaterialBindingAPI"]
+                    )
+                    {
+                        rel material:binding = </FABMOVER/looks/metal>
+                        double size = 1
+                        matrix4d xformOp:transform:centeringRack = ( (0.05249999836087227, 0, 0, 0), (0, 0.021999999880790707, 0, 0), (0, 0, 0.014999999664723873, 0), (-0.13249999999999984, -8.881784197001252e-16, 0.04249999999999987, 1) )
+                        uniform token[] xformOpOrder = ["xformOp:transform:centeringRack"]
+                    }
+                }
+
+                def "Handle_R"
+                {
+                    def Cube "Grip" (
+                        prepend apiSchemas = ["MaterialBindingAPI"]
+                    )
+                    {
+                        rel material:binding = </FABMOVER/looks/metal>
+                        double size = 1
+                        matrix4d xformOp:transform:centeringRack = ( (0.014999999664723873, 0, 0, 0), (0, 0.021999999880790707, 0, 0), (0, 0, 0.125, 0), (0.15874999999999995, -8.881784197001252e-16, 0.10499999999999998, 1) )
+                        uniform token[] xformOpOrder = ["xformOp:transform:centeringRack"]
+                    }
+
+                    def Cube "Top" (
+                        prepend apiSchemas = ["MaterialBindingAPI"]
+                    )
+                    {
+                        rel material:binding = </FABMOVER/looks/metal>
+                        double size = 1
+                        matrix4d xformOp:transform:centeringRack = ( (0.05249999836087227, 0, 0, 0), (0, 0.021999999880790707, 0, 0), (0, 0, 0.014999999664723873, 0), (0.13249999999999984, 0, 0.16749999999999998, 1) )
+                        uniform token[] xformOpOrder = ["xformOp:transform:centeringRack"]
+                    }
+
+                    def Cube "Bot" (
+                        prepend apiSchemas = ["MaterialBindingAPI"]
+                    )
+                    {
+                        rel material:binding = </FABMOVER/looks/metal>
+                        double size = 1
+                        matrix4d xformOp:transform:centeringRack = ( (0.05249999836087227, 0, 0, 0), (0, 0.021999999880790707, 0, 0), (0, 0, 0.014999999664723873, 0), (0.13249999999999984, 0, 0.04249999999999998, 1) )
+                        uniform token[] xformOpOrder = ["xformOp:transform:centeringRack"]
+                    }
+                }
+            }
+
+            def "collision_scene"
+            {
+                def Cube "BasePlate" (
+                    prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+                )
+                {
+                    rel material:binding:physics = </FABMOVER/materials/contact_assumed>
+                    bool physics:collisionEnabled = 1
+                    custom float physxCollision:contactOffset = 0.0005
+                    custom float physxCollision:restOffset = 0
+                    double size = 1
+                    token visibility = "invisible"
+                    matrix4d xformOp:transform:centeringRack = ( (0.23250000178813934, 0, 0, 0), (0, 0.2542000114917755, 0, 0), (0, 0, 0.014999999664723873, 0), (-4.440892098500626e-16, 0, 0.007499999999999951, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform:centeringRack"]
+                }
+
+                def Cube "Shell" (
+                    prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+                )
+                {
+                    rel material:binding:physics = </FABMOVER/materials/contact_assumed>
+                    bool physics:collisionEnabled = 1
+                    custom float physxCollision:contactOffset = 0.0005
+                    custom float physxCollision:restOffset = 0
+                    double size = 1
+                    token visibility = "invisible"
+                    matrix4d xformOp:transform:centeringRack = ( (0.21250000596046445, 0, 0, 0), (0, 0.2021999955177307, 0, 0), (0, 0, 0.1979999989271164, 0), (0, -0.01100000000000012, 0.11399999999999988, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform:centeringRack"]
+                }
+
+                def Cube "Door" (
+                    prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+                )
+                {
+                    rel material:binding:physics = </FABMOVER/materials/contact_assumed>
+                    bool physics:collisionEnabled = 1
+                    custom float physxCollision:contactOffset = 0.0005
+                    custom float physxCollision:restOffset = 0
+                    double size = 1
+                    token visibility = "invisible"
+                    matrix4d xformOp:transform:centeringRack = ( (0.2524999976158142, 0, 0, 0), (0, 0.02199999988079071, 0, 0), (0, 0, 0.1979999989271164, 0), (0, 0.10110000000000063, 0.11399999999999988, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform:centeringRack"]
+                }
+
+                def "Handle_L"
+                {
+                    def Cube "Grip" (
+                        prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+                    )
+                    {
+                        rel material:binding:physics = </FABMOVER/materials/contact_assumed>
+                        bool physics:collisionEnabled = 1
+                        custom float physxCollision:contactOffset = 0.0005
+                        custom float physxCollision:restOffset = 0
+                        double size = 1
+                        token visibility = "invisible"
+                        matrix4d xformOp:transform:centeringRack = ( (0.014999999664723873, 0, 0, 0), (0, 0.021999999880790707, 0, 0), (0, 0, 0.125, 0), (-0.15874999999999995, 0, 0.10499999999999998, 1) )
+                        uniform token[] xformOpOrder = ["xformOp:transform:centeringRack"]
+                    }
+
+                    def Cube "Top" (
+                        prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+                    )
+                    {
+                        rel material:binding:physics = </FABMOVER/materials/contact_assumed>
+                        bool physics:collisionEnabled = 1
+                        custom float physxCollision:contactOffset = 0.0005
+                        custom float physxCollision:restOffset = 0
+                        double size = 1
+                        token visibility = "invisible"
+                        matrix4d xformOp:transform:centeringRack = ( (0.05249999836087227, 0, 0, 0), (0, 0.021999999880790707, 0, 0), (0, 0, 0.014999999664723873, 0), (-0.13250000000000028, 0, 0.16749999999999987, 1) )
+                        uniform token[] xformOpOrder = ["xformOp:transform:centeringRack"]
+                    }
+
+                    def Cube "Bot" (
+                        prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+                    )
+                    {
+                        rel material:binding:physics = </FABMOVER/materials/contact_assumed>
+                        bool physics:collisionEnabled = 1
+                        custom float physxCollision:contactOffset = 0.0005
+                        custom float physxCollision:restOffset = 0
+                        double size = 1
+                        token visibility = "invisible"
+                        matrix4d xformOp:transform:centeringRack = ( (0.05249999836087227, 0, 0, 0), (0, 0.021999999880790707, 0, 0), (0, 0, 0.014999999664723873, 0), (-0.13249999999999984, -8.881784197001252e-16, 0.04249999999999987, 1) )
+                        uniform token[] xformOpOrder = ["xformOp:transform:centeringRack"]
+                    }
+                }
+
+                def "Handle_R"
+                {
+                    def Cube "Grip" (
+                        prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+                    )
+                    {
+                        rel material:binding:physics = </FABMOVER/materials/contact_assumed>
+                        bool physics:collisionEnabled = 1
+                        custom float physxCollision:contactOffset = 0.0005
+                        custom float physxCollision:restOffset = 0
+                        double size = 1
+                        token visibility = "invisible"
+                        matrix4d xformOp:transform:centeringRack = ( (0.014999999664723873, 0, 0, 0), (0, 0.021999999880790707, 0, 0), (0, 0, 0.125, 0), (0.15874999999999995, -8.881784197001252e-16, 0.10499999999999998, 1) )
+                        uniform token[] xformOpOrder = ["xformOp:transform:centeringRack"]
+                    }
+
+                    def Cube "Top" (
+                        prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+                    )
+                    {
+                        rel material:binding:physics = </FABMOVER/materials/contact_assumed>
+                        bool physics:collisionEnabled = 1
+                        custom float physxCollision:contactOffset = 0.0005
+                        custom float physxCollision:restOffset = 0
+                        double size = 1
+                        token visibility = "invisible"
+                        matrix4d xformOp:transform:centeringRack = ( (0.05249999836087227, 0, 0, 0), (0, 0.021999999880790707, 0, 0), (0, 0, 0.014999999664723873, 0), (0.13249999999999984, 0, 0.16749999999999998, 1) )
+                        uniform token[] xformOpOrder = ["xformOp:transform:centeringRack"]
+                    }
+
+                    def Cube "Bot" (
+                        prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+                    )
+                    {
+                        rel material:binding:physics = </FABMOVER/materials/contact_assumed>
+                        bool physics:collisionEnabled = 1
+                        custom float physxCollision:contactOffset = 0.0005
+                        custom float physxCollision:restOffset = 0
+                        double size = 1
+                        token visibility = "invisible"
+                        matrix4d xformOp:transform:centeringRack = ( (0.05249999836087227, 0, 0, 0), (0, 0.021999999880790707, 0, 0), (0, 0, 0.014999999664723873, 0), (0.13249999999999984, 0, 0.04249999999999998, 1) )
+                        uniform token[] xformOpOrder = ["xformOp:transform:centeringRack"]
+                    }
+                }
+            }
+        }
+
+        def "carrier_S4"
+        {
+            matrix4d xformOp:transform:centeringRack = ( (2.220446049250313e-16, -1, 0, 0), (1, 2.220446049250313e-16, 0, 0), (0, 0, 1, 0), (0.25, 0.17125, 0.825, 1) )
+            uniform token[] xformOpOrder = ["xformOp:transform:centeringRack"]
+
+            over "visual_current" (
+                active = false
+            )
+            {
+            }
+
+            over "collision_current" (
+                active = false
+            )
+            {
+            }
+
+            def "visual_scene"
+            {
+                def Cube "BasePlate" (
+                    prepend apiSchemas = ["MaterialBindingAPI"]
+                )
+                {
+                    rel material:binding = </FABMOVER/looks/white>
+                    double size = 1
+                    matrix4d xformOp:transform:centeringRack = ( (0.23250000178813934, 0, 0, 0), (0, 0.2542000114917755, 0, 0), (0, 0, 0.014999999664723873, 0), (-4.440892098500626e-16, 0, 0.007499999999999951, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform:centeringRack"]
+                }
+
+                def Cube "Shell" (
+                    prepend apiSchemas = ["MaterialBindingAPI"]
+                )
+                {
+                    rel material:binding = </FABMOVER/looks/white>
+                    double size = 1
+                    matrix4d xformOp:transform:centeringRack = ( (0.21250000596046445, 0, 0, 0), (0, 0.2021999955177307, 0, 0), (0, 0, 0.1979999989271164, 0), (0, -0.01100000000000012, 0.11399999999999988, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform:centeringRack"]
+                }
+
+                def Cube "Door" (
+                    prepend apiSchemas = ["MaterialBindingAPI"]
+                )
+                {
+                    rel material:binding = </FABMOVER/looks/white>
+                    double size = 1
+                    matrix4d xformOp:transform:centeringRack = ( (0.2524999976158142, 0, 0, 0), (0, 0.02199999988079071, 0, 0), (0, 0, 0.1979999989271164, 0), (0, 0.10110000000000063, 0.11399999999999988, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform:centeringRack"]
+                }
+
+                def "Handle_L"
+                {
+                    def Cube "Grip" (
+                        prepend apiSchemas = ["MaterialBindingAPI"]
+                    )
+                    {
+                        rel material:binding = </FABMOVER/looks/metal>
+                        double size = 1
+                        matrix4d xformOp:transform:centeringRack = ( (0.014999999664723873, 0, 0, 0), (0, 0.021999999880790707, 0, 0), (0, 0, 0.125, 0), (-0.15874999999999995, 0, 0.10499999999999998, 1) )
+                        uniform token[] xformOpOrder = ["xformOp:transform:centeringRack"]
+                    }
+
+                    def Cube "Top" (
+                        prepend apiSchemas = ["MaterialBindingAPI"]
+                    )
+                    {
+                        rel material:binding = </FABMOVER/looks/metal>
+                        double size = 1
+                        matrix4d xformOp:transform:centeringRack = ( (0.05249999836087227, 0, 0, 0), (0, 0.021999999880790707, 0, 0), (0, 0, 0.014999999664723873, 0), (-0.13250000000000028, 0, 0.16749999999999987, 1) )
+                        uniform token[] xformOpOrder = ["xformOp:transform:centeringRack"]
+                    }
+
+                    def Cube "Bot" (
+                        prepend apiSchemas = ["MaterialBindingAPI"]
+                    )
+                    {
+                        rel material:binding = </FABMOVER/looks/metal>
+                        double size = 1
+                        matrix4d xformOp:transform:centeringRack = ( (0.05249999836087227, 0, 0, 0), (0, 0.021999999880790707, 0, 0), (0, 0, 0.014999999664723873, 0), (-0.13249999999999984, -8.881784197001252e-16, 0.04249999999999987, 1) )
+                        uniform token[] xformOpOrder = ["xformOp:transform:centeringRack"]
+                    }
+                }
+
+                def "Handle_R"
+                {
+                    def Cube "Grip" (
+                        prepend apiSchemas = ["MaterialBindingAPI"]
+                    )
+                    {
+                        rel material:binding = </FABMOVER/looks/metal>
+                        double size = 1
+                        matrix4d xformOp:transform:centeringRack = ( (0.014999999664723873, 0, 0, 0), (0, 0.021999999880790707, 0, 0), (0, 0, 0.125, 0), (0.15874999999999995, -8.881784197001252e-16, 0.10499999999999998, 1) )
+                        uniform token[] xformOpOrder = ["xformOp:transform:centeringRack"]
+                    }
+
+                    def Cube "Top" (
+                        prepend apiSchemas = ["MaterialBindingAPI"]
+                    )
+                    {
+                        rel material:binding = </FABMOVER/looks/metal>
+                        double size = 1
+                        matrix4d xformOp:transform:centeringRack = ( (0.05249999836087227, 0, 0, 0), (0, 0.021999999880790707, 0, 0), (0, 0, 0.014999999664723873, 0), (0.13249999999999984, 0, 0.16749999999999998, 1) )
+                        uniform token[] xformOpOrder = ["xformOp:transform:centeringRack"]
+                    }
+
+                    def Cube "Bot" (
+                        prepend apiSchemas = ["MaterialBindingAPI"]
+                    )
+                    {
+                        rel material:binding = </FABMOVER/looks/metal>
+                        double size = 1
+                        matrix4d xformOp:transform:centeringRack = ( (0.05249999836087227, 0, 0, 0), (0, 0.021999999880790707, 0, 0), (0, 0, 0.014999999664723873, 0), (0.13249999999999984, 0, 0.04249999999999998, 1) )
+                        uniform token[] xformOpOrder = ["xformOp:transform:centeringRack"]
+                    }
+                }
+            }
+
+            def "collision_scene"
+            {
+                def Cube "BasePlate" (
+                    prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+                )
+                {
+                    rel material:binding:physics = </FABMOVER/materials/contact_assumed>
+                    bool physics:collisionEnabled = 1
+                    custom float physxCollision:contactOffset = 0.0005
+                    custom float physxCollision:restOffset = 0
+                    double size = 1
+                    token visibility = "invisible"
+                    matrix4d xformOp:transform:centeringRack = ( (0.23250000178813934, 0, 0, 0), (0, 0.2542000114917755, 0, 0), (0, 0, 0.014999999664723873, 0), (-4.440892098500626e-16, 0, 0.007499999999999951, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform:centeringRack"]
+                }
+
+                def Cube "Shell" (
+                    prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+                )
+                {
+                    rel material:binding:physics = </FABMOVER/materials/contact_assumed>
+                    bool physics:collisionEnabled = 1
+                    custom float physxCollision:contactOffset = 0.0005
+                    custom float physxCollision:restOffset = 0
+                    double size = 1
+                    token visibility = "invisible"
+                    matrix4d xformOp:transform:centeringRack = ( (0.21250000596046445, 0, 0, 0), (0, 0.2021999955177307, 0, 0), (0, 0, 0.1979999989271164, 0), (0, -0.01100000000000012, 0.11399999999999988, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform:centeringRack"]
+                }
+
+                def Cube "Door" (
+                    prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+                )
+                {
+                    rel material:binding:physics = </FABMOVER/materials/contact_assumed>
+                    bool physics:collisionEnabled = 1
+                    custom float physxCollision:contactOffset = 0.0005
+                    custom float physxCollision:restOffset = 0
+                    double size = 1
+                    token visibility = "invisible"
+                    matrix4d xformOp:transform:centeringRack = ( (0.2524999976158142, 0, 0, 0), (0, 0.02199999988079071, 0, 0), (0, 0, 0.1979999989271164, 0), (0, 0.10110000000000063, 0.11399999999999988, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform:centeringRack"]
+                }
+
+                def "Handle_L"
+                {
+                    def Cube "Grip" (
+                        prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+                    )
+                    {
+                        rel material:binding:physics = </FABMOVER/materials/contact_assumed>
+                        bool physics:collisionEnabled = 1
+                        custom float physxCollision:contactOffset = 0.0005
+                        custom float physxCollision:restOffset = 0
+                        double size = 1
+                        token visibility = "invisible"
+                        matrix4d xformOp:transform:centeringRack = ( (0.014999999664723873, 0, 0, 0), (0, 0.021999999880790707, 0, 0), (0, 0, 0.125, 0), (-0.15874999999999995, 0, 0.10499999999999998, 1) )
+                        uniform token[] xformOpOrder = ["xformOp:transform:centeringRack"]
+                    }
+
+                    def Cube "Top" (
+                        prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+                    )
+                    {
+                        rel material:binding:physics = </FABMOVER/materials/contact_assumed>
+                        bool physics:collisionEnabled = 1
+                        custom float physxCollision:contactOffset = 0.0005
+                        custom float physxCollision:restOffset = 0
+                        double size = 1
+                        token visibility = "invisible"
+                        matrix4d xformOp:transform:centeringRack = ( (0.05249999836087227, 0, 0, 0), (0, 0.021999999880790707, 0, 0), (0, 0, 0.014999999664723873, 0), (-0.13250000000000028, 0, 0.16749999999999987, 1) )
+                        uniform token[] xformOpOrder = ["xformOp:transform:centeringRack"]
+                    }
+
+                    def Cube "Bot" (
+                        prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+                    )
+                    {
+                        rel material:binding:physics = </FABMOVER/materials/contact_assumed>
+                        bool physics:collisionEnabled = 1
+                        custom float physxCollision:contactOffset = 0.0005
+                        custom float physxCollision:restOffset = 0
+                        double size = 1
+                        token visibility = "invisible"
+                        matrix4d xformOp:transform:centeringRack = ( (0.05249999836087227, 0, 0, 0), (0, 0.021999999880790707, 0, 0), (0, 0, 0.014999999664723873, 0), (-0.13249999999999984, -8.881784197001252e-16, 0.04249999999999987, 1) )
+                        uniform token[] xformOpOrder = ["xformOp:transform:centeringRack"]
+                    }
+                }
+
+                def "Handle_R"
+                {
+                    def Cube "Grip" (
+                        prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+                    )
+                    {
+                        rel material:binding:physics = </FABMOVER/materials/contact_assumed>
+                        bool physics:collisionEnabled = 1
+                        custom float physxCollision:contactOffset = 0.0005
+                        custom float physxCollision:restOffset = 0
+                        double size = 1
+                        token visibility = "invisible"
+                        matrix4d xformOp:transform:centeringRack = ( (0.014999999664723873, 0, 0, 0), (0, 0.021999999880790707, 0, 0), (0, 0, 0.125, 0), (0.15874999999999995, -8.881784197001252e-16, 0.10499999999999998, 1) )
+                        uniform token[] xformOpOrder = ["xformOp:transform:centeringRack"]
+                    }
+
+                    def Cube "Top" (
+                        prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+                    )
+                    {
+                        rel material:binding:physics = </FABMOVER/materials/contact_assumed>
+                        bool physics:collisionEnabled = 1
+                        custom float physxCollision:contactOffset = 0.0005
+                        custom float physxCollision:restOffset = 0
+                        double size = 1
+                        token visibility = "invisible"
+                        matrix4d xformOp:transform:centeringRack = ( (0.05249999836087227, 0, 0, 0), (0, 0.021999999880790707, 0, 0), (0, 0, 0.014999999664723873, 0), (0.13249999999999984, 0, 0.16749999999999998, 1) )
+                        uniform token[] xformOpOrder = ["xformOp:transform:centeringRack"]
+                    }
+
+                    def Cube "Bot" (
+                        prepend apiSchemas = ["PhysicsCollisionAPI", "PhysxCollisionAPI", "MaterialBindingAPI"]
+                    )
+                    {
+                        rel material:binding:physics = </FABMOVER/materials/contact_assumed>
+                        bool physics:collisionEnabled = 1
+                        custom float physxCollision:contactOffset = 0.0005
+                        custom float physxCollision:restOffset = 0
+                        double size = 1
+                        token visibility = "invisible"
+                        matrix4d xformOp:transform:centeringRack = ( (0.05249999836087227, 0, 0, 0), (0, 0.021999999880790707, 0, 0), (0, 0, 0.014999999664723873, 0), (0.13249999999999984, 0, 0.04249999999999998, 1) )
+                        uniform token[] xformOpOrder = ["xformOp:transform:centeringRack"]
+                    }
+                }
+            }
+        }
+    }
+
+    over "joints"
+    {
+        over "S1_VIRTUAL_TRANSPORT_LOCK"
+        {
+            point3f physics:localPos0 = (0.26, -0.17125, 0.435)
+        }
+
+        over "S2_VIRTUAL_TRANSPORT_LOCK"
+        {
+            point3f physics:localPos0 = (0.26, 0.17125, 0.435)
+        }
+
+        over "S3_VIRTUAL_TRANSPORT_LOCK"
+        {
+            point3f physics:localPos0 = (0.25, -0.17125, 0.825)
+        }
+
+        over "S4_VIRTUAL_TRANSPORT_LOCK"
+        {
+            point3f physics:localPos0 = (0.25, 0.17125, 0.825)
+        }
+    }
+}
+

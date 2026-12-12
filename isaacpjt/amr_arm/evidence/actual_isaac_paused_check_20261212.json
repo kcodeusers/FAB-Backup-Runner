@@ -1,0 +1,27 @@
+{
+  "scope": "actual Isaac GUI viewport inspection while timeline paused;not a driving/physics or sensor-output validation",
+  "stage": "/home/rokey/Codex/FAB-Backup-Runner/isaacpjt/amr_arm/scene.usda",
+  "timeline_playing": false,
+  "timeline_time_s": 0.0,
+  "native_camera_prims_under_robot": [
+    "/World/fabmover_01/links/base_link/manual_sensor_mounts/camera_front_plusY/D455/RSD455/Camera_Pseudo_Depth",
+    "/World/fabmover_01/links/base_link/manual_sensor_mounts/camera_front_plusY/D455/RSD455/Camera_OmniVision_OV9782_Color",
+    "/World/fabmover_01/links/base_link/manual_sensor_mounts/camera_front_minusY/D455/RSD455/Camera_Pseudo_Depth",
+    "/World/fabmover_01/links/base_link/manual_sensor_mounts/camera_front_minusY/D455/RSD455/Camera_OmniVision_OV9782_Color",
+    "/World/fabmover_01/links/base_link/manual_sensor_mounts/camera_rear_plusY/D455/RSD455/Camera_Pseudo_Depth",
+    "/World/fabmover_01/links/base_link/manual_sensor_mounts/camera_rear_plusY/D455/RSD455/Camera_OmniVision_OV9782_Color",
+    "/World/fabmover_01/links/base_link/manual_sensor_mounts/camera_rear_minusY/D455/RSD455/Camera_Pseudo_Depth",
+    "/World/fabmover_01/links/base_link/manual_sensor_mounts/camera_rear_minusY/D455/RSD455/Camera_OmniVision_OV9782_Color",
+    "/World/fabmover_01/Manipulator/links/gripper_fixed/gemini2_mount/Gemini2/Orbbec_Gemini2/camera_rgb/camera_rgb/Stream_rgb",
+    "/World/fabmover_01/Manipulator/links/gripper_fixed/gemini2_mount/Gemini2/Orbbec_Gemini2/camera_ir_left/camera_left/Stream_depth",
+    "/World/fabmover_01/Manipulator/links/gripper_fixed/gemini2_mount/Gemini2/Orbbec_Gemini2/camera_ir_left/camera_left/Stream_ir_left",
+    "/World/fabmover_01/Manipulator/links/gripper_fixed/gemini2_mount/Gemini2/Orbbec_Gemini2/camera_ir_right/camera_right/Stream_ir_right"
+  ],
+  "physics_play_called": false,
+  "world_step_called": false,
+  "asset_files_saved": false,
+  "capture": "actual_isaac_paused_20261212.png",
+  "window_left_open_for_user": false,
+  "standalone_session_result": "capture completed; later application shutdown ended with native garbage-collection segfault",
+  "followup_gui": "full Isaac GUI re-opened paused;see actual_isaac_full_gui_20261212.json"
+}

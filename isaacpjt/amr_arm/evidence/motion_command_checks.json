@@ -1,0 +1,12 @@
+{
+  "scope": "pure Python command-number unit checks only",
+  "command": "PYTHONDONTWRITEBYTECODE=1 python3 isaacpjt/amr_arm/scripts/test_motion_limiter.py",
+  "tests_passed": 6,
+  "tests_failed": 0,
+  "Isaac_ROS_PhysX_started": false,
+  "driving_test_performed": false,
+  "actual_wafer_protection_verified": false,
+  "algorithm_file_SHA256": "486871bbe031f2407a390ca23968747cd1b3330724c94ead7436f583bb446734",
+  "configuration_SHA256": "9daf3121b1e0c3398772c22ccb4bedb5946e311fac6a45ee4f8da52ca0317beb",
+  "geometry_files_changed": false
+}

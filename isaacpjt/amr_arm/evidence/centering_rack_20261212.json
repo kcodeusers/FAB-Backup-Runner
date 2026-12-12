@@ -1,0 +1,103 @@
+{
+  "scope": "static geometry and file settings only;no dynamics",
+  "source": {
+    "wrapper": "isaacpjt/fab_scene/fab_practice_fabmover.usda",
+    "geometry": "isaacpjt/fab_scene/fab_practice_sector.usd",
+    "root": "/World/FOUPs/E0_L0_0",
+    "commit": "2ff03813fbcbfdb54de438e779d033d12f868b74",
+    "sha256": "53ea0e157b37f91e90abc3184499016a6bfebdfa9e8308a323f4276cc6f76bad",
+    "units_m": 1.0,
+    "license": "same team repository source;no new external CAD license claim"
+  },
+  "FOUP_mm": {
+    "handle_outer_width": 332.5,
+    "grip_inner_face_separation": 302.5,
+    "body_shell_width": 212.5,
+    "handle_clear_gap": 45,
+    "handle_clear_height": 110,
+    "overall_depth": 254.2,
+    "height": 213
+  },
+  "rack_mm": {
+    "before": 820,
+    "after": 695,
+    "AMR": 695,
+    "center_pitch_before": 400,
+    "center_pitch_after": 342.5,
+    "handle_gap": 10,
+    "loaded_pair_width": 675,
+    "pair_outer_margin_each": 10,
+    "tray_width": 340
+  },
+  "gripper": {
+    "geometry_delta_toolY_mm": -22.65,
+    "initial_gap_mm": 244.2,
+    "pair_center_before_mm": 40.15,
+    "pair_center_after_mm": 17.5,
+    "head_center_mm": 17.5,
+    "equal_root_overhang_each_mm": 10.6,
+    "TCP_delta_toolY_mm": -22.65,
+    "fixed_jaw_center_changes_with_q": true,
+    "full_stroke_support": "unverified"
+  },
+  "camera": {
+    "native_mount_tool": [
+      [
+        0.0,
+        1.0,
+        0.0,
+        0.11214382470077669
+      ],
+      [
+        -1.0,
+        0.0,
+        0.0,
+        0.01749999929917978
+      ],
+      [
+        0.0,
+        0.0,
+        1.0,
+        0.1116500004608184
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "shell_bounds_tool_m": [
+      [
+        0.09934382527298127,
+        -0.027222708656131273,
+        0.09299999959021807
+      ],
+      [
+        0.12465617472701876,
+        0.062222708656131276,
+        0.12300000040978191
+      ]
+    ],
+    "shell_center_tool_m": [
+      0.112,
+      0.0175,
+      0.108
+    ],
+    "native_axes_to_tool": "X=-Y,Y=+X,Z=+Z",
+    "FOV_after_revision": "not verified"
+  },
+  "mass": "unmeasured budget and updated uniformAl component estimates only",
+  "protected_scope": "No fab_scene edits,no arm/wrist joint or chassis/sensor navigation changes",
+  "prior_actual_Isaac_capture": "older geometry;not evidence of this revision",
+  "publication": "local only,no commit/push/PR",
+  "protected_source_hashes_unchanged": true,
+  "mass_budget_kg_assumed": 276.9226477742195,
+  "unchanged_checks": {
+    "navigation_sensor_configuration": true,
+    "motion_and_base_config": true,
+    "arm_joint_frames_and_limits": true,
+    "fab_scene_Git_diff_empty": true
+  },
+  "static_checks_passed": "evidence/file_checks.json"
+}

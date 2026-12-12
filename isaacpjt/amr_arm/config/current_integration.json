@@ -5,13 +5,13 @@
       "level": 1,
       "column": 1,
       "support_xyz_m": [
-        0.25,
-        -0.2,
+        0.26,
+        -0.17125,
         0.435
       ],
       "FOUP_bottom_origin_m": [
-        0.25,
-        -0.2,
+        0.26,
+        -0.17125,
         0.435
       ],
       "support_plane_m": 0.435,
@@ -26,13 +26,13 @@
       "level": 1,
       "column": 2,
       "support_xyz_m": [
-        0.25,
-        0.2,
+        0.26,
+        0.17125,
         0.435
       ],
       "FOUP_bottom_origin_m": [
-        0.25,
-        0.2,
+        0.26,
+        0.17125,
         0.435
       ],
       "support_plane_m": 0.435,
@@ -48,12 +48,12 @@
       "column": 1,
       "support_xyz_m": [
         0.25,
-        -0.2,
+        -0.17125,
         0.825
       ],
       "FOUP_bottom_origin_m": [
         0.25,
-        -0.2,
+        -0.17125,
         0.825
       ],
       "support_plane_m": 0.825,
@@ -69,12 +69,12 @@
       "column": 2,
       "support_xyz_m": [
         0.25,
-        0.2,
+        0.17125,
         0.825
       ],
       "FOUP_bottom_origin_m": [
         0.25,
-        0.2,
+        0.17125,
         0.825
       ],
       "support_plane_m": 0.825,
@@ -85,28 +85,28 @@
       ]
     }
   ],
-  "rack_width_m": 0.82,
-  "rack_overhang_per_side_m": 0.0625,
-  "handle_adjacent_clearance_m": 0.0675,
+  "rack_width_m": 0.695,
+  "rack_overhang_per_side_m": 0.0,
+  "handle_adjacent_clearance_m": 0.01,
   "lower_FOUP_to_upper_shelf_clearance_m": 0.15899999999999992,
   "Gemini_optical_mount_tool": [
     [
-      0.0,
+      -3.3306690738754696e-16,
       1.0000000000000002,
-      0.0,
-      0.0
+      -1.224646799087924e-16,
+      0.1121361822387964
     ],
     [
-      0.6964110635014765,
-      0.0,
-      -0.7176431081204241,
-      -0.30100000000000005
+      1.0000000000000002,
+      3.3306690738754696e-16,
+      1.7347235148013864e-16,
+      0.00651101782101704
     ],
     [
-      -0.7176431081204241,
-      0.0,
-      -0.6964110635014765,
-      0.12279999999999999
+      1.7347235148013866e-16,
+      -1.2246467990879231e-16,
+      -1.0,
+      0.11926207967261776
     ],
     [
       0.0,
@@ -117,22 +117,22 @@
   ],
   "Gemini_native_mount_tool": [
     [
-      -1.2246467991473537e-16,
-      1.0000000000000002,
-      -1.2246467991473532e-16,
-      7.642461980305011e-06
+      0.0,
+      1.0,
+      0.0,
+      0.11214382470077669
     ],
     [
-      -0.6964110635014764,
-      2.6001755481948267e-18,
-      0.7176431081204242,
-      -0.29880990790680956
+      -1.0,
+      0.0,
+      0.0,
+      0.01749999929917978
     ],
     [
-      0.7176431081204242,
-      1.7317169150977227e-16,
-      0.6964110635014764,
-      0.10961269699758688
+      0.0,
+      0.0,
+      1.0,
+      0.1116500004608184
     ],
     [
       0.0,
@@ -143,47 +143,55 @@
   ],
   "sensor_streams": [
     {
-      "path": "/FABMOVER/links/base_link/navigation_camera_mounts/front_bracket/camera_front/D455/Camera_Pseudo_Depth",
-      "native": true,
+      "path": "/FABMOVER/links/base_link/manual_sensor_mounts/camera_front_plusY/D455/RSD455/Camera_Pseudo_Depth",
       "purpose": "navigation"
     },
     {
-      "path": "/FABMOVER/links/base_link/navigation_camera_mounts/front_bracket/camera_front/D455/Camera_OmniVision_OV9782_Color",
-      "native": true,
+      "path": "/FABMOVER/links/base_link/manual_sensor_mounts/camera_front_plusY/D455/RSD455/Camera_OmniVision_OV9782_Color",
       "purpose": "navigation"
     },
     {
-      "path": "/FABMOVER/links/base_link/navigation_camera_mounts/rear_bracket/camera_rear/D455/Camera_Pseudo_Depth",
-      "native": true,
+      "path": "/FABMOVER/links/base_link/manual_sensor_mounts/camera_front_minusY/D455/RSD455/Camera_Pseudo_Depth",
       "purpose": "navigation"
     },
     {
-      "path": "/FABMOVER/links/base_link/navigation_camera_mounts/rear_bracket/camera_rear/D455/Camera_OmniVision_OV9782_Color",
-      "native": true,
+      "path": "/FABMOVER/links/base_link/manual_sensor_mounts/camera_front_minusY/D455/RSD455/Camera_OmniVision_OV9782_Color",
+      "purpose": "navigation"
+    },
+    {
+      "path": "/FABMOVER/links/base_link/manual_sensor_mounts/camera_rear_plusY/D455/RSD455/Camera_Pseudo_Depth",
+      "purpose": "navigation"
+    },
+    {
+      "path": "/FABMOVER/links/base_link/manual_sensor_mounts/camera_rear_plusY/D455/RSD455/Camera_OmniVision_OV9782_Color",
+      "purpose": "navigation"
+    },
+    {
+      "path": "/FABMOVER/links/base_link/manual_sensor_mounts/camera_rear_minusY/D455/RSD455/Camera_Pseudo_Depth",
+      "purpose": "navigation"
+    },
+    {
+      "path": "/FABMOVER/links/base_link/manual_sensor_mounts/camera_rear_minusY/D455/RSD455/Camera_OmniVision_OV9782_Color",
       "purpose": "navigation"
     },
     {
       "path": "/FABMOVER/Manipulator/links/gripper_fixed/gemini2_mount/Gemini2/Orbbec_Gemini2/camera_rgb/camera_rgb/Stream_rgb",
-      "native": true,
       "purpose": "FOUP_grasp"
     },
     {
       "path": "/FABMOVER/Manipulator/links/gripper_fixed/gemini2_mount/Gemini2/Orbbec_Gemini2/camera_ir_left/camera_left/Stream_depth",
-      "native": true,
       "purpose": "FOUP_grasp"
     },
     {
       "path": "/FABMOVER/Manipulator/links/gripper_fixed/gemini2_mount/Gemini2/Orbbec_Gemini2/camera_ir_left/camera_left/Stream_ir_left",
-      "native": true,
       "purpose": "FOUP_grasp"
     },
     {
       "path": "/FABMOVER/Manipulator/links/gripper_fixed/gemini2_mount/Gemini2/Orbbec_Gemini2/camera_ir_right/camera_right/Stream_ir_right",
-      "native": true,
       "purpose": "FOUP_grasp"
     }
   ],
-  "Gemini_visibility": "near handle visible upper-bound ray model after30mm forward shift;far handle and pad-covered contact face occluded",
+  "Gemini_visibility": "unverified after square mount",
   "physics_run": false,
   "camera_output_verified": false,
   "AGE_Z_installed": false,
@@ -280,5 +288,64 @@
     "/home/rokey/Codex/Cobot3/output/fabmover_design_revision_20261211/step2_B_selected/licenses/NOTICE.md": "3bf230f8a4530ba730e6c2fdb22e92742f1735cad64e86b5664a35c6c45883f9",
     "/home/rokey/Codex/Cobot3/output/fabmover_design_revision_20261211/step2_B_selected/licenses/UR_Graphical_Documentation_Terms_preserved_reference.txt": "f173efc8bd4b0ffaec2280b2dd126805ff7dddee8758b3d869132afc1776daa8",
     "/home/rokey/Codex/Cobot3/output/fabmover_design_revision_20261211/step2_B_selected/licenses/UR_Description_BSD_LICENSE.txt": "143077f9f6a8de5a99f78c2c2472801fb53cf240277ef661642f079b9acdfff8"
+  },
+  "Gemini_optical_tool_xyz_m": [
+    0.1121361822387964,
+    0.00651101782101704,
+    0.11926207967261776
+  ],
+  "revision_20261212": {
+    "status": "APPLIED_LOCAL_NOT_PUBLISHED",
+    "head_Y_m": [
+      -0.105,
+      0.14
+    ],
+    "lower_FOUP_and_support_offset_m": [
+      0.01,
+      0,
+      0
+    ],
+    "nav_camera_count": 4,
+    "lidar_scan_height_m": 0.17,
+    "collision_head_clipped_with_visual": true,
+    "stock_hardware_cuttable_and_full_stroke": "not_verified",
+    "manual_source_SHA256": "b7a5dadc3db349890a99800687cd3362f7d9d48f00f8f148788c085bbc0939c3",
+    "source_snapshot": "Cobot3/output/fabmover_formal_revision_20261212/source_snapshot",
+    "physics": "not_run",
+    "PR_or_push": "not_requested_until_user_review"
+  },
+  "camera_native_mount_tool": [
+    [
+      0.0,
+      1.0,
+      0.0,
+      0.11214382470077669
+    ],
+    [
+      -1.0,
+      0.0,
+      0.0,
+      0.01749999929917978
+    ],
+    [
+      0.0,
+      0.0,
+      1.0,
+      0.1116500004608184
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "centering_rack_revision": "evidence/centering_rack_20261212.json",
+  "empty_POD": {
+    "built_in_FOUP_count": 0,
+    "capacity": 4,
+    "test_carriers_and_virtual_joints": "removed from active composition",
+    "external_fab_FOUPs": "preserved;runtime pickup/loading not implemented",
+    "latest_evidence": "evidence/empty_pod_20261212.json"
   }
 }

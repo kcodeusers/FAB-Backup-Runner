@@ -1,0 +1,36 @@
+{
+  "source_document": "MA_KMR_iisy-2_ko.pdf",
+  "revision": "MA KMR iisy-2 V2,2025-11-04",
+  "source_SHA256": "b7a5dadc3db349890a99800687cd3362f7d9d48f00f8f148788c085bbc0939c3",
+  "source_pages": [
+    142,
+    151,
+    160,
+    169
+  ],
+  "scope": "manual performance limits and project command shaping,not real robot/wafer validation",
+  "manufacturer": {
+    "linear_speed_m_s": 1.5,
+    "yaw_speed_deg_s": 40,
+    "linear_acceleration_m_s2": 0.3,
+    "safety_stop1_deceleration_max_m_s2": 1.25
+  },
+  "project_assumptions": {
+    "control_period_s": 0.008333333333333333,
+    "linear_accel_decel_m_s2": 0.3,
+    "linear_jerk_m_s3": 0.3,
+    "angular_accel_decel_rad_s2": 0.2,
+    "angular_jerk_rad_s3": 0.4,
+    "linear_acceleration_basis": "manualp142 acceleration0.3m/s2",
+    "normal_linear_deceleration_basis": "project assumption0.3m/s2; manual safety-stop1 deceleration1.25m/s2 is separate",
+    "linear_jerk_basis": "project initial assumption; not supplied by manual or wafer-protection validation",
+    "angular_acceleration_and_jerk_basis": "project initial assumptions; not manufacturer values",
+    "policy": "normal commands only, fixed-step trapezoidal integration with anticipatory jerk unwind",
+    "fault_stop_policy": "invalid/missing/stale command -> immediate zero request, bypass comfort shaper; not certified emergency braking",
+    "lateral_acceleration_and_lateral_jerk": "not bounded by this longitudinal/yaw command filter; combined cornering still requires planning/verification",
+    "wafer_protection_verified": false,
+    "runtime_validation": "not_run_user_paused"
+  },
+  "geometry_and_sensor_candidates": "unchanged; no manual-PDF content uploaded",
+  "no_Isaac_PhysX_ROS_driving": true
+}

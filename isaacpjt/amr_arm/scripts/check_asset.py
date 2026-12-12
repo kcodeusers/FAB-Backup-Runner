@@ -1,4 +1,4 @@
-"""Offline composition, geometry and authored-settings checks. Never runs physics."""
+"""Read-only active geometry/config checks; emits evidence only. Never runs physics."""
 from pathlib import Path
 import json,hashlib,sys,os
 sys.dont_write_bytecode=True
@@ -45,41 +45,83 @@ for p in old.Traverse():
     oldval=x.GetTargets() if isinstance(x,Usd.Relationship) else x.Get();newval=y.GetTargets() if isinstance(y,Usd.Relationship) else y.Get();assert oldval==newval,(path,name)
   preserve.append(path)
 report['preserved_arm_joint_frames_and_limits']=preserve
-report['B_camera_TF_unchanged']=True
-for p in stage.Traverse():
- if p.IsA(UsdGeom.Camera) and '/navigation_camera_mounts/' in str(p.GetPath()):
-  assert np.max(np.abs(np.array(xc.GetLocalToWorldTransform(p))-np.array(xc.GetLocalToWorldTransform(old.GetPrimAtPath(p.GetPath())))))<1e-9
 cm=trimesh.collision.CollisionManager();am=trimesh.collision.CollisionManager()
 for r in rows:
  target=cm if '/current_rack/' in r['path'] or '/carrier_' in r['path'] else am if '/Manipulator/' in r['path'] else None
  if target is not None:target.add_object(r['path'],trimesh.Trimesh(r['v'],r['f'],process=False))
-hit,pairs=am.in_collision_other(cm,return_names=True);report['static_display_pose_arm_vs_loaded_rack']={'overlap':hit,'pairs':[list(x) for x in sorted(pairs)],'scope':'Triangle intersection at authored display pose only; not swept trajectory/self-collision/clearance certification'}
-assert not hit,'Stored pose intersects new loaded rack'
-# Build the current sensor contract from composed transforms, not stale old paths.
-cfg=json.loads((OUT/'config/sensors.json').read_text())
-for c in cfg['cameras']:
- if c['id']=='camera_grasp_Gemini2':continue
- p=next(p for p in stage.Traverse() if p.IsA(UsdGeom.Camera) and '/'+c['id']+'/' in str(p.GetPath()) and p.GetName().endswith('Color'))
- c['mount_path']=str(p.GetParent().GetPath());c['placement_revision']='retained white B backplate; composed baseline frame'
- for name,v in c['streams'].items():
-  nameend='Camera_OmniVision_OV9782_Color' if name=='color' else 'Camera_Pseudo_Depth';sp=stage.GetPrimAtPath(str(p.GetParent().GetPath())+'/'+nameend);assert sp
-  v['camera_prim']=str(sp.GetPath());T=np.array(xc.GetLocalToWorldTransform(sp)).T;T[:3,:3]=T[:3,:3]@np.diag([1,-1,-1]);v['base_T_optical']=T.tolist()
-gem={'id':'camera_grasp_Gemini2','purpose':'FOUP grasp observation, not navigation','mount_path':'/FABMOVER/Manipulator/links/gripper_fixed/gemini2_mount','parent_frame':'gripper_fixed','model':'Orbbec Gemini 2 native Isaac5.1 v1.0','mass_kg_reference':.098,'streams':{},'runtime_status':'not_run','projection':'native authored optics retained; real RGB/depth alignment/noise/range accuracy not validated','minimum_depth_reference_m':.15,'recommended_close_observation_reference_m':.2,'pose_status':'project-proposed head-side,30mm forward shift; uncalibrated extrinsics'}
-gem['enabled_in_legacy_bridge']=False;gem['bridge_note']='Native Camera prims available for rendering; legacy ROS publisher only configured for navigation D455. No new grasp/IR ROS topics claimed.'
-Tbody=np.array(xc.GetLocalToWorldTransform(stage.GetPrimAtPath('/FABMOVER/Manipulator/links/gripper_fixed'))).T
+hit,pairs=am.in_collision_other(cm,return_names=True);report['static_display_pose_arm_vs_empty_rack']={'overlap':hit,'pairs':[list(x) for x in sorted(pairs)],'scope':'Triangle intersection at authored display pose only; not swept trajectory/self-collision/clearance certification'}
+assert not hit,'Stored pose intersects empty rack'
+
+# Validate the active revision. Configuration is authored by integration, never
+# silently restored to an old layout by this checker.
+cfg=json.loads((OUT/'config/robot.json').read_text());sensors=json.loads((OUT/'config/sensors.json').read_text())
+assert not stage.GetCompositionErrors()
+assert report['counts']['rigid_bodies']==17 and report['counts']['joints']==16 and report['counts']['articulation_roots']==1 and report['counts']['camera_prims']==12
+assert set(unresolved)<=set(['OmniPBR.mdl','OmniGlass.mdl'])
+assert sum(p.GetTypeName()=='OmniLidar' for p in stage.Traverse())==2
+for r in mass:
+ ledger=next(x for x in cfg['mass_model']['links'] if x['path']==r['path']);assert abs(r['mass_kg']-ledger['mass_kg'])<1e-6
+ assert np.max(abs(np.array(r['CG_local_m'])-ledger['CG_local_m']))<1e-6
+root='/FABMOVER';body=root+'/links/base_link';gf=root+'/Manipulator/links/gripper_fixed'
+slotchecks=[]
+assert cfg['carrier']['count']==0 and cfg['rack']['capacity']==4 and not cfg['retention_joints']
+for slot in cfg['rack']['slots']:
+ sid=slot['id'];origin=np.array(slot['support_xyz_m'])
+ carrier=stage.GetPrimAtPath(root+'/links/carrier_'+sid);lock=stage.GetPrimAtPath(root+'/joints/'+sid+'_VIRTUAL_TRANSPORT_LOCK')
+ assert carrier and not carrier.IsActive() and lock and not lock.IsActive()
+ for kind in ['visual','collision']:
+  p=stage.GetPrimAtPath(body+'/current_rack/'+kind+'/'+sid+'_tray');T=np.array(xc.GetLocalToWorldTransform(p)).T
+  assert np.max(abs(T[:2,3]-origin[:2]))<1e-6
+  halfheight=np.linalg.norm(T[:3,2])*UsdGeom.Cube(p).GetSizeAttr().Get()/2
+  assert abs(T[2,3]+halfheight-origin[2])<1e-6
+ slotchecks.append({'id':sid,'support_origin_m':origin.tolist(),'occupied':False})
+assert not any('/carrier_' in str(p.GetPath()) or 'VIRTUAL_TRANSPORT_LOCK' in str(p.GetPath()) for p in stage.Traverse())
+headchecks=[]
+for kind in ['visual','collision_current']:
+ for name in ['housing','cover']:
+  path=gf+'/'+kind+'/'+name;g=UsdGeom.Mesh(stage.GetPrimAtPath(path));v=np.array(g.GetPointsAttr().Get());assert abs(v[:,1].min()+.105)<1e-6 and abs(v[:,1].max()-.14)<1e-6
+  indices=g.GetFaceVertexIndicesAttr().Get();assert sum(g.GetFaceVertexCountsAttr().Get())==len(indices) and max(indices)<len(v)
+  headchecks.append({'path':path,'tool_Y_bounds_m':[float(v[:,1].min()),float(v[:,1].max())]})
+assert not stage.GetPrimAtPath(body+'/collision/chassis_body').IsActive()
+assert not stage.GetPrimAtPath(body+'/navigation_camera_mounts').IsActive()
+assert not stage.GetPrimAtPath(gf+'/gemini2_bracket').IsActive()
+nav=[x for x in sensors['cameras'] if x.get('enabled_in_legacy_bridge',True)];assert len(nav)==4
+for row in nav:
+ for setting in row['streams'].values():
+  p=stage.GetPrimAtPath(setting['camera_prim']);assert p and p.IsA(UsdGeom.Camera)
+  T=np.array(xc.GetLocalToWorldTransform(p)).T;R=Rotation.from_matrix(T[:3,:3]/np.linalg.norm(T[:3,0])).as_matrix()@np.diag([1,-1,-1]);expected=np.array(setting['base_T_optical'])
+  assert np.max(abs(T[:3,3]-expected[:3,3]))<1e-6 and np.max(abs(R-expected[:3,:3]))<1e-6
+  camera=UsdGeom.Camera(p);w,h=setting['resolution'];K=np.array(setting['K']);assert abs(K[0,0]-w*camera.GetFocalLengthAttr().Get()/camera.GetHorizontalApertureAttr().Get())<1e-3
+  assert abs(K[1,1]-h*camera.GetFocalLengthAttr().Get()/camera.GetVerticalApertureAttr().Get())<1e-3
+for row in sensors['lidars']:
+ p=stage.GetPrimAtPath(row['native_sensor_prim']);assert p and p.GetTypeName()=='OmniLidar';assert abs(xc.GetLocalToWorldTransform(p).ExtractTranslation()[2]-.17)<1e-6
+camera_cm=trimesh.collision.CollisionManager();jaws_cm=trimesh.collision.CollisionManager()
+for r in rows:
+ path=r['path']
+ if '/gemini2_mount/' in path:camera_cm.add_object(path,trimesh.Trimesh(r['v'],r['f'],process=False))
+ if '/gripper_' in path and ('/visual/' in path or '/visual_current/' in path):jaws_cm.add_object(path,trimesh.Trimesh(r['v'],r['f'],process=False))
+hit,pairs=camera_cm.in_collision_other(jaws_cm,return_names=True);assert not hit,pairs
+report.update({'current_revision':'empty POD;centred fingers/square camera/695mm rack,local2026-12-12','slots':slotchecks,'head_checks':headchecks,'old_chassis_box_removed':True,'navigation_camera_count':len(nav),'native_OmniLidar':2,'display_Gemini_vs_gripper_overlap':hit,'full_stroke_IK_dynamics_and_wafer_protection':'not_verified_user_paused'})
+# Actual geometry checks for the follow-up revision, not only expected config values.
+tool_inv=np.linalg.inv(np.array(xc.GetLocalToWorldTransform(stage.GetPrimAtPath(gf))).T)
+metal=[]
+for r in rows:
+ if r['path'].endswith(('/visual_current/fixed_metal','/visual_current/moving_metal')):
+  metal.append(r['v']@tool_inv[:3,:3].T+tool_inv[:3,3])
+metal=np.concatenate(metal);pair_center=float((metal[:,1].min()+metal[:,1].max())/2)
+assert abs(pair_center-.0175)<1e-6
+for link in ['gripper_fixed','gripper_moving']:
+ parent=root+'/Manipulator/links/'+link
+ transforms=[np.array(UsdGeom.Xformable(stage.GetPrimAtPath(parent+'/'+kind)).GetLocalTransformation()) for kind in ['visual_current','collision_current']]
+ assert np.max(abs(transforms[0]-transforms[1]))<1e-9
+ assert abs(transforms[0][3,1]+.02265)<1e-8
+mount=stage.GetPrimAtPath(gf+'/gemini2_mount');R=np.array(UsdGeom.Xformable(mount).GetLocalTransformation()).T[:3,:3]
+assert np.max(abs(R-np.array([[0,1,0],[-1,0,0],[0,0,1]])))<1e-8
+rack=np.concatenate([r['v'] for r in rows if '/current_rack/' in r['path']]);rackwidth=float(np.ptp(rack[:,1]));assert abs(rackwidth-.695)<1e-6
 for p in stage.Traverse():
- if not p.IsA(UsdGeom.Camera) or '/gemini2_mount/' not in str(p.GetPath()):continue
- T=np.linalg.inv(Tbody)@np.array(xc.GetLocalToWorldTransform(p)).T;T[:3,:3]=Rotation.from_matrix(T[:3,:3]/np.linalg.norm(T[:3,0])).as_matrix()@np.diag([1,-1,-1]);cam=UsdGeom.Camera(p)
- gem['streams'][p.GetName()]={'camera_prim':str(p.GetPath()),'parent_T_ROS_optical':T.tolist(),'USD_axes':'-Z forward,+Y up','ROS_optical_axes':'+Z forward,+Y down','native_focal_length':cam.GetFocalLengthAttr().Get(),'native_horizontal_aperture':cam.GetHorizontalApertureAttr().Get(),'native_vertical_aperture':cam.GetVerticalApertureAttr().Get(),'native_clipping_range':list(cam.GetClippingRangeAttr().Get()),'RGB_depth_output_tested':False}
-cfg['cameras']=[x for x in cfg['cameras'] if x['id']!='camera_grasp_Gemini2']+[gem];cfg['masses']='Navigation sensors lumped in base_link as before; Gemini+bracket+cable lumped once in gripper_fixed with assumed CG/inertia';(OUT/'config/sensors.json').write_text(json.dumps(cfg,ensure_ascii=False,indent=2)+'\n')
-cfg=json.loads((OUT/'config/robot.json').read_text());cfg['gripper'].update({'CK213_width_m':.2125,'CK213_nominal_contact_q_m':.2055,'manufacturer_gripper_mass_kg':5.07,'mass_reference_note':'Published standard-finger reference only; replacement80mm fingers not weighed','contact_geometry_verified':False});cfg['arm']['travel_candidate_rad'][0]=float(np.pi);cfg['arm']['collision_geometry']='14 convex pieces on seven original rigid bodies; official collision STL upper/forearm, visual LOD other links';cfg['arm']['travel_pose_approved']=False;cfg['rack'].update({'slot_center_pitch_XY_m':[0,.4],'shelf_thickness_lower_upper_m':[.012,.018]});cfg['carrier'].update({'model':'project-custom CK213-derived handle-gap proxy','size_m':[.2125,.254,.213],'size_frame':'custom FOUP X(left/right),Y(front/back),Zup;332.5mm including handles','outside_handles_size_m':[.3325,.254,.213],'geometry_fidelity':'user MD handles;254mm depth assumed; no detailed maker CAD','loaded_mass_assumption_kg':3.62,'mass_verified':False});cfg['mass_model']={'links':mass,'sum_kg':report['mass_kg_assumed_total'],'status':'source URDF + explicit assumptions,not measured integrated hardware'};(OUT/'config/robot.json').write_text(json.dumps(cfg,ensure_ascii=False,indent=2)+'\n')
-jj=json.loads((OUT/'config/joints.json').read_text())
-for j in jj:
- if j['name']=='arm_shoulder_pan_joint':j['initial_q_rad_or_m']=float(np.pi)
-(OUT/'config/joints.json').write_text(json.dumps(jj,ensure_ascii=False,indent=2)+'\n')
-# Preserve immutable source fingerprints and list all new deliverable paths/hashes.
-manifest=[]
-for p in sorted(OUT.rglob('*')):
- if p.is_file() and '__pycache__' not in p.parts and 'realsense_d405' not in p.parts and p.name not in ['file_checks.json','manifest.json','build_integrated.py']:manifest.append({'path':str(p.relative_to(OUT)),'bytes':p.stat().st_size,'sha256':hashlib.sha256(p.read_bytes()).hexdigest()})
-(E/'manifest.json').write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+'\n');(E/'file_checks.json').write_text(json.dumps(report,ensure_ascii=False,indent=2)+'\n')
-print(json.dumps({k:v for k,v in report.items() if k not in ['mass_properties','joint_checks','preserved_arm_joint_frames_and_limits']},ensure_ascii=False,indent=2))
+ for rel in p.GetRelationships():
+  if rel.GetName().startswith('material:binding'):
+   assert all(stage.GetPrimAtPath(t) for t in rel.GetTargets()),(p.GetPath(),rel.GetTargets())
+report['centering_rack_checks']={'finger_pair_center_toolY_m':pair_center,'head_center_toolY_m':.0175,'initial_gap_only':True,'camera_body_square_to_head':True,'rack_width_m':rackwidth,'built_in_FOUP_count':0,'slot_capacity':4,'loaded_handle_clearance':'layout reference only;no active FOUPs','approach_path_and_full_stroke':'not tested'}
+E.mkdir(exist_ok=True);(E/'file_checks.json').write_text(json.dumps(report,ensure_ascii=False,indent=2)+'\n')
+print(json.dumps({k:v for k,v in report.items() if k not in ['joint_checks','mass_properties','preserved_arm_joint_frames_and_limits','head_checks']},ensure_ascii=False,indent=2))

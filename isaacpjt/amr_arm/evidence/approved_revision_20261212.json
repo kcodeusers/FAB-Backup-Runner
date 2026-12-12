@@ -1,0 +1,151 @@
+{
+  "scope": "approved local geometry/TF integration,no physics run",
+  "cut_meshes": [
+    {
+      "path": "/FABMOVER/Manipulator/links/gripper_fixed/visual/housing",
+      "Y_m": [
+        -0.10500000000000001,
+        0.14
+      ],
+      "triangles": 3469,
+      "end_caps": "outer profile convex cap;internal mechanism not modelled"
+    },
+    {
+      "path": "/FABMOVER/Manipulator/links/gripper_fixed/visual/cover",
+      "Y_m": [
+        -0.10500000000000001,
+        0.14
+      ],
+      "triangles": 4806,
+      "end_caps": "outer profile convex cap;internal mechanism not modelled"
+    },
+    {
+      "path": "/FABMOVER/Manipulator/links/gripper_fixed/collision_current/housing",
+      "Y_m": [
+        -0.10500000000000001,
+        0.14
+      ],
+      "triangles": 258,
+      "end_caps": "clipped source convex hull"
+    },
+    {
+      "path": "/FABMOVER/Manipulator/links/gripper_fixed/collision_current/cover",
+      "Y_m": [
+        -0.10500000000000001,
+        0.14
+      ],
+      "triangles": 194,
+      "end_caps": "clipped source convex hull"
+    }
+  ],
+  "camera_native_mount_tool": [
+    [
+      -0.04161901371110762,
+      0.828848674075648,
+      -0.5579226946278084,
+      0.13971063676085732
+    ],
+    [
+      -0.9972292482836341,
+      -1.0607635689345864e-16,
+      0.07438969261704123,
+      0.03239227350612845
+    ],
+    [
+      0.061657798090529584,
+      0.5594728550010627,
+      0.8265521401893454,
+      0.10303493898501853
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "manual_source_pages": [
+    24,
+    26,
+    28,
+    30,
+    32,
+    61,
+    62,
+    138,
+    470,
+    471
+  ],
+  "protected_sources_unchanged": true,
+  "protected_SHA256": {
+    "assets/components.usdc": "d59a8be12526057b0f2e1f808085e2005fdf8bc58ede354665e1b1f96dfe0362",
+    "external/realsense_d405/source.json": "bdc1f67d12f049d7737ede6110c4521a32adda311e26d48dbc955c1786648cde",
+    "external/realsense_d405/LICENSE": "7092398b52290edddcb41c6e2297f4c6343eb315ea6c83edfdbeea2a73adfbdb",
+    "external/isaac51/Isaac/Sensors/Intel/RealSense/rsd455.usd": "0546588c4c33e54975ddb1ef5bb9924c75948e1f6da81e249ca844874f2ca0e1",
+    "external/isaac51/Isaac/Sensors/SICK/microScan3/SICK_microScan3_Profile_2_4.0m_25.0Hz.usd": "b76e25008e05e61f97a5178c67e642728fd5c4f956f7dd2f816498d646d9a22c",
+    "external/isaac51/Isaac/Sensors/SICK/microScan3/SICK_microScan3_Profile_5_9.0m_25.0Hz.usd": "ce7a0bad6a1e4946562582a9091a5cf91d165451962a664b779d98d3baefc26e",
+    "external/isaac51/Isaac/Sensors/SICK/microScan3/SICK_microScan3_case.usd": "450379cae8abfe4eb41bd0977603c3f2cf1f1d914c2913e0b7814ab4da7b6133",
+    "external/isaac51/Isaac/Sensors/SICK/microScan3/SICK_microScan3_Profile_4_5.5m_25.0Hz.usd": "b76e25008e05e61f97a5178c67e642728fd5c4f956f7dd2f816498d646d9a22c",
+    "external/isaac51/Isaac/Sensors/SICK/microScan3/SICK_microScan3_Profile_1_4.0m_33.3Hz.usd": "3a38f06bdd4cbc1f00dd8467809e7ad0e4ea1775e729b8f35294b2c7b38fb329",
+    "external/isaac51/Isaac/Sensors/SICK/microScan3/SICK_microScan3_Profile_3_5.5m_33.3Hz.usd": "3a38f06bdd4cbc1f00dd8467809e7ad0e4ea1775e729b8f35294b2c7b38fb329",
+    "external/isaac51/Isaac/Sensors/SICK/microScan3/SICK_microScan3_Profile_6_9.0m_20.0Hz.usd": "c286481ab5f2a860f542f956eb544ca05503432b457211e4565c153078f4c691",
+    "external/isaac51/Isaac/Sensors/SICK/microScan3/SICK_microScan3.usd": "7e26fad19f9ee65acbe41c7bd4a9b81446d3d07c4b3aaf3c964fbaf8f7d51004",
+    "external/isaac51/Isaac/Materials/Base/Plastics/Plastic_ABS.mdl": "996caa235e62010e15fcf8c820ffdf502a3c276fc416d3f95298e325adf44616",
+    "external/isaac51/Isaac/Materials/Base/Metals/Aluminum_Cast.mdl": "78c3edb2398c7a48618ebe011a9a9d09802e56e1af041ea7797b115f934bce53",
+    "external/isaac51/Isaac/Materials/Base/Metals/Aluminum_Anodized.mdl": "5469bfef01fbd8c4b1784ed90884a29d93eb68ce6f27a8ae61803411ea3fb713",
+    "external/isaac51/Isaac/Materials/Base/Metals/Aluminum_Cast/Aluminum_Cast_BaseColor.png": "03ab7494d37e1f6551a26894628c5fe03a65b4d85a09ed11337e184852a580b3",
+    "external/isaac51/Isaac/Materials/Base/Metals/Aluminum_Cast/Aluminum_Cast_N.png": "812c0161ea14abc581cb35c47b33dc6005c089f8e82dca6cb4dd4832deb0556c",
+    "external/isaac51/Isaac/Materials/Base/Metals/Aluminum_Cast/Aluminum_Cast_ORM.png": "571eba5a99da444b681609a722a29914490c6dae45d230dac471a45875211a4c",
+    "external/isaac51/Isaac/Materials/Base/Metals/Aluminum_Anodized/Aluminum_Anodized_ORM.png": "768f2dbb4f702a9624b912b431efd1a6a8e0ff3e93744cf54f3866ef8f7986e9",
+    "external/isaac51/Isaac/Materials/Base/Metals/Aluminum_Anodized/Aluminum_Anodized_Normal.png": "6dc1cb1b23a9abd766188a85ccbad1a2639d0a9a334f284e359c6c5d4438608e",
+    "external/isaac51/Isaac/Materials/Base/Metals/Aluminum_Anodized/Aluminum_Anodized_BaseColor.png": "d1d042502d7d94bca13cee10c63ab5b3801fb0a46e26d79169e13f5b9c7b5a31",
+    "external/realsense_d405/realsense2_description/package.xml": "ae74843a0595311573d8aed16e4a513e8804979661f1ddc9d23c1460f515e1e0",
+    "external/realsense_d405/realsense2_description/urdf/_d405.urdf.xacro": "81118e87388c06e4cf1b3dc8b114096de21c1b235bd283dafad84d2bd97aebb1",
+    "external/realsense_d405/realsense2_description/meshes/d405.stl": "a248f41149d12b28311829feecbe7a80cf1481fd05e0f5df2c4c7ecd556edd48",
+    "source_asset/source_manifest.json": "e3dedac3fc08aa2bc7d3c36deae0ebb6dfb7e806c468539008c33f269694bb2d",
+    "source_asset/layers/robot_core.usdc": "b6657123e7e43a519b1a1248cfe0828381c5e7e50638e6093794281490f32780",
+    "source_asset/layers/navigation_sensors.usda": "cde31c95f80b5d6dbc5f53fb72792f5210b21f513630cd603d3c192f7ab8b5d6",
+    "source_asset/assets/components.usdc": "d59a8be12526057b0f2e1f808085e2005fdf8bc58ede354665e1b1f96dfe0362",
+    "source_asset/external/isaac51/Isaac/Sensors/Intel/RealSense/rsd455.usd": "0546588c4c33e54975ddb1ef5bb9924c75948e1f6da81e249ca844874f2ca0e1",
+    "source_asset/external/isaac51/Isaac/Sensors/Orbbec/Gemini2/orbbec_gemini2_v1.0.usd": "3afc055e8b0b55bcbf598ef770e281371e18b8b6449099ee8dfb7fb969b06fb2",
+    "source_asset/external/isaac51/Isaac/Sensors/SICK/microScan3/SICK_microScan3_Profile_2_4.0m_25.0Hz.usd": "b76e25008e05e61f97a5178c67e642728fd5c4f956f7dd2f816498d646d9a22c",
+    "source_asset/external/isaac51/Isaac/Sensors/SICK/microScan3/SICK_microScan3_Profile_5_9.0m_25.0Hz.usd": "ce7a0bad6a1e4946562582a9091a5cf91d165451962a664b779d98d3baefc26e",
+    "source_asset/external/isaac51/Isaac/Sensors/SICK/microScan3/SICK_microScan3_case.usd": "450379cae8abfe4eb41bd0977603c3f2cf1f1d914c2913e0b7814ab4da7b6133",
+    "source_asset/external/isaac51/Isaac/Sensors/SICK/microScan3/SICK_microScan3_Profile_4_5.5m_25.0Hz.usd": "b76e25008e05e61f97a5178c67e642728fd5c4f956f7dd2f816498d646d9a22c",
+    "source_asset/external/isaac51/Isaac/Sensors/SICK/microScan3/SICK_microScan3_Profile_1_4.0m_33.3Hz.usd": "3a38f06bdd4cbc1f00dd8467809e7ad0e4ea1775e729b8f35294b2c7b38fb329",
+    "source_asset/external/isaac51/Isaac/Sensors/SICK/microScan3/SICK_microScan3_Profile_3_5.5m_33.3Hz.usd": "3a38f06bdd4cbc1f00dd8467809e7ad0e4ea1775e729b8f35294b2c7b38fb329",
+    "source_asset/external/isaac51/Isaac/Sensors/SICK/microScan3/SICK_microScan3_Profile_6_9.0m_20.0Hz.usd": "c286481ab5f2a860f542f956eb544ca05503432b457211e4565c153078f4c691",
+    "source_asset/external/isaac51/Isaac/Sensors/SICK/microScan3/SICK_microScan3.usd": "7e26fad19f9ee65acbe41c7bd4a9b81446d3d07c4b3aaf3c964fbaf8f7d51004",
+    "source_asset/external/isaac51/Isaac/Materials/Base/Plastics/Plastic_ABS.mdl": "996caa235e62010e15fcf8c820ffdf502a3c276fc416d3f95298e325adf44616",
+    "source_asset/external/isaac51/Isaac/Materials/Base/Metals/Aluminum_Cast.mdl": "78c3edb2398c7a48618ebe011a9a9d09802e56e1af041ea7797b115f934bce53",
+    "source_asset/external/isaac51/Isaac/Materials/Base/Metals/Aluminum_Anodized.mdl": "5469bfef01fbd8c4b1784ed90884a29d93eb68ce6f27a8ae61803411ea3fb713",
+    "source_asset/external/isaac51/Isaac/Materials/Base/Metals/Aluminum_Cast/Aluminum_Cast_BaseColor.png": "03ab7494d37e1f6551a26894628c5fe03a65b4d85a09ed11337e184852a580b3",
+    "source_asset/external/isaac51/Isaac/Materials/Base/Metals/Aluminum_Cast/Aluminum_Cast_N.png": "812c0161ea14abc581cb35c47b33dc6005c089f8e82dca6cb4dd4832deb0556c",
+    "source_asset/external/isaac51/Isaac/Materials/Base/Metals/Aluminum_Cast/Aluminum_Cast_ORM.png": "571eba5a99da444b681609a722a29914490c6dae45d230dac471a45875211a4c",
+    "source_asset/external/isaac51/Isaac/Materials/Base/Metals/Aluminum_Anodized/Aluminum_Anodized_ORM.png": "768f2dbb4f702a9624b912b431efd1a6a8e0ff3e93744cf54f3866ef8f7986e9",
+    "source_asset/external/isaac51/Isaac/Materials/Base/Metals/Aluminum_Anodized/Aluminum_Anodized_Normal.png": "6dc1cb1b23a9abd766188a85ccbad1a2639d0a9a334f284e359c6c5d4438608e",
+    "source_asset/external/isaac51/Isaac/Materials/Base/Metals/Aluminum_Anodized/Aluminum_Anodized_BaseColor.png": "d1d042502d7d94bca13cee10c63ab5b3801fb0a46e26d79169e13f5b9c7b5a31",
+    "baseline/robot_candidate.usda": "f3ceca79fca2d301c4a3830d314d4ad8557d67fec0d4861e58ccdde64a2178ea",
+    "baseline/README_team_before.md": "bb554dc26e6ba76006089248ece7354e81fb4db78c5584d2293fed6dd816f241",
+    "baseline/layers/mount_B.usda": "5287074840f924d89da3cfe5a0a82645a4106e200dc10e9ef589c95e81f2b770",
+    "baseline/layers/navigation_camera_mounts.usda": "65b90d06665515272c6034defae60ab20ab45c69b26a77abad0e18afdd248b7e",
+    "baseline/layers/robot_core.usdc": "9b9301e9afc2c77cd3493c373d580b8d13e752311a79b4048d8bb981e8fc8be8",
+    "baseline/config/native_sensor_dependencies.json": "65fe78d86777f9e48ebbbad7ff9ee92d5d5a0d9bb39192ada286020d8d0bba7b",
+    "baseline/config/robot.json": "6032083f1c6966fbba2b9a94a05ee4fdbd00efb73afe3ed47ab7b577c4226ced",
+    "baseline/config/selection_status.json": "ba1ea801a15f8f3480e8e41d1dcd6aae7bed946912aff7f290537d3daa122afc",
+    "baseline/config/joints.json": "6efcad1ad916188c614adaadca0185b0bf1ab22bfeacb0736dc78528c6e54678",
+    "baseline/config/sensors.json": "ff88a17f94234536ed2f197d025e193e71cfda165f976d4bc86702c0f146f30a",
+    "licenses/NOTICE.md": "3bf230f8a4530ba730e6c2fdb22e92742f1735cad64e86b5664a35c6c45883f9",
+    "licenses/UR_Graphical_Documentation_Terms_preserved_reference.txt": "f173efc8bd4b0ffaec2280b2dd126805ff7dddee8758b3d869132afc1776daa8",
+    "licenses/UR_Description_BSD_LICENSE.txt": "143077f9f6a8de5a99f78c2c2472801fb53cf240277ef661642f079b9acdfff8",
+    "design_inputs/proposal_visual_arrays.npz": "e79f7ca3b9af2516d24f54838a4b9cc87123834da4361abbf5f23f998c8b7a43",
+    "design_inputs/그리퍼_갈고리_설계치수.md": "5e68ac30f1870371c5330a63706f6d153c2bfe304dad8f6ccc2040c8274fce86",
+    "design_inputs/current_collision_meshes.npz": "6b980a7a59be21351a4a6d890e204bee4eff5cc08481521677937dede1ed15b7",
+    "design_inputs/proposal_visual_index.json": "4a649eacaadb2dc65c651ef829778bfea99fbfc060df9842a0784e6403519ec1",
+    "design_inputs/current_collision_parts.json": "d2fde15b2e2abebe391c6c67c7c37330a1649a55fce6e86bf9f6221a63ab3738",
+    "design_inputs/README.md": "49f39e19421e3642263572f758abddb29bee0d834ae463df2f60d9a470d34945"
+  },
+  "motion_settings_unchanged": true,
+  "base_sensor_mass_budget": "retained placeholder,not verified",
+  "head_full_stroke_and_manufacture": "not verified"
+}

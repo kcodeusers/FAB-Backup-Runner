@@ -1,0 +1,28 @@
+{
+  "scope": "remove robot-local test FOUPs only;no dynamics",
+  "inactive_test_carriers": [
+    "/FABMOVER/links/carrier_S1",
+    "/FABMOVER/links/carrier_S2",
+    "/FABMOVER/links/carrier_S3",
+    "/FABMOVER/links/carrier_S4"
+  ],
+  "inactive_virtual_transport_joints": [
+    "/FABMOVER/joints/S1_VIRTUAL_TRANSPORT_LOCK",
+    "/FABMOVER/joints/S2_VIRTUAL_TRANSPORT_LOCK",
+    "/FABMOVER/joints/S3_VIRTUAL_TRANSPORT_LOCK",
+    "/FABMOVER/joints/S4_VIRTUAL_TRANSPORT_LOCK"
+  ],
+  "active_count": {
+    "FOUP": 0,
+    "capacity": 4,
+    "rigid_bodies": 17,
+    "joints": 16,
+    "colliders": 83
+  },
+  "unaffected_attributes_unchanged": true,
+  "empty_mass_budget_kg_assumed": 262.4426482319832,
+  "fab_scene": "not edited",
+  "original_assets": "preserved in weaker source layers;test objects inactive,not merely hidden",
+  "runtime": "not executed for this empty POD revision",
+  "PR": "authorized,next step"
+}
