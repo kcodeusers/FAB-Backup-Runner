@@ -1,0 +1,13 @@
+[project]
+name = "fabflow-backend"
+version = "0.1.0"
+requires-python = ">=3.12"
+# FastAPI 개발 CLI와 자동 재시작을 제공하는 표준 의존성을 함께 설치합니다.
+dependencies = [
+    "fastapi[standard-no-fastapi-cloud-cli]==0.167.0",
+    "uvicorn==0.56.0",
+]
+
+[tool.fastapi]
+# 백엔드 폴더에서 실행할 때 FastAPI 앱이 들어 있는 패키지를 지정합니다.
+entrypoint = "app.main:app"

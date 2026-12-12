@@ -1,0 +1,34 @@
+/* 관제 전역 색상과 글꼴입니다. 상태 색상은 텍스트 표시를 보조하는 용도로 사용합니다. */
+:root{color-scheme:dark;font-family:system-ui,sans-serif;background:#10171d;color:#edf5f6;--muted:#a9bbc4;--line:#2b3c46;--accent:#65deb8}
+*{box-sizing:border-box}
+body{margin:0}
+header,main{max-width:1280px;margin:auto;padding:28px clamp(16px,5vw,64px)}
+header{display:flex;justify-content:space-between;align-items:center;gap:16px;border-bottom:1px solid var(--line)}
+.mode{color:var(--accent);font-size:.8rem;font-weight:700}
+h1{margin:5px 0 0;font-size:clamp(1.6rem,4vw,2.6rem)}
+h2{font-size:1.16rem;margin:0 0 15px}
+h3{font-size:.95rem;margin:0}
+section+section{margin-top:40px}
+.controls{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+#connection{color:var(--muted);font-size:.85rem}
+#connection[data-online="true"]{color:var(--accent)}
+button{background:#253b44;border:1px solid #3d5964;color:#edf5f6;border-radius:6px;padding:8px 12px;cursor:pointer;font:inherit;font-size:.82rem;white-space:nowrap}
+button:hover:not(:disabled){background:#334e59}
+button:disabled{opacity:.45;cursor:default}
+/* 화면 폭에 맞춰 공정 카드가 다음 줄로 배치됩니다. */
+.flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+article{padding:18px;background:#17252d;border:1px solid var(--line);border-top:3px solid var(--accent);border-radius:8px;min-height:132px}
+article strong{display:block;font-size:1.7rem;margin:9px 0}
+article span{color:var(--muted);font-size:.8rem}
+/* 공정 카드에서 실제 수량을 보고 바로 한 개씩 테스트 재고를 조절합니다. */
+.inventory-controls{display:flex;gap:6px;margin-top:12px}
+.flow-help{color:var(--muted);font-size:.85rem;margin:0 0 14px}
+/* 좁은 화면에서는 장치 표를 가로로 스크롤해 여러 열을 읽을 수 있게 합니다. */
+.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:8px}
+table{width:100%;border-collapse:collapse;text-align:left;white-space:nowrap}
+th,td{padding:14px;background:#17252d;border-bottom:1px solid var(--line)}
+th{font-size:.8rem;background:#1e3039;color:var(--muted)}
+td{font-size:.88rem}
+tr:last-child td{border-bottom:0}
+td[data-fault="true"],#message{color:#ffb49c}
+progress{width:90px;height:8px;vertical-align:middle;accent-color:var(--accent);margin-right:8px}

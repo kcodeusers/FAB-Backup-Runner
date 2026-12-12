@@ -1,0 +1,45 @@
+from fastapi import APIRouter, HTTPException, Request
+
+from ..schemas.control import InventoryChange, Toggle
+from ..services.dispatch import DEVICES, ROUTE
+
+api = APIRouter(prefix="/api")
+
+
+# 대시보드가 재고, 장치, 브리지 상태를 한 요청으로 읽을 수 있도록 통합 스냅샷을 반환합니다.
+@api.get("/control/overview", tags=["관제"])
+async def state(request: Request):
+    return request.app.state.line.state()
+
+
+# 재고를 쓰는 화면이나 외부 클라이언트는 이 경로에서 Pod별 확정 위치만 조회할 수 있습니다.
+@api.get("/inventory/pods", tags=["재고"])
+async def pod_inventory(request: Request):
+    return request.app.state.line.state()["pods"]
+
+
+
+
+# Isaac Sim에서 편집 입력을 연결할 때도 이 경로를 사용하면 서버가 재고와 배정을 일관되게 검증합니다.
+@api.post("/inventory/stages/{location}/adjustments", tags=["재고"])
+async def adjust_inventory(request: Request, location: str, adjustment: InventoryChange):
+    if location not in ROUTE:
+        raise HTTPException(404, "공정 단계를 찾을 수 없습니다.")
+    try:
+        return request.app.state.line.change_inventory(location, adjustment.delta)
+    except ValueError as error:
+        raise HTTPException(409, str(error)) from error
+
+
+# 보류 상태는 DB에 남습니다. 다음 브리지 폴링부터 각 작업의 실행 허가에 반영됩니다.
+@api.put("/control/line-paused", tags=["관제"])
+async def paused(request: Request, toggle: Toggle):
+    return request.app.state.line.set_paused(toggle.active)
+
+
+@api.put("/control/devices/{device}/test-fault", tags=["관제"])
+async def fault(request: Request, device: str, toggle: Toggle):
+    # 관제에 등록된 장치만 시험 장애 대상으로 허용합니다. 조회용 응답과 같은 스냅샷으로 적용 결과를 돌려줍니다.
+    if device not in DEVICES:
+        raise HTTPException(404, "장치를 찾을 수 없습니다.")
+    return request.app.state.line.set_fault(device, toggle.active)

@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>FabFlow 관제</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/dashboard.js?feature=inventory" defer></script>
+</head>
+<body>
+  <header>
+    <div><span class="mode">ROS 2 · 모사 운전</span><h1>FabFlow 관제</h1></div>
+    <div class="controls">
+      <span id="connection" role="status">연결 확인 중</span>
+      <button id="pause" disabled>일시정지</button>
+    </div>
+  </header>
+  <main>
+    <!-- 공정 재고 카드 영역입니다. 스토커부터 출하까지의 Pod 배치를 dashboard.js가 채웁니다. -->
+    <section aria-labelledby="flow-title">
+      <h2 id="flow-title">공정 흐름</h2>
+      <p class="flow-help">테스트 재고를 조절합니다. 작업에 배정된 Pod는 제거할 수 없습니다.</p>
+      <div id="flow" class="flow"></div>
+    </section>
+    <!-- 장치 상태와 진행률을 표시하는 영역입니다. 연결 상태와 제어 오류는 보조기술에도 전달합니다. -->
+    <section aria-labelledby="device-title">
+      <h2 id="device-title">장비 및 운반 장치</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>장치</th><th>상태</th><th>Pod</th><th>작업 구간</th><th>진행률</th><th>시험 제어</th></tr></thead>
+          <tbody id="devices"></tbody>
+        </table>
+      </div>
+      <p id="message" role="status"></p>
+    </section>
+  </main>
+</body>
+</html>
