@@ -23,14 +23,15 @@
   "Isaac_ROS2_bridge": "startup failed;not fixed or validated",
   "full_GUI_evidence": "evidence/actual_isaac_full_gui_20261212.json",
   "latest_centering_rack_revision": "APPLIED_LOCAL:695mm POD,centred initial jaw pose,square Gemini2;no physics",
-  "latest_evidence": "evidence/centering_rack_20261212.json",
+  "latest_evidence": "evidence/lower_rack_layout_20261212.json",
   "latest_Isaac_paused_viewport_evidence": "evidence/actual_isaac_centered_check_20261212.json",
-  "latest_revision_display": "empty POD revision offline file/geometry check;previous actual Isaac captures show historical loaded robot",
+  "latest_revision_display": "lower rack revision:offline geometry/file checks;no new Isaac/IK/dynamics run",
   "empty_POD": {
     "built_in_FOUP_count": 0,
     "capacity": 4,
     "test_carriers_and_virtual_joints": "removed from active composition",
     "external_fab_FOUPs": "preserved;runtime pickup/loading not implemented",
     "latest_evidence": "evidence/empty_pod_20261212.json"
-  }
+  },
+  "lower_rack_request": "applied:allslotsX.36/Y+-.20,armX-.47,housing/cover collision Yoffset corrected;camera local mount retained"
 }

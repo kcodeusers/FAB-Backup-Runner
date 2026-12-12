@@ -3,17 +3,18 @@
   "entry": "robot.usd",
   "active_USD": "robot.usda",
   "added_layers": [
+    "layers/lower_rack_layout_20261212.usda",
     "layers/empty_pod_20261212.usda",
     "layers/centering_rack_20261212.usda",
     "layers/approved_revision_20261212.usda",
     "layers/manual_sensor_mounts_20261212.usda"
   ],
   "publication": "authorized PR review,no main merge",
-  "runtime": "emptyPODofflinechecked;priorloadedrevisionactualIsaacpaused",
+  "runtime": "lower rack layout offline file/geometry only;previous actual Isaac screenshots show prior layout",
   "files_manifest": "evidence/manifest.json",
   "changed_files": "evidence/changed_files_20261212.json",
   "source_integrity": "evidence/approved_revision_20261212.json",
   "licenses": "licenses/ preserved",
-  "latest_revision": "evidence/empty_pod_20261212.json",
+  "latest_revision": "evidence/lower_rack_layout_20261212.json",
   "prior_loaded_runtime_evidence": "evidence/actual_isaac_centered_check_20261212.json"
 }

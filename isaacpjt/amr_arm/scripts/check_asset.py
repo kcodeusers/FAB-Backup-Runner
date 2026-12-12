@@ -42,9 +42,12 @@ for p in old.Traverse():
   for name in ['physics:body0','physics:body1','physics:localPos0','physics:localPos1','physics:localRot0','physics:localRot1','physics:axis','physics:lowerLimit','physics:upperLimit']:
    x=p.GetProperty(name);y=new.GetProperty(name)
    if x:
-    oldval=x.GetTargets() if isinstance(x,Usd.Relationship) else x.Get();newval=y.GetTargets() if isinstance(y,Usd.Relationship) else y.Get();assert oldval==newval,(path,name)
+    oldval=x.GetTargets() if isinstance(x,Usd.Relationship) else x.Get();newval=y.GetTargets() if isinstance(y,Usd.Relationship) else y.Get()
+    if path.endswith('/Manipulator/joints/arm_mount') and name=='physics:localPos0':
+     assert np.max(abs(np.array(newval)-[-.47,0,.435]))<1e-6
+    else:assert oldval==newval,(path,name)
   preserve.append(path)
-report['preserved_arm_joint_frames_and_limits']=preserve
+report['preserved_arm_joint_frames_and_limits_except_requested_base_anchor']=preserve
 cm=trimesh.collision.CollisionManager();am=trimesh.collision.CollisionManager()
 for r in rows:
  target=cm if '/current_rack/' in r['path'] or '/carrier_' in r['path'] else am if '/Manipulator/' in r['path'] else None
@@ -101,7 +104,7 @@ for r in rows:
  if '/gemini2_mount/' in path:camera_cm.add_object(path,trimesh.Trimesh(r['v'],r['f'],process=False))
  if '/gripper_' in path and ('/visual/' in path or '/visual_current/' in path):jaws_cm.add_object(path,trimesh.Trimesh(r['v'],r['f'],process=False))
 hit,pairs=camera_cm.in_collision_other(jaws_cm,return_names=True);assert not hit,pairs
-report.update({'current_revision':'empty POD;centred fingers/square camera/695mm rack,local2026-12-12','slots':slotchecks,'head_checks':headchecks,'old_chassis_box_removed':True,'navigation_camera_count':len(nav),'native_OmniLidar':2,'display_Gemini_vs_gripper_overlap':hit,'full_stroke_IK_dynamics_and_wafer_protection':'not_verified_user_paused'})
+report.update({'current_revision':'requested lower rack:X360,Y+-200;armX-470;body collider offset corrected,local2026-12-12','slots':slotchecks,'head_checks':headchecks,'old_chassis_box_removed':True,'navigation_camera_count':len(nav),'native_OmniLidar':2,'display_Gemini_vs_gripper_overlap':hit,'full_stroke_IK_dynamics_and_wafer_protection':'not_verified_user_paused'})
 # Actual geometry checks for the follow-up revision, not only expected config values.
 tool_inv=np.linalg.inv(np.array(xc.GetLocalToWorldTransform(stage.GetPrimAtPath(gf))).T)
 metal=[]
@@ -117,7 +120,20 @@ for link in ['gripper_fixed','gripper_moving']:
  assert abs(transforms[0][3,1]+.02265)<1e-8
 mount=stage.GetPrimAtPath(gf+'/gemini2_mount');R=np.array(UsdGeom.Xformable(mount).GetLocalTransformation()).T[:3,:3]
 assert np.max(abs(R-np.array([[0,1,0],[-1,0,0],[0,0,1]])))<1e-8
-rack=np.concatenate([r['v'] for r in rows if '/current_rack/' in r['path']]);rackwidth=float(np.ptp(rack[:,1]));assert abs(rackwidth-.695)<1e-6
+rack=np.concatenate([r['v'] for r in rows if '/current_rack/' in r['path']]);rackwidth=float(np.ptp(rack[:,1]));assert abs(rackwidth-cfg['rack']['rack_outer_width_m'])<1e-6
+assert abs(rackwidth-.740)<1e-6
+for slot in cfg['rack']['slots']:
+ assert abs(slot['support_xyz_m'][0]-.36)<1e-8 and abs(abs(slot['support_xyz_m'][1])-.20)<1e-8
+assert np.max(abs(np.array(xc.GetLocalToWorldTransform(stage.GetPrimAtPath(root+'/Manipulator')).ExtractTranslation())-[-.47,0,.435]))<1e-6
+# Check housing/cover in the fixed-jaw frame. Local mesh points alone miss the inherited group offset.
+collider_alignment=[]
+for name in ['housing','cover']:
+ bounds=[]
+ for kind in ['visual','collision_current']:
+  p=stage.GetPrimAtPath(gf+'/'+kind+'/'+name);v=np.array(UsdGeom.Mesh(p).GetPointsAttr().Get());T=tool_inv@np.array(xc.GetLocalToWorldTransform(p)).T;v=v@T[:3,:3].T+T[:3,3];bounds.append([float(v[:,1].min()),float(v[:,1].max())])
+ assert np.max(abs(np.array(bounds[0])-bounds[1]))<1e-6
+ collider_alignment.append({'name':name,'visual_Y_m':bounds[0],'collision_Y_m':bounds[1]})
+report['body_collider_alignment']=collider_alignment
 for p in stage.Traverse():
  for rel in p.GetRelationships():
   if rel.GetName().startswith('material:binding'):

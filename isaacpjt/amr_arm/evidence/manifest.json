@@ -11,8 +11,8 @@
   },
   {
     "path": "README.md",
-    "bytes": 7198,
-    "sha256": "1d6f450bdcad62d48dfe025f18e02600aa7c5903faf32f5b0123d1ca4053c33a"
+    "bytes": 9790,
+    "sha256": "d61f3ff1cc2dad87281a2ff3c502a930e88e5a554410266fe63ba72be464c15c"
   },
   {
     "path": "assets/components.usdc",
@@ -71,8 +71,8 @@
   },
   {
     "path": "config/current_integration.json",
-    "bytes": 21785,
-    "sha256": "cfcab7664a0594eca35b03bc47cf510b42d04bbb43134186e1fe989d599879bf"
+    "bytes": 21825,
+    "sha256": "321e15d0ce62a06c1f7c729470468d11a0fa12e1dde4f7411ff9eb820938c44f"
   },
   {
     "path": "config/display_pose_candidates.json",
@@ -96,8 +96,8 @@
   },
   {
     "path": "config/robot.json",
-    "bytes": 22614,
-    "sha256": "df8ca0ff481d931afef33edc78883a6cb5ead58a14925e8d23307769a9d78225"
+    "bytes": 22713,
+    "sha256": "aa2a5d53f3a998f046020c2dae8fe87bb84f3c541e2ba532b2a9b544c28da9d3"
   },
   {
     "path": "config/ros2_contract.json",
@@ -106,8 +106,8 @@
   },
   {
     "path": "config/selection_status.json",
-    "bytes": 845,
-    "sha256": "dd54271b7a2158818d595903125d571f3a72284ee030b26b1815cbde1a0fd233"
+    "bytes": 980,
+    "sha256": "14606fc19080fa03958ccd8436bc165fdc2cb424142ee5b64af8064a1235bf1d"
   },
   {
     "path": "config/sensors.json",
@@ -121,13 +121,18 @@
   },
   {
     "path": "config/validation_status.json",
-    "bytes": 2257,
-    "sha256": "a9fed096291295493a2dc39b10ba58b9baaa808340f2363ae15d4d2777f2a616"
+    "bytes": 2365,
+    "sha256": "ba18bac653fc837d2f02c4979082e0b63ef6697e0739aeb85a8318265757662c"
   },
   {
     "path": "delivery_manifest.json",
-    "bytes": 783,
-    "sha256": "9036dc7c2979dda673a7f10da5de79327778d7b63e173887c5eff26e9b2785e1"
+    "bytes": 874,
+    "sha256": "7b8c0d4eccc118187ec72017010dfc7ca20b8d4e384662d22c2aa7a06057d8e5"
+  },
+  {
+    "path": "design_inputs/FABMOVER_랙아랫단_수정요청_20261212.md",
+    "bytes": 2981,
+    "sha256": "578a394b2c99aa129e4ffa6f8a1410d9b546324590e34653c279a3744dfb7824"
   },
   {
     "path": "design_inputs/README.md",
@@ -166,8 +171,8 @@
   },
   {
     "path": "docs/PACKAGING.md",
-    "bytes": 740,
-    "sha256": "4315a74c67344d8dd19bb21463bc194e6a6d2326c2342f14b010424f57954543"
+    "bytes": 1028,
+    "sha256": "a348543e8e5f904be4fc07bb79328fb8fe0ba9caeb8e85f8cac8c2c40a0a6399"
   },
   {
     "path": "docs/REVIEW_BEFORE_TEST_FOUP_REMOVAL_20261212.md",
@@ -296,8 +301,8 @@
   },
   {
     "path": "evidence/changed_files_20261212.json",
-    "bytes": 4533,
-    "sha256": "563a2418b1588fff9ee9227c7ea7a6520cef281fcd9ba703e20e656bc09ca2e2"
+    "bytes": 1321,
+    "sha256": "daa1a5046a4fb18a37fd71be00e09a977b1e7175aefec92e26b0700a3f10488f"
   },
   {
     "path": "evidence/collision_before_after.png",
@@ -326,8 +331,8 @@
   },
   {
     "path": "evidence/file_checks.json",
-    "bytes": 16128,
-    "sha256": "556a5ae0eff36bd5927401a8d61b9b5d3467159ddd204e8182cf185b8efb9b7d"
+    "bytes": 16625,
+    "sha256": "8ad5f981b2460152323ae96c51c3c7b58579d8229147eb54e7bade47c4a7d9b1"
   },
   {
     "path": "evidence/git_packaging.json",
@@ -343,6 +348,11 @@
     "path": "evidence/layout_revision.json",
     "bytes": 2141,
     "sha256": "fe9b1219dbbc7b643517e6146ce14ab1e1600d5ad38ada94c7b39d7945766e55"
+  },
+  {
+    "path": "evidence/lower_rack_layout_20261212.json",
+    "bytes": 8478,
+    "sha256": "c7bf17d0d6464880cfad0210d264d73a5671dfbb7a8b49ac181e84daba52bd9b"
   },
   {
     "path": "evidence/motion_command_checks.json",
@@ -388,6 +398,11 @@
     "path": "evidence/robot_formal_revision_20261212.png",
     "bytes": 210266,
     "sha256": "166be6ab6f708e122a1d64f4c441211409213c724666249751a576b090b6fe55"
+  },
+  {
+    "path": "evidence/robot_lower_rack_layout_20261212.png",
+    "bytes": 164657,
+    "sha256": "2ee89922bb4bf3450d1e827c544abaf92637a20d75ecfb1c80db76ca8b4c806b"
   },
   {
     "path": "evidence/scene_foup_measurements_20261212.json",
@@ -486,13 +501,13 @@
   },
   {
     "path": "handoff_manipulation.md",
-    "bytes": 3247,
-    "sha256": "ae2964cc73a8ab9bab72c42cef6cbd582f0168960c9218ef64ec7d15e273ab02"
+    "bytes": 3762,
+    "sha256": "a8776d779e03363df80a921dfd9d386d945ee8150c4bce41e83a53c80c06a72a"
   },
   {
     "path": "handoff_navigation.md",
-    "bytes": 2495,
-    "sha256": "dc47738f27b72f0542ffcc900d191f3c317b686f20ea8ce5408dd43bc94e412b"
+    "bytes": 3010,
+    "sha256": "5c9d576a106db6f95d47ecd60d4e41509e27a3d6e50cbbe4d09a9973c01635cb"
   },
   {
     "path": "layers/approved_revision_20261212.usda",
@@ -518,6 +533,11 @@
     "path": "layers/empty_pod_20261212.usda",
     "bytes": 688,
     "sha256": "bb0533c428a2da6a29ffec4ed7bbf830a56f4d6bd14298ab2886ac19a801e200"
+  },
+  {
+    "path": "layers/lower_rack_layout_20261212.usda",
+    "bytes": 8468,
+    "sha256": "2b9982409192101186eceba9fd5f1a7edaa00e6194ab917ca79ab66f7fedab0a"
   },
   {
     "path": "layers/manual_sensor_mounts_20261212.usda",
@@ -556,8 +576,8 @@
   },
   {
     "path": "robot.usda",
-    "bytes": 439,
-    "sha256": "0ab40fb4185b92b358129aa5a59b140f30266739b77d06fe151cd129fce91381"
+    "bytes": 489,
+    "sha256": "dbbc26bd3f7a1de61b239e34c6ac3179e39bc2e6b7ab2dcc0776be5d2f93012b"
   },
   {
     "path": "scene.usda",
@@ -571,8 +591,8 @@
   },
   {
     "path": "scripts/check_asset.py",
-    "bytes": 11157,
-    "sha256": "ee1a5f94afb3734368ff7ca2b42eb5d31ec3ec91cb5f581707b39856803bad7d"
+    "bytes": 12337,
+    "sha256": "395e33170014e3b0f06af17c75c479df40a9c115f6e6c0eb4b927c8f24439df2"
   },
   {
     "path": "scripts/fetch_gemini.py",

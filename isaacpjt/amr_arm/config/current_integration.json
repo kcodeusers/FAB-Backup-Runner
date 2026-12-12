@@ -5,13 +5,13 @@
       "level": 1,
       "column": 1,
       "support_xyz_m": [
-        0.26,
-        -0.17125,
+        0.36,
+        -0.2,
         0.435
       ],
       "FOUP_bottom_origin_m": [
-        0.26,
-        -0.17125,
+        0.36,
+        -0.2,
         0.435
       ],
       "support_plane_m": 0.435,
@@ -26,13 +26,13 @@
       "level": 1,
       "column": 2,
       "support_xyz_m": [
-        0.26,
-        0.17125,
+        0.36,
+        0.2,
         0.435
       ],
       "FOUP_bottom_origin_m": [
-        0.26,
-        0.17125,
+        0.36,
+        0.2,
         0.435
       ],
       "support_plane_m": 0.435,
@@ -47,13 +47,13 @@
       "level": 2,
       "column": 1,
       "support_xyz_m": [
-        0.25,
-        -0.17125,
+        0.36,
+        -0.2,
         0.825
       ],
       "FOUP_bottom_origin_m": [
-        0.25,
-        -0.17125,
+        0.36,
+        -0.2,
         0.825
       ],
       "support_plane_m": 0.825,
@@ -68,13 +68,13 @@
       "level": 2,
       "column": 2,
       "support_xyz_m": [
-        0.25,
-        0.17125,
+        0.36,
+        0.2,
         0.825
       ],
       "FOUP_bottom_origin_m": [
-        0.25,
-        0.17125,
+        0.36,
+        0.2,
         0.825
       ],
       "support_plane_m": 0.825,
@@ -85,9 +85,9 @@
       ]
     }
   ],
-  "rack_width_m": 0.695,
-  "rack_overhang_per_side_m": 0.0,
-  "handle_adjacent_clearance_m": 0.01,
+  "rack_width_m": 0.74,
+  "rack_overhang_per_side_m": 0.0225,
+  "handle_adjacent_clearance_m": 0.0675,
   "lower_FOUP_to_upper_shelf_clearance_m": 0.15899999999999992,
   "Gemini_optical_mount_tool": [
     [
@@ -347,5 +347,6 @@
     "test_carriers_and_virtual_joints": "removed from active composition",
     "external_fab_FOUPs": "preserved;runtime pickup/loading not implemented",
     "latest_evidence": "evidence/empty_pod_20261212.json"
-  }
+  },
+  "lower_rack_request": "evidence/lower_rack_layout_20261212.json"
 }
