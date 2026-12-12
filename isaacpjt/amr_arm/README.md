@@ -96,3 +96,7 @@ PYTHONDONTWRITEBYTECODE=1 python3 scripts/test_motion_limiter.py
 `robot.usda`의 레이어 순서는 `lower_rack_layout → empty_pod → centering_rack → approved_revision → manual_sensor_mounts → current_design → arm_collision → baseline`입니다. 테스트 FOUP 원본은 이전 레이어에 보존하고 최상위에서 비활성화해 활성 물리/렌더 구성에서 제외했습니다. 새 레이어를 빼면 과거 테스트 물체가 다시 나타날 수 있습니다.
 
 원본 CAD·메시·출처·해시·라이선스는 보존했습니다. 다른 기능 폴더, 팹 FOUP, OHT 정상/AMR 보조 공급 흐름과 공유 Nav2 설정은 변경하지 않았습니다. **이 변경은 PR 검토용이며 main에 직접 병합하지 않습니다.**
+
+## 2026-12-12 PLAY 초기화·접촉 수정
+
+[수정·재시험 결과](docs/drive_startup_fix_20261212.md): 팔 초기 급변과 바퀴 접촉을 수정했습니다. 저속 회전과 Nav2 접근은 아직 미완료입니다.
