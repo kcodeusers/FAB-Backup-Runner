@@ -1,0 +1,64 @@
+"""Isolated smoke Nav2. No AMCL or recovery motion outside the reserved lane."""
+from pathlib import Path
+import os
+import json
+import yaml
+from launch import LaunchDescription
+from launch_ros.actions import Node
+
+
+def generate_launch_description():
+    root = Path(__file__).resolve().parent
+    out = Path(os.environ['AMR_RUN_DIR'])
+    cfg = json.loads((root/'config/smoke.json').read_text())
+    p = yaml.safe_load(Path('/opt/ros/jazzy/share/nav2_bringup/params/nav2_params.yaml').read_text())
+    ns = cfg['robot_id']
+    base, odom = f'{ns}/base_link', f'{ns}/odom'
+    for section in p.values():
+        if 'ros__parameters' in section:
+            section['ros__parameters'].update(use_sim_time=True, enable_stamped_cmd_vel=False)
+    bt = p['bt_navigator']['ros__parameters']
+    bt.update(global_frame='map', robot_base_frame=base, odom_topic='odom',
+              default_nav_to_pose_bt_xml=str(root/'config/navigation.xml'),
+              navigators=['navigate_to_pose'])
+    c = p['controller_server']['ros__parameters']
+    c['general_goal_checker'].update(xy_goal_tolerance=0.08, yaw_goal_tolerance=0.08)
+    c['progress_checker'].update(required_movement_radius=0.08, movement_time_allowance=20.0)
+    c['FollowPath'] = dict(plugin='dwb_core::DWBLocalPlanner', debug_trajectory_details=False,
+        min_vel_x=0.0, min_vel_y=0.0, max_vel_x=0.35, max_vel_y=0.0,
+        max_vel_theta=0.6, min_speed_xy=0.0, max_speed_xy=0.35, min_speed_theta=0.0,
+        acc_lim_x=0.4, acc_lim_y=0.0, acc_lim_theta=0.8,
+        decel_lim_x=-0.4, decel_lim_y=0.0, decel_lim_theta=-0.8,
+        vx_samples=16, vy_samples=1, vtheta_samples=24, sim_time=1.5,
+        linear_granularity=0.05, angular_granularity=0.025, transform_tolerance=0.3,
+        xy_goal_tolerance=0.08, trans_stopped_velocity=0.02,
+        short_circuit_trajectory_evaluation=True, stateful=True,
+        critics=['RotateToGoal','Oscillation','BaseObstacle','GoalAlign','PathAlign','PathDist','GoalDist'],
+        **{'BaseObstacle.scale':0.02, 'PathAlign.scale':24.0, 'GoalAlign.scale':20.0,
+           'PathAlign.forward_point_distance':0.1, 'GoalAlign.forward_point_distance':0.1,
+           'PathDist.scale':24.0, 'GoalDist.scale':20.0, 'RotateToGoal.scale':32.0,
+           'RotateToGoal.slowing_factor':5.0, 'RotateToGoal.lookahead_time':-1.0})
+    p['planner_server']['ros__parameters']['GridBased'].update(use_astar=True, allow_unknown=False, tolerance=0.05)
+    # The static map is the *only* permitted center corridor in this isolated test.
+    # It is not a general fleet reservation rasterizer or a sensor obstacle map.
+    for key, frame in [('local_costmap',odom), ('global_costmap','map')]:
+        cm = p[key][key]['ros__parameters']
+        cm.update(use_sim_time=True, global_frame=frame, robot_base_frame=base,
+                  rolling_window=False, width=6, height=4, origin_x=-1.5, origin_y=-2.0,
+                  footprint=str(cfg['footprint_m']), robot_radius=0.0,
+                  plugins=['static_layer','inflation_layer'])
+        cm['static_layer'].update(map_topic=f'/{ns}/map', map_subscribe_transient_local=True)
+        cm['inflation_layer'].update(inflation_radius=0.5, cost_scaling_factor=5.0)
+    p['map_server'] = {'ros__parameters':dict(use_sim_time=True, yaml_filename=str(out/'map.yaml'))}
+    params = out/'nav2.yaml'
+    params.write_text(yaml.safe_dump({ns:p}))
+    nodes = ['map_server','planner_server','controller_server','bt_navigator']
+    packages = ['nav2_map_server','nav2_planner','nav2_controller','nav2_bt_navigator']
+    actions = [Node(package=pkg, executable=name, name=name, namespace=ns,
+                    parameters=[str(params)], output='screen',
+                    remappings=[('cmd_vel','cmd_vel_nav'),('/tf','/tf'),('/tf_static','/tf_static')])
+               for pkg,name in zip(packages,nodes)]
+    actions.append(Node(package='nav2_lifecycle_manager', executable='lifecycle_manager',
+        name='lifecycle_manager', namespace=ns,
+        parameters=[dict(use_sim_time=True, autostart=True, node_names=nodes)], output='screen'))
+    return LaunchDescription(actions)

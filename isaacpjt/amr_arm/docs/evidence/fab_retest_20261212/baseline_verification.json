@@ -1,0 +1,128 @@
+{
+  "result": {
+    "status": "FAULT",
+    "failure": "nav_result_6",
+    "events": [
+      {
+        "event": "move_accepted",
+        "stamp": 4.508333568,
+        "run_id": "run",
+        "command_id": "smoke_0",
+        "leg": 0
+      },
+      {
+        "event": "move_failed:nav_result_6",
+        "stamp": 33.225001732,
+        "run_id": "run",
+        "command_id": "smoke_0",
+        "leg": 0
+      }
+    ],
+    "timing": {
+      "travel_s": 28.700001497,
+      "wait_s": 3.9000002030000003,
+      "dock_s": 0.0
+    },
+    "mock_arm_max_drift_m": 0.0,
+    "isaac_physics": true,
+    "nav2": true,
+    "localization": "ground_truth_not_AMCL",
+    "robot": "actual_FABMOVER_empty_pod_authored_candidate_pose",
+    "arm": "mock",
+    "fleet": "mock",
+    "transport_complete_claimed": false
+  },
+  "final_physical_observation": {
+    "t": 35.18333516828716,
+    "phase": "shutdown_zero",
+    "position": [
+      0.04580925032496452,
+      1.27602219581604,
+      -0.0004805326461791992
+    ],
+    "velocity": [
+      0.0014759553596377373,
+      -0.0004070237628184259,
+      -0.0002141727163689211
+    ],
+    "angular": [
+      -1.6636289728921838e-05,
+      -0.000513445062097162,
+      0.000839242828078568
+    ],
+    "requested": [
+      0.0,
+      0.0
+    ],
+    "shaped": [
+      0.0,
+      0.0
+    ]
+  },
+  "final_state": {
+    "stamp": 33.258335067,
+    "run_id": "run",
+    "frame_id": "map",
+    "robot_id": "amr_01",
+    "job_id": "mock_transport",
+    "command_id": "smoke_0",
+    "station_id": "test_1",
+    "carrier_id": "mock_carrier",
+    "state": "FAULT",
+    "pose": [
+      0.0458056665956974,
+      1.27602219581604,
+      2.9783613292847195
+    ],
+    "actual_speed": [
+      0.00037125774657942345,
+      -0.0010157279903069139
+    ],
+    "position_valid": true,
+    "position_source": "simulator_ground_truth",
+    "occupied_segment": "smoke_lane",
+    "occupancy_clearance": "not_inferred_from_timeout",
+    "dock_error_m": 0.2777804821756568,
+    "failure": "nav_result_6",
+    "timing": {
+      "travel_s": 28.700001497,
+      "wait_s": 3.9000002030000003,
+      "dock_s": 0.0
+    },
+    "final_command": [
+      0.0,
+      0.0
+    ],
+    "arm_integration": "mock",
+    "arm_reply": {
+      "done": false,
+      "travel_posture": true,
+      "load_valid": true
+    },
+    "fleet_integration": "mock",
+    "move_allowed": false
+  },
+  "isaac_errors": [],
+  "source_hashes": {
+    "executor.py": "8b2eb4718d990ed79c7a9551706f08f405403d6d1ec8b2927c8a9a27ed663504",
+    "safety.py": "cdf4c22f89746b5421d122ee110c388b2e05ae7f341070469466c49dc0c0bdd5",
+    "observe.py": "068844ee66ec983d9819e8417dc4a1ecce139b61aa90330c1a76762b436cacc9",
+    "navigation.launch.py": "a4e05dfac90bf2223636af310db6ac91723567c015eef83f440f498359cc0ae4",
+    "config/navigation.xml": "e62bdebe945ff0717884445da95217d7171c6dbd85054ac2867b2be36007f9db"
+  },
+  "pose_displacement_m": 1.276642777777771,
+  "arm_range_deg": [
+    0.06327487247099813,
+    0.2685766985432414,
+    0.27458726501285263,
+    0.07103396736813261,
+    0.016774944601551316,
+    0.0022864858659411044
+  ],
+  "map_sha256": {
+    "map.yaml": "baa6eb230af1c8717caa8fd60b6969ee80847f20dd9dca7f29d02222c36f2817",
+    "fabmover_map.pgm": "26f034329617a226613b42f4da8c302eeffcd7664b8ac75c98a9446aaee9fd0c"
+  },
+  "docking_executed": false,
+  "mock_arm_executed": false
+}

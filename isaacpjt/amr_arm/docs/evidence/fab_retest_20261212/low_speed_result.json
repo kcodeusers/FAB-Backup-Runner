@@ -1,0 +1,33 @@
+{
+  "status": "FAULT",
+  "failure": "nav_result_6",
+  "events": [
+    {
+      "event": "move_accepted",
+      "stamp": 5.908333641,
+      "run_id": "run",
+      "command_id": "smoke_0",
+      "leg": 0
+    },
+    {
+      "event": "move_failed:nav_result_6",
+      "stamp": 46.208335743,
+      "run_id": "run",
+      "command_id": "smoke_0",
+      "leg": 0
+    }
+  ],
+  "timing": {
+    "travel_s": 40.300002102,
+    "wait_s": 0.6666667009999996,
+    "dock_s": 0.0
+  },
+  "mock_arm_max_drift_m": 0.0,
+  "isaac_physics": true,
+  "nav2": true,
+  "localization": "ground_truth_not_AMCL",
+  "robot": "actual_FABMOVER_empty_pod_authored_candidate_pose",
+  "arm": "mock",
+  "fleet": "mock",
+  "transport_complete_claimed": false
+}
