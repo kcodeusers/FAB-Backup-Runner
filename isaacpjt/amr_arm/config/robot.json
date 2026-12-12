@@ -1,5 +1,5 @@
 {
-  "identity": "FABMOVER-inspired UR16e/2FGP20 custom80/Gemini2/two-level4-customFOUP",
+  "identity": "FABMOVER-inspired UR16e/custom245mm2FGP20/80mm/Gemini2-long-side/two-level4FOUP/manual-nav-layout",
   "robot_prim": "/FABMOVER",
   "geometry_fidelity": "approximate_chassis_and_rack",
   "units": {
@@ -28,9 +28,29 @@
     "wheel_drive_damping_assumption_SI_Nms_rad": 50.0,
     "wheel_max_torque_assumption_Nm": 20.0,
     "cmd_vel_limits_proposal": {
-      "linear_m_s": 0.2,
-      "angular_rad_s": 0.4,
-      "command_timeout_s": 0.5
+      "linear_m_s": 1.5,
+      "angular_rad_s": 0.6981317007977318,
+      "command_timeout_s": 0.5,
+      "wall_command_timeout_s": 2.0,
+      "speed_source": "KMR iisy-2 V2 Korean manual2025-11-04,page142 §5.1.3; matching values pp151/160/169",
+      "angular_limit_deg_s": 40.0,
+      "status": "authored command limits;not runtime validated"
+    },
+    "command_smoothing": {
+      "control_period_s": 0.008333333333333333,
+      "linear_accel_decel_m_s2": 0.3,
+      "linear_jerk_m_s3": 0.3,
+      "angular_accel_decel_rad_s2": 0.2,
+      "angular_jerk_rad_s3": 0.4,
+      "linear_acceleration_basis": "manualp142 acceleration0.3m/s2",
+      "normal_linear_deceleration_basis": "project assumption0.3m/s2; manual safety-stop1 deceleration1.25m/s2 is separate",
+      "linear_jerk_basis": "project initial assumption; not supplied by manual or wafer-protection validation",
+      "angular_acceleration_and_jerk_basis": "project initial assumptions; not manufacturer values",
+      "policy": "normal commands only, fixed-step trapezoidal integration with anticipatory jerk unwind",
+      "fault_stop_policy": "invalid/missing/stale command -> immediate zero request, bypass comfort shaper; not certified emergency braking",
+      "lateral_acceleration_and_lateral_jerk": "not bounded by this longitudinal/yaw command filter; combined cornering still requires planning/verification",
+      "wafer_protection_verified": false,
+      "runtime_validation": "not_run_user_paused"
     }
   },
   "arm": {
@@ -64,7 +84,7 @@
     "collision_geometry": "14 convex pieces on seven original rigid bodies; official collision STL upper/forearm, visual LOD other links"
   },
   "gripper": {
-    "model": "OnRobot2FGP20",
+    "model": "OnRobot2FGP20-derived project-custom245mm housing +80mm fingers",
     "joint": "gripper_stroke_joint",
     "mechanism": "one fixed jaw + one translating jaw",
     "gap_mapping": "gap_m=0.418-q_m",
@@ -78,8 +98,8 @@
     "CK213_width_m": 0.2125,
     "CK213_nominal_contact_q_m": 0.2055,
     "pinch_axis_tool": "Y",
-    "fixed_pad_inner_tool_y_m": 0.16225,
-    "carrier_center_y_at_gap": "0.16225-gap_m/2",
+    "fixed_pad_inner_tool_y_m": 0.1396,
+    "carrier_center_y_at_gap": "0.13960-gap_m/2",
     "adapter_thickness_assumed_m": 0.02,
     "manufacturer_gripper_mass_kg": 5.07,
     "adapter_changer_additional_mass_assumed_kg": 0.45,
@@ -95,13 +115,28 @@
     "project_custom_body_width_m": 0.2125,
     "nominal_contact_q_m": 0.2055,
     "custom_masses_verified": false,
-    "mass_reference_note": "Published standard-finger reference only; replacement80mm fingers not weighed"
+    "mass_reference_note": "Original standard manufacturer5.07kg reference only;custom cut housing/fingers unweighed",
+    "custom_head_toolY_bounds_m": [
+      -0.105,
+      0.14
+    ],
+    "custom_head_length_m": 0.245,
+    "original_full_stroke_geometry_validated_after_trim": false,
+    "working_gap_grip_concept_m": [
+      0.2465,
+      0.2125
+    ],
+    "finger_geometry_toolY_shift_m": -0.02265,
+    "TCP_change_toolY_m": -0.02265,
+    "display_pair_center_toolY_m": 0.0175,
+    "centering_scope": "centred at initial gap244.2mm only;one fixed +one moving jaw centre changes with stroke",
+    "balanced_mount_overhang_at_initial_gap_m": 0.0106
   },
   "rack": {
     "layout": "two levels,2 side-by-side per level,total4",
     "fixed_shelves": true,
     "width_depth_proposal_m": [
-      0.82,
+      0.695,
       0.365
     ],
     "level_pitch_proposal_m": 0.39,
@@ -112,13 +147,13 @@
         "level": 1,
         "column": 1,
         "support_xyz_m": [
-          0.25,
-          -0.2,
+          0.26,
+          -0.17125,
           0.435
         ],
         "FOUP_bottom_origin_m": [
-          0.25,
-          -0.2,
+          0.26,
+          -0.17125,
           0.435
         ],
         "support_plane_m": 0.435,
@@ -133,13 +168,13 @@
         "level": 1,
         "column": 2,
         "support_xyz_m": [
-          0.25,
-          0.2,
+          0.26,
+          0.17125,
           0.435
         ],
         "FOUP_bottom_origin_m": [
-          0.25,
-          0.2,
+          0.26,
+          0.17125,
           0.435
         ],
         "support_plane_m": 0.435,
@@ -155,12 +190,12 @@
         "column": 1,
         "support_xyz_m": [
           0.25,
-          -0.2,
+          -0.17125,
           0.825
         ],
         "FOUP_bottom_origin_m": [
           0.25,
-          -0.2,
+          -0.17125,
           0.825
         ],
         "support_plane_m": 0.825,
@@ -176,12 +211,12 @@
         "column": 2,
         "support_xyz_m": [
           0.25,
-          0.2,
+          0.17125,
           0.825
         ],
         "FOUP_bottom_origin_m": [
           0.25,
-          0.2,
+          0.17125,
           0.825
         ],
         "support_plane_m": 0.825,
@@ -201,63 +236,82 @@
     "pedestal": false,
     "slot_center_pitch_XY_m": [
       0,
-      0.4
+      0.3425
     ],
     "upper_support_plane_m": 0.825,
     "dimensions_status": "project assumptions; structural/robotic reach not validated",
     "shelf_thickness_lower_upper_m": [
       0.012,
       0.018
-    ]
+    ],
+    "lower_support_offset_from_previous_m": [
+      0.01,
+      0,
+      0
+    ],
+    "handle_to_handle_gap_m": 0.01,
+    "FOUP_outer_pair_width_m": 0.675,
+    "tray_width_m": 0.34,
+    "rack_outer_width_m": 0.695,
+    "narrowing_path_clearance": "static loaded geometry only;arm IK and approach not verified",
+    "capacity": 4,
+    "initial_occupancy": 0
   },
   "carrier": {
     "model": "project-custom CK213-derived handle-gap proxy",
     "size_m": [
-      0.2125,
-      0.254,
+      0.2525,
+      0.2542,
       0.213
     ],
     "published_product_mass_kg": 2.93,
     "loaded_mass_assumption_kg": 3.62,
-    "count": 4,
-    "geometry_fidelity": "user MD handles;254mm depth assumed; no detailed maker CAD",
+    "count": 0,
+    "geometry_fidelity": "Exact team-scene primitive extents;252.5mm door,212.5mm shell width,254.2mm base depth. Project-modified handles;not manufacturer detailed CAD.",
     "size_frame": "custom FOUP X(left/right),Y(front/back),Zup;332.5mm including handles",
     "outside_handles_size_m": [
       0.3325,
-      0.254,
+      0.2542,
       0.213
     ],
-    "mass_verified": false
+    "mass_verified": false,
+    "visual_collision_source": "fab_scene/fab_practice_sector.usd main2ff0381:/World/FOUPs/E0_L0_0",
+    "handle_outer_width_m": 0.3325,
+    "handle_gap_width_m": 0.045,
+    "handle_gap_height_m": 0.11,
+    "scene_geometry_status": "team scene project-modified FOUP proxy;not detailed CK213 manufacturer CAD",
+    "bounding_size_local_m": [
+      0.3325,
+      0.2542,
+      0.213
+    ],
+    "built_in_test_FOUPs": false,
+    "source_for_runtime": "existing fab_scene FOUPs,not duplicated in robot asset"
   },
-  "transport_retention": "simulated_fixed_attachment",
-  "retention_joints": [
-    "S1_VIRTUAL_TRANSPORT_LOCK",
-    "S2_VIRTUAL_TRANSPORT_LOCK",
-    "S3_VIRTUAL_TRANSPORT_LOCK",
-    "S4_VIRTUAL_TRANSPORT_LOCK"
-  ],
+  "transport_retention": "none;external fab-scene FOUP attachment not implemented",
+  "retention_joints": [],
   "mass_model": {
     "links": [
       {
         "path": "/FABMOVER/links/base_link",
-        "mass_kg": 217.666748046875,
+        "mass_kg": 215.51181030273438,
         "CG_local_m": [
-          0.04446915537118912,
+          0.04253963753581047,
           0.0,
-          0.29095950722694397
+          0.28707751631736755
         ],
         "principal_inertia_kg_m2": [
-          16.045913696289062,
-          30.265487670898438,
-          32.512550354003906
+          15.286969184875488,
+          29.75922966003418,
+          31.958213806152344
         ],
         "principal_axes_wxyz": [
-          0.9979684948921204,
-          0.0,
-          -0.06370909512042999,
-          -0.0
+          0.9983640909194946,
+          -7.78429525394688e-16,
+          -0.057176005095243454,
+          -5.980752733285825e-17
         ],
-        "basis": "ASSUMED base202.6kg minus old6kg fixture allowance plus new uniform-Al rack boxes; measured rack/chassis CG/inertia unavailable. Moving/support mass remains excluded as before.",
+        "basis": "ASSUMED prior base budget with signed uniformAl tray/crossbar width and post-position deltas. Sensor2.6kg budget, panel removals, fastening and true base CG/inertia remain unmeasured.",
         "kinematic": false
       },
       {
@@ -390,94 +444,6 @@
           0.7071067690849304
         ],
         "basis": "ASSUMED simplified omnidirectional ground support; not a real caster/suspension",
-        "kinematic": false
-      },
-      {
-        "path": "/FABMOVER/links/carrier_S1",
-        "mass_kg": 3.619999885559082,
-        "CG_local_m": [
-          0.0,
-          0.0,
-          0.10649999976158142
-        ],
-        "principal_inertia_kg_m2": [
-          0.033148642629384995,
-          0.04703744873404503,
-          0.052813462913036346
-        ],
-        "principal_axes_wxyz": [
-          1.0,
-          0.0,
-          0.0,
-          0.0
-        ],
-        "basis": "ASSUMED total loaded custom FOUP3.62kg placeholder; not manufacturer/measured custom mass. CG/envelope-box inertia approximate; handles/wafer distribution unknown.",
-        "kinematic": false
-      },
-      {
-        "path": "/FABMOVER/links/carrier_S2",
-        "mass_kg": 3.619999885559082,
-        "CG_local_m": [
-          0.0,
-          0.0,
-          0.10649999976158142
-        ],
-        "principal_inertia_kg_m2": [
-          0.033148642629384995,
-          0.04703744873404503,
-          0.052813462913036346
-        ],
-        "principal_axes_wxyz": [
-          1.0,
-          0.0,
-          0.0,
-          0.0
-        ],
-        "basis": "ASSUMED total loaded custom FOUP3.62kg placeholder; not manufacturer/measured custom mass. CG/envelope-box inertia approximate; handles/wafer distribution unknown.",
-        "kinematic": false
-      },
-      {
-        "path": "/FABMOVER/links/carrier_S3",
-        "mass_kg": 3.619999885559082,
-        "CG_local_m": [
-          0.0,
-          0.0,
-          0.10649999976158142
-        ],
-        "principal_inertia_kg_m2": [
-          0.033148642629384995,
-          0.04703744873404503,
-          0.052813462913036346
-        ],
-        "principal_axes_wxyz": [
-          1.0,
-          0.0,
-          0.0,
-          0.0
-        ],
-        "basis": "ASSUMED total loaded custom FOUP3.62kg placeholder; not manufacturer/measured custom mass. CG/envelope-box inertia approximate; handles/wafer distribution unknown.",
-        "kinematic": false
-      },
-      {
-        "path": "/FABMOVER/links/carrier_S4",
-        "mass_kg": 3.619999885559082,
-        "CG_local_m": [
-          0.0,
-          0.0,
-          0.10649999976158142
-        ],
-        "principal_inertia_kg_m2": [
-          0.033148642629384995,
-          0.04703744873404503,
-          0.052813462913036346
-        ],
-        "principal_axes_wxyz": [
-          1.0,
-          0.0,
-          0.0,
-          0.0
-        ],
-        "basis": "ASSUMED total loaded custom FOUP3.62kg placeholder; not manufacturer/measured custom mass. CG/envelope-box inertia approximate; handles/wafer distribution unknown.",
         "kinematic": false
       },
       {
@@ -658,24 +624,24 @@
       },
       {
         "path": "/FABMOVER/Manipulator/links/gripper_fixed",
-        "mass_kg": 4.553272247314453,
+        "mass_kg": 4.550837993621826,
         "CG_local_m": [
-          -2.931048129539704e-06,
-          -0.03400919586420059,
-          0.14818888902664185
+          0.0035718127619475126,
+          -0.023591334000229836,
+          0.14824162423610687
         ],
         "principal_inertia_kg_m2": [
-          0.05794726312160492,
-          0.08283507078886032,
-          0.11485006660223007
+          0.05975242331624031,
+          0.07400468736886978,
+          0.104493647813797
         ],
         "principal_axes_wxyz": [
-          -0.4786955416202545,
-          -0.5204026699066162,
-          0.4787217974662781,
-          0.5204393267631531
+          -0.4909713566303253,
+          0.516366183757782,
+          0.496772825717926,
+          -0.49550971388816833
         ],
-        "basis": "ASSUMED old4.4kg fixed-jaw standard-finger placeholder retained for unmeasured80mm replacement; +Gemini98g +uniform-Al bracket +cable30g. Geometry centre used only as assumed camera CG,not measured CG.",
+        "basis": "ASSUMED original4.4kg core fixed-jaw allowance;new98g camera +uniformAl Lbracket +30g cable. Fixed-jaw mass split/CG shift after centering is unknown and not derived from appearance;must measure before dynamics. Camera geometric-centre CG assumption only.",
         "kinematic": false
       },
       {
@@ -683,7 +649,7 @@
         "mass_kg": 0.6700000166893005,
         "CG_local_m": [
           0.0,
-          -0.26100000739097595,
+          -0.2836500108242035,
           0.2160000056028366
         ],
         "principal_inertia_kg_m2": [
@@ -697,12 +663,13 @@
           0.5,
           0.5
         ],
-        "basis": "ASSUMED old0.67kg moving-jaw placeholder retained;80mm replacement actual material/mass/CG/inertia unmeasured. Not a confirmed standard-finger total5.07kg model.",
+        "basis": "ASSUMED retained0.67kg moving-jaw mass/inertia;CG translated with entire jaw geometry -22.65mm toolY. Not a measured custom finger mass.",
         "kinematic": false
       }
     ],
-    "sum_kg": 279.08001977205276,
-    "status": "source URDF + explicit assumptions,not measured integrated hardware"
+    "sum_kg": 262.4426482319832,
+    "status": "ASSUMED empty-robot mass budget;4 external carriers excluded,not measured",
+    "total_mass_kg": 262.4426482319832
   },
   "runtime_validation": "not_run_user_paused",
   "approved_docking_workspace": null,

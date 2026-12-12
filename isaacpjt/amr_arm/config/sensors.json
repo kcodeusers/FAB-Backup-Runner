@@ -7,9 +7,9 @@
       "native_sensor_prim": "/FABMOVER/links/base_link/sensors/lidar_front/microScan3/sensor",
       "frame": "lidar_front_frame",
       "mount_xyz_m": [
-        0.6,
-        0.31,
-        0.19
+        0.54,
+        0.305,
+        0.17
       ],
       "mount_rpy_rad": [
         0,
@@ -18,22 +18,22 @@
       ],
       "base_T_sensor": [
         [
-          0.7071066765757053,
-          -0.7071068857973744,
+          0.7071067811865475,
+          -0.7071067811865476,
           0.0,
-          0.6
+          0.54
         ],
         [
-          0.7071068857973744,
-          0.7071066765757053,
+          0.7071067811865476,
+          0.7071067811865475,
           0.0,
-          0.31
+          0.305
         ],
         [
           0.0,
           0.0,
           1.0,
-          0.19
+          0.17
         ],
         [
           0.0,
@@ -53,7 +53,9 @@
       "measurement_range_is_not_protective_field": true,
       "points_and_scan_runtime_status": "not_tested",
       "proposed_publish_hz": 20,
-      "source": "official Isaac5.1 native OmniLidar/case profiles"
+      "source": "official Isaac5.1 native OmniLidar/case profiles",
+      "scan_height_manual_m": 0.17,
+      "mount_basis": "manual numeric diagonal corners;XY540/305mm proposed;source Profile_6 retained"
     },
     {
       "id": "lidar_rear",
@@ -61,9 +63,9 @@
       "native_sensor_prim": "/FABMOVER/links/base_link/sensors/lidar_rear/microScan3/sensor",
       "frame": "lidar_rear_frame",
       "mount_xyz_m": [
-        -0.6,
-        -0.31,
-        0.19
+        -0.54,
+        -0.305,
+        0.17
       ],
       "mount_rpy_rad": [
         0,
@@ -72,22 +74,22 @@
       ],
       "base_T_sensor": [
         [
-          -0.7071067907128401,
-          0.7071067716602547,
+          -0.7071067811865475,
+          0.7071067811865475,
           0.0,
-          -0.6
+          -0.54
         ],
         [
-          -0.7071067716602547,
-          -0.7071067907128401,
+          -0.7071067811865475,
+          -0.7071067811865475,
           0.0,
-          -0.31
+          -0.305
         ],
         [
           0.0,
           0.0,
           1.0,
-          0.19
+          0.17
         ],
         [
           0.0,
@@ -107,28 +109,30 @@
       "measurement_range_is_not_protective_field": true,
       "points_and_scan_runtime_status": "not_tested",
       "proposed_publish_hz": 20,
-      "source": "official Isaac5.1 native OmniLidar/case profiles"
+      "source": "official Isaac5.1 native OmniLidar/case profiles",
+      "scan_height_manual_m": 0.17,
+      "mount_basis": "manual numeric diagonal corners;XY540/305mm proposed;source Profile_6 retained"
     }
   ],
   "cameras": [
     {
-      "id": "camera_front",
-      "mount_path": "/FABMOVER/links/base_link/navigation_camera_mounts/front_bracket/camera_front/D455",
+      "id": "camera_front_plusY",
+      "mount_path": "/FABMOVER/links/base_link/manual_sensor_mounts/camera_front_plusY",
       "mount_xyz_m": [
-        0.585,
-        0,
-        0.35
+        0.558,
+        0.27,
+        0.335
       ],
       "mount_rpy_rad": [
+        1.5707963267948966,
         0,
-        0,
-        0
+        0.4363323129985824
       ],
       "model": "RealSense D455 functional substitute, not confirmed BEC BOM",
       "streams": {
         "color": {
-          "camera_prim": "/FABMOVER/links/base_link/navigation_camera_mounts/front_bracket/camera_front/D455/Camera_OmniVision_OV9782_Color",
-          "frame": "camera_front_color_optical_frame",
+          "camera_prim": "/FABMOVER/links/base_link/manual_sensor_mounts/camera_front_plusY/D455/RSD455/Camera_OmniVision_OV9782_Color",
+          "frame": "camera_front_plusY_color_optical_frame",
           "resolution": [
             640,
             360
@@ -175,22 +179,22 @@
           "vertical_fov_deg": 59.1711512859479,
           "base_T_optical": [
             [
-              9.957992501029599e-17,
-              4.995998548467856e-16,
-              1.0,
-              0.5850000000000001
+              -4.117032540336407e-07,
+              -0.42261815994486585,
+              0.9063078345047264,
+              0.558
             ],
             [
-              -1.0,
-              -2.2204437993190474e-16,
-              1.5509107624155381e-16,
-              -0.0115
+              -3.159109818184902e-07,
+              0.906307834504813,
+              0.4226181599447627,
+              0.27
             ],
             [
-              2.7755575615628914e-16,
-              -0.9999989867210388,
-              4.440892098500626e-16,
-              0.35
+              -0.9999999999998654,
+              -1.1231932614541584e-07,
+              -5.066396025037168e-07,
+              0.3235
             ],
             [
               0.0,
@@ -206,8 +210,8 @@
           ]
         },
         "depth": {
-          "camera_prim": "/FABMOVER/links/base_link/navigation_camera_mounts/front_bracket/camera_front/D455/Camera_Pseudo_Depth",
-          "frame": "camera_front_depth_optical_frame",
+          "camera_prim": "/FABMOVER/links/base_link/manual_sensor_mounts/camera_front_plusY/D455/RSD455/Camera_Pseudo_Depth",
+          "frame": "camera_front_plusY_depth_optical_frame",
           "resolution": [
             640,
             360
@@ -254,22 +258,22 @@
           "vertical_fov_deg": 56.185936694665564,
           "base_T_optical": [
             [
-              -2.33486982377251e-16,
-              1.359631073446891e-32,
-              1.0,
-              0.5850000000000001
+              -3.0184188481996443e-16,
+              -0.4226182617406995,
+              0.9063077870366503,
+              0.558
             ],
             [
-              -1.0,
-              1.1102230246251565e-16,
-              -2.8899813360850883e-16,
-              0.0
+              -1.942890293094024e-16,
+              0.9063077870366503,
+              0.4226182617406995,
+              0.27
             ],
             [
-              -1.6653345369377348e-16,
-              -1.0,
-              0.0,
-              0.35
+              -1.0000000000000002,
+              -5.551115123125783e-17,
+              -3.642919299551295e-16,
+              0.335
             ],
             [
               0.0,
@@ -292,7 +296,7 @@
         6.0
       ],
       "IMU_and_IR_streams": "not activated / not claimed",
-      "runtime_status": "not_tested_user_paused",
+      "runtime_status": "not_tested",
       "mount_parent_frame": "camera_front_bracket_frame",
       "bracket_path": "/FABMOVER/links/base_link/navigation_camera_mounts/front_bracket",
       "base_T_bracket": [
@@ -349,26 +353,33 @@
       ],
       "design_status": "user_selected_B_rear_plate",
       "mount_style": "rear_plate_without_bottom_shelf",
-      "placement_revision": "retained white B backplate; composed baseline frame"
+      "placement_revision": "manual front2+rear2 arrangement;335mm/yaw±25/roll90 are project assumptions",
+      "manual_camera_FOV_reference_deg": [
+        105,
+        78
+      ],
+      "manual_camera_vendor_model": "unconfirmed;D455 functional substitute",
+      "mass_verified": false,
+      "enabled_in_legacy_bridge": true
     },
     {
-      "id": "camera_rear",
-      "mount_path": "/FABMOVER/links/base_link/navigation_camera_mounts/rear_bracket/camera_rear/D455",
+      "id": "camera_front_minusY",
+      "mount_path": "/FABMOVER/links/base_link/manual_sensor_mounts/camera_front_minusY",
       "mount_xyz_m": [
-        -0.585,
-        0,
-        0.35
+        0.558,
+        -0.27,
+        0.335
       ],
       "mount_rpy_rad": [
+        1.5707963267948966,
         0,
-        0,
-        3.141592653589793
+        -0.4363323129985824
       ],
       "model": "RealSense D455 functional substitute, not confirmed BEC BOM",
       "streams": {
         "color": {
-          "camera_prim": "/FABMOVER/links/base_link/navigation_camera_mounts/rear_bracket/camera_rear/D455/Camera_OmniVision_OV9782_Color",
-          "frame": "camera_rear_color_optical_frame",
+          "camera_prim": "/FABMOVER/links/base_link/manual_sensor_mounts/camera_front_minusY/D455/RSD455/Camera_OmniVision_OV9782_Color",
+          "frame": "camera_front_minusY_color_optical_frame",
           "resolution": [
             640,
             360
@@ -415,22 +426,22 @@
           "vertical_fov_deg": 59.1711512859479,
           "base_T_optical": [
             [
-              2.2884754904439333e-17,
-              -4.995998548467855e-16,
-              -1.0,
-              -0.5850000000000001
+              -4.1170325459916057e-07,
+              0.4226181599448666,
+              0.9063078345047259,
+              0.558
             ],
             [
-              1.0,
-              2.2204437993190482e-16,
-              -3.2626396326818494e-17,
-              0.011500000000000003
+              3.159109809025562e-07,
+              0.9063078345048123,
+              -0.4226181599447635,
+              -0.27
             ],
             [
-              2.7755575615628914e-16,
-              -0.9999989867210388,
-              4.440892098500626e-16,
-              0.35
+              -0.9999999999998653,
+              1.1231932511845955e-07,
+              -5.066396026043307e-07,
+              0.3235
             ],
             [
               0.0,
@@ -446,8 +457,8 @@
           ]
         },
         "depth": {
-          "camera_prim": "/FABMOVER/links/base_link/navigation_camera_mounts/rear_bracket/camera_rear/D455/Camera_Pseudo_Depth",
-          "frame": "camera_rear_depth_optical_frame",
+          "camera_prim": "/FABMOVER/links/base_link/manual_sensor_mounts/camera_front_minusY/D455/RSD455/Camera_Pseudo_Depth",
+          "frame": "camera_front_minusY_depth_optical_frame",
           "resolution": [
             640,
             360
@@ -494,22 +505,22 @@
           "vertical_fov_deg": 56.185936694665564,
           "base_T_optical": [
             [
-              3.559516622919863e-16,
-              -2.719262146893782e-32,
-              -1.0,
-              -0.5850000000000001
+              -3.157196726277789e-16,
+              0.4226182617406994,
+              0.9063077870366499,
+              0.558
             ],
             [
-              1.0,
-              -1.1102230246251565e-16,
-              4.114628135232441e-16,
-              4.286263797015737e-18
+              2.7755575615628914e-17,
+              0.9063077870366499,
+              -0.4226182617406994,
+              -0.27
             ],
             [
-              -1.6653345369377348e-16,
-              -1.0,
-              0.0,
-              0.35
+              -0.9999999999999999,
+              -8.326672684688674e-17,
+              -3.5041414214731503e-16,
+              0.335
             ],
             [
               0.0,
@@ -532,19 +543,19 @@
         6.0
       ],
       "IMU_and_IR_streams": "not activated / not claimed",
-      "runtime_status": "not_tested_user_paused",
-      "mount_parent_frame": "camera_rear_bracket_frame",
-      "bracket_path": "/FABMOVER/links/base_link/navigation_camera_mounts/rear_bracket",
+      "runtime_status": "not_tested",
+      "mount_parent_frame": "camera_front_bracket_frame",
+      "bracket_path": "/FABMOVER/links/base_link/navigation_camera_mounts/front_bracket",
       "base_T_bracket": [
         [
-          -1.0,
-          -1.2246467991473532e-16,
+          1.0,
           0.0,
-          -0.55
+          0.0,
+          0.55
         ],
         [
-          1.2246467991473532e-16,
-          -1.0,
+          0.0,
+          1.0,
           0.0,
           0.0
         ],
@@ -589,7 +600,508 @@
       ],
       "design_status": "user_selected_B_rear_plate",
       "mount_style": "rear_plate_without_bottom_shelf",
-      "placement_revision": "retained white B backplate; composed baseline frame"
+      "placement_revision": "manual front2+rear2 arrangement;335mm/yaw±25/roll90 are project assumptions",
+      "manual_camera_FOV_reference_deg": [
+        105,
+        78
+      ],
+      "manual_camera_vendor_model": "unconfirmed;D455 functional substitute",
+      "mass_verified": false,
+      "enabled_in_legacy_bridge": true
+    },
+    {
+      "id": "camera_rear_plusY",
+      "mount_path": "/FABMOVER/links/base_link/manual_sensor_mounts/camera_rear_plusY",
+      "mount_xyz_m": [
+        -0.558,
+        0.27,
+        0.335
+      ],
+      "mount_rpy_rad": [
+        1.5707963267948966,
+        0,
+        2.705260340591211
+      ],
+      "model": "RealSense D455 functional substitute, not confirmed BEC BOM",
+      "streams": {
+        "color": {
+          "camera_prim": "/FABMOVER/links/base_link/manual_sensor_mounts/camera_rear_plusY/D455/RSD455/Camera_OmniVision_OV9782_Color",
+          "frame": "camera_rear_plusY_color_optical_frame",
+          "resolution": [
+            640,
+            360
+          ],
+          "frequency_hz": 15,
+          "encoding": "rgb8",
+          "K": [
+            [
+              317.0431199837856,
+              0,
+              320
+            ],
+            [
+              0,
+              317.0431199837856,
+              180
+            ],
+            [
+              0,
+              0,
+              1
+            ]
+          ],
+          "distortion_model": "plumb_bob",
+          "D": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "projection": "ideal pinhole; not physical stereo/distortion/noise accuracy",
+          "original_native_optics": {
+            "focalLength": 1.9299999475479126,
+            "horizontalAperture": 3.8959999084472656,
+            "verticalAperture": 2.453000068664551
+          },
+          "authored_optics": {
+            "focalLength": 1.9299999475479126,
+            "horizontalAperture": 3.8959999084472656,
+            "verticalAperture": 2.191499948501587
+          },
+          "horizontal_fov_deg": 90.53188088375569,
+          "vertical_fov_deg": 59.1711512859479,
+          "base_T_optical": [
+            [
+              4.117032544326271e-07,
+              -0.42261815994486673,
+              -0.9063078345047261,
+              -0.558
+            ],
+            [
+              -3.159109809025562e-07,
+              -0.9063078345048126,
+              0.4226181599447636,
+              0.27
+            ],
+            [
+              -0.9999999999998656,
+              1.1231932514621512e-07,
+              -5.066396024377973e-07,
+              0.3235
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "depth_definition": null,
+          "clip_range_m": [
+            0.05,
+            50.0
+          ]
+        },
+        "depth": {
+          "camera_prim": "/FABMOVER/links/base_link/manual_sensor_mounts/camera_rear_plusY/D455/RSD455/Camera_Pseudo_Depth",
+          "frame": "camera_rear_plusY_depth_optical_frame",
+          "resolution": [
+            640,
+            360
+          ],
+          "frequency_hz": 15,
+          "encoding": "32FC1",
+          "K": [
+            [
+              337.20964008990796,
+              0,
+              320
+            ],
+            [
+              0,
+              337.20964008990796,
+              180
+            ],
+            [
+              0,
+              0,
+              1
+            ]
+          ],
+          "distortion_model": "plumb_bob",
+          "D": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "projection": "ideal pinhole; not physical stereo/distortion/noise accuracy",
+          "original_native_optics": {
+            "focalLength": 1.9299999475479126,
+            "horizontalAperture": 3.8959999084472656,
+            "verticalAperture": 2.453000068664551
+          },
+          "authored_optics": {
+            "focalLength": 1.9299999475479126,
+            "horizontalAperture": 3.6630031279690907,
+            "verticalAperture": 2.0604392594826133
+          },
+          "horizontal_fov_deg": 87.0,
+          "vertical_fov_deg": 56.185936694665564,
+          "base_T_optical": [
+            [
+              2.220446049250313e-16,
+              -0.4226182617406995,
+              -0.90630778703665,
+              -0.558
+            ],
+            [
+              2.7755575615628914e-17,
+              -0.90630778703665,
+              0.4226182617406995,
+              0.27
+            ],
+            [
+              -1.0000000000000002,
+              -8.326672684688674e-17,
+              -1.1102230246251565e-16,
+              0.335
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "depth_definition": "optical Z metres",
+          "clip_range_m": [
+            0.05,
+            20.0
+          ]
+        }
+      },
+      "aligned_RGB_depth": false,
+      "alignment_note": "Native RGB/depth extrinsic retained. Separate CameraInfo/optical TF; no alignment claim.",
+      "depth_working_range_reference_m": [
+        0.6,
+        6.0
+      ],
+      "IMU_and_IR_streams": "not activated / not claimed",
+      "runtime_status": "not_tested",
+      "mount_parent_frame": "camera_front_bracket_frame",
+      "bracket_path": "/FABMOVER/links/base_link/navigation_camera_mounts/front_bracket",
+      "base_T_bracket": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.55
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.35
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "bracket_T_camera": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.035
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "design_status": "user_selected_B_rear_plate",
+      "mount_style": "rear_plate_without_bottom_shelf",
+      "placement_revision": "manual front2+rear2 arrangement;335mm/yaw±25/roll90 are project assumptions",
+      "manual_camera_FOV_reference_deg": [
+        105,
+        78
+      ],
+      "manual_camera_vendor_model": "unconfirmed;D455 functional substitute",
+      "mass_verified": false,
+      "enabled_in_legacy_bridge": true
+    },
+    {
+      "id": "camera_rear_minusY",
+      "mount_path": "/FABMOVER/links/base_link/manual_sensor_mounts/camera_rear_minusY",
+      "mount_xyz_m": [
+        -0.558,
+        -0.27,
+        0.335
+      ],
+      "mount_rpy_rad": [
+        1.5707963267948966,
+        0,
+        3.5779249665883754
+      ],
+      "model": "RealSense D455 functional substitute, not confirmed BEC BOM",
+      "streams": {
+        "color": {
+          "camera_prim": "/FABMOVER/links/base_link/manual_sensor_mounts/camera_rear_minusY/D455/RSD455/Camera_OmniVision_OV9782_Color",
+          "frame": "camera_rear_minusY_color_optical_frame",
+          "resolution": [
+            640,
+            360
+          ],
+          "frequency_hz": 15,
+          "encoding": "rgb8",
+          "K": [
+            [
+              317.0431199837856,
+              0,
+              320
+            ],
+            [
+              0,
+              317.0431199837856,
+              180
+            ],
+            [
+              0,
+              0,
+              1
+            ]
+          ],
+          "distortion_model": "plumb_bob",
+          "D": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "projection": "ideal pinhole; not physical stereo/distortion/noise accuracy",
+          "original_native_optics": {
+            "focalLength": 1.9299999475479126,
+            "horizontalAperture": 3.8959999084472656,
+            "verticalAperture": 2.453000068664551
+          },
+          "authored_optics": {
+            "focalLength": 1.9299999475479126,
+            "horizontalAperture": 3.8959999084472656,
+            "verticalAperture": 2.191499948501587
+          },
+          "horizontal_fov_deg": 90.53188088375569,
+          "vertical_fov_deg": 59.1711512859479,
+          "base_T_optical": [
+            [
+              4.117032538775156e-07,
+              0.42261815994486557,
+              -0.9063078345047263,
+              -0.558
+            ],
+            [
+              3.1591098176297905e-07,
+              -0.9063078345048128,
+              -0.42261815994476243,
+              -0.27
+            ],
+            [
+              -0.9999999999998653,
+              -1.1231932617317142e-07,
+              -5.06639602326775e-07,
+              0.3235
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "depth_definition": null,
+          "clip_range_m": [
+            0.05,
+            50.0
+          ]
+        },
+        "depth": {
+          "camera_prim": "/FABMOVER/links/base_link/manual_sensor_mounts/camera_rear_minusY/D455/RSD455/Camera_Pseudo_Depth",
+          "frame": "camera_rear_minusY_depth_optical_frame",
+          "resolution": [
+            640,
+            360
+          ],
+          "frequency_hz": 15,
+          "encoding": "32FC1",
+          "K": [
+            [
+              337.20964008990796,
+              0,
+              320
+            ],
+            [
+              0,
+              337.20964008990796,
+              180
+            ],
+            [
+              0,
+              0,
+              1
+            ]
+          ],
+          "distortion_model": "plumb_bob",
+          "D": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "projection": "ideal pinhole; not physical stereo/distortion/noise accuracy",
+          "original_native_optics": {
+            "focalLength": 1.9299999475479126,
+            "horizontalAperture": 3.8959999084472656,
+            "verticalAperture": 2.453000068664551
+          },
+          "authored_optics": {
+            "focalLength": 1.9299999475479126,
+            "horizontalAperture": 3.6630031279690907,
+            "verticalAperture": 2.0604392594826133
+          },
+          "horizontal_fov_deg": 87.0,
+          "vertical_fov_deg": 56.185936694665564,
+          "base_T_optical": [
+            [
+              1.6653345369377348e-16,
+              0.4226182617406993,
+              -0.9063077870366502,
+              -0.558
+            ],
+            [
+              1.942890293094024e-16,
+              -0.90630778703665,
+              -0.4226182617406993,
+              -0.27
+            ],
+            [
+              -1.0,
+              -1.1102230246251565e-16,
+              -1.6653345369377348e-16,
+              0.335
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "depth_definition": "optical Z metres",
+          "clip_range_m": [
+            0.05,
+            20.0
+          ]
+        }
+      },
+      "aligned_RGB_depth": false,
+      "alignment_note": "Native RGB/depth extrinsic retained. Separate CameraInfo/optical TF; no alignment claim.",
+      "depth_working_range_reference_m": [
+        0.6,
+        6.0
+      ],
+      "IMU_and_IR_streams": "not activated / not claimed",
+      "runtime_status": "not_tested",
+      "mount_parent_frame": "camera_front_bracket_frame",
+      "bracket_path": "/FABMOVER/links/base_link/navigation_camera_mounts/front_bracket",
+      "base_T_bracket": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.55
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.35
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "bracket_T_camera": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.035
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "design_status": "user_selected_B_rear_plate",
+      "mount_style": "rear_plate_without_bottom_shelf",
+      "placement_revision": "manual front2+rear2 arrangement;335mm/yaw±25/roll90 are project assumptions",
+      "manual_camera_FOV_reference_deg": [
+        105,
+        78
+      ],
+      "manual_camera_vendor_model": "unconfirmed;D455 functional substitute",
+      "mass_verified": false,
+      "enabled_in_legacy_bridge": true
     },
     {
       "id": "camera_grasp_Gemini2",
@@ -603,22 +1115,22 @@
           "camera_prim": "/FABMOVER/Manipulator/links/gripper_fixed/gemini2_mount/Gemini2/Orbbec_Gemini2/camera_rgb/camera_rgb/Stream_rgb",
           "parent_T_ROS_optical": [
             [
-              0.0,
-              -1.0,
-              0.0,
-              2.7755575615628914e-17
+              -3.3306690738754696e-16,
+              -1.0000000000000002,
+              1.224646799087924e-16,
+              0.1121361822387964
             ],
             [
-              0.6964110635014766,
-              0.0,
-              0.7176431081204239,
-              -0.30100000000000016
+              1.0000000000000002,
+              -3.3306690738754696e-16,
+              -1.7347235148013864e-16,
+              0.00651101782101704
             ],
             [
-              -0.7176431081204239,
-              0.0,
-              0.6964110635014765,
-              0.12280000000000008
+              1.7347235148013866e-16,
+              1.2246467990879231e-16,
+              1.0,
+              0.11926207967261776
             ],
             [
               0.0,
@@ -642,22 +1154,22 @@
           "camera_prim": "/FABMOVER/Manipulator/links/gripper_fixed/gemini2_mount/Gemini2/Orbbec_Gemini2/camera_ir_left/camera_left/Stream_depth",
           "parent_T_ROS_optical": [
             [
-              2.7755575615628914e-16,
-              -1.0,
-              1.1102230246251565e-16,
-              7.642461980289506e-06
+              -3.330669073875469e-16,
+              -1.0000000000000002,
+              1.2246467989869502e-16,
+              0.11214382470077672
             ],
             [
-              0.6964110635014766,
-              2.7755575615628914e-16,
-              0.7176431081204238,
-              -0.27699346752141407
+              1.0000000000000002,
+              -3.33066907387547e-16,
+              -3.4694470294513115e-16,
+              0.042500013045500884
             ],
             [
-              -0.7176431081204238,
-              -1.1102230246251565e-16,
-              0.6964110635014764,
-              0.09594740406194363
+              3.4694470294513115e-16,
+              1.2246467989869487e-16,
+              1.0,
+              0.11778975736074687
             ],
             [
               0.0,
@@ -681,22 +1193,22 @@
           "camera_prim": "/FABMOVER/Manipulator/links/gripper_fixed/gemini2_mount/Gemini2/Orbbec_Gemini2/camera_ir_left/camera_left/Stream_ir_left",
           "parent_T_ROS_optical": [
             [
-              6.938893903907228e-17,
-              -1.0,
-              -1.6653345369377348e-16,
-              7.64246198170504e-06
+              -3.0092656006379983e-34,
+              -0.9999999999999998,
+              6.9388938938097965e-18,
+              0.11214382470077812
             ],
             [
-              0.6964110635014765,
-              -6.938893903907228e-17,
-              0.717643108120424,
-              -0.27699347748365577
+              0.9999999999999998,
+              3.0092656006379983e-34,
+              8.673617572744753e-17,
+              0.04249999874038379
             ],
             [
-              -0.717643108120424,
-              -1.6653345369377348e-16,
-              0.6964110635014765,
-              0.09594741432791226
+              -8.673617572744753e-17,
+              6.9388938938097965e-18,
+              0.9999999999999998,
+              0.11778975736074676
             ],
             [
               0.0,
@@ -720,22 +1232,22 @@
           "camera_prim": "/FABMOVER/Manipulator/links/gripper_fixed/gemini2_mount/Gemini2/Orbbec_Gemini2/camera_ir_right/camera_right/Stream_ir_right",
           "parent_T_ROS_optical": [
             [
-              0.0,
-              -1.0,
-              0.0,
-              7.495322139033922e-06
+              -3.3306690738754696e-16,
+              -1.0000000000000002,
+              1.224646799087924e-16,
+              0.11214367756093543
             ],
             [
-              0.6964110635014766,
-              0.0,
-              0.7176431081204239,
-              -0.3118139960148867
+              1.0000000000000002,
+              -3.3306690738754696e-16,
+              -1.7347235148013864e-16,
+              -0.007499983452726511
             ],
             [
-              -0.7176431081204239,
-              0.0,
-              0.6964110635014765,
-              0.13182957853979466
+              1.7347235148013866e-16,
+              1.2246467990879231e-16,
+              1.0,
+              0.11778978835516157
             ],
             [
               0.0,
@@ -760,17 +1272,49 @@
       "projection": "native authored optics retained; real RGB/depth alignment/noise/range accuracy not validated",
       "minimum_depth_reference_m": 0.15,
       "recommended_close_observation_reference_m": 0.2,
-      "pose_status": "project-proposed head-side,30mm forward shift; uncalibrated extrinsics",
+      "pose_status": "square to housing long side;no toe-in;uncalibrated project mount",
       "enabled_in_legacy_bridge": false,
-      "bridge_note": "Native Camera prims available for rendering; legacy ROS publisher only configured for navigation D455. No new grasp/IR ROS topics claimed."
+      "bridge_note": "Native Camera prims available for rendering; legacy ROS publisher only configured for navigation D455. No new grasp/IR ROS topics claimed.",
+      "visibility_status": "not_checked_after_square_mount",
+      "camera_shell_center_tool_m": [
+        0.112,
+        0.0175,
+        0.108
+      ],
+      "native_mount_tool": [
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.11214382470077669
+        ],
+        [
+          -1.0,
+          0.0,
+          0.0,
+          0.01749999929917978
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.1116500004608184
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
     }
   ],
   "USD_camera_axes": "-Z forward,+Y up",
   "ROS_optical_axes": "+Z forward,+X right,+Y down",
-  "runtime_sensor_and_ROS2_validation": "not_tested_by_user_request",
+  "runtime_sensor_and_ROS2_validation": "not_run;Isaac paused whole-robot viewport capture only",
   "full_360_visibility_verified": false,
   "source_path_discrepancy": "Docs label intel/RealSense; actual official asset URL uses Intel/RealSense (case-sensitive).",
-  "masses": "Navigation sensors lumped in base_link as before; Gemini+bracket+cable lumped once in gripper_fixed with assumed CG/inertia",
+  "masses": "Base sensor budget provisional forfourD455s;pockets/anchors need measurement. Gemini/brackets/cable counted once in gripper_fixed;no nested dynamic bodies.",
   "shared_navigation_configuration_changed": false,
-  "camera_design_scope": "USER_SELECTED_B_REAR_PLATE; design geometry applied; fabrication details pending; no runtime validation"
+  "camera_design_scope": "USER_APPROVED_20261212_MANUAL4NAV_PLUS_LONG_SIDE_GRASP;mounts proposed where noCAD;no actual sensor output validation"
 }

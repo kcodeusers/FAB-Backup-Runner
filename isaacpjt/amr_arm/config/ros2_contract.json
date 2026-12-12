@@ -55,56 +55,112 @@
       "point_geometry": "planar scan-derived XY Z=0; not a 3D LiDAR"
     },
     {
-      "suffix": "camera_front/color/image_raw",
+      "suffix": "camera_front_plusY/color/image_raw",
       "type": "sensor_msgs/msg/Image",
       "direction": "publish",
       "qos": "sensor_data best_effort volatile depth5",
       "rate_hz_proposal": 15
     },
     {
-      "suffix": "camera_front/color/camera_info",
+      "suffix": "camera_front_plusY/color/camera_info",
       "type": "sensor_msgs/msg/CameraInfo",
       "direction": "publish",
       "qos": "sensor_data best_effort volatile depth5",
       "rate_hz_proposal": 15
     },
     {
-      "suffix": "camera_front/depth/image_raw",
+      "suffix": "camera_front_plusY/depth/image_raw",
       "type": "sensor_msgs/msg/Image",
       "direction": "publish",
       "qos": "sensor_data best_effort volatile depth5",
       "rate_hz_proposal": 15
     },
     {
-      "suffix": "camera_front/depth/camera_info",
+      "suffix": "camera_front_plusY/depth/camera_info",
       "type": "sensor_msgs/msg/CameraInfo",
       "direction": "publish",
       "qos": "sensor_data best_effort volatile depth5",
       "rate_hz_proposal": 15
     },
     {
-      "suffix": "camera_rear/color/image_raw",
+      "suffix": "camera_front_minusY/color/image_raw",
       "type": "sensor_msgs/msg/Image",
       "direction": "publish",
       "qos": "sensor_data best_effort volatile depth5",
       "rate_hz_proposal": 15
     },
     {
-      "suffix": "camera_rear/color/camera_info",
+      "suffix": "camera_front_minusY/color/camera_info",
       "type": "sensor_msgs/msg/CameraInfo",
       "direction": "publish",
       "qos": "sensor_data best_effort volatile depth5",
       "rate_hz_proposal": 15
     },
     {
-      "suffix": "camera_rear/depth/image_raw",
+      "suffix": "camera_front_minusY/depth/image_raw",
       "type": "sensor_msgs/msg/Image",
       "direction": "publish",
       "qos": "sensor_data best_effort volatile depth5",
       "rate_hz_proposal": 15
     },
     {
-      "suffix": "camera_rear/depth/camera_info",
+      "suffix": "camera_front_minusY/depth/camera_info",
+      "type": "sensor_msgs/msg/CameraInfo",
+      "direction": "publish",
+      "qos": "sensor_data best_effort volatile depth5",
+      "rate_hz_proposal": 15
+    },
+    {
+      "suffix": "camera_rear_plusY/color/image_raw",
+      "type": "sensor_msgs/msg/Image",
+      "direction": "publish",
+      "qos": "sensor_data best_effort volatile depth5",
+      "rate_hz_proposal": 15
+    },
+    {
+      "suffix": "camera_rear_plusY/color/camera_info",
+      "type": "sensor_msgs/msg/CameraInfo",
+      "direction": "publish",
+      "qos": "sensor_data best_effort volatile depth5",
+      "rate_hz_proposal": 15
+    },
+    {
+      "suffix": "camera_rear_plusY/depth/image_raw",
+      "type": "sensor_msgs/msg/Image",
+      "direction": "publish",
+      "qos": "sensor_data best_effort volatile depth5",
+      "rate_hz_proposal": 15
+    },
+    {
+      "suffix": "camera_rear_plusY/depth/camera_info",
+      "type": "sensor_msgs/msg/CameraInfo",
+      "direction": "publish",
+      "qos": "sensor_data best_effort volatile depth5",
+      "rate_hz_proposal": 15
+    },
+    {
+      "suffix": "camera_rear_minusY/color/image_raw",
+      "type": "sensor_msgs/msg/Image",
+      "direction": "publish",
+      "qos": "sensor_data best_effort volatile depth5",
+      "rate_hz_proposal": 15
+    },
+    {
+      "suffix": "camera_rear_minusY/color/camera_info",
+      "type": "sensor_msgs/msg/CameraInfo",
+      "direction": "publish",
+      "qos": "sensor_data best_effort volatile depth5",
+      "rate_hz_proposal": 15
+    },
+    {
+      "suffix": "camera_rear_minusY/depth/image_raw",
+      "type": "sensor_msgs/msg/Image",
+      "direction": "publish",
+      "qos": "sensor_data best_effort volatile depth5",
+      "rate_hz_proposal": 15
+    },
+    {
+      "suffix": "camera_rear_minusY/depth/camera_info",
       "type": "sensor_msgs/msg/CameraInfo",
       "direction": "publish",
       "qos": "sensor_data best_effort volatile depth5",
@@ -131,5 +187,15 @@
   },
   "two_robot_runtime": "not implemented/tested in launcher; namespace parameter alone is not a two-robot proof",
   "arm_control": "hold authored candidate only; no full grasp controller",
-  "safety_status": "simulation proposal, no safety PLC/USB driver emulation"
+  "safety_status": "simulation proposal, no safety PLC/USB driver emulation",
+  "motion_command_policy": {
+    "settings": "config/robot.json base.cmd_vel_limits_proposal + base.command_smoothing",
+    "normal_zero": "jerk-limited stop request",
+    "invalid_stale_missing": "immediate zero request bypasses comfort shaping;not certified safety braking",
+    "new_topics": "none",
+    "actual_ROS_output_or_driving_tested": false
+  },
+  "navigation_camera_layout": "front2+rear2",
+  "grasp_camera_bridge": "native Gemini2 kept disabled in legacy bridge;no new grasp publisher",
+  "runtime_status": "not_run"
 }

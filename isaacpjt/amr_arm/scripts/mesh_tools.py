@@ -1,7 +1,7 @@
-import sys,os
+import sys
 sys.dont_write_bytecode=True
-# Optional local preparation environments; standard packages take over elsewhere.
-sys.path[:0]=[p for p in ['/tmp/cobot3_usd_runtime','/tmp/cobot3_fit_runtime'] if os.path.isdir(p)]
+# Use the caller's installed/trusted Python environment. Do not implicitly load
+# modules from shared temporary directories merely because they exist.
 import numpy as np,trimesh
 from pxr import Usd,UsdGeom,UsdPhysics,UsdShade,Gf,Sdf,UsdUtils
 def items(stage):

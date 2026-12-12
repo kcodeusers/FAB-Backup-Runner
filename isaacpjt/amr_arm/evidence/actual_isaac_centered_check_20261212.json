@@ -1,0 +1,16 @@
+{
+  "launch_mode": "full Isaac GUI,session-layer review camera",
+  "stage": "/home/rokey/Codex/FAB-Backup-Runner/isaacpjt/amr_arm/scene.usda",
+  "timeline_playing": false,
+  "timeline_time_s": 0.0,
+  "physics_play_called": false,
+  "world_step_called": false,
+  "asset_saved": false,
+  "captures": [
+    "actual_isaac_centered_rack_20261212.png",
+    "actual_isaac_centered_tool_20261212.png"
+  ],
+  "latest_layer_sha256": "1a821154d29416629f5a227ea373df852865afec8e7b34242f49e2a84eff02c5",
+  "window_left_open_for_user": true,
+  "status": "latest centred/rack revision opened paused;not dynamics or sensor-output validation"
+}

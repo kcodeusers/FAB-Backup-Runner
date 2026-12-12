@@ -1,0 +1,957 @@
+#usda 1.0
+(
+    customLayerData = {
+        string manual = "KMR iisy-2 V2 Korean2025-11-04,p24/26/61/62/470"
+        string mass = "retained sensor budget requires measurement"
+        string mount_XY_camera_angles_and_brackets = "project assumptions"
+        string native_camera = "D455 substitute,not manufacturer camera105x78deg"
+        string publication = "not_uploaded_user_review_pending"
+        string runtime = "NOT_RUN"
+        string status = "approved_geometry_integrated_locally"
+    }
+    metersPerUnit = 1
+    upAxis = "Z"
+)
+
+def "FABMOVER"
+{
+    def "looks"
+    {
+        def Material "manual_white"
+        {
+            token outputs:surface.connect = </FABMOVER/looks/manual_white/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.77, 0.8, 0.81)
+                float inputs:roughness = 0.55
+                token outputs:surface
+            }
+        }
+
+        def Material "manual_dark"
+        {
+            token outputs:surface.connect = </FABMOVER/looks/manual_dark/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.11, 0.13, 0.14)
+                float inputs:roughness = 0.55
+                token outputs:surface
+            }
+        }
+
+        def Material "manual_black"
+        {
+            token outputs:surface.connect = </FABMOVER/looks/manual_black/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.025, 0.03, 0.035)
+                float inputs:roughness = 0.55
+                token outputs:surface
+            }
+        }
+
+        def Material "manual_yellow"
+        {
+            token outputs:surface.connect = </FABMOVER/looks/manual_yellow/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.95, 0.72, 0.06)
+                float inputs:roughness = 0.55
+                token outputs:surface
+            }
+        }
+    }
+
+    def "links"
+    {
+        def "base_link"
+        {
+            custom string cobot:sensor_mass_status = "Existing base sensor mass allowance retained as unverified placeholder. Four-camera mass,brackets,new CG/inertia and removed panel mass need recalculation before future dynamics. No duplicate dynamic bodies added."
+
+            over "navigation_camera_mounts" (
+                active = false
+            )
+            {
+            }
+
+            over "visual"
+            {
+                over "lower_skirt" (
+                    active = false
+                )
+                {
+                }
+
+                over "main_chassis" (
+                    active = false
+                )
+                {
+                }
+            }
+
+            def "manual_sensor_mounts"
+            {
+                def "body_surfaces"
+                {
+                    def Cube "skirt_0" (
+                        prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysxCollisionAPI"]
+                    )
+                    {
+                        rel material:binding = </FABMOVER/looks/manual_dark>
+                        rel material:binding:physics = </FABMOVER/materials/contact_assumed>
+                        bool physics:collisionEnabled = 1
+                        custom float physxCollision:contactOffset = 0.0005
+                        custom float physxCollision:restOffset = 0
+                        double size = 1
+                        float3 xformOp:scale = (1.15, 0.695, 0.0575)
+                        double3 xformOp:translate = (0, 0, 0.09625)
+                        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+                    }
+
+                    def Cube "skirt_1" (
+                        prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysxCollisionAPI"]
+                    )
+                    {
+                        rel material:binding = </FABMOVER/looks/manual_dark>
+                        rel material:binding:physics = </FABMOVER/materials/contact_assumed>
+                        bool physics:collisionEnabled = 1
+                        custom float physxCollision:contactOffset = 0.0005
+                        custom float physxCollision:restOffset = 0
+                        double size = 1
+                        float3 xformOp:scale = (1.15, 0.475, 0.0575)
+                        double3 xformOp:translate = (0, 0, 0.15375)
+                        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+                    }
+
+                    def Cube "skirt_2" (
+                        prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysxCollisionAPI"]
+                    )
+                    {
+                        rel material:binding = </FABMOVER/looks/manual_dark>
+                        rel material:binding:physics = </FABMOVER/materials/contact_assumed>
+                        bool physics:collisionEnabled = 1
+                        custom float physxCollision:contactOffset = 0.0005
+                        custom float physxCollision:restOffset = 0
+                        double size = 1
+                        float3 xformOp:scale = (1.04, 0.11, 0.0575)
+                        double3 xformOp:translate = (-0.054999999999999966, 0.2925, 0.15375)
+                        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+                    }
+
+                    def Cube "skirt_3" (
+                        prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysxCollisionAPI"]
+                    )
+                    {
+                        rel material:binding = </FABMOVER/looks/manual_dark>
+                        rel material:binding:physics = </FABMOVER/materials/contact_assumed>
+                        bool physics:collisionEnabled = 1
+                        custom float physxCollision:contactOffset = 0.0005
+                        custom float physxCollision:restOffset = 0
+                        double size = 1
+                        float3 xformOp:scale = (1.04, 0.11, 0.0575)
+                        double3 xformOp:translate = (0.054999999999999966, -0.2925, 0.15375)
+                        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+                    }
+
+                    def Cube "chassis_0" (
+                        prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysxCollisionAPI"]
+                    )
+                    {
+                        rel material:binding = </FABMOVER/looks/manual_white>
+                        rel material:binding:physics = </FABMOVER/materials/contact_assumed>
+                        bool physics:collisionEnabled = 1
+                        custom float physxCollision:contactOffset = 0.0005
+                        custom float physxCollision:restOffset = 0
+                        double size = 1
+                        float3 xformOp:scale = (1.1, 0.665, 0.04)
+                        double3 xformOp:translate = (0, 0, 0.25)
+                        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+                    }
+
+                    def Cube "chassis_1" (
+                        prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysxCollisionAPI"]
+                    )
+                    {
+                        rel material:binding = </FABMOVER/looks/manual_white>
+                        rel material:binding:physics = </FABMOVER/materials/contact_assumed>
+                        bool physics:collisionEnabled = 1
+                        custom float physxCollision:contactOffset = 0.0005
+                        custom float physxCollision:restOffset = 0
+                        double size = 1
+                        float3 xformOp:scale = (1.1, 0.0375, 0.1475)
+                        double3 xformOp:translate = (0, -0.31375, 0.34375)
+                        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+                    }
+
+                    def Cube "chassis_2" (
+                        prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysxCollisionAPI"]
+                    )
+                    {
+                        rel material:binding = </FABMOVER/looks/manual_white>
+                        rel material:binding:physics = </FABMOVER/materials/contact_assumed>
+                        bool physics:collisionEnabled = 1
+                        custom float physxCollision:contactOffset = 0.0005
+                        custom float physxCollision:restOffset = 0
+                        double size = 1
+                        float3 xformOp:scale = (1.1, 0.6275, 0.0125)
+                        double3 xformOp:translate = (0, 0.018750000000000017, 0.41125)
+                        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+                    }
+
+                    def Cube "chassis_3" (
+                        prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysxCollisionAPI"]
+                    )
+                    {
+                        rel material:binding = </FABMOVER/looks/manual_white>
+                        rel material:binding:physics = </FABMOVER/materials/contact_assumed>
+                        bool physics:collisionEnabled = 1
+                        custom float physxCollision:contactOffset = 0.0005
+                        custom float physxCollision:restOffset = 0
+                        double size = 1
+                        float3 xformOp:scale = (1.1, 0.49, 0.135)
+                        double3 xformOp:translate = (0, 0, 0.3375)
+                        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+                    }
+
+                    def Cube "chassis_4" (
+                        prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysxCollisionAPI"]
+                    )
+                    {
+                        rel material:binding = </FABMOVER/looks/manual_white>
+                        rel material:binding:physics = </FABMOVER/materials/contact_assumed>
+                        bool physics:collisionEnabled = 1
+                        custom float physxCollision:contactOffset = 0.0005
+                        custom float physxCollision:restOffset = 0
+                        double size = 1
+                        float3 xformOp:scale = (1.1, 0.475, 0.0475)
+                        double3 xformOp:translate = (0, 0, 0.20625)
+                        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+                    }
+
+                    def Cube "chassis_5" (
+                        prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysxCollisionAPI"]
+                    )
+                    {
+                        rel material:binding = </FABMOVER/looks/manual_white>
+                        rel material:binding:physics = </FABMOVER/materials/contact_assumed>
+                        bool physics:collisionEnabled = 1
+                        custom float physxCollision:contactOffset = 0.0005
+                        custom float physxCollision:restOffset = 0
+                        double size = 1
+                        float3 xformOp:scale = (1.015, 0.095, 0.0475)
+                        double3 xformOp:translate = (-0.04250000000000001, 0.28500000000000003, 0.20625)
+                        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+                    }
+
+                    def Cube "chassis_6" (
+                        prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysxCollisionAPI"]
+                    )
+                    {
+                        rel material:binding = </FABMOVER/looks/manual_white>
+                        rel material:binding:physics = </FABMOVER/materials/contact_assumed>
+                        bool physics:collisionEnabled = 1
+                        custom float physxCollision:contactOffset = 0.0005
+                        custom float physxCollision:restOffset = 0
+                        double size = 1
+                        float3 xformOp:scale = (1.1, 0.0375, 0.135)
+                        double3 xformOp:translate = (0, 0.31375, 0.3375)
+                        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+                    }
+
+                    def Cube "chassis_7" (
+                        prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysxCollisionAPI"]
+                    )
+                    {
+                        rel material:binding = </FABMOVER/looks/manual_white>
+                        rel material:binding:physics = </FABMOVER/materials/contact_assumed>
+                        bool physics:collisionEnabled = 1
+                        custom float physxCollision:contactOffset = 0.0005
+                        custom float physxCollision:restOffset = 0
+                        double size = 1
+                        float3 xformOp:scale = (1.058, 0.05, 0.135)
+                        double3 xformOp:translate = (0, -0.27, 0.3375)
+                        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+                    }
+
+                    def Cube "chassis_8" (
+                        prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysxCollisionAPI"]
+                    )
+                    {
+                        rel material:binding = </FABMOVER/looks/manual_white>
+                        rel material:binding:physics = </FABMOVER/materials/contact_assumed>
+                        bool physics:collisionEnabled = 1
+                        custom float physxCollision:contactOffset = 0.0005
+                        custom float physxCollision:restOffset = 0
+                        double size = 1
+                        float3 xformOp:scale = (1.058, 0.05, 0.135)
+                        double3 xformOp:translate = (0, 0.27, 0.3375)
+                        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+                    }
+
+                    def Cube "chassis_9" (
+                        prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysxCollisionAPI"]
+                    )
+                    {
+                        rel material:binding = </FABMOVER/looks/manual_white>
+                        rel material:binding:physics = </FABMOVER/materials/contact_assumed>
+                        bool physics:collisionEnabled = 1
+                        custom float physxCollision:contactOffset = 0.0005
+                        custom float physxCollision:restOffset = 0
+                        double size = 1
+                        float3 xformOp:scale = (1.015, 0.095, 0.0475)
+                        double3 xformOp:translate = (0.04250000000000001, -0.28500000000000003, 0.20625)
+                        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+                    }
+                }
+
+                def Xform "camera_front_plusY"
+                {
+                    custom string cobot:basis = "Manual2-5/2-7/15-11 front2+rear2 upper corner arrangement. D455 is existing functional substitute; its optics and dimensions are not the unknown manual camera105x78deg. Proposal roll90,yaw±25,z335mm; not official extrinsics."
+                    matrix4d xformOp:transform:manualMount = ( (0.90630778703665, 0.42261826174069944, 0, 0), (-9.384010496231708e-17, 2.0124075451303237e-16, 1, 0), (0.42261826174069944, -0.90630778703665, 2.220446049250313e-16, 0), (0.558, 0.27, 0.335, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform:manualMount"]
+
+                    def Xform "D455" (
+                        prepend references = @../source_asset/external/isaac51/Isaac/Sensors/Intel/RealSense/rsd455.usd@</Root>
+                    )
+                    {
+                        over "RSD455" (
+                            delete apiSchemas = ["PhysicsRigidBodyAPI", "PhysicsMassAPI"]
+                        )
+                        {
+                            over "Visual"
+                            {
+                                over "Case_front" (
+                                    delete apiSchemas = ["PhysicsMassAPI"]
+                                )
+                                {
+                                }
+
+                                over "Glass" (
+                                    delete apiSchemas = ["PhysicsMassAPI"]
+                                )
+                                {
+                                }
+
+                                over "USB_C" (
+                                    delete apiSchemas = ["PhysicsMassAPI"]
+                                )
+                                {
+                                }
+
+                                over "Mount" (
+                                    delete apiSchemas = ["PhysicsMassAPI"]
+                                )
+                                {
+                                }
+
+                                over "Camera_module" (
+                                    delete apiSchemas = ["PhysicsMassAPI"]
+                                )
+                                {
+                                }
+
+                                over "Front_mask" (
+                                    delete apiSchemas = ["PhysicsMassAPI"]
+                                )
+                                {
+                                }
+
+                                over "camera_mask" (
+                                    delete apiSchemas = ["PhysicsMassAPI"]
+                                )
+                                {
+                                }
+                            }
+
+                            over "Camera_OmniVision_OV9782_Left" (
+                                active = false
+                            )
+                            {
+                            }
+
+                            over "Camera_OmniVision_OV9782_Right" (
+                                active = false
+                            )
+                            {
+                            }
+                        }
+                    }
+
+                    def Cube "white_backplate" (
+                        prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysxCollisionAPI"]
+                    )
+                    {
+                        rel material:binding = </FABMOVER/looks/manual_white>
+                        rel material:binding:physics = </FABMOVER/materials/contact_assumed>
+                        bool physics:collisionEnabled = 1
+                        custom float physxCollision:contactOffset = 0.0005
+                        custom float physxCollision:restOffset = 0
+                        double size = 1
+                        float3 xformOp:scale = (0.004, 0.135, 0.04)
+                        double3 xformOp:translate = (-0.012, 0, 0)
+                        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+                    }
+
+                    def Cube "spacer_upper" (
+                        prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysxCollisionAPI"]
+                    )
+                    {
+                        rel material:binding = </FABMOVER/looks/manual_white>
+                        rel material:binding:physics = </FABMOVER/materials/contact_assumed>
+                        bool physics:collisionEnabled = 1
+                        custom float physxCollision:contactOffset = 0.0005
+                        custom float physxCollision:restOffset = 0
+                        double size = 1
+                        float3 xformOp:scale = (0.006, 0.01, 0.01)
+                        double3 xformOp:translate = (-0.007, 0.048, 0)
+                        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+                    }
+
+                    def Cube "spacer_lower" (
+                        prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysxCollisionAPI"]
+                    )
+                    {
+                        rel material:binding = </FABMOVER/looks/manual_white>
+                        rel material:binding:physics = </FABMOVER/materials/contact_assumed>
+                        bool physics:collisionEnabled = 1
+                        custom float physxCollision:contactOffset = 0.0005
+                        custom float physxCollision:restOffset = 0
+                        double size = 1
+                        float3 xformOp:scale = (0.006, 0.01, 0.01)
+                        double3 xformOp:translate = (-0.007, -0.048, 0)
+                        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+                    }
+                }
+
+                def Xform "camera_front_minusY"
+                {
+                    custom string cobot:basis = "Manual2-5/2-7/15-11 front2+rear2 upper corner arrangement. D455 is existing functional substitute; its optics and dimensions are not the unknown manual camera105x78deg. Proposal roll90,yaw±25,z335mm; not official extrinsics."
+                    matrix4d xformOp:transform:manualMount = ( (0.90630778703665, -0.42261826174069944, 0, 0), (9.384010496231708e-17, 2.0124075451303237e-16, 1, 0), (-0.42261826174069944, -0.90630778703665, 2.220446049250313e-16, 0), (0.558, -0.27, 0.335, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform:manualMount"]
+
+                    def Xform "D455" (
+                        prepend references = @../source_asset/external/isaac51/Isaac/Sensors/Intel/RealSense/rsd455.usd@</Root>
+                    )
+                    {
+                        over "RSD455" (
+                            delete apiSchemas = ["PhysicsRigidBodyAPI", "PhysicsMassAPI"]
+                        )
+                        {
+                            over "Visual"
+                            {
+                                over "Case_front" (
+                                    delete apiSchemas = ["PhysicsMassAPI"]
+                                )
+                                {
+                                }
+
+                                over "Glass" (
+                                    delete apiSchemas = ["PhysicsMassAPI"]
+                                )
+                                {
+                                }
+
+                                over "USB_C" (
+                                    delete apiSchemas = ["PhysicsMassAPI"]
+                                )
+                                {
+                                }
+
+                                over "Mount" (
+                                    delete apiSchemas = ["PhysicsMassAPI"]
+                                )
+                                {
+                                }
+
+                                over "Camera_module" (
+                                    delete apiSchemas = ["PhysicsMassAPI"]
+                                )
+                                {
+                                }
+
+                                over "Front_mask" (
+                                    delete apiSchemas = ["PhysicsMassAPI"]
+                                )
+                                {
+                                }
+
+                                over "camera_mask" (
+                                    delete apiSchemas = ["PhysicsMassAPI"]
+                                )
+                                {
+                                }
+                            }
+
+                            over "Camera_OmniVision_OV9782_Left" (
+                                active = false
+                            )
+                            {
+                            }
+
+                            over "Camera_OmniVision_OV9782_Right" (
+                                active = false
+                            )
+                            {
+                            }
+                        }
+                    }
+
+                    def Cube "white_backplate" (
+                        prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysxCollisionAPI"]
+                    )
+                    {
+                        rel material:binding = </FABMOVER/looks/manual_white>
+                        rel material:binding:physics = </FABMOVER/materials/contact_assumed>
+                        bool physics:collisionEnabled = 1
+                        custom float physxCollision:contactOffset = 0.0005
+                        custom float physxCollision:restOffset = 0
+                        double size = 1
+                        float3 xformOp:scale = (0.004, 0.135, 0.04)
+                        double3 xformOp:translate = (-0.012, 0, 0)
+                        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+                    }
+
+                    def Cube "spacer_upper" (
+                        prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysxCollisionAPI"]
+                    )
+                    {
+                        rel material:binding = </FABMOVER/looks/manual_white>
+                        rel material:binding:physics = </FABMOVER/materials/contact_assumed>
+                        bool physics:collisionEnabled = 1
+                        custom float physxCollision:contactOffset = 0.0005
+                        custom float physxCollision:restOffset = 0
+                        double size = 1
+                        float3 xformOp:scale = (0.006, 0.01, 0.01)
+                        double3 xformOp:translate = (-0.007, 0.048, 0)
+                        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+                    }
+
+                    def Cube "spacer_lower" (
+                        prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysxCollisionAPI"]
+                    )
+                    {
+                        rel material:binding = </FABMOVER/looks/manual_white>
+                        rel material:binding:physics = </FABMOVER/materials/contact_assumed>
+                        bool physics:collisionEnabled = 1
+                        custom float physxCollision:contactOffset = 0.0005
+                        custom float physxCollision:restOffset = 0
+                        double size = 1
+                        float3 xformOp:scale = (0.006, 0.01, 0.01)
+                        double3 xformOp:translate = (-0.007, -0.048, 0)
+                        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+                    }
+                }
+
+                def Xform "camera_rear_plusY"
+                {
+                    custom string cobot:basis = "Manual2-5/2-7/15-11 front2+rear2 upper corner arrangement. D455 is existing functional substitute; its optics and dimensions are not the unknown manual camera105x78deg. Proposal roll90,yaw±25,z335mm; not official extrinsics."
+                    matrix4d xformOp:transform:manualMount = ( (-0.90630778703665, 0.4226182617406995, 0, 0), (-9.38401049623171e-17, -2.0124075451303237e-16, 1, 0), (0.4226182617406995, 0.90630778703665, 2.220446049250313e-16, 0), (-0.558, 0.27, 0.335, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform:manualMount"]
+
+                    def Xform "D455" (
+                        prepend references = @../source_asset/external/isaac51/Isaac/Sensors/Intel/RealSense/rsd455.usd@</Root>
+                    )
+                    {
+                        over "RSD455" (
+                            delete apiSchemas = ["PhysicsRigidBodyAPI", "PhysicsMassAPI"]
+                        )
+                        {
+                            over "Visual"
+                            {
+                                over "Case_front" (
+                                    delete apiSchemas = ["PhysicsMassAPI"]
+                                )
+                                {
+                                }
+
+                                over "Glass" (
+                                    delete apiSchemas = ["PhysicsMassAPI"]
+                                )
+                                {
+                                }
+
+                                over "USB_C" (
+                                    delete apiSchemas = ["PhysicsMassAPI"]
+                                )
+                                {
+                                }
+
+                                over "Mount" (
+                                    delete apiSchemas = ["PhysicsMassAPI"]
+                                )
+                                {
+                                }
+
+                                over "Camera_module" (
+                                    delete apiSchemas = ["PhysicsMassAPI"]
+                                )
+                                {
+                                }
+
+                                over "Front_mask" (
+                                    delete apiSchemas = ["PhysicsMassAPI"]
+                                )
+                                {
+                                }
+
+                                over "camera_mask" (
+                                    delete apiSchemas = ["PhysicsMassAPI"]
+                                )
+                                {
+                                }
+                            }
+
+                            over "Camera_OmniVision_OV9782_Left" (
+                                active = false
+                            )
+                            {
+                            }
+
+                            over "Camera_OmniVision_OV9782_Right" (
+                                active = false
+                            )
+                            {
+                            }
+                        }
+                    }
+
+                    def Cube "white_backplate" (
+                        prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysxCollisionAPI"]
+                    )
+                    {
+                        rel material:binding = </FABMOVER/looks/manual_white>
+                        rel material:binding:physics = </FABMOVER/materials/contact_assumed>
+                        bool physics:collisionEnabled = 1
+                        custom float physxCollision:contactOffset = 0.0005
+                        custom float physxCollision:restOffset = 0
+                        double size = 1
+                        float3 xformOp:scale = (0.004, 0.135, 0.04)
+                        double3 xformOp:translate = (-0.012, 0, 0)
+                        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+                    }
+
+                    def Cube "spacer_upper" (
+                        prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysxCollisionAPI"]
+                    )
+                    {
+                        rel material:binding = </FABMOVER/looks/manual_white>
+                        rel material:binding:physics = </FABMOVER/materials/contact_assumed>
+                        bool physics:collisionEnabled = 1
+                        custom float physxCollision:contactOffset = 0.0005
+                        custom float physxCollision:restOffset = 0
+                        double size = 1
+                        float3 xformOp:scale = (0.006, 0.01, 0.01)
+                        double3 xformOp:translate = (-0.007, 0.048, 0)
+                        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+                    }
+
+                    def Cube "spacer_lower" (
+                        prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysxCollisionAPI"]
+                    )
+                    {
+                        rel material:binding = </FABMOVER/looks/manual_white>
+                        rel material:binding:physics = </FABMOVER/materials/contact_assumed>
+                        bool physics:collisionEnabled = 1
+                        custom float physxCollision:contactOffset = 0.0005
+                        custom float physxCollision:restOffset = 0
+                        double size = 1
+                        float3 xformOp:scale = (0.006, 0.01, 0.01)
+                        double3 xformOp:translate = (-0.007, -0.048, 0)
+                        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+                    }
+                }
+
+                def Xform "camera_rear_minusY"
+                {
+                    custom string cobot:basis = "Manual2-5/2-7/15-11 front2+rear2 upper corner arrangement. D455 is existing functional substitute; its optics and dimensions are not the unknown manual camera105x78deg. Proposal roll90,yaw±25,z335mm; not official extrinsics."
+                    matrix4d xformOp:transform:manualMount = ( (-0.90630778703665, -0.4226182617406993, 0, 0), (9.384010496231704e-17, -2.0124075451303237e-16, 1, 0), (-0.4226182617406993, 0.90630778703665, 2.220446049250313e-16, 0), (-0.558, -0.27, 0.335, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform:manualMount"]
+
+                    def Xform "D455" (
+                        prepend references = @../source_asset/external/isaac51/Isaac/Sensors/Intel/RealSense/rsd455.usd@</Root>
+                    )
+                    {
+                        over "RSD455" (
+                            delete apiSchemas = ["PhysicsRigidBodyAPI", "PhysicsMassAPI"]
+                        )
+                        {
+                            over "Visual"
+                            {
+                                over "Case_front" (
+                                    delete apiSchemas = ["PhysicsMassAPI"]
+                                )
+                                {
+                                }
+
+                                over "Glass" (
+                                    delete apiSchemas = ["PhysicsMassAPI"]
+                                )
+                                {
+                                }
+
+                                over "USB_C" (
+                                    delete apiSchemas = ["PhysicsMassAPI"]
+                                )
+                                {
+                                }
+
+                                over "Mount" (
+                                    delete apiSchemas = ["PhysicsMassAPI"]
+                                )
+                                {
+                                }
+
+                                over "Camera_module" (
+                                    delete apiSchemas = ["PhysicsMassAPI"]
+                                )
+                                {
+                                }
+
+                                over "Front_mask" (
+                                    delete apiSchemas = ["PhysicsMassAPI"]
+                                )
+                                {
+                                }
+
+                                over "camera_mask" (
+                                    delete apiSchemas = ["PhysicsMassAPI"]
+                                )
+                                {
+                                }
+                            }
+
+                            over "Camera_OmniVision_OV9782_Left" (
+                                active = false
+                            )
+                            {
+                            }
+
+                            over "Camera_OmniVision_OV9782_Right" (
+                                active = false
+                            )
+                            {
+                            }
+                        }
+                    }
+
+                    def Cube "white_backplate" (
+                        prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysxCollisionAPI"]
+                    )
+                    {
+                        rel material:binding = </FABMOVER/looks/manual_white>
+                        rel material:binding:physics = </FABMOVER/materials/contact_assumed>
+                        bool physics:collisionEnabled = 1
+                        custom float physxCollision:contactOffset = 0.0005
+                        custom float physxCollision:restOffset = 0
+                        double size = 1
+                        float3 xformOp:scale = (0.004, 0.135, 0.04)
+                        double3 xformOp:translate = (-0.012, 0, 0)
+                        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+                    }
+
+                    def Cube "spacer_upper" (
+                        prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysxCollisionAPI"]
+                    )
+                    {
+                        rel material:binding = </FABMOVER/looks/manual_white>
+                        rel material:binding:physics = </FABMOVER/materials/contact_assumed>
+                        bool physics:collisionEnabled = 1
+                        custom float physxCollision:contactOffset = 0.0005
+                        custom float physxCollision:restOffset = 0
+                        double size = 1
+                        float3 xformOp:scale = (0.006, 0.01, 0.01)
+                        double3 xformOp:translate = (-0.007, 0.048, 0)
+                        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+                    }
+
+                    def Cube "spacer_lower" (
+                        prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysxCollisionAPI"]
+                    )
+                    {
+                        rel material:binding = </FABMOVER/looks/manual_white>
+                        rel material:binding:physics = </FABMOVER/materials/contact_assumed>
+                        bool physics:collisionEnabled = 1
+                        custom float physxCollision:contactOffset = 0.0005
+                        custom float physxCollision:restOffset = 0
+                        double size = 1
+                        float3 xformOp:scale = (0.006, 0.01, 0.01)
+                        double3 xformOp:translate = (-0.007, -0.048, 0)
+                        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+                    }
+                }
+            }
+
+            def "sensors"
+            {
+                def "lidar_front"
+                {
+                    matrix4d xformOp:transform:manualMount = ( (0.7071067811865475, 0.7071067811865476, 0, 0), (-0.7071067811865476, 0.7071067811865475, 0, 0), (0, 0, 1, 0), (0.54, 0.305, 0.17, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform:manualMount"]
+
+                    over "microScan3"
+                    {
+                        over "case"
+                        {
+                            over "mesh"
+                            {
+                                over "Body1_002"
+                                {
+                                    token visibility = "invisible"
+                                }
+                            }
+                        }
+                    }
+
+                    def Xform "manual_case_proxy"
+                    {
+                        custom string cobot:basis = "Manual figs2-5/2-44/2-45 placement and yellow/black appearance; project envelope66mm,not measured scanner CAD. Open scan slit is simplified visual; self-occlusion not runtime tested."
+
+                        def Cylinder "lower_case" (
+                            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysxCollisionAPI"]
+                        )
+                        {
+                            uniform token axis = "Z"
+                            double height = 0.034
+                            rel material:binding = </FABMOVER/looks/manual_black>
+                            rel material:binding:physics = </FABMOVER/materials/contact_assumed>
+                            bool physics:collisionEnabled = 1
+                            custom float physxCollision:contactOffset = 0.0005
+                            custom float physxCollision:restOffset = 0
+                            double radius = 0.033
+                            matrix4d xformOp:transform:manualMount = ( (1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 1, 0), (0, 0, -0.027, 1) )
+                            uniform token[] xformOpOrder = ["xformOp:transform:manualMount"]
+                        }
+
+                        def Cylinder "upper_case" (
+                            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysxCollisionAPI"]
+                        )
+                        {
+                            uniform token axis = "Z"
+                            double height = 0.028
+                            rel material:binding = </FABMOVER/looks/manual_yellow>
+                            rel material:binding:physics = </FABMOVER/materials/contact_assumed>
+                            bool physics:collisionEnabled = 1
+                            custom float physxCollision:contactOffset = 0.0005
+                            custom float physxCollision:restOffset = 0
+                            double radius = 0.033
+                            matrix4d xformOp:transform:manualMount = ( (1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 1, 0), (0, 0, 0.027, 1) )
+                            uniform token[] xformOpOrder = ["xformOp:transform:manualMount"]
+                        }
+
+                        def Cube "inboard_bracket" (
+                            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysxCollisionAPI"]
+                        )
+                        {
+                            rel material:binding = </FABMOVER/looks/manual_white>
+                            rel material:binding:physics = </FABMOVER/materials/contact_assumed>
+                            bool physics:collisionEnabled = 1
+                            custom float physxCollision:contactOffset = 0.0005
+                            custom float physxCollision:restOffset = 0
+                            double size = 1
+                            float3 xformOp:scale = (0.045, 0.045, 0.007)
+                            double3 xformOp:translate = (-0.024, 0, -0.049)
+                            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+                        }
+                    }
+                }
+
+                def "lidar_rear"
+                {
+                    matrix4d xformOp:transform:manualMount = ( (-0.7071067811865475, -0.7071067811865475, 0, 0), (0.7071067811865475, -0.7071067811865475, 0, 0), (0, 0, 1, 0), (-0.54, -0.305, 0.17, 1) )
+                    uniform token[] xformOpOrder = ["xformOp:transform:manualMount"]
+
+                    over "microScan3"
+                    {
+                        over "case"
+                        {
+                            over "mesh"
+                            {
+                                over "Body1_002"
+                                {
+                                    token visibility = "invisible"
+                                }
+                            }
+                        }
+                    }
+
+                    def Xform "manual_case_proxy"
+                    {
+                        custom string cobot:basis = "Manual figs2-5/2-44/2-45 placement and yellow/black appearance; project envelope66mm,not measured scanner CAD. Open scan slit is simplified visual; self-occlusion not runtime tested."
+
+                        def Cylinder "lower_case" (
+                            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysxCollisionAPI"]
+                        )
+                        {
+                            uniform token axis = "Z"
+                            double height = 0.034
+                            rel material:binding = </FABMOVER/looks/manual_black>
+                            rel material:binding:physics = </FABMOVER/materials/contact_assumed>
+                            bool physics:collisionEnabled = 1
+                            custom float physxCollision:contactOffset = 0.0005
+                            custom float physxCollision:restOffset = 0
+                            double radius = 0.033
+                            matrix4d xformOp:transform:manualMount = ( (1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 1, 0), (0, 0, -0.027, 1) )
+                            uniform token[] xformOpOrder = ["xformOp:transform:manualMount"]
+                        }
+
+                        def Cylinder "upper_case" (
+                            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysxCollisionAPI"]
+                        )
+                        {
+                            uniform token axis = "Z"
+                            double height = 0.028
+                            rel material:binding = </FABMOVER/looks/manual_yellow>
+                            rel material:binding:physics = </FABMOVER/materials/contact_assumed>
+                            bool physics:collisionEnabled = 1
+                            custom float physxCollision:contactOffset = 0.0005
+                            custom float physxCollision:restOffset = 0
+                            double radius = 0.033
+                            matrix4d xformOp:transform:manualMount = ( (1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 1, 0), (0, 0, 0.027, 1) )
+                            uniform token[] xformOpOrder = ["xformOp:transform:manualMount"]
+                        }
+
+                        def Cube "inboard_bracket" (
+                            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysxCollisionAPI"]
+                        )
+                        {
+                            rel material:binding = </FABMOVER/looks/manual_white>
+                            rel material:binding:physics = </FABMOVER/materials/contact_assumed>
+                            bool physics:collisionEnabled = 1
+                            custom float physxCollision:contactOffset = 0.0005
+                            custom float physxCollision:restOffset = 0
+                            double size = 1
+                            float3 xformOp:scale = (0.045, 0.045, 0.007)
+                            double3 xformOp:translate = (-0.024, 0, -0.049)
+                            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+                        }
+                    }
+                }
+            }
+
+            over "collision"
+            {
+                over "chassis_body" (
+                    active = false
+                )
+                {
+                }
+            }
+        }
+    }
+
+    over "materials"
+    {
+        over "contact_assumed"
+        {
+        }
+    }
+}
+

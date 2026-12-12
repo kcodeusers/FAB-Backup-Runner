@@ -1,0 +1,24 @@
+#usda 1.0
+(
+    customLayerData = {
+        string scope = "Remove robot-local test FOUPs and their virtual transport joints. Keep the empty rack and all fab-scene FOUPs."
+    }
+)
+
+over "FABMOVER"
+{
+    over "links"
+    {
+        over "carrier_S1" (active = false) {}
+        over "carrier_S2" (active = false) {}
+        over "carrier_S3" (active = false) {}
+        over "carrier_S4" (active = false) {}
+    }
+    over "joints"
+    {
+        over "S1_VIRTUAL_TRANSPORT_LOCK" (active = false) {}
+        over "S2_VIRTUAL_TRANSPORT_LOCK" (active = false) {}
+        over "S3_VIRTUAL_TRANSPORT_LOCK" (active = false) {}
+        over "S4_VIRTUAL_TRANSPORT_LOCK" (active = false) {}
+    }
+}

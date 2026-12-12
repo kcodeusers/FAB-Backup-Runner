@@ -1,0 +1,12 @@
+{
+  "launch_mode": "full Isaac GUI with exec script;no standalone SimulationApp capture helper",
+  "stage": "/home/rokey/Codex/FAB-Backup-Runner/isaacpjt/amr_arm/scene.usda",
+  "timeline_playing": false,
+  "timeline_time_s": 0.0,
+  "physics_play_called": false,
+  "asset_saved": false,
+  "native_capture": "previous actual_isaac_paused_20261212.png, same unchanged robot geometry",
+  "status": "opened paused in full GUI",
+  "ROS2_bridge": "full GUI default extension reported startup failure;not investigated or claimed validated in this display-only task",
+  "display": "scene loaded and paused review camera selected successfully"
+}

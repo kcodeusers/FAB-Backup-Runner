@@ -1,5 +1,7 @@
-# 최신 통합본 패키징
+# 로봇 에셋 전달
 
-robot.usd/usda → layers/current_design + layers/arm_collision + baseline/robot_candidate → source_asset의 상대 참조다. source_asset, baseline, layers, config, licenses를 함께 전달한다. 옛 단일 층 README/evidence는 이력으로 보존되며 최신 README와 evidence/file_checks.json이 우선이다.
+robot.usd/robot.usda와 layers·config·source_asset·baseline·assets·licenses를 함께 유지합니다. 최상위 empty_pod_20261212.usda가 테스트FOUP4개/운반고정4개를 제외합니다. POD는 빈4슬롯이며 팹 장면 FOUP는 외부 물체입니다.
 
-USD는 에디터에서 정지 상태로 열어 검토한다. 자동 시뮬레이션/파지 시험을 수행하지 않는다. scripts/run_asset.py는 미래 실행 초안이며 기본 정지다. Gemini native Camera는 사용 가능하지만 기존 ROS bridge에서는 꺼져 있다. 원본 CAD는 Cobot3 source 경로에 보존했고 source_asset/source_manifest.json을 재사용했다.
+현재 이미지: evidence/robot_empty_pod_20261212.png(CPU투영). 실제 Isaac centred 캡처는 FOUP제거전 이력입니다. 검증 범위는 README를 확인하세요.
+
+사용자 지시로 새 브랜치에서 PR 게시를 진행합니다. main 직접수정/병합은 하지 않습니다. 원본·라이선스 및 다른 기능 폴더는 보존하고 build/install/log/__pycache__·무관한 D405 디렉터리는 전달에서 제외합니다.

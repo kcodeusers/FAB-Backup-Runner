@@ -6,18 +6,18 @@
   },
   "visual_bounds_m": [
     [
-      -1.1230698736196367,
-      -0.4099999997764826,
+      -1.0910380002841047,
+      -0.3475,
       0.0
     ],
     [
-      0.6549014197623216,
-      0.4099999997764826,
+      0.574999988079071,
+      0.3475,
       1.4050044692857653
     ]
   ],
   "dependency_check": {
-    "layer_count": 19,
+    "layer_count": 23,
     "asset_count": 3,
     "unresolved": [
       "OmniGlass.mdl",
@@ -26,12 +26,12 @@
     "unresolved_local_files": []
   },
   "counts": {
-    "rigid_bodies": 21,
-    "joints": 20,
+    "rigid_bodies": 17,
+    "joints": 16,
     "articulation_roots": 1,
-    "colliders": 80,
-    "camera_prims": 8,
-    "visible_triangle_count": 515562
+    "colliders": 83,
+    "camera_prims": 12,
+    "visible_triangle_count": 494706
   },
   "joint_checks": [
     {
@@ -63,26 +63,6 @@
       "path": "/FABMOVER/joints/support_3_mount",
       "type": "PhysicsFixedJoint",
       "anchor_separation_m": 7.750036477586355e-09
-    },
-    {
-      "path": "/FABMOVER/joints/S1_VIRTUAL_TRANSPORT_LOCK",
-      "type": "PhysicsFixedJoint",
-      "anchor_separation_m": 3.816559448966505e-09
-    },
-    {
-      "path": "/FABMOVER/joints/S2_VIRTUAL_TRANSPORT_LOCK",
-      "type": "PhysicsFixedJoint",
-      "anchor_separation_m": 3.816559448966505e-09
-    },
-    {
-      "path": "/FABMOVER/joints/S3_VIRTUAL_TRANSPORT_LOCK",
-      "type": "PhysicsFixedJoint",
-      "anchor_separation_m": 1.2287812263542101e-08
-    },
-    {
-      "path": "/FABMOVER/joints/S4_VIRTUAL_TRANSPORT_LOCK",
-      "type": "PhysicsFixedJoint",
-      "anchor_separation_m": 1.2287812263542101e-08
     },
     {
       "path": "/FABMOVER/Manipulator/joints/arm_mount",
@@ -137,28 +117,28 @@
       "transverse_error_m": 2.5568694984515156e-17
     }
   ],
-  "mass_kg_assumed_total": 279.08001977205276,
+  "mass_kg_assumed_total": 262.4426482319832,
   "mass_properties": [
     {
       "path": "/FABMOVER/links/base_link",
-      "mass_kg": 217.666748046875,
+      "mass_kg": 215.51181030273438,
       "CG_local_m": [
-        0.04446915537118912,
+        0.04253963753581047,
         0.0,
-        0.29095950722694397
+        0.28707751631736755
       ],
       "principal_inertia_kg_m2": [
-        16.045913696289062,
-        30.265487670898438,
-        32.512550354003906
+        15.286969184875488,
+        29.75922966003418,
+        31.958213806152344
       ],
       "principal_axes_wxyz": [
-        0.9979684948921204,
-        0.0,
-        -0.06370909512042999,
-        -0.0
+        0.9983640909194946,
+        -7.78429525394688e-16,
+        -0.057176005095243454,
+        -5.980752733285825e-17
       ],
-      "basis": "ASSUMED base202.6kg minus old6kg fixture allowance plus new uniform-Al rack boxes; measured rack/chassis CG/inertia unavailable. Moving/support mass remains excluded as before.",
+      "basis": "ASSUMED prior base budget with signed uniformAl tray/crossbar width and post-position deltas. Sensor2.6kg budget, panel removals, fastening and true base CG/inertia remain unmeasured.",
       "kinematic": false
     },
     {
@@ -291,94 +271,6 @@
         0.7071067690849304
       ],
       "basis": "ASSUMED simplified omnidirectional ground support; not a real caster/suspension",
-      "kinematic": false
-    },
-    {
-      "path": "/FABMOVER/links/carrier_S1",
-      "mass_kg": 3.619999885559082,
-      "CG_local_m": [
-        0.0,
-        0.0,
-        0.10649999976158142
-      ],
-      "principal_inertia_kg_m2": [
-        0.033148642629384995,
-        0.04703744873404503,
-        0.052813462913036346
-      ],
-      "principal_axes_wxyz": [
-        1.0,
-        0.0,
-        0.0,
-        0.0
-      ],
-      "basis": "ASSUMED total loaded custom FOUP3.62kg placeholder; not manufacturer/measured custom mass. CG/envelope-box inertia approximate; handles/wafer distribution unknown.",
-      "kinematic": false
-    },
-    {
-      "path": "/FABMOVER/links/carrier_S2",
-      "mass_kg": 3.619999885559082,
-      "CG_local_m": [
-        0.0,
-        0.0,
-        0.10649999976158142
-      ],
-      "principal_inertia_kg_m2": [
-        0.033148642629384995,
-        0.04703744873404503,
-        0.052813462913036346
-      ],
-      "principal_axes_wxyz": [
-        1.0,
-        0.0,
-        0.0,
-        0.0
-      ],
-      "basis": "ASSUMED total loaded custom FOUP3.62kg placeholder; not manufacturer/measured custom mass. CG/envelope-box inertia approximate; handles/wafer distribution unknown.",
-      "kinematic": false
-    },
-    {
-      "path": "/FABMOVER/links/carrier_S3",
-      "mass_kg": 3.619999885559082,
-      "CG_local_m": [
-        0.0,
-        0.0,
-        0.10649999976158142
-      ],
-      "principal_inertia_kg_m2": [
-        0.033148642629384995,
-        0.04703744873404503,
-        0.052813462913036346
-      ],
-      "principal_axes_wxyz": [
-        1.0,
-        0.0,
-        0.0,
-        0.0
-      ],
-      "basis": "ASSUMED total loaded custom FOUP3.62kg placeholder; not manufacturer/measured custom mass. CG/envelope-box inertia approximate; handles/wafer distribution unknown.",
-      "kinematic": false
-    },
-    {
-      "path": "/FABMOVER/links/carrier_S4",
-      "mass_kg": 3.619999885559082,
-      "CG_local_m": [
-        0.0,
-        0.0,
-        0.10649999976158142
-      ],
-      "principal_inertia_kg_m2": [
-        0.033148642629384995,
-        0.04703744873404503,
-        0.052813462913036346
-      ],
-      "principal_axes_wxyz": [
-        1.0,
-        0.0,
-        0.0,
-        0.0
-      ],
-      "basis": "ASSUMED total loaded custom FOUP3.62kg placeholder; not manufacturer/measured custom mass. CG/envelope-box inertia approximate; handles/wafer distribution unknown.",
       "kinematic": false
     },
     {
@@ -559,24 +451,24 @@
     },
     {
       "path": "/FABMOVER/Manipulator/links/gripper_fixed",
-      "mass_kg": 4.553272247314453,
+      "mass_kg": 4.550837993621826,
       "CG_local_m": [
-        -2.931048129539704e-06,
-        -0.03400919586420059,
-        0.14818888902664185
+        0.0035718127619475126,
+        -0.023591334000229836,
+        0.14824162423610687
       ],
       "principal_inertia_kg_m2": [
-        0.05794726312160492,
-        0.08283507078886032,
-        0.11485006660223007
+        0.05975242331624031,
+        0.07400468736886978,
+        0.104493647813797
       ],
       "principal_axes_wxyz": [
-        -0.4786955416202545,
-        -0.5204026699066162,
-        0.4787217974662781,
-        0.5204393267631531
+        -0.4909713566303253,
+        0.516366183757782,
+        0.496772825717926,
+        -0.49550971388816833
       ],
-      "basis": "ASSUMED old4.4kg fixed-jaw standard-finger placeholder retained for unmeasured80mm replacement; +Gemini98g +uniform-Al bracket +cable30g. Geometry centre used only as assumed camera CG,not measured CG.",
+      "basis": "ASSUMED original4.4kg core fixed-jaw allowance;new98g camera +uniformAl Lbracket +30g cable. Fixed-jaw mass split/CG shift after centering is unknown and not derived from appearance;must measure before dynamics. Camera geometric-centre CG assumption only.",
       "kinematic": false
     },
     {
@@ -584,7 +476,7 @@
       "mass_kg": 0.6700000166893005,
       "CG_local_m": [
         0.0,
-        -0.26100000739097595,
+        -0.2836500108242035,
         0.2160000056028366
       ],
       "principal_inertia_kg_m2": [
@@ -598,7 +490,7 @@
         0.5,
         0.5
       ],
-      "basis": "ASSUMED old0.67kg moving-jaw placeholder retained;80mm replacement actual material/mass/CG/inertia unmeasured. Not a confirmed standard-finger total5.07kg model.",
+      "basis": "ASSUMED retained0.67kg moving-jaw mass/inertia;CG translated with entire jaw geometry -22.65mm toolY. Not a measured custom finger mass.",
       "kinematic": false
     }
   ],
@@ -614,10 +506,94 @@
     "/FABMOVER/Manipulator/joints/gripper_mount",
     "/FABMOVER/Manipulator/joints/gripper_stroke_joint"
   ],
-  "B_camera_TF_unchanged": true,
-  "static_display_pose_arm_vs_loaded_rack": {
+  "static_display_pose_arm_vs_empty_rack": {
     "overlap": false,
     "pairs": [],
     "scope": "Triangle intersection at authored display pose only; not swept trajectory/self-collision/clearance certification"
+  },
+  "current_revision": "empty POD;centred fingers/square camera/695mm rack,local2026-12-12",
+  "slots": [
+    {
+      "id": "S1",
+      "support_origin_m": [
+        0.26,
+        -0.17125,
+        0.435
+      ],
+      "occupied": false
+    },
+    {
+      "id": "S2",
+      "support_origin_m": [
+        0.26,
+        0.17125,
+        0.435
+      ],
+      "occupied": false
+    },
+    {
+      "id": "S3",
+      "support_origin_m": [
+        0.25,
+        -0.17125,
+        0.825
+      ],
+      "occupied": false
+    },
+    {
+      "id": "S4",
+      "support_origin_m": [
+        0.25,
+        0.17125,
+        0.825
+      ],
+      "occupied": false
+    }
+  ],
+  "head_checks": [
+    {
+      "path": "/FABMOVER/Manipulator/links/gripper_fixed/visual/housing",
+      "tool_Y_bounds_m": [
+        -0.10499999672174454,
+        0.14000000059604645
+      ]
+    },
+    {
+      "path": "/FABMOVER/Manipulator/links/gripper_fixed/visual/cover",
+      "tool_Y_bounds_m": [
+        -0.10499999672174454,
+        0.14000000059604645
+      ]
+    },
+    {
+      "path": "/FABMOVER/Manipulator/links/gripper_fixed/collision_current/housing",
+      "tool_Y_bounds_m": [
+        -0.10499999672174454,
+        0.14000000059604645
+      ]
+    },
+    {
+      "path": "/FABMOVER/Manipulator/links/gripper_fixed/collision_current/cover",
+      "tool_Y_bounds_m": [
+        -0.10499999672174454,
+        0.14000000059604645
+      ]
+    }
+  ],
+  "old_chassis_box_removed": true,
+  "navigation_camera_count": 4,
+  "native_OmniLidar": 2,
+  "display_Gemini_vs_gripper_overlap": false,
+  "full_stroke_IK_dynamics_and_wafer_protection": "not_verified_user_paused",
+  "centering_rack_checks": {
+    "finger_pair_center_toolY_m": 0.017499995529651757,
+    "head_center_toolY_m": 0.0175,
+    "initial_gap_only": true,
+    "camera_body_square_to_head": true,
+    "rack_width_m": 0.695,
+    "built_in_FOUP_count": 0,
+    "slot_capacity": 4,
+    "loaded_handle_clearance": "layout reference only;no active FOUPs",
+    "approach_path_and_full_stroke": "not tested"
   }
 }

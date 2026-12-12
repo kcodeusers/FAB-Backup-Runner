@@ -1,8 +1,8 @@
 {
-  "asset_integration": "completed_design_candidate",
+  "asset_integration": "approved changes active in local robot.usda2026-12-12;not uploaded",
   "offline_composition_and_authored_settings": "checked; evidence/file_checks.json",
   "display_pose_arm_vs_loaded_rack": "no triangle intersections at authored pose",
-  "runtime_Isaac": "not_run",
+  "runtime_Isaac": "actualpausedviewportcaptured;fullGUIreopenedpausedafterstandalone shutdownGCfailure",
   "RGB_depth_output": "not_run",
   "ROS2": "not_run",
   "grasp_path_and_IK": "not_run",
@@ -11,5 +11,26 @@
   "whole_robot_ISO_class": null,
   "source_originals": "preserved",
   "body_centered_adapter": "unresolved_existing_mount_retained",
-  "AGE_Z": "not_installed"
+  "AGE_Z": "not_installed",
+  "motion_command_settings": "manual speed ceiling+project acceleration/jerk shaper applied2026-12-12",
+  "motion_command_numeric_unit_checks": "6 passed; no Isaac,ROS,physics or driving",
+  "active_navigation_layout": "front2+rear2D455 substitutes,2RTXLiDAR170mm",
+  "head_customization": "245mm outer housing cut applied;stock manufacturability and full stroke unverified",
+  "lower_carriers_and_supports": "S1/S2+10mm robotX,upper unchanged",
+  "grasp_camera": "long-sideGemini2 applied;new visibility unverified",
+  "publication": "user-authorized PR preparation;no main merge",
+  "Isaac_paused_viewport_evidence": "evidence/actual_isaac_paused_check_20261212.json",
+  "Isaac_ROS2_bridge": "startup failed;not fixed or validated",
+  "full_GUI_evidence": "evidence/actual_isaac_full_gui_20261212.json",
+  "latest_centering_rack_revision": "APPLIED_LOCAL:695mm POD,centred initial jaw pose,square Gemini2;no physics",
+  "latest_evidence": "evidence/centering_rack_20261212.json",
+  "latest_Isaac_paused_viewport_evidence": "evidence/actual_isaac_centered_check_20261212.json",
+  "latest_revision_display": "empty POD revision offline file/geometry check;previous actual Isaac captures show historical loaded robot",
+  "empty_POD": {
+    "built_in_FOUP_count": 0,
+    "capacity": 4,
+    "test_carriers_and_virtual_joints": "removed from active composition",
+    "external_fab_FOUPs": "preserved;runtime pickup/loading not implemented",
+    "latest_evidence": "evidence/empty_pod_20261212.json"
+  }
 }
