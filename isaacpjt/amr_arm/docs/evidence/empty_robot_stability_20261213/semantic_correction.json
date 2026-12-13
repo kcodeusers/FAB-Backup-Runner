@@ -1,0 +1,60 @@
+{
+  "basis": "explicit user-approved tool1-tool5 / s1-s8 map semantics",
+  "date": "2026-12-13",
+  "historical_station_ids": {
+    "pickup_LST10_LP0": {
+      "correct_facility_id": "tool3",
+      "kind": "process_tool",
+      "port": "LP0",
+      "prim": "/World/Tools/LST10/LP0"
+    },
+    "stocker_IO1": {
+      "correct_facility_id": "tool5",
+      "kind": "process_tool",
+      "port": "IO1",
+      "prim": "/World/Stocker/IO1",
+      "note": "historical USD and station name do not define the user facility role"
+    }
+  },
+  "historical_test_scope": "tool3 LP0 to tool5 IO1 and back; NOT s1-s8 stocker docking",
+  "actual_stockers": "/World/Shelves/N0,N1,N2,E4,E3,E2,E1,E0",
+  "source_logs_metrics_and_original_ids": "preserved without modification",
+  "preserved_source_sha256": {
+    "reports/amr_stabilize_20261213/actual_ports_v2/run/result.json": "8a1680626a789c5a7460aa68d5a052ca04bf2b9132b0ba11bfa2be69a01c43cb",
+    "reports/amr_stabilize_20261213/actual_ports_v2/run/state.jsonl": "554ac49c2b47ed1032dff651e437a656558dc9b08c565a512285cb75c897c7ad",
+    "reports/amr_stabilize_20261213/actual_ports_v2/profile/config/smoke.json": "069670d150b4b078578a56eee250c566ae6bd60200126ca33c6e77315a9529bd",
+    "reports/amr_stabilize_20261213/actual_ports_v2/verification.json": "b0f92f168241ae9f0fa0c5415d1d56864fee36ccafa6b77d7a39e8589458f1c3",
+    "reports/amr_stabilize_20261213/final_ports_replay/run/result.json": "e905719636c1083c1c0b0bf36be7f723866d874280c3039a61407b93212dc5cc",
+    "reports/amr_stabilize_20261213/final_ports_replay/run/state.jsonl": "20b5416c60128e4d71de1fb42feede2b5d53e23ea569df999f6d7d2042d9096b",
+    "reports/amr_stabilize_20261213/final_ports_replay/profile/config/smoke.json": "902483f5c223bde5554a01015b8b1d2efe1259e992d6a8ccd7c183b4a63458a6",
+    "reports/amr_stabilize_20261213/final_ports_replay/verification.json": "66afcfbd1403e99af488b5b5b45d737b3331cc651ec58debf3485e8328360009",
+    "reports/amr_stabilize_20261213/final_ports_gui/run/result.json": "103a98d28d9c9bc35e1117687a56457f180a1224b179596fe72a387217aa88ba",
+    "reports/amr_stabilize_20261213/final_ports_gui/run/state.jsonl": "c72d73c6aeefa316f6f3e92c2451cb3c329aab4ae74c563d1c74674fc4e3b3f4",
+    "reports/amr_stabilize_20261213/final_ports_gui/profile/config/smoke.json": "58a8a2d76bc130feadef492abc4d453bc513722ce64bde9a3c945ab0fa149031",
+    "reports/amr_stabilize_20261213/pose_handoff_round1/run/result.json": "5c40a9e166a31419b8d992046e91c60877109f7217169132cc7fecd13a8b00ba",
+    "reports/amr_stabilize_20261213/pose_handoff_round1/run/state.jsonl": "c17a9855481158f503211bc44d068add8761872d3a96dfb775dab33212c726d5",
+    "reports/amr_stabilize_20261213/pose_handoff_round1/profile/config/smoke.json": "ec9cdf9e60ec5d4214fdb0bcecac3d5b3f8350602bdf80d954e7c68c5952dc86",
+    "reports/amr_stabilize_20261213/pose_handoff_round2/run/result.json": "a3e72ab014275ddf3558eb678b9844314526a1cf61ac90360c8d651a561c48d3",
+    "reports/amr_stabilize_20261213/pose_handoff_round2/run/state.jsonl": "bf9314d848398b0c8ab1002b4af0089a50ac7580e79ea4905c89204d0a6c5ffd",
+    "reports/amr_stabilize_20261213/pose_handoff_round2/profile/config/smoke.json": "1093dd0b7ec0084f69d4eb49b1c71e4d2e28e1dfeebd4444f6a4a25474d65e9f",
+    "reports/amr_stabilize_20261213/pose_handoff_round2/verification.json": "1e1e8ab194396c6be2bcdd84cb6c31a4d71da640f6b87c85bcf3a892ab3cf70f",
+    "reports/amr_stabilize_20261213/pose_handoff_round3/run/result.json": "0b984d23b8ca9c3b027d3d85a7acb4c1d4ca5c464984eaef4117803382fbc28a",
+    "reports/amr_stabilize_20261213/pose_handoff_round3/run/state.jsonl": "959ac9361cb31c499e5deb9a6a7ebf805bee54a625a3cf76dbc18c79ca0d3ef5",
+    "reports/amr_stabilize_20261213/pose_handoff_round3/profile/config/smoke.json": "1093dd0b7ec0084f69d4eb49b1c71e4d2e28e1dfeebd4444f6a4a25474d65e9f",
+    "reports/amr_stabilize_20261213/pose_handoff_round3/verification.json": "1fae2c2a8da4c7567730722afa3b636306382567c991910adf73be98da33473a",
+    "team/isaacpjt/amr_arm/docs/evidence/empty_robot_stability_20261213/final_physics_metadata.json": "8778670d602107e4824530a0e2b8f0006a208982e721f288df4539a47cc0edec",
+    "team/isaacpjt/amr_arm/docs/evidence/empty_robot_stability_20261213/runtime_contract.json": "f4022388cad529ac061fbb17cf858638ae7a0c851375e9f1feb8139bf12aeecc",
+    "team/isaacpjt/amr_arm/docs/evidence/empty_robot_stability_20261213/first_source_hashes.json": "ba6d3331ea683ef4ec00c701d6e3c4f0f48f7072a0d92cc081260d417430a660",
+    "team/isaacpjt/amr_arm/docs/evidence/empty_robot_stability_20261213/additional_replay_failure.json": "103a98d28d9c9bc35e1117687a56457f180a1224b179596fe72a387217aa88ba",
+    "team/isaacpjt/amr_arm/docs/evidence/empty_robot_stability_20261213/first_footprint.json": "47a3a92cacea0a569b1e542d77811e59c578b8d58a03e2799b03161d444df248",
+    "team/isaacpjt/amr_arm/docs/evidence/empty_robot_stability_20261213/final_footprint.json": "8e3a80e9eec65470c3c20f0da185b5d6c7a07c383b8fb4d739f91392c40ef17d",
+    "team/isaacpjt/amr_arm/docs/evidence/empty_robot_stability_20261213/first_round_trip.json": "1e1e8ab194396c6be2bcdd84cb6c31a4d71da640f6b87c85bcf3a892ab3cf70f",
+    "team/isaacpjt/amr_arm/docs/evidence/empty_robot_stability_20261213/cancel_verification.json": "6245132f1aeb63774ea6f377cc693695c0430587d0e7622c19b3e27ff24e0be3",
+    "team/isaacpjt/amr_arm/docs/evidence/empty_robot_stability_20261213/preserved_files.json": "e7014a3ed992141e78837c92ab98d0af5dc1f764679bbf2bc6591b49c2323062",
+    "team/isaacpjt/amr_arm/docs/evidence/empty_robot_stability_20261213/stop_play_verification.json": "468502487841968ec5aa760f0c5a64b58c47c718ab5ea18192e2fc2827cf4788",
+    "team/isaacpjt/amr_arm/docs/evidence/empty_robot_stability_20261213/final_source_hashes.json": "ba6d3331ea683ef4ec00c701d6e3c4f0f48f7072a0d92cc081260d417430a660",
+    "team/isaacpjt/amr_arm/docs/evidence/empty_robot_stability_20261213/executed_smoke_profile.json": "1093dd0b7ec0084f69d4eb49b1c71e4d2e28e1dfeebd4444f6a4a25474d65e9f",
+    "team/isaacpjt/amr_arm/docs/evidence/empty_robot_stability_20261213/action_ack_timeout_failure.json": "5c40a9e166a31419b8d992046e91c60877109f7217169132cc7fecd13a8b00ba",
+    "team/isaacpjt/amr_arm/docs/evidence/empty_robot_stability_20261213/final_round_trip.json": "1fae2c2a8da4c7567730722afa3b636306382567c991910adf73be98da33473a"
+  }
+}

@@ -1,10 +1,14 @@
 {
-  "status": "empty_robot_geometric_trial_not_arm_approved",
+  "status": "front_empty_robot_candidate_not_grasp_validated",
   "stations": [
     {
-      "station_id": "pickup_LST10_LP0",
+      "station_id": "tool3_LP0",
+      "facility_id": "tool3",
+      "facility_type": "process_tool",
+      "port_id": "LP0",
+      "fixture_prim": "/World/Tools/LST10",
+      "reference_prim": "/World/Tools/LST10/LP0",
       "frame_id": "map",
-      "reference_prim": "/World/FOUPs/LST10_LP0",
       "approach": [
         -2.1,
         5.98,
@@ -15,28 +19,39 @@
         5.98,
         0.0
       ],
-      "dock_direction": -1
+      "dock_direction": -1,
+      "front_docking_required": true
     },
     {
-      "station_id": "stocker_IO1",
+      "station_id": "s1_Slot_4",
+      "facility_id": "s1",
+      "facility_type": "stocker",
+      "port_id": "Slot_4",
+      "fixture_prim": "/World/Shelves/N0",
+      "reference_prim": "/World/Shelves/N0/Slot_4",
       "frame_id": "map",
-      "reference_prim": "/World/Stocker/IO1",
       "approach": [
-        3.05,
-        15.1,
-        3.141592653589793
+        -1.8,
+        15.35,
+        -1.5707963267948966
       ],
       "dock": [
-        3.4,
-        15.1,
-        3.141592653589793
+        -1.8,
+        15.8,
+        -1.5707963267948966
       ],
-      "dock_direction": -1
+      "dock_direction": -1,
+      "require_scene_empty": true,
+      "front_docking_required": true
     },
     {
-      "station_id": "pickup_LST10_LP0",
+      "station_id": "tool3_LP0",
+      "facility_id": "tool3",
+      "facility_type": "process_tool",
+      "port_id": "LP0",
+      "fixture_prim": "/World/Tools/LST10",
+      "reference_prim": "/World/Tools/LST10/LP0",
       "frame_id": "map",
-      "reference_prim": "/World/FOUPs/LST10_LP0",
       "approach": [
         -2.1,
         5.98,
@@ -47,10 +62,11 @@
         5.98,
         0.0
       ],
-      "dock_direction": -1
+      "dock_direction": -1,
+      "front_docking_required": true
     }
   ],
-  "timeout_sim_s": 360.0,
+  "timeout_sim_s": 480.0,
   "reservation": {
     "center_bounds_m": [
       -2.8,
@@ -58,7 +74,7 @@
       -0.6,
       16.0
     ],
-    "valid_until_sim_s": 420.0
+    "valid_until_sim_s": 600.0
   },
   "physics_candidate": "cylinder_mesh_d500",
   "isaac_command_profile": {
@@ -99,7 +115,8 @@
       "yaw_goal_tolerance": 3.141592653589793
     },
     "bt_navigator": {
-      "default_server_timeout": 500
+      "default_server_timeout": 2000,
+      "bt_loop_duration": 50
     }
   },
   "dock_control": {
@@ -114,5 +131,8 @@
     "angular_rps": 0.01,
     "hold_s": 1.0
   },
-  "approach_orientation_policy": "position buffer arrival only; final full pose verified by docking controller"
+  "approach_orientation_policy": "position buffer arrival only; final full pose verified by docking controller",
+  "station_catalog": "practice_station_catalog.json",
+  "egress_to_approach": true,
+  "docking_scope": "front direction and actual USD port centerline; tool3 original clearance kept, s1 0.10 m closer; no approved grasp TCP"
 }

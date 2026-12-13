@@ -1,0 +1,344 @@
+{
+  "scope": "91 discrete fixed-stowed full-robot collider OBB versus authored environment AABB samples per corridor; not continuous proof or arm validation",
+  "cases": [
+    {
+      "name": "tool3",
+      "approach": [
+        -2.1,
+        5.98,
+        0
+      ],
+      "dock": [
+        -3.0,
+        5.98,
+        0
+      ],
+      "sample_count": 91,
+      "conservative_3d_bounds_overlaps": [
+        {
+          "base": [
+            -2.775,
+            5.98,
+            -0.04
+          ],
+          "pair": [
+            "/FABMOVER/Manipulator/links/gripper_moving/collision_current/straight_tip",
+            "/World/FOUPs/LST10_LP0/Shell"
+          ]
+        },
+        {
+          "base": [
+            -2.775,
+            5.98,
+            -0.04
+          ],
+          "pair": [
+            "/FABMOVER/Manipulator/links/gripper_moving/collision_current/pad",
+            "/World/FOUPs/LST10_LP0/Shell"
+          ]
+        },
+        {
+          "base": [
+            -2.85,
+            5.98,
+            0.04
+          ],
+          "pair": [
+            "/FABMOVER/Manipulator/links/gripper_fixed/collision_current/straight_tip",
+            "/World/Tools/LST10/LP0/Stand"
+          ]
+        },
+        {
+          "base": [
+            -2.85,
+            5.98,
+            0.04
+          ],
+          "pair": [
+            "/FABMOVER/Manipulator/links/gripper_fixed/collision_current/pad",
+            "/World/Tools/LST10/LP0/Stand"
+          ]
+        },
+        {
+          "base": [
+            -2.85,
+            5.98,
+            -0.04
+          ],
+          "pair": [
+            "/FABMOVER/Manipulator/links/gripper_fixed/collision_current/straight_tip",
+            "/World/Tools/LST10/LP0/Stand"
+          ]
+        },
+        {
+          "base": [
+            -2.85,
+            5.98,
+            -0.04
+          ],
+          "pair": [
+            "/FABMOVER/Manipulator/links/gripper_fixed/collision_current/pad",
+            "/World/Tools/LST10/LP0/Stand"
+          ]
+        },
+        {
+          "base": [
+            -2.85,
+            5.98,
+            -0.04
+          ],
+          "pair": [
+            "/FABMOVER/Manipulator/links/gripper_moving/collision_current/straight_tip",
+            "/World/FOUPs/LST10_LP0/Shell"
+          ]
+        },
+        {
+          "base": [
+            -2.85,
+            5.98,
+            -0.04
+          ],
+          "pair": [
+            "/FABMOVER/Manipulator/links/gripper_moving/collision_current/pad",
+            "/World/FOUPs/LST10_LP0/Shell"
+          ]
+        },
+        {
+          "base": [
+            -2.9250000000000003,
+            5.98,
+            0.04
+          ],
+          "pair": [
+            "/FABMOVER/Manipulator/links/gripper_fixed/collision_current/straight_tip",
+            "/World/Tools/LST10/LP0/Stand"
+          ]
+        },
+        {
+          "base": [
+            -2.9250000000000003,
+            5.98,
+            0.04
+          ],
+          "pair": [
+            "/FABMOVER/Manipulator/links/gripper_fixed/collision_current/pad",
+            "/World/Tools/LST10/LP0/Stand"
+          ]
+        },
+        {
+          "base": [
+            -2.9250000000000003,
+            5.98,
+            -0.04
+          ],
+          "pair": [
+            "/FABMOVER/Manipulator/links/gripper_fixed/collision_current/straight_tip",
+            "/World/Tools/LST10/LP0/Stand"
+          ]
+        },
+        {
+          "base": [
+            -2.9250000000000003,
+            5.98,
+            -0.04
+          ],
+          "pair": [
+            "/FABMOVER/Manipulator/links/gripper_fixed/collision_current/pad",
+            "/World/Tools/LST10/LP0/Stand"
+          ]
+        },
+        {
+          "base": [
+            -2.9250000000000003,
+            5.98,
+            -0.04
+          ],
+          "pair": [
+            "/FABMOVER/Manipulator/links/gripper_moving/collision_current/straight_tip",
+            "/World/FOUPs/LST10_LP0/Shell"
+          ]
+        },
+        {
+          "base": [
+            -2.9250000000000003,
+            5.98,
+            -0.04
+          ],
+          "pair": [
+            "/FABMOVER/Manipulator/links/gripper_moving/collision_current/pad",
+            "/World/FOUPs/LST10_LP0/Shell"
+          ]
+        },
+        {
+          "base": [
+            -3.0,
+            5.98,
+            0.04
+          ],
+          "pair": [
+            "/FABMOVER/Manipulator/links/gripper_fixed/collision_current/straight_tip",
+            "/World/Tools/LST10/LP0/Stand"
+          ]
+        },
+        {
+          "base": [
+            -3.0,
+            5.98,
+            0.04
+          ],
+          "pair": [
+            "/FABMOVER/Manipulator/links/gripper_fixed/collision_current/pad",
+            "/World/Tools/LST10/LP0/Stand"
+          ]
+        },
+        {
+          "base": [
+            -3.0,
+            5.98,
+            0.04
+          ],
+          "pair": [
+            "/FABMOVER/Manipulator/links/gripper_fixed/gemini2_long_side_bracket/collision/camera_envelope",
+            "/World/FOUPs/LST10_LP0/Shell"
+          ]
+        },
+        {
+          "base": [
+            -3.0,
+            5.98,
+            -0.04
+          ],
+          "pair": [
+            "/FABMOVER/Manipulator/links/gripper_fixed/collision_current/housing",
+            "/World/FOUPs/LST10_LP0/Shell"
+          ]
+        },
+        {
+          "base": [
+            -3.0,
+            5.98,
+            -0.04
+          ],
+          "pair": [
+            "/FABMOVER/Manipulator/links/gripper_fixed/collision_current/retained_mount",
+            "/World/FOUPs/LST10_LP0/Shell"
+          ]
+        },
+        {
+          "base": [
+            -3.0,
+            5.98,
+            -0.04
+          ],
+          "pair": [
+            "/FABMOVER/Manipulator/links/gripper_fixed/collision_current/straight_tip",
+            "/World/Tools/LST10/LP0/Stand"
+          ]
+        },
+        {
+          "base": [
+            -3.0,
+            5.98,
+            -0.04
+          ],
+          "pair": [
+            "/FABMOVER/Manipulator/links/gripper_fixed/collision_current/straight_tip",
+            "/World/FOUPs/LST10_LP0/BasePlate"
+          ]
+        },
+        {
+          "base": [
+            -3.0,
+            5.98,
+            -0.04
+          ],
+          "pair": [
+            "/FABMOVER/Manipulator/links/gripper_fixed/collision_current/straight_tip",
+            "/World/FOUPs/LST10_LP0/Shell"
+          ]
+        },
+        {
+          "base": [
+            -3.0,
+            5.98,
+            -0.04
+          ],
+          "pair": [
+            "/FABMOVER/Manipulator/links/gripper_fixed/collision_current/pad",
+            "/World/Tools/LST10/LP0/Stand"
+          ]
+        },
+        {
+          "base": [
+            -3.0,
+            5.98,
+            -0.04
+          ],
+          "pair": [
+            "/FABMOVER/Manipulator/links/gripper_fixed/collision_current/pad",
+            "/World/FOUPs/LST10_LP0/BasePlate"
+          ]
+        },
+        {
+          "base": [
+            -3.0,
+            5.98,
+            -0.04
+          ],
+          "pair": [
+            "/FABMOVER/Manipulator/links/gripper_fixed/collision_current/pad",
+            "/World/FOUPs/LST10_LP0/Shell"
+          ]
+        },
+        {
+          "base": [
+            -3.0,
+            5.98,
+            -0.04
+          ],
+          "pair": [
+            "/FABMOVER/Manipulator/links/gripper_fixed/gemini2_long_side_bracket/collision/camera_envelope",
+            "/World/FOUPs/LST10_LP0/Shell"
+          ]
+        },
+        {
+          "base": [
+            -3.0,
+            5.98,
+            -0.04
+          ],
+          "pair": [
+            "/FABMOVER/Manipulator/links/gripper_moving/collision_current/straight_tip",
+            "/World/FOUPs/LST10_LP0/Shell"
+          ]
+        },
+        {
+          "base": [
+            -3.0,
+            5.98,
+            -0.04
+          ],
+          "pair": [
+            "/FABMOVER/Manipulator/links/gripper_moving/collision_current/pad",
+            "/World/FOUPs/LST10_LP0/Shell"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "s1",
+      "approach": [
+        -1.8,
+        15.35,
+        -1.5707963267948966
+      ],
+      "dock": [
+        -1.8,
+        16.0,
+        -1.5707963267948966
+      ],
+      "sample_count": 91,
+      "conservative_3d_bounds_overlaps": []
+    }
+  ]
+}

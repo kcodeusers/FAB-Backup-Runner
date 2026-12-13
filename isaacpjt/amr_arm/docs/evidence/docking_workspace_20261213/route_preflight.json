@@ -1,0 +1,21 @@
+{
+  "scope": "static full-footprint map checks; rotation sampled 2deg; translation 121 samples with 25mm/40mrad stop-workspace perturbations",
+  "results": [
+    {
+      "station_id": "tool3_LP0",
+      "checks": {
+        "approach_buffer_all_yaw": true,
+        "dock_workspace_samples": true,
+        "reverse_line_workspace_samples": true
+      }
+    },
+    {
+      "station_id": "s1_Slot_4",
+      "checks": {
+        "approach_buffer_all_yaw": true,
+        "dock_workspace_samples": true,
+        "reverse_line_workspace_samples": true
+      }
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "status": "PASS",
+  "scope": "supplied static map footprint samples; no dynamic sensing validation",
+  "checks": [
+    {
+      "station_id": "tool3_LP0",
+      "pose": "approach",
+      "occupied_pixels": 0
+    },
+    {
+      "station_id": "tool3_LP0",
+      "pose": "dock",
+      "occupied_pixels": 0
+    },
+    {
+      "station_id": "tool3_LP0",
+      "pose": "approach_buffer_all_yaw_sampled_2deg",
+      "occupied_pixels": 0
+    },
+    {
+      "station_id": "s1_Slot_4",
+      "pose": "approach",
+      "occupied_pixels": 0
+    },
+    {
+      "station_id": "s1_Slot_4",
+      "pose": "dock",
+      "occupied_pixels": 0
+    },
+    {
+      "station_id": "s1_Slot_4",
+      "pose": "approach_buffer_all_yaw_sampled_2deg",
+      "occupied_pixels": 0
+    }
+  ]
+}

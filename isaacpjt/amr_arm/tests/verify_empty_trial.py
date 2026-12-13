@@ -30,6 +30,19 @@ def verify(root):
     d['hold_max_drift_m']=max(math.dist(ps[0]['position'][:2],s['position'][:2]) for s in ps)
   summary['stations'].append(d)
  checks=summary['checks']
+ if cfg.get('station_catalog'):
+  preflight=json.loads((r/'station_preflight.json').read_text())
+  summary['station_correspondence']=preflight['selected']
+  checks['actual_usd_port_correspondence']=preflight['status']=='PASS' and len(preflight['selected'])==len(cfg['stations']) and all(a['station_id']==b['station_id'] and a['prim']==b['reference_prim'] and a['facility_id']==b['facility_id'] and a['facility_type']==b['facility_type'] for a,b in zip(preflight['selected'],cfg['stations']))
+ if cfg.get('egress_to_approach'):
+  summary['egress']=[]
+  for i in range(len(cfg['stations'])-1):
+   ev={s['event']:s['stamp'] for s in result['events'] if s.get('leg')==i}
+   following=next((s['stamp'] for s in result['events'] if s.get('leg')==i+1 and s['event']=='move_accepted'),None)
+   valid=all(k in ev for k in ['mock_fleet_departure_permitted','amr_egress_started','amr_egress_complete']) and following is not None
+   if valid:valid=ev['mock_fleet_departure_permitted']<=ev['amr_egress_started']<ev['amr_egress_complete']<=following
+   summary['egress'].append(dict(leg=i,station_id=cfg['stations'][i]['station_id'],ordered_departure_egress_next_goal=valid,events=ev,following_move_accepted=following))
+  checks['egress_before_next_navigation']=all(s['ordered_departure_egress_next_goal'] for s in summary['egress'])
  checks['all_legs_docked']=all('amr_arrived_docked' in s['events'] for s in summary['stations'])
  checks['continuous_hold_within_workspace']=all(s.get('hold_samples',0)>0 and s['hold_max_position_error_m']<=cfg['dock']['position_m'] and s['hold_max_yaw_error_rad']<=cfg['dock']['yaw_rad'] and s['hold_max_sdk_linear_mps']<=cfg['dock']['linear_mps'] and s['hold_max_sdk_angular_rps']<=cfg['dock']['angular_rps'] and s.get('hold_pose_delta_max_linear_mps',math.inf)<=cfg['dock']['linear_mps'] and s.get('hold_pose_delta_max_angular_rps',math.inf)<=cfg['dock']['angular_rps'] for s in summary['stations'])
  checks['zero_command_during_hold']=all(s['final_command']==[0.,0.] for s in state if s['state'] in ['ARM_HOLD','WAIT_DEPARTURE'])

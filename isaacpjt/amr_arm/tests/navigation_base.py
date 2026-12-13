@@ -64,6 +64,13 @@ class PracticeTask(BaseTask):
             for prim in stage.Traverse():
                 if str(prim.GetPath()).startswith('/World/FABMOVER_01/') and prim.HasAPI(UsdPhysics.RigidBodyAPI):
                     PhysxSchema.PhysxContactReportAPI.Apply(prim).CreateThresholdAttr(0.0)
+        if a.ros:
+            trial=json.loads((a.run_dir.parent/'profile/config/smoke.json').read_text())
+            if trial.get('station_catalog'):
+                from station_catalog import inspect_catalog
+                definition=json.loads((a.run_dir.parent/'profile/config'/trial['station_catalog']).read_text())
+                inspection=inspect_catalog(stage,definition,trial['stations'])
+                (a.run_dir/'station_preflight.json').write_text(json.dumps(inspection,indent=2))
         for _ in range(12):
             app.update()
         return stage
@@ -203,7 +210,7 @@ def run(step_hook=None):
             t = float(world.current_time)
             if bridge:
                 valid = not bridge.reset_inhibit and 0 <= time.monotonic() - bridge.latest[2] <= 0.3
-                valid = valid and bridge.external_mode in ('NAVIGATING', 'DOCKING')
+                valid = valid and bridge.external_mode in ('NAVIGATING', 'DOCKING', 'UNDOCKING')
                 phase, requested = ('external', bridge.latest[:2])
             else:
                 phase, requested = ('stationary', (0.0, 0.0)) if a.stationary_only else probe_request(t)

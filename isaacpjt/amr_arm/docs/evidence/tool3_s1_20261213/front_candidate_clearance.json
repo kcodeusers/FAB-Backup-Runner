@@ -1,0 +1,15 @@
+{
+  "scope": "discrete full stowed 2D footprint vs map cells; nominal docking line and outer workspace error grid, no arm reach validation",
+  "cases": [
+    {
+      "station_id": "tool3_LP0",
+      "sample_count": 351,
+      "overlap_samples": []
+    },
+    {
+      "station_id": "s1_Slot_4",
+      "sample_count": 351,
+      "overlap_samples": []
+    }
+  ]
+}

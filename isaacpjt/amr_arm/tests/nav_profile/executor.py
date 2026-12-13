@@ -49,6 +49,7 @@ class Executor(Node):
         self.last = None
         self.hold = DockHold()
         self.dock_line_aligned=False
+        self.egress_completed_leg=-1
         self.arm_started = None
         self.arm_reply = dict(done=False,travel_posture=True,load_valid=True)
         self.hold_anchor = None
@@ -94,6 +95,14 @@ class Executor(Node):
         if self.goal_handle: self.goal_handle.cancel_goal_async()
 
     def send_goal(self):
+        previous=self.leg-1
+        if self.cfg.get('egress_to_approach',False) and previous>=0 and previous!=self.egress_completed_leg:
+            self.leg=previous
+            self.state='UNDOCKING'
+            self.dock_line_aligned=False
+            self.hold=DockHold()
+            self.event('amr_egress_started')
+            return
         station = self.cfg['stations'][self.leg]
         payload = dict(job_id='mock_transport',robot_id=self.cfg['robot_id'],
             station_id=station['station_id'],carrier_id='mock_carrier',frame_id='map')
@@ -140,7 +149,7 @@ class Executor(Node):
         sample=sample_at_clock(self.odom_buffer,now)
         if sample:
             self.pose_stamp,self.pose,self.v,self.w=sample
-        if self.state=='NAVIGATING': self.timing['travel_s'] += dt
+        if self.state in ('NAVIGATING','UNDOCKING'): self.timing['travel_s'] += dt
         elif self.state=='DOCKING': self.timing['dock_s'] += dt
         elif self.state in ('STARTING','WAIT_DEPARTURE'): self.timing['wait_s'] += dt
         valid = self.pose is not None and fresh(self.pose_stamp,now,self.cfg['max_pose_age_s'])
@@ -185,6 +194,31 @@ class Executor(Node):
                 self.event('amr_arrived_docked')
                 self.event('mock_arm_started')
                 output=(0.0,0.0)
+        elif self.state=='UNDOCKING' and valid and reservation:
+            # Departure permission was consumed before entering this AMR-only phase.
+            # No Nav2 goal is active until the robot has left the close work area.
+            entry=self.cfg.get('dock_entry',self.cfg['dock'])
+            control=self.cfg.get('dock_control',{})
+            exit_target=station['approach']
+            direction=-station.get('dock_direction',1)
+            dx,dy=exit_target[0]-self.pose[0],exit_target[1]-self.pose[1]
+            distance=math.hypot(dx,dy)
+            heading=angle(math.atan2(dy,dx)-self.pose[2]+(math.pi if direction<0 else 0.))
+            if distance>entry['position_m']:
+                if self.dock_line_aligned and abs(heading)>2*entry['yaw_rad']: self.dock_line_aligned=False
+                if not self.dock_line_aligned and abs(heading)<=entry['yaw_rad']: self.dock_line_aligned=True
+                output=(direction*min(control.get('max_linear_mps',.08),.5*distance),0.) if self.dock_line_aligned else (0.,max(-.25,min(.25,1.2*heading)))
+            elif abs(angle(exit_target[2]-self.pose[2]))>entry['yaw_rad']:
+                output=(0.,max(-.2,min(.2,1.2*angle(exit_target[2]-self.pose[2]))))
+            if output[1]!=0:
+                output=(output[0],math.copysign(max(control.get('min_angular_rps',0.),abs(output[1])),output[1]))
+            if self.hold.update(dock_ok(self.pose,exit_target,self.v,self.w,reservation,entry),now,entry['hold_s']):
+                self.event('amr_egress_complete')
+                self.egress_completed_leg=self.leg
+                self.leg+=1
+                self.hold=DockHold()
+                self.send_goal()
+                output=(0.,0.)
         elif self.state=='ARM_HOLD':
             drift=math.hypot(self.pose[0]-self.hold_anchor[0],self.pose[1]-self.hold_anchor[1])
             self.max_arm_drift=max(self.max_arm_drift,drift)
@@ -213,6 +247,8 @@ class Executor(Node):
         msg=Twist()
         msg.linear.x,msg.angular.z=output
         self.cmd_pub.publish(msg)
+        station=self.cfg['stations'][min(self.leg,len(self.cfg['stations'])-1)]
+        target=station['dock']
         row=dict(stamp=now,run_id=self.out.name,frame_id='map',robot_id=self.cfg['robot_id'],job_id='mock_transport',
             command_id=f'smoke_{min(self.leg,len(self.cfg["stations"])-1)}',station_id=station['station_id'],carrier_id='mock_carrier',
             state=self.state,pose=self.pose,actual_speed=[self.v,self.w],position_valid=valid,

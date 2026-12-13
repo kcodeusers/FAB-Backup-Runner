@@ -1,6 +1,8 @@
 # 빈 로봇 실제 포트 이동·도킹 안정화
 
-2026-12-13 KST. 검증 코드: `fix/amr-physics-init`, 이전 기준 `ea7b19c`. **빈 FABMOVER로 실제 LST10 픽업 포트 → 스토커 IO1 → 픽업 복귀를 두 회차 완료했다. 총 6회 도킹/정차 유지가 통과했다.** 팔·관제 구현, 실제 FOUP 파지·운반·보관 완료는 이번 범위가 아니다.
+> **대상 분류 정정(사용자 확인):** 이 보고서의 과거 왕복은 **tool3 LP0 ↔ tool5 IO1**이다. 원시 `stocker_IO1`은 잘못 붙인 시험 ID이며 실제 스토커 s1~s8의 도킹을 검증한 것이 아니다. 수치·이벤트·원래 ID는 그대로 보존했다. [USD 대응표와 tool3↔s1 재시험](station_mapping_tool3_s1_20261213.md)을 최신 기준으로 사용한다.
+
+2026-12-13 KST. 검증 코드: `fix/amr-physics-init`, 이전 기준 `ea7b19c`. **빈 FABMOVER로 실제 LST10 픽업 포트 → tool5 IO1(공정 장비) → 픽업 복귀를 두 회차 완료했다. 총 6회 도킹/정차 유지가 통과했다.** 팔·관제 구현, 실제 FOUP 파지·운반·보관 완료는 이번 범위가 아니다.
 
 ## 실행 대상과 검증 범위
 
@@ -17,11 +19,11 @@
 | 작업점 | 참조 대상 | 접근 자세 | 최종 도킹 자세 |
 | --- | --- | --- | --- |
 | 픽업 | `/World/FOUPs/LST10_LP0` | `[-2.10, 5.98, 0]` | `[-2.45, 5.98, 0]` |
-| 스토커 | `/World/Stocker/IO1` | `[3.05, 15.10, π]` | `[3.40, 15.10, π]` |
+| tool5(공정 장비) | `/World/Stocker/IO1` | `[3.05, 15.10, π]` | `[3.40, 15.10, π]` |
 
 Nav2 접근점은 위치 반경 80 mm만 판정하며 접근 yaw 허용 범위는 π로 설정한다. 접근점 주변 회전 반경 약 1.248 m에 80 mm를 더해도 기하상 여유가 있도록 배치했다. `approach_arrived`는 작업 허가나 최종 도킹 완료가 아니다. 최종 자세와 정차는 DOCKING 단계에서 별도로 판정한다.
 
-두 지점 모두 접근 후 방향을 맞춰 0.35 m 후진 도킹한다. 전체 외곽 x `[-1.192,0.587]`, y `[-0.370,0.370]` m를 사용했다. 초기 기하상 장비와의 여유는 픽업 약 0.158 m, 스토커 약 0.208 m이며 실물 공차/작업 여유 승인값은 아니다.
+두 지점 모두 접근 후 방향을 맞춰 0.35 m 후진 도킹한다. 전체 외곽 x `[-1.192,0.587]`, y `[-0.370,0.370]` m를 사용했다. 초기 기하상 장비와의 여유는 픽업 약 0.158 m, tool5 약 0.208 m이며 실물 공차/작업 여유 승인값은 아니다.
 
 ## 확인한 문제와 변경 이유
 
@@ -36,13 +38,13 @@ Nav2 접근점은 위치 반경 80 mm만 판정하며 접근 yaw 허용 범위�
 | 실제 접촉 모델에서 작은 도킹 회전 명령의 응답이 부족 | 도킹 회전 명령 하한 0.1 rad/s, 방향 정렬 후 저속 후진, 정렬 진입/이탈 히스테리시스 적용 |
 | 허용 범위 경계에서 도킹 완료를 선언하면 이후 잔류 움직임에 여유가 작음 | 외부 시험 허용치는 유지하고 내부 진입 기준을 더 엄격하게 적용 |
 
-중간 `actual_ports_v2`·`final_ports_replay`는 각 3회 도킹에 성공했지만, `final_ports_gui`에서 방향 정렬 진동이 재발했다. 이후 `pose_handoff_round1`은 픽업·스토커 2회 도킹 후 복귀 중 `FollowPath` 응답 대기 초과로 실패했다. 이 실패 결과도 증거에 함께 보존하며 성공 회차 집계에 포함하지 않는다.
+중간 `actual_ports_v2`·`final_ports_replay`는 각 3회 도킹에 성공했지만, `final_ports_gui`에서 방향 정렬 진동이 재발했다. 이후 `pose_handoff_round1`은 tool3·tool5 2회 도킹 후 복귀 중 `FollowPath` 응답 대기 초과로 실패했다. 이 실패 결과도 증거에 함께 보존하며 성공 회차 집계에 포함하지 않는다.
 
 Oscillation 시간 초기화 후보와 필터 우회는 최종 설정에 넣지 않았다. 개별 후보 실패/무효 기록은 기존 로그에 보존했다. 원인을 엔진의 특정 내부 결함 하나로 확정하거나 이 프로필을 최적 설정이라고 주장하지 않는다.
 
 ## 최종 빈 로봇 프로필
 
-[설정 파일](../tests/config/empty_robot_ports.json)에 작업점·Nav2·Isaac·도킹 값을 함께 저장한다. 기존 설정의 기본값은 보존하고 이 시험에서 명시적으로 선택한다.
+[당시 실행 설정](evidence/empty_robot_stability_20261213/executed_smoke_profile.json)에 작업점·Nav2·Isaac·도킹 값을 함께 저장한다. 기존 설정의 기본값은 보존하고 이 시험에서 명시적으로 선택한다.
 
 | 항목 | 값/의미 |
 | --- | --- |
@@ -66,7 +68,7 @@ Oscillation 시간 초기화 후보와 필터 우회는 최종 설정에 넣지 
 
 | 회차 | 결과 | 도킹 | 물리 궤적 거리 |
 | --- | --- | --- | --- |
-| `pose_handoff_round2` | COMPLETE | 픽업·스토커·픽업 3회 | 29.058 m |
+| `pose_handoff_round2` | COMPLETE | tool3·tool5·tool3 3회 | 29.058 m |
 | `pose_handoff_round3` | COMPLETE | 같은 3회, 동일 설정·headless·접촉 기록 | 29.055 m |
 
 6회 정차 유지 구간의 최대 위치 오차 **13.99 mm**, 방향 오차 **0.00635 rad (0.364°)**, 대기 시작 대비 최대 이동 **0.505 mm**였다. 이는 빈 로봇 GT 관측이며 FOUP 적재 ±2 mm 성능이 아니다.
@@ -76,7 +78,7 @@ Oscillation 시간 초기화 후보와 필터 우회는 최종 설정에 넣지 
 | 구간 | Nav2 접근 경과 | 도킹 경과 | 정차 유지 최대 위치 오차 |
 | --- | --- | --- | --- |
 | pickup_LST10_LP0 (leg 0) | 40.68 s | 27.22 s | 13.05 mm |
-| stocker_IO1 (leg 1) | 63.57 s | 26.93 s | 13.99 mm |
+| tool5 IO1 (당시 ID `stocker_IO1`, leg 1) | 63.57 s | 26.93 s | 13.99 mm |
 | pickup_LST10_LP0 (leg 2) | 62.05 s | 27.70 s | 13.11 mm |
 
 접근 경과에는 회전·접근 단계 내 대기가 포함된다. 모의 팔 2초 시간은 AMR 주행/도킹 합산에서 제외한다. 실제 팔 시간 측정과 중복 집계하지 않는다.
@@ -115,7 +117,7 @@ Oscillation 시간 초기화 후보와 필터 우회는 최종 설정에 넣지 
 
 ```bash
 python3 -B isaacpjt/amr_arm/tests/run_navigation_trial.py \
-  --trial-profile isaacpjt/amr_arm/tests/config/empty_robot_ports.json \
+  --trial-profile isaacpjt/amr_arm/docs/evidence/empty_robot_stability_20261213/executed_smoke_profile.json \
   --gui --contacts --domain-id 186 --output /tmp/fab-empty-ports-run1
 python3 -B isaacpjt/amr_arm/tests/verify_empty_trial.py /tmp/fab-empty-ports-run1
 ```
@@ -128,6 +130,6 @@ python3 -B isaacpjt/amr_arm/tests/verify_empty_trial.py /tmp/fab-empty-ports-run
 
 ![실제 이동 궤적: 정답 좌표 기반](evidence/empty_robot_stability_20261213/empty_robot_route.png)
 
-[픽업 도킹 화면](evidence/empty_robot_stability_20261213/pickup_docked.png) · [스토커 IO1 도킹 화면](evidence/empty_robot_stability_20261213/stocker_docked.png)
+[픽업 도킹 화면](evidence/empty_robot_stability_20261213/pickup_docked.png) · [tool5 IO1(공정 장비) 도킹 화면](evidence/empty_robot_stability_20261213/stocker_docked.png)
 
 설정 의미는 [Jazzy DWB 파라미터](https://docs.nav2.org/jazzy/configuration_and_development/configuration_guide/controller_plugins/dwb_controller/dwb_params/kinematic/)와 [StandardTrajectoryGenerator](https://docs.nav2.org/jazzy/configuration_and_development/configuration_guide/controller_plugins/dwb_controller/dwb_plugins/standard_traj_generator/), 실제 설치 메시지·런타임 조회를 대조했다. BT 응답 대기는 [Jazzy BT Navigator](https://docs.nav2.org/jazzy/configuration_and_development/configuration_guide/core_servers/configuring_bt_navigator/)와 설치된 헤더에서 ms 단위를 확인했다. 문서 설명을 실행 성공 증거로 대신하지 않았다.

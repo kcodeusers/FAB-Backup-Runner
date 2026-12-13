@@ -61,6 +61,10 @@ def main():
     if a.low_speed_minimum: cfg['stations']=cfg['stations'][:2]
     cfg['reservation'].update(center_bounds_m=[-.6,.6,-.6,4.5], valid_until_sim_s=240.)
     cfg.update(supplied)
+    if cfg.get('station_catalog'):
+        catalog=Path(cfg['station_catalog'])
+        if catalog.name!=str(catalog): raise ValueError('Catalog must be a config basename')
+        shutil.copyfile(ASSET/'tests/config'/catalog,profile/'config'/catalog)
     if supplied: cfg['wall_watchdog_s']=cfg['timeout_sim_s']*2+60
     for station in cfg['stations']:
         if station.get('dock_direction',1) not in [-1,1]: raise ValueError('dock_direction must be -1 or 1')
@@ -72,7 +76,7 @@ def main():
     inputs = ASSET.parent/'fab_scene/maps'
     shutil.copyfile(inputs/'fabmover_map.pgm', run/'fabmover_map.pgm')
     shutil.copyfile(inputs/'fabmover_map.yaml', run/'map.yaml')
-    sources=['tests/navigation_base.py','scripts/navigation_bridge.py','scripts/motion_limiter.py','tests/cylinder_contact_candidate.py','config/robot.json']
+    sources=['tests/navigation_base.py','scripts/navigation_bridge.py','scripts/motion_limiter.py','tests/cylinder_contact_candidate.py','config/robot.json','tests/station_catalog.py','tests/docking_pose_check.py']
     hashes.update({name:hashlib.sha256((ASSET/name).read_bytes()).hexdigest() for name in sources})
     (out/'external_source_hashes.json').write_text(json.dumps(hashes, indent=2))
     env = os.environ.copy()

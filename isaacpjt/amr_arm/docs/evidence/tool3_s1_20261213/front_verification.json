@@ -1,0 +1,300 @@
+{
+  "status": "COMPLETE",
+  "failure": null,
+  "conditions": {
+    "empty_robot": true,
+    "arm": "mock_unchanged",
+    "fleet": "mock_unchanged",
+    "position_source": "simulator_ground_truth",
+    "dock_workspace": {
+      "position_m": 0.025,
+      "yaw_rad": 0.04,
+      "linear_mps": 0.015,
+      "angular_rps": 0.025,
+      "hold_s": 0.6
+    },
+    "dock_entry": {
+      "position_m": 0.015,
+      "yaw_rad": 0.025,
+      "linear_mps": 0.005,
+      "angular_rps": 0.01,
+      "hold_s": 1.0
+    }
+  },
+  "stations": [
+    {
+      "leg": 0,
+      "station_id": "tool3_LP0",
+      "events": {
+        "move_accepted": 6.308333662,
+        "approach_arrived": 46.958335782,
+        "amr_arrived_docked": 74.008337193,
+        "mock_arm_started": 74.008337193,
+        "mock_arm_finished": 76.008337297,
+        "mock_fleet_departure_permitted": 76.508337323,
+        "amr_egress_started": 76.508337323,
+        "amr_egress_complete": 89.058337978
+      },
+      "approach": [
+        -2.1,
+        5.98,
+        0.0
+      ],
+      "dock": [
+        -2.45,
+        5.98,
+        0.0
+      ],
+      "hold_samples": 50,
+      "travel_s": 40.650002119999996,
+      "docking_s": 27.050001411000004,
+      "hold_max_position_error_m": 0.01373933145161162,
+      "hold_max_yaw_error_rad": 0.007677046644021291,
+      "hold_max_sdk_linear_mps": 0.0026453404915232986,
+      "hold_max_sdk_angular_rps": 0.003895859234035015,
+      "hold_pose_delta_max_linear_mps": 0.0003243894665659428,
+      "hold_pose_delta_max_angular_rps": 0.0033208670617729807,
+      "hold_max_drift_m": 0.0004837663374621844
+    },
+    {
+      "leg": 1,
+      "station_id": "s1_Slot_4",
+      "events": {
+        "move_accepted": 89.058337978,
+        "approach_arrived": 148.02500772,
+        "amr_arrived_docked": 178.658342651,
+        "mock_arm_started": 178.658342651,
+        "mock_arm_finished": 180.658342755,
+        "mock_fleet_departure_permitted": 181.158342781,
+        "amr_egress_started": 181.158342781,
+        "amr_egress_complete": 196.208343566
+      },
+      "approach": [
+        -1.8,
+        15.35,
+        -1.5707963267948966
+      ],
+      "dock": [
+        -1.8,
+        15.8,
+        -1.5707963267948966
+      ],
+      "hold_samples": 50,
+      "travel_s": 58.96666974199999,
+      "docking_s": 30.633334931000007,
+      "hold_max_position_error_m": 0.014296274122763757,
+      "hold_max_yaw_error_rad": 0.0034448274436933435,
+      "hold_max_sdk_linear_mps": 0.0005407297864107562,
+      "hold_max_sdk_angular_rps": 0.000293292454443872,
+      "hold_pose_delta_max_linear_mps": 2.949074800430028e-05,
+      "hold_pose_delta_max_angular_rps": 5.553620303757606e-05,
+      "hold_max_drift_m": 3.338200688016346e-05
+    },
+    {
+      "leg": 2,
+      "station_id": "tool3_LP0",
+      "events": {
+        "move_accepted": 196.208343566,
+        "approach_arrived": 251.241679769,
+        "amr_arrived_docked": 277.408347801,
+        "mock_arm_started": 277.408347801,
+        "mock_arm_finished": 279.408347905,
+        "mock_fleet_departure_permitted": 279.908347931
+      },
+      "approach": [
+        -2.1,
+        5.98,
+        0.0
+      ],
+      "dock": [
+        -2.45,
+        5.98,
+        0.0
+      ],
+      "hold_samples": 50,
+      "travel_s": 55.033336203000005,
+      "docking_s": 26.16666803199999,
+      "hold_max_position_error_m": 0.01306185598959733,
+      "hold_max_yaw_error_rad": 0.006143387325952385,
+      "hold_max_sdk_linear_mps": 0.0011245699473476467,
+      "hold_max_sdk_angular_rps": 0.000508341530803591,
+      "hold_pose_delta_max_linear_mps": 8.766544033055058e-05,
+      "hold_pose_delta_max_angular_rps": 0.00020772403155678532,
+      "hold_max_drift_m": 9.25371276346287e-05
+    }
+  ],
+  "checks": {
+    "actual_usd_port_correspondence": true,
+    "egress_before_next_navigation": true,
+    "all_legs_docked": true,
+    "continuous_hold_within_workspace": true,
+    "zero_command_during_hold": true,
+    "within_test_region": true,
+    "planned_path_within_region": true,
+    "no_isaac_errors": true,
+    "normal_command_limits": true,
+    "no_non_floor_contact": true
+  },
+  "station_correspondence": [
+    {
+      "station_id": "tool3_LP0",
+      "facility_id": "tool3",
+      "facility_type": "process_tool",
+      "fixture_prim": "/World/Tools/LST10",
+      "port_id": "LP0",
+      "prim": "/World/Tools/LST10/LP0",
+      "position_world_m": [
+        -4.0249999999999995,
+        5.98,
+        0.9089999996125698
+      ],
+      "position_basis": "Plate world bounding box XY center / upper surface Z",
+      "surface_bounds_world_m": [
+        [
+          -4.249999994039535,
+          5.755000005960465,
+          0.8910000003874302
+        ],
+        [
+          -3.800000005960464,
+          6.204999994039536,
+          0.9089999996125698
+        ]
+      ],
+      "scene_snapshot_foups": [
+        "/World/FOUPs/LST10_LP0"
+      ],
+      "scene_snapshot_empty": false,
+      "approach": [
+        -2.1,
+        5.98,
+        0.0
+      ],
+      "dock": [
+        -2.45,
+        5.98,
+        0.0
+      ],
+      "pose_status": "empty_robot_geometry_not_arm_approved",
+      "work_pose_check": null
+    },
+    {
+      "station_id": "s1_Slot_4",
+      "facility_id": "s1",
+      "facility_type": "stocker",
+      "fixture_prim": "/World/Shelves/N0",
+      "port_id": "Slot_4",
+      "prim": "/World/Shelves/N0/Slot_4",
+      "position_world_m": [
+        -1.800000047683716,
+        17.315000534057617,
+        0.958
+      ],
+      "position_basis": "authored Slot Xform world translation (FOUP base target)",
+      "surface_bounds_world_m": null,
+      "scene_snapshot_foups": [],
+      "scene_snapshot_empty": true,
+      "approach": [
+        -1.8,
+        15.35,
+        -1.5707963267948966
+      ],
+      "dock": [
+        -1.8,
+        15.8,
+        -1.5707963267948966
+      ],
+      "pose_status": "empty_robot_geometry_not_arm_approved",
+      "work_pose_check": null
+    },
+    {
+      "station_id": "tool3_LP0",
+      "facility_id": "tool3",
+      "facility_type": "process_tool",
+      "fixture_prim": "/World/Tools/LST10",
+      "port_id": "LP0",
+      "prim": "/World/Tools/LST10/LP0",
+      "position_world_m": [
+        -4.0249999999999995,
+        5.98,
+        0.9089999996125698
+      ],
+      "position_basis": "Plate world bounding box XY center / upper surface Z",
+      "surface_bounds_world_m": [
+        [
+          -4.249999994039535,
+          5.755000005960465,
+          0.8910000003874302
+        ],
+        [
+          -3.800000005960464,
+          6.204999994039536,
+          0.9089999996125698
+        ]
+      ],
+      "scene_snapshot_foups": [
+        "/World/FOUPs/LST10_LP0"
+      ],
+      "scene_snapshot_empty": false,
+      "approach": [
+        -2.1,
+        5.98,
+        0.0
+      ],
+      "dock": [
+        -2.45,
+        5.98,
+        0.0
+      ],
+      "pose_status": "empty_robot_geometry_not_arm_approved",
+      "work_pose_check": null
+    }
+  ],
+  "egress": [
+    {
+      "leg": 0,
+      "station_id": "tool3_LP0",
+      "ordered_departure_egress_next_goal": true,
+      "events": {
+        "move_accepted": 6.308333662,
+        "approach_arrived": 46.958335782,
+        "amr_arrived_docked": 74.008337193,
+        "mock_arm_started": 74.008337193,
+        "mock_arm_finished": 76.008337297,
+        "mock_fleet_departure_permitted": 76.508337323,
+        "amr_egress_started": 76.508337323,
+        "amr_egress_complete": 89.058337978
+      },
+      "following_move_accepted": 89.058337978
+    },
+    {
+      "leg": 1,
+      "station_id": "s1_Slot_4",
+      "ordered_departure_egress_next_goal": true,
+      "events": {
+        "move_accepted": 89.058337978,
+        "approach_arrived": 148.02500772,
+        "amr_arrived_docked": 178.658342651,
+        "mock_arm_started": 178.658342651,
+        "mock_arm_finished": 180.658342755,
+        "mock_fleet_departure_permitted": 181.158342781,
+        "amr_egress_started": 181.158342781,
+        "amr_egress_complete": 196.208343566
+      },
+      "following_move_accepted": 196.208343566
+    }
+  ],
+  "isaac_errors": [],
+  "max_sample_displacement_m": 0.020418494124616274,
+  "physical_track_distance_m": 27.42728367909615,
+  "max_normal_command_acceleration": [
+    0.29999998435378183,
+    0.799999958276751
+  ],
+  "max_normal_command_jerk": [
+    1.1999998748305265,
+    3.1999996662142
+  ],
+  "non_floor_contact_pairs": {},
+  "passed": true
+}

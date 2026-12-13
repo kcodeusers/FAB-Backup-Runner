@@ -1,0 +1,15 @@
+{
+  "13_facilities_74_ports_valid": true,
+  "wrong_tool5_port": {
+    "rejected": true,
+    "reason": "Station/port mismatch: s1_Slot_4"
+  },
+  "wrong_facility_type": {
+    "rejected": true,
+    "reason": "Facility kind mismatch: s1_Slot_4"
+  },
+  "occupied_s1_slot": {
+    "rejected": true,
+    "reason": "Selected shelf slot is occupied: /World/Shelves/N0/Slot_0"
+  }
+}

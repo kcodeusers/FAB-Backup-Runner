@@ -1,0 +1,226 @@
+{
+  "version": 1,
+  "basis": "user-approved diagram 2026-12-13; original USD names preserved",
+  "scene_file": "isaacpjt/fab_scene/fab_practice_sector.usd",
+  "map_world_transform": "identity_GT_test_only",
+  "facilities": [
+    {
+      "facility_id": "tool1",
+      "kind": "process_tool",
+      "prim": "/World/Tools/EPR10",
+      "ports": [
+        "LP0",
+        "LP1"
+      ],
+      "service_outward_xy": [
+        1,
+        0
+      ]
+    },
+    {
+      "facility_id": "tool2",
+      "kind": "process_tool",
+      "prim": "/World/Tools/EOX10",
+      "ports": [
+        "LP0",
+        "LP1"
+      ],
+      "service_outward_xy": [
+        1,
+        0
+      ]
+    },
+    {
+      "facility_id": "tool3",
+      "kind": "process_tool",
+      "prim": "/World/Tools/LST10",
+      "ports": [
+        "LP0",
+        "LP1"
+      ],
+      "service_outward_xy": [
+        1,
+        0
+      ]
+    },
+    {
+      "facility_id": "tool4",
+      "kind": "process_tool",
+      "prim": "/World/Tools/DOX10",
+      "ports": [
+        "LP0",
+        "LP1"
+      ],
+      "service_outward_xy": [
+        1,
+        0
+      ]
+    },
+    {
+      "facility_id": "tool5",
+      "kind": "process_tool",
+      "prim": "/World/Stocker",
+      "ports": [
+        "IO0",
+        "IO1"
+      ],
+      "service_outward_xy": [
+        -1,
+        0
+      ],
+      "note": "USD historical name Stocker; user classifies this object as tool5"
+    },
+    {
+      "facility_id": "s1",
+      "kind": "stocker",
+      "prim": "/World/Shelves/N0",
+      "ports": [
+        "Slot_0",
+        "Slot_1",
+        "Slot_2",
+        "Slot_3",
+        "Slot_4",
+        "Slot_5",
+        "Slot_6",
+        "Slot_7"
+      ],
+      "service_outward_xy": [
+        0,
+        -1
+      ]
+    },
+    {
+      "facility_id": "s2",
+      "kind": "stocker",
+      "prim": "/World/Shelves/N1",
+      "ports": [
+        "Slot_0",
+        "Slot_1",
+        "Slot_2",
+        "Slot_3",
+        "Slot_4",
+        "Slot_5",
+        "Slot_6",
+        "Slot_7"
+      ],
+      "service_outward_xy": [
+        0,
+        -1
+      ]
+    },
+    {
+      "facility_id": "s3",
+      "kind": "stocker",
+      "prim": "/World/Shelves/N2",
+      "ports": [
+        "Slot_0",
+        "Slot_1",
+        "Slot_2",
+        "Slot_3",
+        "Slot_4",
+        "Slot_5",
+        "Slot_6",
+        "Slot_7"
+      ],
+      "service_outward_xy": [
+        0,
+        -1
+      ]
+    },
+    {
+      "facility_id": "s4",
+      "kind": "stocker",
+      "prim": "/World/Shelves/E4",
+      "ports": [
+        "Slot_0",
+        "Slot_1",
+        "Slot_2",
+        "Slot_3",
+        "Slot_4",
+        "Slot_5",
+        "Slot_6",
+        "Slot_7"
+      ],
+      "service_outward_xy": [
+        -1,
+        0
+      ]
+    },
+    {
+      "facility_id": "s5",
+      "kind": "stocker",
+      "prim": "/World/Shelves/E3",
+      "ports": [
+        "Slot_0",
+        "Slot_1",
+        "Slot_2",
+        "Slot_3",
+        "Slot_4",
+        "Slot_5",
+        "Slot_6",
+        "Slot_7"
+      ],
+      "service_outward_xy": [
+        -1,
+        0
+      ]
+    },
+    {
+      "facility_id": "s6",
+      "kind": "stocker",
+      "prim": "/World/Shelves/E2",
+      "ports": [
+        "Slot_0",
+        "Slot_1",
+        "Slot_2",
+        "Slot_3",
+        "Slot_4",
+        "Slot_5",
+        "Slot_6",
+        "Slot_7"
+      ],
+      "service_outward_xy": [
+        -1,
+        0
+      ]
+    },
+    {
+      "facility_id": "s7",
+      "kind": "stocker",
+      "prim": "/World/Shelves/E1",
+      "ports": [
+        "Slot_0",
+        "Slot_1",
+        "Slot_2",
+        "Slot_3",
+        "Slot_4",
+        "Slot_5",
+        "Slot_6",
+        "Slot_7"
+      ],
+      "service_outward_xy": [
+        -1,
+        0
+      ]
+    },
+    {
+      "facility_id": "s8",
+      "kind": "stocker",
+      "prim": "/World/Shelves/E0",
+      "ports": [
+        "Slot_0",
+        "Slot_1",
+        "Slot_2",
+        "Slot_3",
+        "Slot_4",
+        "Slot_5",
+        "Slot_6",
+        "Slot_7"
+      ],
+      "service_outward_xy": [
+        -1,
+        0
+      ]
+    }
+  ]
+}

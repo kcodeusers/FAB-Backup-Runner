@@ -1,0 +1,8 @@
+{
+  "valid_front": "PASS",
+  "rejected": {
+    "diagonal_yaw": "Front docking direction/port centerline mismatch: tool3_LP0",
+    "off_center": "Front docking direction/port centerline mismatch: tool3_LP0",
+    "wrong_fixture": "Station fixture/frame mismatch: tool3_LP0"
+  }
+}

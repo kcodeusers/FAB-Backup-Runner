@@ -1,0 +1,311 @@
+{
+  "scope": "isolated static pose samples only, no arm path/controller executed",
+  "trial_preinsert_offset_m": 0.22,
+  "trial_lift_m": 0.02,
+  "cases": [
+    {
+      "base_pose": [
+        -3.25,
+        5.35,
+        0.5235987755982988
+      ],
+      "target_tcp_world": [
+        -4.025,
+        5.760000000000001,
+        1.013
+      ],
+      "q_rad": [
+        1.6588010300221683,
+        -1.3311384105470294,
+        1.8782396000507902,
+        -3.6886938012865964,
+        -2.1823998056204683,
+        -1.570796302790136
+      ],
+      "q_deg": [
+        95.042298072224,
+        -76.26861287209745,
+        107.61520199725,
+        -211.34658672979032,
+        -125.04229807222407,
+        -89.99999862462853
+      ],
+      "position_error_m": 8.881784197001252e-16,
+      "orientation_error_rad": 2.5738879393984997e-16,
+      "ik_found": true,
+      "name": "tool3",
+      "phase": "outside_handles_open",
+      "gap_m": 0.2465,
+      "bounds": {
+        "environment_bounds_overlaps": [],
+        "self_bounds_overlaps": [
+          [
+            "/FABMOVER/Manipulator/links/arm_forearm_link/collision/refined/h006",
+            "/FABMOVER/Manipulator/links/gripper_fixed/collision_current/cover"
+          ]
+        ]
+      },
+      "self_collision_refinement": [
+        {
+          "pair": [
+            "/FABMOVER/Manipulator/links/arm_forearm_link/collision/refined/h006",
+            "/FABMOVER/Manipulator/links/gripper_fixed/collision_current/cover"
+          ],
+          "convex_intersection": false,
+          "depth": 0
+        }
+      ]
+    },
+    {
+      "base_pose": [
+        -3.25,
+        5.35,
+        0.5235987755982988
+      ],
+      "target_tcp_world": [
+        -4.025,
+        5.98,
+        1.013
+      ],
+      "q_rad": [
+        1.4719611851677972,
+        -1.0144817287322616,
+        1.3804003441740023,
+        -3.507511231464897,
+        -1.9955599607663528,
+        -1.5707963113137535
+      ],
+      "q_deg": [
+        84.33716351718945,
+        -58.12552144949425,
+        79.09111375957659,
+        -200.9655901576726,
+        -114.33716351720416,
+        -89.99999911299584
+      ],
+      "position_error_m": 2.4169267106563707e-13,
+      "orientation_error_rad": 4.3391864372350897e-13,
+      "ik_found": true,
+      "name": "tool3",
+      "phase": "contact_closed",
+      "gap_m": 0.2125,
+      "bounds": {
+        "environment_bounds_overlaps": [],
+        "self_bounds_overlaps": [
+          [
+            "/FABMOVER/Manipulator/links/arm_base_link_inertia/collision/refined/h000",
+            "/FABMOVER/Manipulator/links/arm_upper_arm_link/collision/refined/h005"
+          ]
+        ]
+      },
+      "self_collision_refinement": [
+        {
+          "pair": [
+            "/FABMOVER/Manipulator/links/arm_base_link_inertia/collision/refined/h000",
+            "/FABMOVER/Manipulator/links/arm_upper_arm_link/collision/refined/h005"
+          ],
+          "convex_intersection": false,
+          "depth": 0
+        }
+      ]
+    },
+    {
+      "base_pose": [
+        -3.25,
+        5.35,
+        0.5235987755982988
+      ],
+      "target_tcp_world": [
+        -4.025,
+        5.98,
+        1.033
+      ],
+      "q_rad": [
+        1.4719611862467759,
+        -1.0287976943436141,
+        1.346286329520579,
+        -3.459081251226151,
+        -1.9955599617531958,
+        -1.57079631132545
+      ],
+      "q_deg": [
+        84.33716357901038,
+        -58.945765858679174,
+        77.13652469768799,
+        -198.19075668809046,
+        -114.3371635737461,
+        -89.999999113666
+      ],
+      "position_error_m": 6.741934613440483e-11,
+      "orientation_error_rad": 9.495482997376377e-11,
+      "ik_found": true,
+      "name": "tool3",
+      "phase": "lift_sample",
+      "gap_m": 0.2125,
+      "bounds": {
+        "environment_bounds_overlaps": [],
+        "self_bounds_overlaps": [
+          [
+            "/FABMOVER/Manipulator/links/arm_base_link_inertia/collision/refined/h000",
+            "/FABMOVER/Manipulator/links/arm_upper_arm_link/collision/refined/h005"
+          ]
+        ]
+      },
+      "self_collision_refinement": [
+        {
+          "pair": [
+            "/FABMOVER/Manipulator/links/arm_base_link_inertia/collision/refined/h000",
+            "/FABMOVER/Manipulator/links/arm_upper_arm_link/collision/refined/h005"
+          ],
+          "convex_intersection": false,
+          "depth": 0
+        }
+      ]
+    },
+    {
+      "base_pose": [
+        -1.55,
+        16.15,
+        -0.5235987755982988
+      ],
+      "target_tcp_world": [
+        -1.8,
+        17.095000000000002,
+        1.063
+      ],
+      "q_rad": [
+        1.1305314870420662,
+        -1.644498212931783,
+        2.0732082199216904,
+        -3.570302600567168,
+        -0.6069327114439544,
+        -1.5707963760892976
+      ],
+      "q_deg": [
+        64.7746828141593,
+        -94.22280701779735,
+        118.78608105334305,
+        -204.56327059708087,
+        -34.77468281417003,
+        -90.00000282436113
+      ],
+      "position_error_m": 2.7212361279685886e-13,
+      "orientation_error_rad": 4.0112407714767747e-13,
+      "ik_found": true,
+      "name": "s1",
+      "phase": "outside_handles_open",
+      "gap_m": 0.2465,
+      "bounds": {
+        "environment_bounds_overlaps": [],
+        "self_bounds_overlaps": []
+      },
+      "self_collision_refinement": []
+    },
+    {
+      "base_pose": [
+        -1.55,
+        16.15,
+        -0.5235987755982988
+      ],
+      "target_tcp_world": [
+        -1.8,
+        17.315,
+        1.063
+      ],
+      "q_rad": [
+        1.5391129012845661,
+        -1.1960380888395683,
+        1.5292452827449317,
+        -3.474799807214516,
+        -1.0155141256862685,
+        -1.5707963480301708
+      ],
+      "q_deg": [
+        88.18467343774094,
+        -68.52793462740027,
+        87.61930054157484,
+        -199.09136360626388,
+        -58.18467343774101,
+        -90.00000121669159
+      ],
+      "position_error_m": 7.122753468078643e-15,
+      "orientation_error_rad": 2.769891695907811e-16,
+      "ik_found": true,
+      "name": "s1",
+      "phase": "contact_closed",
+      "gap_m": 0.2125,
+      "bounds": {
+        "environment_bounds_overlaps": [],
+        "self_bounds_overlaps": [
+          [
+            "/FABMOVER/Manipulator/links/arm_base_link_inertia/collision/refined/h000",
+            "/FABMOVER/Manipulator/links/arm_upper_arm_link/collision/refined/h005"
+          ]
+        ]
+      },
+      "self_collision_refinement": [
+        {
+          "pair": [
+            "/FABMOVER/Manipulator/links/arm_base_link_inertia/collision/refined/h000",
+            "/FABMOVER/Manipulator/links/arm_upper_arm_link/collision/refined/h005"
+          ],
+          "convex_intersection": false,
+          "depth": 0
+        }
+      ]
+    },
+    {
+      "base_pose": [
+        -1.55,
+        16.15,
+        -0.5235987755982988
+      ],
+      "target_tcp_world": [
+        -1.8,
+        17.315,
+        1.083
+      ],
+      "q_rad": [
+        1.5391129026050727,
+        -1.2087053060573412,
+        1.4899819617857657,
+        -3.4228692690525544,
+        -1.0155141270018755,
+        -1.57079634803129
+      ],
+      "q_deg": [
+        88.1846735134004,
+        -69.25371271215411,
+        85.36967796094709,
+        -196.1159629417404,
+        -58.18467351311974,
+        -90.00000121675572
+      ],
+      "position_error_m": 4.412026125811817e-11,
+      "orientation_error_rad": 1.6347736121630326e-11,
+      "ik_found": true,
+      "name": "s1",
+      "phase": "lift_sample",
+      "gap_m": 0.2125,
+      "bounds": {
+        "environment_bounds_overlaps": [],
+        "self_bounds_overlaps": [
+          [
+            "/FABMOVER/Manipulator/links/arm_base_link_inertia/collision/refined/h000",
+            "/FABMOVER/Manipulator/links/arm_upper_arm_link/collision/refined/h005"
+          ]
+        ]
+      },
+      "self_collision_refinement": [
+        {
+          "pair": [
+            "/FABMOVER/Manipulator/links/arm_base_link_inertia/collision/refined/h000",
+            "/FABMOVER/Manipulator/links/arm_upper_arm_link/collision/refined/h005"
+          ],
+          "convex_intersection": false,
+          "depth": 0
+        }
+      ]
+    }
+  ]
+}
