@@ -16,5 +16,5 @@ class Settings:
             raise ValueError("FAB_SPEED must be in (0, 3600]")
         # API 단독 실행은 시연 DB와 분리된 개발 DB를 사용합니다.
         # 전체 실행 스크립트가 FAB_DB를 전달하면 해당 경로를 우선합니다.
-        default_db = Path(__file__).resolve().parents[4] / "tmp/fabflow/dev.sqlite3"
+        default_db = Path(__file__).resolve().parents[4] / "tmp/fabflow/practice.sqlite3"
         return cls(Path(os.getenv("FAB_DB", default_db)), speed)

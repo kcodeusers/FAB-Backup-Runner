@@ -13,3 +13,8 @@ CREATE TABLE IF NOT EXISTS faults (device TEXT PRIMARY KEY);
 CREATE TABLE IF NOT EXISTS line (
     id INTEGER PRIMARY KEY CHECK (id = 1), paused INTEGER NOT NULL
 );
+
+-- AMR 운반 예약은 jobs에 두고, 각 Action 단계와 적재 결과는 재시작 이후에도 별도로 복원합니다.
+CREATE TABLE IF NOT EXISTS practice_trip (
+    job_id TEXT PRIMARY KEY, phase TEXT NOT NULL, load_result TEXT NOT NULL DEFAULT '{}'
+);

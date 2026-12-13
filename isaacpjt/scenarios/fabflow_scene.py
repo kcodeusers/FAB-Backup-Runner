@@ -1,4 +1,4 @@
-"""FabFlow 관제 상태를 fab_nnfc.usd 장면에 반영하는 Isaac Sim 테스트."""
+"""FabFlow 관제 상태를 fab_practice_fabmover.usda 장면에 반영하는 Isaac Sim 테스트."""
 import json
 import sys
 from pathlib import Path
@@ -25,38 +25,21 @@ from rclpy.node import Node
 from std_msgs.msg import Empty, String
 
 
-USD_PATH = Path(__file__).resolve().parents[1] / "fab_scene/fab_nnfc.usd"
-AMR_PATHS = {"amr_1": "/World/AMR1", "amr_2": "/World/AMR2"}
-TOOL_PATHS = {
-    "tool_1": "/World/Tools/Z_CMOS/NPE30",
-    "tool_2": "/World/Tools/Z_CMOS/NPE40",
-    "tool_3": "/World/Tools/Z_CMOS/DWS41",
-}
-STATION_PATHS = {
-    "stocker": "/World/Stockers/STK_CMOS",
-    **TOOL_PATHS,
-    "shipping": "/World/Conveyor/Out/Seg1",
-}
-OHT_PATH = "/World/OHT/V00"
-POD_TEMPLATE = "/World/Conveyor/FOUP_In0"
+USD_PATH = Path(__file__).resolve().parents[1] / "fab_scene/fab_practice_fabmover.usda"
+ROBOT = "/World/FABMOVER_01"
+SOURCE_PODS = [f"/World/FOUPs/E2_L1_{index}" for index in range(4)]
 TEST_ROOT = "/World/FabFlowTest"
+GOALS_FILE = Path(__file__).resolve().parents[2] / "app/navigation/maps/fabmover_map_named_goals.json"
 
 
 def position(cache, prim):
     return np.array(cache.GetLocalToWorldTransform(prim).ExtractTranslation())
 
 
-def bounds(cache, prim):
-    extent = cache.ComputeWorldBound(prim).ComputeAlignedRange()
-    if extent.IsEmpty():
-        raise ValueError(f"USD 프림의 크기를 읽을 수 없습니다: {prim.GetPath()}")
-    return np.array(extent.GetMin()), np.array(extent.GetMax())
-
-
 def require_prim(stage, path):
     prim = stage.GetPrimAtPath(path)
     if not prim or not prim.IsValid():
-        raise ValueError(f"fab_nnfc.usd에서 프림을 찾을 수 없습니다: {path}")
+        raise ValueError(f"fab_practice_fabmover.usda에서 프림을 찾을 수 없습니다: {path}")
     return prim
 
 
@@ -90,154 +73,70 @@ class ScenePose:
 class Scene(Node):
     def __init__(self, stage):
         super().__init__("isaac_scene", namespace="fabflow")
-        transforms = UsdGeom.XformCache()
-        boxes = UsdGeom.BBoxCache(0, [UsdGeom.Tokens.default_, UsdGeom.Tokens.render])
-        self.stations = {
-            name: bounds(boxes, require_prim(stage, path))
-            for name, path in STATION_PATHS.items()
-        }
-        self.robots = {}
-        self.tray_offsets = {}
-        for name, path in AMR_PATHS.items():
-            prim = require_prim(stage, path)
-            tray = require_prim(stage, f"{path}/TrayAnchor")
-            self.tray_offsets[name] = position(transforms, tray) - position(transforms, prim)
-            self.robots[name] = ScenePose(transforms, prim)
-
-        UsdGeom.Xform.Define(stage, TEST_ROOT)
         self.stage = stage
+        cache = UsdGeom.XformCache()
+        self.robot = ScenePose(cache, require_prim(stage, ROBOT))
+        # 정차 좌표는 내비게이션의 이름 기반 목표 파일을 공유합니다.
+        goals = json.loads(GOALS_FILE.read_text())["goals"]
+        self.stops = {name: np.array((goals[name]["x"], goals[name]["y"], self.robot.origin[2]))
+                      for name in ("s3", "tool1")}
+        self.stock_positions = []
+        for path in SOURCE_PODS:
+            prim = require_prim(stage, path)
+            self.stock_positions.append(position(cache, prim))
+            # 관제 Pod만 표시하기 위해 s3의 기본 FOUP는 세션 레이어에서 숨깁니다.
+            UsdGeom.Imageable(prim).MakeInvisible()
+        self.trays = {
+            slot: require_prim(stage, f"{ROBOT}/links/base_link/current_rack/visual/{slot}_tray")
+            for slot in ("S3", "S4")
+        }
         self.pods = {}
-        self.oht = ScenePose(transforms, require_prim(stage, OHT_PATH))
-        self.logged_oht_motion = False
-        self.last_oht_point = None
-
-        self.indicators = {}
-        for name in TOOL_PATHS:
-            lower, upper = self.stations[name]
-            point = (lower + upper) / 2
-            point[2] = upper[2] + 0.38
-            marker = UsdGeom.Sphere.Define(stage, f"{TEST_ROOT}/{name}_status")
-            marker.CreateRadiusAttr(0.12)
-            marker.AddTranslateOp().Set(Gf.Vec3d(*point))
-            self.indicators[name] = marker.CreateDisplayColorAttr()
-
-        lane_low, lane_high = bounds(boxes, require_prim(stage, "/World/AMRLanes/MAIN/Floor"))
-        self.main_lane_y = (lane_low[1] + lane_high[1]) / 2
-        self.last_robot_points = {}
-        self.logged_state = False
-        self.logged_motion = False
+        self.last_phase = None
+        UsdGeom.Xform.Define(stage, TEST_ROOT)
         self.create_subscription(String, "state", self.update, 10)
         self.beat = self.create_publisher(Empty, "isaac/heartbeat", 10)
 
     def sync_pods(self, current):
-        # 서버의 ID 목록을 기준으로 세션의 복제본만 생성하거나 제거합니다. 원본 FOUP와 USD 파일은 보존합니다.
         for name in self.pods.keys() - current.keys():
             self.stage.RemovePrim(f"{TEST_ROOT}/{name}")
             del self.pods[name]
-            self.get_logger().info(f"관제 재고 반영 · USD Pod 제거: {name}")
         for name in sorted(current.keys() - self.pods.keys()):
             prim = UsdGeom.Xform.Define(self.stage, f"{TEST_ROOT}/{name}").GetPrim()
-            if not prim.GetReferences().AddReference(str(USD_PATH), POD_TEMPLATE):
-                raise RuntimeError(f"FOUP 참조를 추가할 수 없습니다: {name}")
+            prim.GetReferences().AddReference(str(USD_PATH), SOURCE_PODS[0])
             self.pods[name] = ScenePose(UsdGeom.XformCache(), prim)
-            self.get_logger().info(f"관제 재고 반영 · USD Pod 추가: {name}")
-
-    def slot(self, location, index):
-        """모델의 표면 높이를 기준으로 Pod의 보관 위치를 계산합니다."""
-        lower, upper = self.stations[location]
-        center = (lower + upper) / 2
-        center[2] = upper[2] + 0.005
-        if location == "stocker":
-            center[0] += (index % 4 - 1.5) * 0.4
-            center[1] += (index // 4 - 0.5) * 0.4
-        if location in TOOL_PATHS:
-            center[0] += (index % 2 - 0.5) * 0.4
-            center[1] += (index // 2 - 0.5) * 0.4
-        if location == "shipping":
-            center[1] = lower[1] + 0.35 + index * 0.45
-        return center
-
-    def robot_point(self, source, destination, progress):
-        """주 통로와 물류 통로의 관제용 경유점을 이동 거리 비율로 보간합니다."""
-        def dock(location):
-            if location == "shipping":
-                return np.array((-16.8, 21.46, 0.006))
-            lower, upper = self.stations[location]
-            return np.array(((lower[0] + upper[0]) / 2, self.main_lane_y, 0.006))
-
-        start, end = dock(source), dock(destination)
-        points = [start, end]
-        if destination == "shipping":
-            # 창고 쪽 통로를 통해 북쪽 출하 컨베이어에 접근하는 테스트 경로입니다.
-            points[1:1] = [np.array((-12.712, self.main_lane_y, 0.006)),
-                           np.array((-12.712, 21.46, 0.006))]
-        lengths = [np.linalg.norm(b - a) for a, b in zip(points, points[1:])]
-        remaining = sum(lengths) * min(max(progress, 0), 1)
-        for a, b, length in zip(points, points[1:], lengths):
-            if length and remaining < length:
-                return a + (b - a) * (remaining / length)
-            remaining -= length
-        return end
 
     def update(self, message):
         state = json.loads(message.data)
+        device = state.get("devices", {}).get("amr_1", {})
+        phase = device.get("phase", "idle")
+        loaded = device.get("load_result", {})
+        rack = dict(zip(loaded.get("loaded_pods", []), loaded.get("loaded_slots", [])))
         self.sync_pods(state["pods"])
-        # 운반 중인 Pod는 보관 위치에 중복 표시하지 않고 AMR 적재 위치에만 배치합니다.
-        carrying = {}
-        for name, robot in self.robots.items():
-            job = state["devices"][name]
-            if job["pod"]:
-                point = self.robot_point(job["source"], job["destination"], job["progress"])
-                robot.move(point)
-                carrying[job["pod"]] = point + self.tray_offsets[name]
-                previous = self.last_robot_points.get(name)
-                if previous is not None and not self.logged_motion and not np.allclose(previous, point):
-                    # 요청값만 확인하지 않고 USD 프림에서 최종 월드 좌표를 다시 읽습니다.
-                    actual = position(UsdGeom.XformCache(), robot.prim)
-                    if np.allclose(actual, point):
-                        self.get_logger().info(f"USD AMR 이동 확인: {name}, {job['job_id']}")
-                        self.logged_motion = True
-                self.last_robot_points[name] = point
+        # 이동과 적재는 관제 결과로 시각화합니다. 실제 Nav2나 픽앤플레이스 제어기는 별도 실행입니다.
+        s3, tool = self.stops["s3"], self.stops["tool1"]
+        if phase == "to_stocker":
+            self.robot.move(self.robot.origin + (s3 - self.robot.origin) * device["progress"])
+        elif phase in {"loading", "load_failed"}:
+            self.robot.move(s3)
+        elif phase == "to_tool":
+            self.robot.move(s3 + (tool - s3) * device["progress"])
+        elif phase == "arrived_loaded":
+            self.robot.move(tool)
 
-        # OHT는 선택한 USD 차량을 사용해 장비 상공에서 보간합니다. 레일 제어기 대신 관제 진행률을 표시합니다.
-        oht_job = state["devices"].get("oht_1")
-        if oht_job and oht_job["pod"]:
-            points = []
-            for location in (oht_job["source"], oht_job["destination"]):
-                lower, upper = self.stations[location]
-                point = (lower + upper) / 2
-                point[2] = 3.05
-                points.append(point)
-            point = points[0] + (points[1] - points[0]) * oht_job["progress"]
-            self.oht.move(point)
-            carrying[oht_job["pod"]] = point + np.array((0.0, 0.0, -0.38))
-            if self.last_oht_point is not None and not self.logged_oht_motion:
-                actual = position(UsdGeom.XformCache(), self.oht.prim)
-                if not np.allclose(self.last_oht_point, actual) and np.allclose(point, actual):
-                    self.get_logger().info(f"USD OHT 이동 확인: {oht_job['job_id']}")
-                    self.logged_oht_motion = True
-            self.last_oht_point = point
-
-        slots = dict.fromkeys(self.stations, 0)
+        cache = UsdGeom.XformCache()
+        stock_index = 0
         for name, location in sorted(state["pods"].items()):
-            if name in carrying:
-                self.pods[name].move(carrying[name])
+            if name in rack:
+                point = position(cache, self.trays[rack[name]]) + np.array((0, 0, .02))
+            elif location == "stocker" and stock_index < len(self.stock_positions):
+                point = self.stock_positions[stock_index]
+                stock_index += 1
             else:
-                self.pods[name].move(self.slot(location, slots[location]))
-                slots[location] += 1
-
-        for name, color in self.indicators.items():
-            device = state["devices"][name]
-            if device["fault"] or not device["online"]:
-                rgb = (0.9, 0.08, 0.08)
-            elif device["enabled"]:
-                rgb = (0.08, 0.9, 0.24)
-            else:
-                rgb = (0.65, 0.65, 0.65)
-            color.Set([Gf.Vec3f(*rgb)])
-        if not self.logged_state:
-            self.get_logger().info("fab_nnfc.usd에 첫 관제 스냅샷 반영")
-            self.logged_state = True
+                point = tool + np.array((.7, 0, .9))
+            self.pods[name].move(point)
+        if phase != self.last_phase:
+            self.get_logger().info(f"연습 팹 관제 단계 반영: {phase}")
+            self.last_phase = phase
 
 
 def main():
@@ -249,7 +148,7 @@ def main():
         # 장비 표시, AMR 이동, FOUP 참조는 메모리의 세션에만 남깁니다. USD 파일은 저장하지 않습니다.
         stage.SetEditTarget(stage.GetSessionLayer())
         world = World(physics_prim_path="/physicsScene", stage_units_in_meters=1.0)
-        set_camera_view(eye=np.array((23, -28, 31)), target=np.array((0, 6, 0)))
+        set_camera_view(eye=np.array((18, -12, 22)), target=np.array((1, 8, 0)))
         rclpy.init(args=[])
         scene = Scene(stage)
         world.reset()
