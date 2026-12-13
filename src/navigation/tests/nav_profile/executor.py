@@ -38,7 +38,7 @@ class Executor(Node):
         self.pose_stamp = -100.0
         self.pose_wall = -100.0
         self.odom_buffer = deque(maxlen=32)
-        self.v = self.w = 0.0
+        self.v = self.w = self.forward_v = 0.0
         self.nav_cmd = (0.0,0.0)
         self.nav_stamp = -100.0
         self.state = 'STARTING'
@@ -93,7 +93,7 @@ class Executor(Node):
         pose = [p.x,p.y,math.atan2(2*(q.w*q.z+q.x*q.y),1-2*(q.y*q.y+q.z*q.z))]
         stamp = msg.header.stamp.sec+msg.header.stamp.nanosec/1e9
         self.pose_wall = time.monotonic()
-        self.odom_buffer.append((stamp,pose,math.hypot(msg.twist.twist.linear.x,msg.twist.twist.linear.y),msg.twist.twist.angular.z))
+        self.odom_buffer.append((stamp,pose,math.hypot(msg.twist.twist.linear.x,msg.twist.twist.linear.y),msg.twist.twist.angular.z,msg.twist.twist.linear.x))
 
     def nav_command(self,msg):
         self.nav_cmd = (msg.linear.x,msg.angular.z)
@@ -244,7 +244,8 @@ class Executor(Node):
         # before the current clock rather than treating a newer sample as stale.
         sample=sample_at_clock(self.odom_buffer,now)
         if sample:
-            self.pose_stamp,self.pose,self.v,self.w=sample
+            self.pose_stamp,self.pose,self.v,self.w=sample[:4]
+            self.forward_v=sample[4]
         if self.backend: self.backend.check_cancel()
         if self.state in ('NAVIGATING','UNDOCKING'): self.timing['travel_s'] += dt
         elif self.state=='DOCKING': self.timing['dock_s'] += dt
@@ -375,7 +376,7 @@ class Executor(Node):
             occupancy_clearance='not_inferred_from_timeout',dock_error_m=None if not self.pose else math.hypot(target[0]-self.pose[0],target[1]-self.pose[1]),
             failure=self.failure,timing=self.timing.copy(),final_command=output,
             arm_integration='mock',arm_reply=self.arm_reply.copy(),fleet_integration='mock',move_allowed=self.state=='NAVIGATING')
-        row.update(nav_feedback=self.nav_feedback, cancel=self.cancel_info.copy(), obstacle_wait=self.obstacle_wait,
+        row.update(body_forward_mps=self.forward_v,nav_feedback=self.nav_feedback, cancel=self.cancel_info.copy(), obstacle_wait=self.obstacle_wait,
             current_target=station, pose_stamp=self.pose_stamp)
         if self.backend:
             row.update(self.backend.state_fields())

@@ -1,5 +1,7 @@
 """Regression boundaries: no-sample audits, Action diagnostics, cancel barrier, input validation."""
 from concurrent.futures import Future
+from collections import deque
+from nav_msgs.msg import Odometry
 import copy
 import importlib.util
 import json
@@ -46,6 +48,15 @@ class ActionBoundaries(unittest.TestCase):
             def request_nav_cancel(self): self.cancel_requested=True
         node=Harness();node.cancel_info={};node.events=[]
         return node
+    def test_odometry_preserves_signed_forward_speed_and_stop_norm(self):
+        node=NS(cfg={'robot_id':'amr_01'},odom_buffer=deque(),fail=lambda reason:self.fail(reason))
+        msg=Odometry();msg.header.frame_id='amr_01/odom';msg.child_frame_id='amr_01/base_link'
+        msg.pose.pose.orientation.w=1.;msg.twist.twist.linear.x=-.2;msg.twist.twist.linear.y=.03
+        Executor.odom(node,msg)
+        sample=node.odom_buffer[-1]
+        self.assertAlmostEqual(sample[2],(.2**2+.03**2)**.5)
+        self.assertEqual(sample[4],-.2)
+
     def test_success_status_with_nav_error_is_failure(self):
         node=self.node()
         node.arrived(ready(NS(status=4,result=NS(error_code=208,error_msg='blocked path'))),2)
@@ -154,7 +165,7 @@ class InputsAndGeometry(unittest.TestCase):
     def test_braking_sweep_uses_limiter_and_detects_obstacle(self):
         cfg=load_profile(NAV/'tests/config/empty_robot_ports.json')
         cfg['dock_obstacle_guard']=dict(additional_latency_s=0.,latency_basis='synthetic contract test only',limiter_period_s=1/120)
-        node=NS(cfg=cfg,pose=[0.,0.,0.],v=.04,w=0.,create_subscription=lambda *args: None)
+        node=NS(cfg=cfg,pose=[0.,0.,0.],v=.04,forward_v=.04,w=0.,create_subscription=lambda *args: None)
         guard=DockObstacleGuard(node)
         msg=NS(header=NS(frame_id='amr_01/odom',stamp=NS(sec=1,nanosec=0)),
             metadata=NS(resolution=.05,size_x=200,size_y=200,origin=NS(position=NS(x=-5.,y=-5.),orientation=NS(x=0.,y=0.,z=0.,w=1.))),data=[0]*40000)
@@ -163,6 +174,17 @@ class InputsAndGeometry(unittest.TestCase):
         msg.data[100*200+112]=254
         guard.grid=Grid(msg)
         self.assertTrue(guard.check((.04,0.),1.)['blocked'])
+
+    def test_reverse_coasting_uses_signed_measured_velocity(self):
+        cfg=load_profile(NAV/'tests/config/empty_robot_ports.json')
+        cfg['dock_obstacle_guard']=dict(additional_latency_s=0.,latency_basis='synthetic reverse coasting test',limiter_period_s=1/120)
+        node=NS(cfg=cfg,pose=[0.,0.,0.],v=.2,forward_v=-.2,w=0.,create_subscription=lambda *args: None)
+        guard=DockObstacleGuard(node)
+        msg=NS(header=NS(frame_id='amr_01/odom',stamp=NS(sec=1,nanosec=0)),
+            metadata=NS(resolution=.05,size_x=200,size_y=200,origin=NS(position=NS(x=-5.,y=-5.),orientation=NS(x=0.,y=0.,z=0.,w=1.))),data=[0]*40000)
+        msg.data[100*200+73]=254
+        guard.grid=Grid(msg)
+        self.assertTrue(guard.check((0.,0.),1.)['blocked'])
 
     def test_grid_uses_actual_lethal_unknown_not_inflation(self):
         msg=NS(header=NS(frame_id='amr_01/odom',stamp=NS(sec=1,nanosec=0)),

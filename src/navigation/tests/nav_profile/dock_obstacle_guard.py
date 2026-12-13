@@ -94,7 +94,7 @@ class DockObstacleGuard:
                   AxisLimits(cap['angular_rad_s'],shape['angular_accel_decel_rad_s2'],shape['angular_jerk_rad_s3'])]
         radius = max(math.hypot(x,y) for x,y in self.footprint)
         # Include measured and requested directions, and both acceleration signs.
-        starts = {(node.v,node.w), tuple(requested)}
+        starts = {(node.forward_v,node.w), tuple(requested)}
         steps = 0
         for v,w in starts:
             for av in (-1,1):
