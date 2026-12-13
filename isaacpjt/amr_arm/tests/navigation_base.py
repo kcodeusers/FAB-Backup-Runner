@@ -14,6 +14,8 @@ import time
 p = argparse.ArgumentParser()
 p.add_argument('--run-dir', type=Path, required=True)
 p.add_argument('--ros', action='store_true')
+p.add_argument('--control-profile',type=Path)
+p.add_argument('--follow-camera',action='store_true')
 p.add_argument('--gui', action='store_true')
 p.add_argument('--stationary-only', action='store_true')
 p.add_argument('--contacts', action='store_true')
@@ -25,6 +27,9 @@ a, _ = p.parse_known_args()
 TEAM = a.team_root.resolve() / 'isaacpjt'
 ASSET = TEAM / 'amr_arm'
 cfg = json.loads((ASSET / 'config/robot.json').read_text())
+control_profile=json.loads(a.control_profile.read_text()) if a.control_profile else {}
+cfg['base']['command_smoothing'].update(control_profile.get('command_smoothing',{}))
+cfg['base']['cmd_vel_limits_proposal'].update(control_profile.get('cmd_vel_limits',{}))
 pass
 sys.path.insert(0, str(ASSET / 'scripts'))
 from motion_limiter import MotionLimiter
@@ -126,6 +131,7 @@ def run(step_hook=None):
     set_camera_view(eye=[4.0, 5.0, 5.0], target=[0.0, 0.0, 0.6])
     metadata = dict(asset=str(ASSET / 'robot.usda'), scene=str(TEAM / 'fab_scene/fab_practice_sector.usd'), wrapper=str(TEAM / 'fab_scene/fab_practice_fabmover.usda'), dof_names=names, wheel_indices=task.wi.tolist(), position_source='simulator_ground_truth', commanded_dofs=cfg['base']['drive_joint_names'], arm_gripper='authored USD drive targets unchanged', wheel_damping_sim_profile=500 if a.physics_candidate else None, runtime_wheel_damping=robot._articulation_view._physics_view.get_dof_dampings()[0][task.wi].tolist(), actual_asset_trial=True, sensors_localization_validated=False)
     metadata['body_velocity_feedback'] = False
+    metadata['control_profile']=control_profile
     metadata['physics_candidate'] = a.physics_candidate
     metadata['test_overrides'] = {k: v for k, v in vars(a).items() if k.startswith('diagnostic_')}
     metadata['tires'] = {}
@@ -137,6 +143,7 @@ def run(step_hook=None):
     metadata['physics'] = dict(solver=str(pc.get_solver_type()), gpu_dynamics=bool(pc.is_gpu_dynamics_enabled()), position_iterations=int(robot.get_solver_position_iteration_count()), velocity_iterations=int(robot.get_solver_velocity_iteration_count()), runtime_max_force=robot._articulation_view._physics_view.get_dof_max_forces()[0][task.wi].tolist())
     (a.run_dir / 'metadata.json').write_text(json.dumps(metadata, indent=2))
     bridge = None
+    wall_budget=150.
     if a.ros:
         from isaacsim.core.utils.extensions import enable_extension
         enable_extension('isaacsim.ros2.bridge')
@@ -146,6 +153,7 @@ def run(step_hook=None):
         rclpy.init()
         profile = json.loads((a.run_dir.parent / 'profile/config/smoke.json').read_text())
         bridge = AmrBridge(profile, a.run_dir)
+        wall_budget=profile.get('wall_watchdog_s',260)+20
         from std_msgs.msg import String
         bridge.external_mode = 'STARTING'
 
@@ -153,6 +161,7 @@ def run(step_hook=None):
             bridge.external_mode = json.loads(message.data)['state']
         bridge.node.create_subscription(String, 'state', state_received, 10)
     log = (a.run_dir / 'asset_physics.jsonl').open('w')
+    command_log=(a.run_dir/'commands.jsonl').open('w')
     contact_log = (a.run_dir / 'contacts.jsonl').open('w') if a.contacts else None
     if a.contacts:
         from omni.physx import get_physx_simulation_interface
@@ -162,7 +171,7 @@ def run(step_hook=None):
     frame = 0
     start = time.monotonic()
     try:
-        while app.is_running() and time.monotonic() - start < (260 if bridge else 150):
+        while app.is_running() and time.monotonic() - start < wall_budget:
             if step_hook and step_hook(world, task, controller, bridge) is False:
                 break
             tick = time.monotonic()
@@ -203,6 +212,11 @@ def run(step_hook=None):
                     break
             action = controller.forward(requested, valid, o['angular_velocity'][2], o['body_v'], bridge.external_mode if bridge else None)
             robot.apply_action(action)
+            command_log.write(json.dumps(dict(t=t,valid=valid,requested=list(requested),shaped=controller.applied_command,mode=bridge.external_mode if bridge else phase))+'\n')
+            if a.follow_camera and frame%120==0:
+                pos=o['position'];q=o['orientation']
+                yaw=math.atan2(2*(q[0]*q[3]+q[1]*q[2]),1-2*(q[2]**2+q[3]**2))
+                set_camera_view(eye=pos+np.array([3*math.cos(yaw),-3.,4.]),target=pos+np.array([0.,0.,.6]))
             if frame % 12 == 0:
                 pos, q = (o['position'], o['orientation'])
                 yaw = math.atan2(2 * (q[0] * q[3] + q[1] * q[2]), 1 - 2 * (q[2] ** 2 + q[3] ** 2))
@@ -240,6 +254,7 @@ def run(step_hook=None):
                 o = world.get_observations()['fabmover']
                 log.write(json.dumps(dict(t=float(world.current_time), phase='shutdown_zero', position=o['position'].tolist(), velocity=o['linear_velocity'].tolist(), angular=o['angular_velocity'].tolist(), requested=[0.0, 0.0], shaped=[0.0, 0.0])) + '\n')
         log.close()
+        command_log.close()
         if contact_log:
             contact_log.close()
         if bridge:

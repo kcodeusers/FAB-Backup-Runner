@@ -1,5 +1,23 @@
 # FABMOVER 참고 로봇 에셋
 
+## 2026-12-13 빈 로봇 팹 이동·도킹 시험
+
+**최신 실행 결과:** 실제 `fab_practice_sector.usd`에서 빈 로봇의 픽업 LST10 LP0→스토커 IO1→픽업 복귀를 같은 시험 프로필로 두 회차 완료했다. 총6회 도킹·정차 유지 통과. 아래의 정적 점검/12월12일 실패 기록은 원래 시점의 이력으로 보존한다.
+
+[실행 설정·결과·한계·증거](docs/empty_robot_stability_20261213.md)를 먼저 확인한다. 기존 접촉 후보 `cylinder_mesh_d500`와 정답 좌표 기반 위치 추적을 사용한 빈 로봇 시험이다. 실제 팔/FOUP 작업, 관제, AMCL·실물 동역학은 검증 범위가 아니다.
+
+저장소 루트에서 새 출력 경로로 실행한다:
+
+```bash
+python3 -B isaacpjt/amr_arm/tests/run_navigation_trial.py \
+  --trial-profile isaacpjt/amr_arm/tests/config/empty_robot_ports.json \
+  --gui --contacts --domain-id 186 --output /tmp/fab-empty-ports-run1
+python3 -B isaacpjt/amr_arm/tests/verify_empty_trial.py /tmp/fab-empty-ports-run1
+```
+
+기본 프로필만 선택하는 과거 명령은 12월12일 실패 조건 재현용이다. 두 작업점 시험에는 위 `--trial-profile`을 명시한다. 실제 팔 연동 전에 작업점/팔 작업 가능 범위·운반 자세·허용 오차 합의가 필요하다.
+
+
 **현재 로봇에는 FOUP가 들어 있지 않습니다.** POD에 놓여 있던 테스트용 FOUP 4개를 제거했습니다. 실제 작업에는 팹 환경에 이미 있는 FOUP를 사용합니다. 빈 POD의 2단·4개 적재 공간은 그대로입니다.
 
 ## 무엇을 열면 되나요?

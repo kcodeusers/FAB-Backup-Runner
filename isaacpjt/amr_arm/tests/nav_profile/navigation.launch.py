@@ -12,6 +12,7 @@ def generate_launch_description():
     out = Path(os.environ['AMR_RUN_DIR'])
     cfg = json.loads((root/'config/smoke.json').read_text())
     p = yaml.safe_load(Path('/opt/ros/jazzy/share/nav2_bringup/params/nav2_params.yaml').read_text())
+    navigation=cfg.get('navigation',{})
     ns = cfg['robot_id']
     base, odom = f'{ns}/base_link', f'{ns}/odom'
     for section in p.values():
@@ -21,6 +22,7 @@ def generate_launch_description():
     bt.update(global_frame='map', robot_base_frame=base, odom_topic='odom',
               default_nav_to_pose_bt_xml=str(root/'config/navigation.xml'),
               navigators=['navigate_to_pose'])
+    bt.update(navigation.get('bt_navigator',{}))
     c = p['controller_server']['ros__parameters']
     c['general_goal_checker'].update(xy_goal_tolerance=0.08, yaw_goal_tolerance=0.08)
     c['progress_checker'].update(required_movement_radius=0.08, movement_time_allowance=20.0)
@@ -38,6 +40,11 @@ def generate_launch_description():
            'PathAlign.forward_point_distance':0.1, 'GoalAlign.forward_point_distance':0.1,
            'PathDist.scale':24.0, 'GoalDist.scale':20.0, 'RotateToGoal.scale':32.0,
            'RotateToGoal.slowing_factor':5.0, 'RotateToGoal.lookahead_time':-1.0})
+    c['general_goal_checker'].update(navigation.get('approach_goal_checker',{}))
+    c['FollowPath'].update(navigation.get('controller',{}))
+    if navigation.get('full_footprint',False):
+        c['FollowPath']['critics'].insert(3,'ObstacleFootprint')
+        c['FollowPath']['ObstacleFootprint.scale']=0.02
     p['planner_server']['ros__parameters']['GridBased'].update(use_astar=True, allow_unknown=False, tolerance=0.05)
     # The static map is the *only* permitted center corridor in this isolated test.
     # It is not a general fleet reservation rasterizer or a sensor obstacle map.
@@ -47,6 +54,7 @@ def generate_launch_description():
                   rolling_window=False, width=6, height=4, origin_x=-1.5, origin_y=-2.0,
                   footprint=str(cfg['footprint_m']), robot_radius=0.0,
                   plugins=['static_layer','inflation_layer'])
+        if key=='local_costmap': cm.update(navigation.get('local_costmap',{}))
         cm['static_layer'].update(map_topic=f'/{ns}/map', map_subscribe_transient_local=True)
         cm['inflation_layer'].update(inflation_radius=0.5, cost_scaling_factor=5.0)
     p['map_server'] = {'ros__parameters':dict(use_sim_time=True, yaml_filename=str(out/'map.yaml'))}

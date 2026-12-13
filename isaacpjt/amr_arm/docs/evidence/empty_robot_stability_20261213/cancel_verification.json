@@ -1,0 +1,67 @@
+{
+  "cancel_sent": true,
+  "cancel_sim_stamp": 12.108333964,
+  "return_code": 0,
+  "canceling_goals": 1,
+  "result": {
+    "status": "FAULT",
+    "failure": "nav_result_5",
+    "events": [
+      {
+        "event": "move_accepted",
+        "stamp": 3.458333513,
+        "run_id": "run",
+        "command_id": "smoke_0",
+        "leg": 0
+      },
+      {
+        "event": "move_failed:nav_result_5",
+        "stamp": 12.125000632,
+        "run_id": "run",
+        "command_id": "smoke_0",
+        "leg": 0
+      }
+    ],
+    "timing": {
+      "travel_s": 8.650000450999999,
+      "wait_s": 1.100000057,
+      "dock_s": 0.0
+    },
+    "mock_arm_max_drift_m": 0.0,
+    "isaac_physics": true,
+    "nav2": true,
+    "localization": "ground_truth_not_AMCL",
+    "robot": "actual_FABMOVER_empty_pod_authored_candidate_pose",
+    "arm": "mock",
+    "fleet": "mock",
+    "transport_complete_claimed": false
+  },
+  "final_physical": {
+    "t": 14.083334067836404,
+    "phase": "shutdown_zero",
+    "position": [
+      -0.18369270861148834,
+      1.634706974029541,
+      3.9637088775634766e-06
+    ],
+    "velocity": [
+      0.00034118685289286077,
+      -0.0003145963710267097,
+      -0.00017136534734163433
+    ],
+    "angular": [
+      -0.00037321189302019775,
+      -7.142232789192349e-05,
+      0.00017396938346792012
+    ],
+    "requested": [
+      0.0,
+      0.0
+    ],
+    "shaped": [
+      0.0,
+      0.0
+    ]
+  },
+  "passed": true
+}

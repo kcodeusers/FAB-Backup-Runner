@@ -1,0 +1,145 @@
+{
+  "status": "COMPLETE",
+  "failure": null,
+  "conditions": {
+    "empty_robot": true,
+    "arm": "mock_unchanged",
+    "fleet": "mock_unchanged",
+    "position_source": "simulator_ground_truth",
+    "dock_workspace": {
+      "position_m": 0.025,
+      "yaw_rad": 0.04,
+      "linear_mps": 0.015,
+      "angular_rps": 0.025,
+      "hold_s": 0.6
+    },
+    "dock_entry": {
+      "position_m": 0.015,
+      "yaw_rad": 0.025,
+      "linear_mps": 0.005,
+      "angular_rps": 0.01,
+      "hold_s": 1.0
+    }
+  },
+  "stations": [
+    {
+      "leg": 0,
+      "station_id": "pickup_LST10_LP0",
+      "events": {
+        "move_accepted": 3.2083335,
+        "approach_arrived": 43.675002277,
+        "amr_arrived_docked": 70.958337034,
+        "mock_arm_started": 70.958337034,
+        "mock_arm_finished": 72.958337138,
+        "mock_fleet_departure_permitted": 73.458337164
+      },
+      "approach": [
+        -2.1,
+        5.98,
+        0.0
+      ],
+      "dock": [
+        -2.45,
+        5.98,
+        0.0
+      ],
+      "hold_samples": 50,
+      "travel_s": 40.466668776999995,
+      "docking_s": 27.283334757,
+      "hold_max_position_error_m": 0.013757282520570681,
+      "hold_max_yaw_error_rad": 0.005555486518571051,
+      "hold_max_sdk_linear_mps": 0.001476060714325465,
+      "hold_max_sdk_angular_rps": 0.0005535329109989107,
+      "hold_pose_delta_max_linear_mps": 0.00021029544755121914,
+      "hold_pose_delta_max_angular_rps": 0.0006794418590276593,
+      "hold_max_drift_m": 0.00022888382275036923
+    },
+    {
+      "leg": 1,
+      "station_id": "stocker_IO1",
+      "events": {
+        "move_accepted": 73.458337164,
+        "approach_arrived": 136.758340465,
+        "amr_arrived_docked": 168.208342106,
+        "mock_arm_started": 168.208342106,
+        "mock_arm_finished": 170.20834221,
+        "mock_fleet_departure_permitted": 170.708342236
+      },
+      "approach": [
+        3.05,
+        15.1,
+        3.141592653589793
+      ],
+      "dock": [
+        3.4,
+        15.1,
+        3.141592653589793
+      ],
+      "hold_samples": 50,
+      "travel_s": 63.300003301000004,
+      "docking_s": 31.450001641,
+      "hold_max_position_error_m": 0.013444935868544405,
+      "hold_max_yaw_error_rad": 0.004888140996664592,
+      "hold_max_sdk_linear_mps": 0.0032732033794572947,
+      "hold_max_sdk_angular_rps": 0.0006644853274337947,
+      "hold_pose_delta_max_linear_mps": 0.0003529883300422532,
+      "hold_pose_delta_max_angular_rps": 0.0002867030153949961,
+      "hold_max_drift_m": 0.0005046741851460881
+    },
+    {
+      "leg": 2,
+      "station_id": "pickup_LST10_LP0",
+      "events": {
+        "move_accepted": 170.708342236,
+        "approach_arrived": 232.758345472,
+        "amr_arrived_docked": 260.458346917,
+        "mock_arm_started": 260.458346917,
+        "mock_arm_finished": 262.458347021,
+        "mock_fleet_departure_permitted": 262.958347047
+      },
+      "approach": [
+        -2.1,
+        5.98,
+        0.0
+      ],
+      "dock": [
+        -2.45,
+        5.98,
+        0.0
+      ],
+      "hold_samples": 50,
+      "travel_s": 62.05000323600001,
+      "docking_s": 27.70000144499997,
+      "hold_max_position_error_m": 0.013682503332399747,
+      "hold_max_yaw_error_rad": 0.0044247595755326965,
+      "hold_max_sdk_linear_mps": 0.0014409701834688458,
+      "hold_max_sdk_angular_rps": 0.002732109511271119,
+      "hold_pose_delta_max_linear_mps": 0.0002171703932614438,
+      "hold_pose_delta_max_angular_rps": 0.0006850355336883154,
+      "hold_max_drift_m": 0.000364632124455832
+    }
+  ],
+  "checks": {
+    "all_legs_docked": true,
+    "continuous_hold_within_workspace": true,
+    "zero_command_during_hold": true,
+    "within_test_region": true,
+    "planned_path_within_region": true,
+    "no_isaac_errors": true,
+    "normal_command_limits": true,
+    "no_non_floor_contact": true
+  },
+  "isaac_errors": [],
+  "max_sample_displacement_m": 0.020265173543347666,
+  "physical_track_distance_m": 29.057707951836537,
+  "max_normal_command_acceleration": [
+    0.29999998435378183,
+    0.799999958276751
+  ],
+  "max_normal_command_jerk": [
+    1.1999998748305265,
+    3.1999996662142
+  ],
+  "non_floor_contact_pairs": {},
+  "passed": true
+}
