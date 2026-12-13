@@ -60,3 +60,7 @@ python3 -B src/navigation/scripts/test_motion_limiter.py
 ```
 
 과거 기록의 옛 절대 경로/해시는 원본 이력으로 보존하고 현재 실행 명령은 이 README를 따른다. PR#16은 닫힌 상태다. 최신 main 동기화와 로컬 검증 후 **사용자 확인을 받고** Push·새 PR을 생성한다.
+
+## 관제 백엔드 통합 검증
+
+[2026-12-13 분석·시험 결과](docs/backend_integration_20261213.md)를 확인한다. 기존 빈 로봇 주행과 HTTP–ROS 계약 시험은 통과했지만, 실제 관제 s3→tool1은 포트·팔 출발 계약 미정으로 차단돼 있다. `scripts/stations.py --list`와 `tests/run_navigation_trial.py --dry-run`으로 설정을 확인할 수 있다. 도킹 장애물 guard는 LiDAR 시험 재개 전까지 기본 비활성이다.

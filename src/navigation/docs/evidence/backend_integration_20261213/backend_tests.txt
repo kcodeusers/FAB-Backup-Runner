@@ -1,0 +1,20 @@
+/tmp/fab-backend-integration-venv/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+  from starlette.testclient import TestClient as TestClient  # noqa
+test_frontend_routes_and_invalid_reports (__main__.ApiContract.test_frontend_routes_and_invalid_reports) ... ok
+test_full_contract_no_invented_unload_or_inventory (__main__.ApiContract.test_full_contract_no_invented_unload_or_inventory) ... ok
+test_load_failure_keeps_reservation (__main__.ApiContract.test_load_failure_keeps_reservation) ... ok
+test_pause_fault_resume_preserve_assignment (__main__.ApiContract.test_pause_fault_resume_preserve_assignment) ... ok
+test_aborted_move_cannot_finish_even_with_true_payload (__main__.BridgeBoundary.test_aborted_move_cannot_finish_even_with_true_payload) ... ok
+test_canceled_move_cannot_finish_even_with_true_payload (__main__.BridgeBoundary.test_canceled_move_cannot_finish_even_with_true_payload) ... ok
+test_duplicate_poll_does_not_duplicate_goal (__main__.BridgeBoundary.test_duplicate_poll_does_not_duplicate_goal) ... ok
+test_http_loss_before_acceptance_is_not_lost (__main__.BridgeBoundary.test_http_loss_before_acceptance_is_not_lost) ... ok
+test_late_feedback_from_old_goal_does_not_overwrite_loading (__main__.BridgeBoundary.test_late_feedback_from_old_goal_does_not_overwrite_loading) ... ok
+test_nonfinite_feedback_keeps_last_valid_progress (__main__.BridgeBoundary.test_nonfinite_feedback_keeps_last_valid_progress) ... ok
+test_pause_before_acceptance_is_not_lost (__main__.BridgeBoundary.test_pause_before_acceptance_is_not_lost) ... ok
+test_result_exception_is_not_completion (__main__.BridgeBoundary.test_result_exception_is_not_completion) ... ok
+test_send_exception_fences_uncertain_goal (__main__.BridgeBoundary.test_send_exception_fences_uncertain_goal) ... ok
+
+----------------------------------------------------------------------
+Ran 13 tests in 0.122s
+
+OK

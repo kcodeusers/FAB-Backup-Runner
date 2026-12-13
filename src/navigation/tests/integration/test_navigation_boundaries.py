@@ -1,0 +1,149 @@
+"""Regression boundaries: no-sample audits, Action diagnostics, cancel barrier, input validation."""
+from concurrent.futures import Future
+import copy
+import importlib.util
+import json
+from pathlib import Path
+import sys
+import subprocess
+import tempfile
+from types import SimpleNamespace as NS
+import unittest
+
+NAV = Path(__file__).resolve().parents[2]
+sys.path[:0] = [str(NAV/'scripts'), str(NAV/'tests'), str(NAV/'tests/nav_profile')]
+from stations import load_profile, describe
+from verify_empty_trial import verify
+from executor import Executor
+from dock_obstacle_guard import Grid, polygon_hits_box, DockObstacleGuard
+
+
+def ready(value=None, error=None):
+    future=Future()
+    if error: future.set_exception(error)
+    else: future.set_result(value)
+    return future
+
+
+class ActionBoundaries(unittest.TestCase):
+    def node(self):
+        class Harness:
+            accepted=Executor.accepted
+            arrived=Executor.arrived
+            feedback=Executor.feedback
+            canceled_response=Executor.canceled_response
+            goal_generation=2
+            state='NAVIGATING'
+            goal_handle=None
+            nav_pending=True
+            nav_terminal=False
+            cancel_info={}
+            nav_feedback=None
+            def fail(self, reason): self.state='FAULT'; self.failure=reason
+            def event(self, name): self.events.append(name)
+            def now_s(self): return 12.
+            def request_nav_cancel(self): self.cancel_requested=True
+        node=Harness();node.cancel_info={};node.events=[]
+        return node
+    def test_success_status_with_nav_error_is_failure(self):
+        node=self.node()
+        node.arrived(ready(NS(status=4,result=NS(error_code=208,error_msg='blocked path'))),2)
+        self.assertEqual(node.state,'FAULT');self.assertIn('208',node.failure)
+    def test_approach_success_is_not_docking_success(self):
+        node=self.node()
+        node.arrived(ready(NS(status=4,result=NS(error_code=0,error_msg=''))),2)
+        self.assertEqual(node.state,'DOCKING');self.assertNotIn('amr_arrived_docked',node.events)
+    def test_old_goal_result_cannot_finish_current_goal(self):
+        node=self.node();node.arrived(ready(NS(status=4,result=NS(error_code=0,error_msg=''))),1)
+        self.assertEqual(node.state,'NAVIGATING')
+    def test_late_goal_acceptance_is_canceled(self):
+        node=self.node();node.state='CANCELING'
+        handle=NS(accepted=True,get_result_async=lambda:Future())
+        node.accepted(ready(handle),2)
+        self.assertTrue(node.cancel_requested);self.assertFalse(node.nav_terminal)
+    def test_async_exception_uses_existing_fault(self):
+        node=self.node();node.arrived(ready(error=RuntimeError('lost result')),2)
+        self.assertEqual(node.state,'FAULT');self.assertIn('lost result',node.failure)
+    def test_cancel_ack_is_not_physical_stop(self):
+        node=self.node();node.state='CANCELING'
+        node.canceled_response(ready(NS(goals_canceling=[1])))
+        self.assertEqual(node.state,'CANCELING')
+        self.assertTrue(node.cancel_info['acknowledged']);self.assertNotIn('measured_stop_sim_s',node.cancel_info)
+    def test_feedback_is_actual_remaining_path_field(self):
+        node=self.node();node.feedback(NS(feedback=NS(distance_remaining=8.,estimated_time_remaining=NS(sec=3,nanosec=0))),2)
+        self.assertEqual(node.nav_feedback['distance_remaining_m'],8.)
+
+
+class FailureAudit(unittest.TestCase):
+    def trial(self, mode):
+        with tempfile.TemporaryDirectory() as temp:
+            root=Path(temp);(root/'run').mkdir();(root/'profile/config').mkdir(parents=True)
+            cfg=load_profile(NAV/'tests/config/empty_robot_ports.json')
+            cfg.pop('station_definitions')
+            (root/'profile/config/smoke.json').write_text(json.dumps(cfg))
+            (root/'run/result.json').write_text(json.dumps(dict(status='FAULT',failure='original_failure',events=[])))
+            if mode=='one_command':
+                (root/'run/commands.jsonl').write_text(json.dumps(dict(t=0,valid=False,shaped=[0,0]))+'\n')
+            if mode=='valid_single':
+                (root/'run/commands.jsonl').write_text(json.dumps(dict(t=0,valid=True,shaped=[0,0]))+'\n')
+            if mode=='truncated_log': (root/'run/state.jsonl').write_text('{\"state\":')
+            result=verify(root)
+            self.assertFalse(result['passed']);self.assertEqual(result['failure'],'original_failure')
+            self.assertIsNone(result['max_sample_displacement_m'])
+            if mode in ('one_command','valid_single'): self.assertEqual(result['max_normal_command_acceleration'],[None,None])
+            self.assertTrue((root/'verification.json').is_file())
+    def test_no_samples(self): self.trial('empty')
+    def test_one_invalid_command(self): self.trial('one_command')
+    def test_single_valid_command(self): self.trial('valid_single')
+    def test_truncated_log_keeps_original_failure(self): self.trial('truncated_log')
+
+
+class InputsAndGeometry(unittest.TestCase):
+    def test_unconfirmed_backend_ports_are_explicit(self):
+        cfg=load_profile(NAV/'tests/config/empty_robot_ports.json',NAV/'tests/config/backend_station_bindings.json')
+        self.assertEqual(describe(cfg)['unconfirmed_backend_ports'],['s3','tool1'])
+    def test_unconfirmed_ports_stop_before_isaac_or_output_creation(self):
+        with tempfile.TemporaryDirectory() as temp:
+            output=Path(temp)/'must_not_start'
+            run=subprocess.run([sys.executable,'-B',str(NAV/'tests/run_navigation_trial.py'),
+                '--output',str(output),'--backend-bindings',str(NAV/'tests/config/backend_station_bindings.json')],capture_output=True,text=True)
+            self.assertEqual(run.returncode,2)
+            self.assertIn('Unconfirmed backend ports',run.stderr)
+            self.assertFalse(output.exists())
+
+    def test_nonfinite_pose_and_conflicting_duplicate_rejected(self):
+        cfg=json.loads((NAV/'tests/config/empty_robot_ports.json').read_text())
+        with tempfile.TemporaryDirectory() as temp:
+            path=Path(temp)/'profile.json'
+            bad=copy.deepcopy(cfg);bad['stations'][0]['dock'][0]=float('nan');path.write_text(json.dumps(bad))
+            with self.assertRaises(ValueError): load_profile(path)
+            bad=copy.deepcopy(cfg);bad['stations'][-1]['dock'][0]+=.1;path.write_text(json.dumps(bad))
+            with self.assertRaises(ValueError): load_profile(path)
+    def test_whole_polygon_cell_edges_and_touches(self):
+        polygon=[[-1,-.3],[.6,-.3],[.6,.3],[-1,.3]]
+        self.assertTrue(polygon_hits_box(polygon,[-.1,.3],[.1,.4]))
+        self.assertFalse(polygon_hits_box(polygon,[-.1,.31],[.1,.4]))
+    def test_braking_sweep_uses_limiter_and_detects_obstacle(self):
+        cfg=load_profile(NAV/'tests/config/empty_robot_ports.json')
+        cfg['dock_obstacle_guard']=dict(additional_latency_s=0.,latency_basis='synthetic contract test only',limiter_period_s=1/120)
+        node=NS(cfg=cfg,pose=[0.,0.,0.],v=.04,w=0.,create_subscription=lambda *args: None)
+        guard=DockObstacleGuard(node)
+        msg=NS(header=NS(frame_id='amr_01/odom',stamp=NS(sec=1,nanosec=0)),
+            metadata=NS(resolution=.05,size_x=200,size_y=200,origin=NS(position=NS(x=-5.,y=-5.),orientation=NS(x=0.,y=0.,z=0.,w=1.))),data=[0]*40000)
+        guard.grid=Grid(msg)
+        self.assertFalse(guard.check((.04,0.),1.)['blocked'])
+        msg.data[100*200+112]=254
+        guard.grid=Grid(msg)
+        self.assertTrue(guard.check((.04,0.),1.)['blocked'])
+
+    def test_grid_uses_actual_lethal_unknown_not_inflation(self):
+        msg=NS(header=NS(frame_id='amr_01/odom',stamp=NS(sec=1,nanosec=0)),
+            metadata=NS(resolution=1.,size_x=4,size_y=4,origin=NS(position=NS(x=0.,y=0.),orientation=NS(x=0.,y=0.,z=0.,w=1.))),data=[0]*16)
+        msg.data[5]=253
+        grid=Grid(msg);poly=[[1.1,1.1],[1.9,1.1],[1.9,1.9],[1.1,1.9]]
+        self.assertFalse(grid.collides(poly))
+        for cost in (254,255):
+            msg.data[5]=cost;self.assertTrue(Grid(msg).collides(poly))
+
+
+if __name__=='__main__': unittest.main(verbosity=2)
