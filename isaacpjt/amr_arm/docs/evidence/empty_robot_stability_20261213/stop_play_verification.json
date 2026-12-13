@@ -1,0 +1,31 @@
+{
+  "stopped": true,
+  "paused_ticks": 3,
+  "resumed": true,
+  "pre_stop_t": 2.5000001303851604,
+  "post_reset_pose": [
+    3.90699460695032e-06,
+    0.00012209638953208923,
+    4.023313522338867e-06
+  ],
+  "passed": true,
+  "zero_command_checks": 179,
+  "first_check": {
+    "t": 0.01666666753590107,
+    "epoch": 1,
+    "command_rejected": true,
+    "shaped": [
+      0.0,
+      0.0
+    ]
+  },
+  "last_check": {
+    "t": 1.5000000782310963,
+    "epoch": 1,
+    "command_rejected": true,
+    "shaped": [
+      0.0,
+      0.0
+    ]
+  }
+}

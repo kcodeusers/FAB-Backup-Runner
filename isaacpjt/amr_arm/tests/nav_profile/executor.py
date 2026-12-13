@@ -48,6 +48,7 @@ class Executor(Node):
         self.timing = {'travel_s':0.0,'wait_s':0.0,'dock_s':0.0}
         self.last = None
         self.hold = DockHold()
+        self.dock_line_aligned=False
         self.arm_started = None
         self.arm_reply = dict(done=False,travel_posture=True,load_valid=True)
         self.hold_anchor = None
@@ -126,6 +127,7 @@ class Executor(Node):
         self.event('approach_arrived')
         # Action terminal result is the handover barrier. Old Nav2 output is gated.
         self.state='DOCKING'
+        self.dock_line_aligned=False
 
     def tick(self):
         now = self.now_s()
@@ -158,15 +160,24 @@ class Executor(Node):
         if self.state=='NAVIGATING' and valid and reservation:
             if fresh(self.nav_stamp,now,0.2): output=self.nav_cmd
         elif self.state=='DOCKING' and valid and reservation:
+            entry=self.cfg.get('dock_entry',self.cfg['dock'])
+            control=self.cfg.get('dock_control',{})
+            direction=station.get('dock_direction',1)
             dx,dy=target[0]-self.pose[0],target[1]-self.pose[1]
             distance=math.hypot(dx,dy)
-            heading=angle(math.atan2(dy,dx)-self.pose[2])
-            if distance>self.cfg['dock']['position_m']:
-                output=(min(0.08,0.5*distance) if abs(heading)<0.25 else 0.0,
+            heading=angle(math.atan2(dy,dx)-self.pose[2]+(math.pi if direction<0 else 0.))
+            if distance>entry['position_m']:
+                output=(direction*min(control.get('max_linear_mps',.08),.5*distance) if abs(heading)<0.25 else 0.0,
                         max(-0.25,min(0.25,1.2*heading)))
-            elif abs(angle(target[2]-self.pose[2]))>self.cfg['dock']['yaw_rad']:
+                if control.get('align_before_translation',False):
+                    if self.dock_line_aligned and abs(heading)>2*entry['yaw_rad']: self.dock_line_aligned=False
+                    if not self.dock_line_aligned and abs(heading)<=entry['yaw_rad']: self.dock_line_aligned=True
+                    output=(output[0],0.) if self.dock_line_aligned else (0.,output[1])
+            elif abs(angle(target[2]-self.pose[2]))>entry['yaw_rad']:
                 output=(0.0,max(-0.2,min(0.2,1.2*angle(target[2]-self.pose[2]))))
-            if self.hold.update(dock_ok(self.pose,target,self.v,self.w,reservation,self.cfg['dock']),now,self.cfg['dock']['hold_s']):
+            if output[1]!=0:
+                output=(output[0],math.copysign(max(control.get('min_angular_rps',0.),abs(output[1])),output[1]))
+            if self.hold.update(dock_ok(self.pose,target,self.v,self.w,reservation,entry),now,entry['hold_s']):
                 self.state='ARM_HOLD'
                 self.arm_started=now
                 self.arm_reply = dict(done=False,travel_posture=False,load_valid=True)
@@ -224,7 +235,7 @@ def main():
     p=argparse.ArgumentParser();p.add_argument('--run-dir',type=Path,required=True);args=p.parse_args()
     rclpy.init(); node=Executor(args.run_dir)
     try:
-        while rclpy.ok() and not node.finished and time.monotonic()-node.wall_start<230:
+        while rclpy.ok() and not node.finished and time.monotonic()-node.wall_start<node.cfg.get('wall_watchdog_s',230):
             rclpy.spin_once(node,timeout_sec=0.1)
             if node.pose is not None and time.monotonic()-node.pose_wall>1:
                 node.fail('wall_watchdog_no_odom')

@@ -24,9 +24,14 @@ def main():
     p.add_argument('--domain-id', type=int, default=157)
     p.add_argument('--team-root', type=Path, default=ASSET.parents[1])
     p.add_argument('--gui', action='store_true')
+    p.add_argument('--trial-profile',type=Path)
+    p.add_argument('--contacts',action='store_true')
     p.add_argument('--physics-candidate', choices=['cylinder_mesh_d500'])
     p.add_argument('--low-speed-minimum', action='store_true')
     a = p.parse_args()
+    if a.trial_profile and a.low_speed_minimum: p.error('Select one trial profile')
+    supplied=json.loads(a.trial_profile.read_text()) if a.trial_profile else {}
+    if not a.physics_candidate: a.physics_candidate=supplied.get('physics_candidate')
     out = a.output.resolve()
     out.mkdir(parents=True, exist_ok=False)
     profile = out/'profile'
@@ -55,10 +60,20 @@ def main():
                            dock=[0., y+.35, math.pi/2]) for i,y in [(1,1.2),(2,3.6),(1,1.2)]]
     if a.low_speed_minimum: cfg['stations']=cfg['stations'][:2]
     cfg['reservation'].update(center_bounds_m=[-.6,.6,-.6,4.5], valid_until_sim_s=240.)
+    cfg.update(supplied)
+    if supplied: cfg['wall_watchdog_s']=cfg['timeout_sim_s']*2+60
+    for station in cfg['stations']:
+        if station.get('dock_direction',1) not in [-1,1]: raise ValueError('dock_direction must be -1 or 1')
+        for key in ['approach','dock']:
+            if len(station[key])!=3 or not all(math.isfinite(v) for v in station[key]): raise ValueError('Invalid station pose')
+    if cfg.get('isaac_command_profile'):
+        (profile/'control.json').write_text(json.dumps(cfg['isaac_command_profile'],indent=2))
     (profile/'config/smoke.json').write_text(json.dumps(cfg, indent=2))
     inputs = ASSET.parent/'fab_scene/maps'
     shutil.copyfile(inputs/'fabmover_map.pgm', run/'fabmover_map.pgm')
     shutil.copyfile(inputs/'fabmover_map.yaml', run/'map.yaml')
+    sources=['tests/navigation_base.py','scripts/navigation_bridge.py','scripts/motion_limiter.py','tests/cylinder_contact_candidate.py','config/robot.json']
+    hashes.update({name:hashlib.sha256((ASSET/name).read_bytes()).hexdigest() for name in sources})
     (out/'external_source_hashes.json').write_text(json.dumps(hashes, indent=2))
     env = os.environ.copy()
     env.update(ROS_DOMAIN_ID=str(a.domain_id), ROS_AUTOMATIC_DISCOVERY_RANGE='LOCALHOST',
@@ -78,7 +93,9 @@ def main():
     try:
         sim_args=['/home/rokey/isaacsim/python.sh', '-B', str(ASSET/'tests/navigation_base.py'),
                   '--ros','--team-root',str(a.team_root.resolve()),'--run-dir',str(run)]
-        if a.gui: sim_args += ['--gui']
+        if a.gui: sim_args += ['--gui','--follow-camera']
+        if a.contacts: sim_args += ['--contacts']
+        if cfg.get('isaac_command_profile'): sim_args += ['--control-profile',str(profile/'control.json')]
         if a.physics_candidate: sim_args += ['--physics-candidate',a.physics_candidate]
         sim = start('isaac', sim_args, simenv)
         ready_deadline=time.monotonic()+60
@@ -92,12 +109,14 @@ def main():
                              'practice',str(profile/'navigation.launch.py')], env)
         observer = start('observer',['bash','-c','source /opt/ros/jazzy/setup.bash\nexec python3 -B "$1" --run-dir "$2"',
                                      'practice',str(profile/'observe.py'),str(run)],env)
+        trace=start('nav_trace',['bash','-c','source /opt/ros/jazzy/setup.bash\nexec python3 -B "$1" "$2"',
+            'practice',str(ASSET/'tests/trace_navigation.py'),str(run)],env)
         check=start('tf_readiness',['bash','-c','source /opt/ros/jazzy/setup.bash\nexec python3 -B "$1" "$2"',
             'practice',str(ASSET/'tests/wait_for_tf.py'),cfg['robot_id']],env)
         if check.wait(timeout=15)!=0: raise RuntimeError('TF not ready before any movement goal')
         exe = start('executor',['bash','-c','source /opt/ros/jazzy/setup.bash\nexec python3 -B "$1" --run-dir "$2"',
                                 'practice',str(profile/'executor.py'),str(run)],env)
-        deadline = time.monotonic()+300
+        deadline = time.monotonic()+cfg.get('wall_watchdog_s',300)
         startup_deadline=time.monotonic()+30
         goal_started=False
         while exe.poll() is None and time.monotonic()<deadline:
