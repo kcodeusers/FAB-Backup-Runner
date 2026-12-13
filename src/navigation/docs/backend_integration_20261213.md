@@ -1,6 +1,6 @@
 # 관제 백엔드 중심 AMR 통합 검증 · 2026-12-13
 
-최신 main `5f2ba35`에서 분리한 `feat/amr-motion-improvements` 작업이다. **관제 HTTP–ROS 계약과 기존 빈 로봇 주행 회귀는 통과했다. 실제 관제 s3→적재→tool1 운반은 포트·팔 출발 계약 미정으로 실행하지 않았으며 활성화하지 않는다.** LiDAR 시험 중단은 유지했다.
+최신 main `5f2ba35`에서 분리한 `fix/amr-control-review` 재제출 작업이다. **관제 HTTP–ROS 계약과 기존 빈 로봇 주행 회귀는 통과했다. 실제 관제 s3→적재→tool1 운반은 포트·팔 출발 계약 미정으로 실행하지 않았으며 활성화하지 않는다.** LiDAR 시험 중단은 유지했다.
 
 ## 분석한 연결과 소유권
 
@@ -64,7 +64,7 @@
 | 시험 | 결과 | 실제로 확인한 범위 |
 |---|---|---|
 | Backend ASGI + 브리지 경계 | 13개 통과; 수정 전 11개 중 6개 실패 재현 | 전체 HTTP 상태/재고/보류·장애, 단계 ID, 적재 실패 예약 유지, 수락 전 취소, 예외·비정상 완료·늦은 피드백 |
-| AMR 경계 회귀 | 17개 통과 | Nav2 결과·피드백·취소, 실패 로그, 입력 검증, 미확정 포트 실행 차단, 합성 costmap 외곽/제동 검사 |
+| AMR 경계 회귀 | 19개 통과 | Nav2 결과·피드백·취소, 실패 로그, 입력 검증, 미확정 포트 실행 차단, 합성 costmap 외곽/제동 검사 |
 | 기존 MotionLimiter | 6개 통과 | 기존 가속도·jerk 제한 회귀 |
 | 실제 HTTP + DDS | 통과 | 새 DB·별도 포트·ROS domain 86. 수락 전 pause→취소→같은 작업 재개→s3→모의 적재→tool1→arrived_loaded. **이동/팔/heartbeat는 명시적인 모사**이며 물리 결과가 아니다. |
 | 실제 Executor + DDS Action | 통과 | domain 88. 취소 단계 분리·동일 작업 재개·도킹 gate·완료 중복 억제·ID 충돌/미확정 s3 거부. **Nav2·odom은 모의 입력**이다. |
@@ -120,4 +120,17 @@ python3 -B src/navigation/tests/verify_empty_trial.py /tmp/new-empty-robot-physi
 5. LiDAR 재개 후 전후 실제 새 스캔·TF·활성 obstacle layer·지연과 제동·전체 외곽 간격을 측정한 뒤 도킹 guard를 commissioning한다. 현재 baseline local/global costmap은 static+inflation이다. 실제 `costmap_raw`의 타입 Costmap·RELIABLE/TRANSIENT_LOCAL은 실행 중 확인했지만 이것만으로 LiDAR 반영을 주장하지 않는다.
 6. 실제 s3→도킹→외부 팔 대기→검증된 출발→tool1 도킹을 물리 시험한다. 실제 파지·적재·하역 성공은 팔 담당자와 별도 판정한다.
 
-관제 정책·팔 구현·다른 대화의 LiDAR 작업트리·원본 지도/에셋을 보존했다. 미검증 기능은 기본 비활성이다. 위 조건이 남아 있어 PR은 통합 준비용 Draft로 전달하며 main에는 직접 반영/merge하지 않는다.
+관제 정책·팔 구현·다른 대화의 LiDAR 작업트리·원본 지도/에셋을 보존했다. 미검증 기능은 기본 비활성이다. 위 조건은 활성화 차단과 후속 통합 항목으로 유지한다. 이번 수정본은 검토 가능한 일반 PR로 제출하며 main에는 직접 반영/merge하지 않는다.
+
+## PR #22 재제출 점검
+
+저장소 `.coderabbit.yaml`은 `reviews.auto_review.drafts=false`다. 최초 PR을 Draft로 제출한 뒤 수동 리뷰를 요청하지 않아 리뷰가 생략됐다. 이후 사용자의 재제출 요청 시 #22가 이미 닫혔음을 확인했다. 닫힌 PR/원래 브랜치는 보존하고 최신 main에서 `fix/amr-control-review`를 만들었다. 공용 CodeRabbit 설정은 변경하지 않으며 새 PR은 일반 PR로 제출한다.
+
+재점검에서 다음 두 경계를 추가 수정하고 회귀 시험했다.
+
+- 수락 직후 들어온 취소 의도를 해당 tick의 속도 계산·발행 **전**에 반영한다. 완료된 명령의 재응답도 새 요청이 이미 취소됐으면 취소 결과를 반환한다.
+- 실패 후 마지막 속도값이 0이어도 관측 시각이 오래됐으면 정차 확인으로 처리하지 않는다. 기존 위치 유효 시각 기준을 재사용하며 새로운 센서 fault/recovery 정책을 만들지 않는다.
+
+관제13 + AMR19 + 기존 제한기6 = **38개 회귀 검사**, 실제 HTTP–DDS 관제 계약 및 실행기 DDS 계약을 재실행한다. 이전 실제 팹 3구간 결과는 해당 실행 소스 해시 그대로 보존한다. 새 취소 경계의 DDS 결과는 모의 odometry/Nav2임을 유지하며 물리 정차 성능으로 보고하지 않는다.
+
+README 협업 규칙·docs/git-rules.md에 따라 담당 폴더 변경, backend/bridge.py 예외 사유, 공통 인터페이스 미변경, 커밋 후 main fetch/rebase 및 재검사, 특정 파일 add, PR 템플릿을 적용했다. GitHub Actions workflow는 현재 저장소에 없으며 required-check 보호 설정 조회는 HTTP404였다. GitHub에 등록된 CI가 실행·통과했다고 표현하지 않고 실제 로컬/통합 검사 결과를 제시한다. CodeRabbit 지적은 확인 후 수정하거나 미적용 사유를 남긴다.

@@ -15,6 +15,6 @@ test_result_exception_is_not_completion (__main__.BridgeBoundary.test_result_exc
 test_send_exception_fences_uncertain_goal (__main__.BridgeBoundary.test_send_exception_fences_uncertain_goal) ... ok
 
 ----------------------------------------------------------------------
-Ran 13 tests in 0.122s
+Ran 13 tests in 0.127s
 
 OK

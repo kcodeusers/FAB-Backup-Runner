@@ -6,6 +6,6 @@ test_seeded_command_changes_at_multiple_fixed_periods (__main__.CommandChecks.te
 test_steps_settle_stop_and_reverse_without_velocity_jump (__main__.CommandChecks.test_steps_settle_stop_and_reverse_without_velocity_jump) ... ok
 
 ----------------------------------------------------------------------
-Ran 6 tests in 0.111s
+Ran 6 tests in 0.109s
 
 OK

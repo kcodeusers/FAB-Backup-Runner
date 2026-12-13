@@ -245,6 +245,7 @@ class Executor(Node):
         sample=sample_at_clock(self.odom_buffer,now)
         if sample:
             self.pose_stamp,self.pose,self.v,self.w=sample
+        if self.backend: self.backend.check_cancel()
         if self.state in ('NAVIGATING','UNDOCKING'): self.timing['travel_s'] += dt
         elif self.state=='DOCKING': self.timing['dock_s'] += dt
         elif self.state in ('STARTING','WAIT_DEPARTURE'): self.timing['wait_s'] += dt

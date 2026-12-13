@@ -15,6 +15,7 @@ sys.path[:0] = [str(NAV/'scripts'), str(NAV/'tests'), str(NAV/'tests/nav_profile
 from stations import load_profile, describe
 from verify_empty_trial import verify
 from executor import Executor
+from device_job_server import DeviceJobServer
 from dock_obstacle_guard import Grid, polygon_hits_box, DockObstacleGuard
 
 
@@ -72,6 +73,33 @@ class ActionBoundaries(unittest.TestCase):
     def test_feedback_is_actual_remaining_path_field(self):
         node=self.node();node.feedback(NS(feedback=NS(distance_remaining=8.,estimated_time_remaining=NS(sec=3,nanosec=0))),2)
         self.assertEqual(node.nav_feedback['distance_remaining_m'],8.)
+
+
+class BackendStopBoundary(unittest.TestCase):
+    def test_fault_does_not_claim_stop_from_stale_zero_odometry(self):
+        class Handle:
+            def publish_feedback(self, message): pass
+            def abort(self): self.aborted=True
+        node=NS(state='FAULT',pose=[0.,0.,0.],pose_stamp=1.,now_s=lambda:10.,v=0.,w=0.,
+            cfg={'max_pose_age_s':.3,'dock':{'linear_mps':.015,'angular_rps':.025}})
+        adapter=object.__new__(DeviceJobServer)
+        adapter.executor=node;adapter.handle=Handle();adapter.waiter=Future();adapter.busy=True
+        handle=adapter.handle
+        adapter.tick()
+        self.assertFalse(adapter.waiter.done())
+        self.assertFalse(hasattr(handle,'aborted'))
+        node.pose_stamp=10.
+        adapter.tick()
+        self.assertTrue(handle.aborted)
+        self.assertFalse(adapter.waiter.result().completed)
+    def test_pending_cancel_is_applied_before_control_tick(self):
+        node=NS(state='DOCKING')
+        def cancel(reason): node.state='CANCELING'
+        node.cancel_move=cancel
+        adapter=object.__new__(DeviceJobServer)
+        adapter.executor=node;adapter.handle=NS(is_cancel_requested=True)
+        adapter.check_cancel()
+        self.assertEqual(node.state,'CANCELING')
 
 
 class FailureAudit(unittest.TestCase):

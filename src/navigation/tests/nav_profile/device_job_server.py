@@ -3,12 +3,12 @@
 LoadPods is intentionally owned by the manipulation node. No fleet policies.
 The adapter is opt-in and requires explicit, reviewed station/port bindings.
 """
-import json
 import math
 from rclpy.action import ActionServer, CancelResponse, GoalResponse
 from rclpy.callback_groups import ReentrantCallbackGroup
 from rclpy.task import Future
 from fab_interfaces.action import DeviceJob
+from safety import fresh
 
 
 class DeviceJobServer:
@@ -57,9 +57,14 @@ class DeviceJobServer:
 
     async def execute(self, handle):
         if handle.request.job_id in self.completed:
-            handle.succeed()
+            if handle.is_cancel_requested:
+                handle.canceled()
+                completed=False
+            else:
+                handle.succeed()
+                completed=True
             self.busy = False
-            return DeviceJob.Result(completed=True)
+            return DeviceJob.Result(completed=completed)
         self.handle = handle
         self.waiter = Future()
         node = self.executor
@@ -91,17 +96,20 @@ class DeviceJobServer:
             self.executor.cancel_move('backend_pause_or_cancel')
         return CancelResponse.ACCEPT
 
+    def check_cancel(self):
+        # Run before the executor computes/publishes this tick's velocity.
+        if self.handle and self.handle.is_cancel_requested and self.executor.state not in ('CANCELING','CANCELLED','FAULT'):
+            self.executor.cancel_move('backend_cancel')
+
     def tick(self):
         if not self.handle or not self.waiter or self.waiter.done():
             return
         node = self.executor
-        if self.handle.is_cancel_requested and node.state not in ('CANCELING', 'CANCELLED', 'FAULT'):
-            node.cancel_move('backend_cancel')
         # No synthetic percent from straight-line distance. Dock-verified completion is 1.
         self.handle.publish_feedback(DeviceJob.Feedback(progress=1. if node.state=='DOCKED' else 0.))
         if node.state not in ('DOCKED', 'CANCELLED', 'FAULT'):
             return
-        if node.state=='FAULT' and (not node.pose or abs(node.v)>node.cfg['dock']['linear_mps'] or abs(node.w)>node.cfg['dock']['angular_rps']):
+        if node.state=='FAULT' and (not node.pose or not fresh(node.pose_stamp,node.now_s(),node.cfg['max_pose_age_s']) or abs(node.v)>node.cfg['dock']['linear_mps'] or abs(node.w)>node.cfg['dock']['angular_rps']):
             return  # A fault zero request is not proof of a measured stop.
         completed = node.state=='DOCKED'
         if completed:
