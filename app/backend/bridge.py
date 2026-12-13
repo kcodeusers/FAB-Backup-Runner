@@ -6,19 +6,24 @@ from urllib.error import URLError
 from urllib.request import Request, urlopen
 
 import rclpy
-from fab_interfaces.action import DeviceJob
+from fab_interfaces.action import DeviceJob, LoadPods
+from action_msgs.msg import GoalStatus
 from rclpy.action import ActionClient
 from rclpy.executors import ExternalShutdownException
 from rclpy.node import Node
 from std_msgs.msg import Empty, String
 
-DEVICES = ("tool_1", "tool_2", "tool_3", "amr_1", "amr_2", "oht_1")
+DEVICES = ("amr_1",)
 
 
 # 장치별 ROS Action 목표, 피드백, 결과를 추적합니다. 서버 작업 ID와 현재 ROS 목표를 장치 단위로 대응시킵니다.
 class Execution:
-    def __init__(self, client):
+    def __init__(self, client, load_client):
         self.client = client
+        self.load_client = load_client
+        self.loading = False
+        self.load_result = None
+        self.load_feedback = None
         self.job_id = ""
         self.progress = 0.0
         self.finished = False
@@ -29,8 +34,9 @@ class Execution:
     # 액션 서버 준비 여부와 마지막 작업 결과를 묶어 HTTP 요청으로 되돌려 보냅니다.
     def report(self):
         return {
-            "online": self.client.server_is_ready(), "job_id": self.job_id,
+            "online": self.client.server_is_ready() and self.load_client.server_is_ready(), "job_id": self.job_id,
             "progress": self.progress, "finished": self.finished,
+            "load_result": self.load_result, "load_feedback": self.load_feedback,
         }
 
     def update(self, job):
@@ -43,15 +49,23 @@ class Execution:
         # 완료가 서버에 반영되기 전 같은 작업이 다시 내려와도 다시 실행하지 않습니다.
         if self.job_id == job["job_id"] and self.finished:
             return
-        if job["enabled"] and self.client.server_is_ready():
+        loading = job.get("phase") == "loading"
+        client = self.load_client if loading else self.client
+        if job["enabled"] and client.server_is_ready():
             self.job_id = job["job_id"]
             self.progress = job["progress"]
             self.finished = False
             self.active = True
-            goal = DeviceJob.Goal(**{field: job[field] for field in
-                                      ("job_id", "pod", "source", "destination", "seconds")})
-            self.client.send_goal_async(goal, feedback_callback=self.feedback).add_done_callback(
-                self.accepted)
+            self.loading = loading
+            self.load_feedback = self.load_result = None
+            # 이동 목적지는 시뮬레이션 박스 이름이 아닌 Nav2와 공유하는 정차 지점 키입니다.
+            if loading:
+                goal = LoadPods.Goal(job_id=self.job_id, station=job["station"], pods=[job["pod"]],
+                                     rack_slots=[])
+            else:
+                goal = DeviceJob.Goal(job_id=self.job_id, pod=job["pod"], source=job["source"],
+                                      destination=job["station"], seconds=job["seconds"])
+            client.send_goal_async(goal, feedback_callback=self.feedback).add_done_callback(self.accepted)
 
     def hold(self):
         # 목표 수락 이후에만 취소할 수 있습니다. 취소 처리 중에는 중복 요청을 보내지 않습니다.
@@ -69,11 +83,27 @@ class Execution:
             self.active = False
 
     def feedback(self, message):
-        self.progress = message.feedback.progress
+        feedback = message.feedback
+        if self.loading:
+            self.load_feedback = {
+                "loaded": feedback.loaded, "current_pod": feedback.current_pod, "phase": feedback.phase,
+            }
+        else:
+            self.progress = feedback.progress
 
     # 완료 여부는 Action 결과에서만 결정합니다. 취소가 끝나면 같은 배정으로 새 목표를 보낼 수 있습니다.
     def result(self, future):
-        self.finished = future.result().result.completed
+        response = future.result()
+        result = response.result
+        if self.loading:
+            self.load_result = {field: list(getattr(result, field)) for field in
+                                ("loaded_pods", "loaded_slots", "failed_pods", "reasons")}
+            self.load_result.update(loaded=result.loaded, success=result.success)
+            # 손에 든 Pod를 랙에 올린 뒤 취소했다면 적재 결과를 보존합니다. 빈 취소만 같은 단계로 재개합니다.
+            self.finished = response.status != GoalStatus.STATUS_CANCELED or bool(
+                result.loaded or result.failed_pods)
+        else:
+            self.finished = result.completed
         if self.finished:
             self.progress = 1.0
         self.handle = None
@@ -86,7 +116,8 @@ class Bridge(Node):
         super().__init__("http_bridge", namespace="/fabflow")
         self.url = os.environ.get("FAB_URL", "http://127.0.0.1:8000")
         self.devices = {
-            name: Execution(ActionClient(self, DeviceJob, f"{name}/run_job"))
+            name: Execution(ActionClient(self, DeviceJob, f"{name}/run_job"),
+                            ActionClient(self, LoadPods, f"{name}/load"))
             for name in DEVICES
         }
         self.isaac_seen = float("-inf")

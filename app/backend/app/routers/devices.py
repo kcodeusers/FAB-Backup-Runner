@@ -1,7 +1,7 @@
 from fastapi import APIRouter, HTTPException, Request
 
 from ..schemas.devices import Poll
-from ..services.dispatch import DEVICES, OHT, ROBOTS, TOOLS
+from ..services.dispatch import DEVICES
 
 api = APIRouter(prefix="/api")
 
@@ -10,19 +10,19 @@ api = APIRouter(prefix="/api")
 @api.get("/equipment/status", tags=["장비"])
 async def equipment_status(request: Request):
     devices = request.app.state.line.state()["devices"]
-    return {name: devices[name] for name in TOOLS}
+    return {}
 
 
 # AMR의 작업과 상태만 반환합니다. 진행률은 브리지가 보고한 현재 작업 기준입니다.
 @api.get("/robots/status", tags=["로봇"])
 async def robot_status(request: Request):
     devices = request.app.state.line.state()["devices"]
-    return {name: devices[name] for name in ROBOTS}
+    return devices
 
 
 @api.get("/oht/status", tags=["OHT"])
 async def oht_status(request: Request):
-    return request.app.state.line.state()["devices"][OHT]
+    return {"online": False}
 
 
 @api.post("/device-bridge/task-exchange", tags=["장치 브리지"])

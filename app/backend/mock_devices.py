@@ -4,7 +4,7 @@ from threading import Event, Lock
 from time import monotonic, sleep
 
 import rclpy
-from fab_interfaces.action import DeviceJob
+from fab_interfaces.action import DeviceJob, LoadPods
 from rclpy.action import ActionServer, CancelResponse, GoalResponse
 from rclpy.callback_groups import ReentrantCallbackGroup
 from rclpy.executors import ExternalShutdownException, MultiThreadedExecutor
@@ -62,6 +62,39 @@ class MockDevice:
                 self.busy = False
 
 
+class MockLoad:
+    def __init__(self, node, name):
+        self.server = ActionServer(
+            node, LoadPods, f"{name}/load", self.execute,
+            callback_group=ReentrantCallbackGroup(), cancel_callback=lambda _: CancelResponse.ACCEPT,
+        )
+
+    def execute(self, goal):
+        job = goal.request
+        pods = list(job.pods)
+        slots = list(job.rack_slots) or ["S3", "S4"][:len(pods)]
+        if not pods or len(set(pods)) != len(pods) or len(pods) != len(slots) or len(set(slots)) != len(slots) or any(slot not in {"S3", "S4"} for slot in slots):
+            goal.abort()
+            return LoadPods.Result(failed_pods=pods, reasons=["지원하는 랙 칸은 S3·S4입니다."] * len(pods))
+        result = LoadPods.Result()
+        for pod, slot in zip(pods, slots):
+            if goal.is_cancel_requested:
+                break
+            # 취소가 들어와도 시작한 Pod는 랙에 올린 뒤 취소 결과를 보냅니다.
+            for phase in ("관찰", "집기", "싣기"):
+                goal.publish_feedback(LoadPods.Feedback(loaded=result.loaded, current_pod=pod, phase=phase))
+                sleep(0.3)
+            result.loaded_pods = [*result.loaded_pods, pod]
+            result.loaded_slots = [*result.loaded_slots, slot]
+            result.loaded += 1
+        result.success = result.loaded == len(pods)
+        if goal.is_cancel_requested:
+            goal.canceled()
+        else:
+            goal.succeed()
+        return result
+
+
 def main():
     # 프로세스 종료 신호를 직접 받아 실행 콜백을 먼저 마칩니다. ROS 컨텍스트는 콜백 정리가 끝난 뒤 내립니다.
     rclpy.init(signal_handler_options=SignalHandlerOptions.NO)
@@ -70,6 +103,7 @@ def main():
         signal(sig, lambda *_: stopping.set())
     node = Node("mock_devices", namespace="/fabflow")
     devices = [MockDevice(node, name, stopping) for name in DEVICES]
+    loads = [MockLoad(node, name) for name in DEVICES]
     # 여러 장치의 목표와 취소 콜백이 동시에 처리되도록 실행 스레드를 장치 수보다 넉넉하게 둡니다.
     executor = MultiThreadedExecutor(num_threads=len(devices) + 2)
     executor.add_node(node)

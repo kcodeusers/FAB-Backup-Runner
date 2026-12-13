@@ -1,11 +1,13 @@
 "use strict";
 
 // 서버 위치 ID를 한국어 표시 이름으로 바꿉니다. API 응답의 ID 자체는 그대로 유지합니다.
-const locations = {
-  stocker: "스토커", tool_1: "Tool 1", tool_2: "Tool 2",
-  tool_3: "Tool 3", shipping: "출하 버퍼",
+const locations = {stocker: "스토커 s3", tool_1: "장비 tool1"};
+const names = {amr_1: "FABMOVER 1"};
+const phases = {
+  to_stocker: "스토커 이동", loading: "적재", to_tool: "장비 이동",
+  arrived_loaded: "장비 도착 · 랙 적재 유지", load_failed: "적재 실패 · 확인 필요",
+  blocked: "이전 작업 · 확인 필요",
 };
-const names = {tool_1: "Tool 1", tool_2: "Tool 2", tool_3: "Tool 3", amr_1: "AMR 1", amr_2: "AMR 2", oht_1: "OHT 1"};
 const connection = document.querySelector("#connection");
 const pause = document.querySelector("#pause");
 const message = document.querySelector("#message");
@@ -90,13 +92,10 @@ function render(next) {
       : device.enabled ? "실행 중" : device.job_id ? "보류 중" : "대기";
     row.status.dataset.fault = device.fault;
     row.pod.textContent = device.pod ? podLabel(device.pod) : "—";
-    row.route.textContent = device.source === device.destination
-      ? (device.source ? locations[device.source] + " 가공" : "—")
-      : locations[device.source] + " → " + locations[device.destination];
-    // 일반 반송과 부족 공정 보충을 장치 표에서 구분합니다.
-    if (device.job_id && device.transport_policy) {
-      row.status.textContent += device.transport_policy === "regular" ? " · 일반 반송" : " · 보충";
-    }
+    // 진행 중인 적재 단계와 결과를 함께 표시해 실패 원인을 확인할 수 있습니다.
+    const detail = device.load_feedback?.phase || device.load_result?.reasons?.join(", ") || "";
+    const rack = device.load_result?.loaded_slots?.join(", ");
+    row.route.textContent = [phases[device.phase], detail, rack && "랙 " + rack].filter(Boolean).join(" · ") || "—";
     row.meter.value = Math.round(device.progress * 100);
     row.percent.textContent = device.job_id ? row.meter.value + "%" : "—";
     row.button.disabled = pending || !next.bridge_online;

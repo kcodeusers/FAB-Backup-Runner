@@ -13,11 +13,11 @@ class LineStorage:
             schema = Path(__file__).with_name("schema.sql").read_text(encoding="utf-8")
             self.connection.executescript(schema)
             with self.transaction():
-                # 라인 행이 처음 만들어질 때만 스토커 Pod 8개를 넣습니다. 기존 DB를 열어도 기존 위치와 작업은 보존합니다.
+                # 라인 행이 처음 만들어질 때만 연습 스토커 Pod 4개를 넣습니다. 기존 DB를 열어도 기존 위치와 작업은 보존합니다.
                 seeded = self.connection.execute("INSERT OR IGNORE INTO line VALUES (1, 0)").rowcount
                 if seeded:
                     self.connection.executemany("INSERT INTO pods VALUES (?, 0, 1)", [
-                        (f"pod_{number:02d}",) for number in range(1, 9)
+                        (f"pod_{number:02d}",) for number in range(1, 5)
                     ])
         except Exception:
             self.close()
@@ -77,3 +77,12 @@ class LineStorage:
             self.connection.execute("INSERT OR IGNORE INTO faults VALUES (?)", (device,))
         else:
             self.connection.execute("DELETE FROM faults WHERE device = ?", (device,))
+
+    def practice_phase(self, job_id):
+        return self.connection.execute("SELECT * FROM practice_trip WHERE job_id = ?", (job_id,)).fetchone()
+
+    def set_practice_phase(self, job_id, phase, result="{}"):
+        self.connection.execute("""
+            INSERT INTO practice_trip VALUES (?, ?, ?)
+            ON CONFLICT(job_id) DO UPDATE SET phase=excluded.phase, load_result=excluded.load_result
+        """, (job_id, phase, result))
