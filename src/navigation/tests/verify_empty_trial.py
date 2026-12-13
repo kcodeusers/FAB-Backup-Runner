@@ -30,6 +30,9 @@ def verify(root):
     d['hold_max_drift_m']=max(math.dist(ps[0]['position'][:2],s['position'][:2]) for s in ps)
   summary['stations'].append(d)
  checks=summary['checks']
+ delivered=json.loads((r/'observed.json').read_text()) if (r/'observed.json').exists() else {}
+ summary['telemetry_delivery']=delivered
+ checks['terminal_state_delivered']=delivered.get('terminal_state')==result['status'] and delivered.get('messages',0)>0 and cfg['position_source'] in delivered.get('position_sources',[])
  if cfg.get('station_catalog'):
   preflight=json.loads((r/'station_preflight.json').read_text())
   summary['station_correspondence']=preflight['selected']

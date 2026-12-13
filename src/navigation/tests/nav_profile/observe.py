@@ -7,9 +7,11 @@ import rclpy
 from std_msgs.msg import String
 
 p=argparse.ArgumentParser();p.add_argument('--run-dir',type=Path,required=True);args=p.parse_args()
+cfg=json.loads((args.run_dir.parent/'profile/config/smoke.json').read_text())
+wall_budget=float(cfg.get('wall_watchdog_s',300.))
 rclpy.init()
 node=rclpy.create_node('amr_smoke_observer')
-seen={'messages':0,'states':{},'position_sources':[], 'terminal_state':None}
+seen={'messages':0,'states':{},'position_sources':[], 'terminal_state':None,'wall_budget_s':wall_budget}
 
 def receive(msg):
     data=json.loads(msg.data)
@@ -23,7 +25,7 @@ def receive(msg):
 node.create_subscription(String,'/amr_01/state',receive,10)
 start=time.monotonic()
 try:
-    while seen['terminal_state'] is None and time.monotonic()-start<240:
+    while seen['terminal_state'] is None and time.monotonic()-start<wall_budget:
         rclpy.spin_once(node,timeout_sec=0.2)
 finally:
     (args.run_dir/'observed.json').write_text(json.dumps(seen,indent=2)+'\n')
