@@ -1,0 +1,18 @@
+# 정차를 확인한 뒤 적재를 요청합니다. 랙 칸을 생략하면 AMR이 선택합니다.
+string job_id
+string station
+string[] pods
+string[] rack_slots
+---
+# 성공·실패·취소 모두 실제로 실은 Pod와 랙 위치를 반환합니다.
+int32 loaded
+bool success
+string[] loaded_pods
+string[] loaded_slots
+string[] failed_pods
+string[] reasons
+---
+# 현재 처리 중인 Pod와 관찰·집기·싣기 단계를 보고합니다.
+int32 loaded
+string current_pod
+string phase
