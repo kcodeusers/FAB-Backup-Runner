@@ -14,8 +14,9 @@ import signal
 import subprocess
 import time
 
-ASSET = Path(__file__).resolve().parents[1]
-ROOT = ASSET/'tests/nav_profile'
+NAV = Path(__file__).resolve().parents[1]
+ASSET = NAV.parents[1]/'isaacpjt/amr_arm'
+ROOT = NAV/'tests/nav_profile'
 
 
 def main():
@@ -49,7 +50,7 @@ def main():
             text=text.replace(before,after)
         path.write_text(text)
         (out/'low_speed_comparison.json').write_text(json.dumps(dict(status='two_forward_workpoints_only_not_round_trip',max_linear_mps=.1,max_angular_rps=.1,actual_profile_sha256=hashlib.sha256(path.read_bytes()).hexdigest()),indent=2))
-    shutil.copyfile(ASSET/'scripts/navigation_bridge.py',profile/'bridge.py')
+    shutil.copyfile(NAV/'scripts/navigation_bridge.py',profile/'bridge.py')
     cfg = json.loads((ROOT/'config/smoke.json').read_text())
     cfg.update(status='actual_FABMOVER_practice_trial_not_team_contract',
         base='actual_FABMOVER_empty_pod_authored_candidate_pose',
@@ -64,7 +65,7 @@ def main():
     if cfg.get('station_catalog'):
         catalog=Path(cfg['station_catalog'])
         if catalog.name!=str(catalog): raise ValueError('Catalog must be a config basename')
-        shutil.copyfile(ASSET/'tests/config'/catalog,profile/'config'/catalog)
+        shutil.copyfile(NAV/'tests/config'/catalog,profile/'config'/catalog)
     if supplied: cfg['wall_watchdog_s']=cfg['timeout_sim_s']*2+60
     for station in cfg['stations']:
         if station.get('dock_direction',1) not in [-1,1]: raise ValueError('dock_direction must be -1 or 1')
@@ -77,7 +78,7 @@ def main():
     shutil.copyfile(inputs/'fabmover_map.pgm', run/'fabmover_map.pgm')
     shutil.copyfile(inputs/'fabmover_map.yaml', run/'map.yaml')
     sources=['tests/navigation_base.py','scripts/navigation_bridge.py','scripts/motion_limiter.py','tests/cylinder_contact_candidate.py','config/robot.json','tests/station_catalog.py','tests/docking_pose_check.py']
-    hashes.update({name:hashlib.sha256((ASSET/name).read_bytes()).hexdigest() for name in sources})
+    hashes.update({name:hashlib.sha256(((ASSET if name=='config/robot.json' else NAV)/name).read_bytes()).hexdigest() for name in sources})
     (out/'external_source_hashes.json').write_text(json.dumps(hashes, indent=2))
     env = os.environ.copy()
     env.update(ROS_DOMAIN_ID=str(a.domain_id), ROS_AUTOMATIC_DISCOVERY_RANGE='LOCALHOST',
@@ -95,7 +96,7 @@ def main():
         processes.append(proc)
         return proc
     try:
-        sim_args=['/home/rokey/isaacsim/python.sh', '-B', str(ASSET/'tests/navigation_base.py'),
+        sim_args=['/home/rokey/isaacsim/python.sh', '-B', str(NAV/'tests/navigation_base.py'),
                   '--ros','--team-root',str(a.team_root.resolve()),'--run-dir',str(run)]
         if a.gui: sim_args += ['--gui','--follow-camera']
         if a.contacts: sim_args += ['--contacts']
@@ -114,9 +115,9 @@ def main():
         observer = start('observer',['bash','-c','source /opt/ros/jazzy/setup.bash\nexec python3 -B "$1" --run-dir "$2"',
                                      'practice',str(profile/'observe.py'),str(run)],env)
         trace=start('nav_trace',['bash','-c','source /opt/ros/jazzy/setup.bash\nexec python3 -B "$1" "$2"',
-            'practice',str(ASSET/'tests/trace_navigation.py'),str(run)],env)
+            'practice',str(NAV/'tests/trace_navigation.py'),str(run)],env)
         check=start('tf_readiness',['bash','-c','source /opt/ros/jazzy/setup.bash\nexec python3 -B "$1" "$2"',
-            'practice',str(ASSET/'tests/wait_for_tf.py'),cfg['robot_id']],env)
+            'practice',str(NAV/'tests/wait_for_tf.py'),cfg['robot_id']],env)
         if check.wait(timeout=15)!=0: raise RuntimeError('TF not ready before any movement goal')
         exe = start('executor',['bash','-c','source /opt/ros/jazzy/setup.bash\nexec python3 -B "$1" --run-dir "$2"',
                                 'practice',str(profile/'executor.py'),str(run)],env)

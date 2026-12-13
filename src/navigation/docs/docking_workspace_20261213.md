@@ -57,17 +57,17 @@
 
 ## 최신 main과 분리 실행
 
-2026-12-13 fetch에서 main **08ad629**(PR#17)을 확인했다. 새 `app/navigation`은 변경하지 않는다. 다만 그 이름 좌표는 이 대화의 사용자 정의와 다르다: main의 `s1` 목표는[5.25,2.5,0], `tool3`는[-2.3,9.85,π]이고, 이번 선택 대상은 실제 `/World/Shelves/N0/Slot_4`와 `/World/Tools/LST10/LP0`다. 이름만으로 두 실행기의 명령을 연결하면 다른 시설로 갈 수 있다.
+2026-12-13 최초 fetch에서08ad629(PR#17), 후속 동기화에서 **5432d5c(PR#18)**를 확인했다. 새 배차 코드도 보존한다. 새 `app/navigation`은 변경하지 않는다. 다만 그 이름 좌표는 이 대화의 사용자 정의와 다르다: main의 `s1` 목표는[5.25,2.5,0], `tool3`는[-2.3,9.85,π]이고, 이번 선택 대상은 실제 `/World/Shelves/N0/Slot_4`와 `/World/Tools/LST10/LP0`다. 이름만으로 두 실행기의 명령을 연결하면 다른 시설로 갈 수 있다.
 
 현재 시험은 별도 ROS_DOMAIN_ID=196의 기존 `/amr_01` 시험 프로필이며 새 `app/navigation/run_sim.sh`를 함께 실행하지 않았다. 새 main 코드를 덮어쓰거나 두 실행기/속도 발행자를 합치지 않는다. 통합 전 **명칭↔실제 USD 포트, namespace/TF, 지도 좌표, 단일 명령 소유자**를 합의해야 한다.
 
 ## 재실행과 기록
 
 ```bash
-python3 -B isaacpjt/amr_arm/tests/run_navigation_trial.py \
-  --trial-profile isaacpjt/amr_arm/tests/config/empty_robot_ports.json \
+python3 -B src/navigation/tests/run_navigation_trial.py \
+  --trial-profile src/navigation/tests/config/empty_robot_ports.json \
   --gui --contacts --domain-id 196 --output /tmp/fab-front-empty-run1
-python3 -B isaacpjt/amr_arm/tests/verify_empty_trial.py /tmp/fab-front-empty-run1
+python3 -B src/navigation/tests/verify_empty_trial.py /tmp/fab-front-empty-run1
 ```
 
 출력은 매번 새 폴더를 쓴다. 원시 실패·이전 대각 후보·계산 입력·실제 주행 로그는 `Cobot3/foup_digital_twin/reports/tool3_s1_20261213/`에 보존한다. 과거 tool3↔tool5 기록을 s1 성공으로 바꾸지 않는다.

@@ -116,10 +116,10 @@ Oscillation 시간 초기화 후보와 필터 우회는 최종 설정에 넣지 
 저장소 루트에서 새 출력 폴더를 지정한다. 같은 경로는 덮어쓰지 않는다. 설치 경로는 확인된 `/home/rokey/isaacsim`, `/opt/ros/jazzy`를 사용한다.
 
 ```bash
-python3 -B isaacpjt/amr_arm/tests/run_navigation_trial.py \
+python3 -B src/navigation/tests/run_navigation_trial.py \
   --trial-profile isaacpjt/amr_arm/docs/evidence/empty_robot_stability_20261213/executed_smoke_profile.json \
   --gui --contacts --domain-id 186 --output /tmp/fab-empty-ports-run1
-python3 -B isaacpjt/amr_arm/tests/verify_empty_trial.py /tmp/fab-empty-ports-run1
+python3 -B src/navigation/tests/verify_empty_trial.py /tmp/fab-empty-ports-run1
 ```
 
 현재 시험은 프로세스별 FastDDS/localhost domain을 사용한다. 다중 PC 관제 통신 검증은 별도다. 실제 팔·관제 프로세스는 이 명령에서 실행하지 않는다. USD를 단독으로 열어 PLAY하는 것은 이 Nav2 목표 실행 명령과 다르다.

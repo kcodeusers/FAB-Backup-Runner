@@ -6,7 +6,7 @@ Default opens the scene paused. --simulate enables physical stepping/sensors;
 from pathlib import Path
 import argparse,json,math,time
 p=argparse.ArgumentParser();p.add_argument('--simulate',action='store_true');p.add_argument('--ros2',action='store_true');p.add_argument('--headless',action='store_true');p.add_argument('--namespace',default='fabmover_01')
-args,_=p.parse_known_args();OUT=Path(__file__).resolve().parents[1]
+args,_=p.parse_known_args();OUT=Path(__file__).resolve().parents[3]/'isaacpjt/amr_arm'
 cfg=json.loads((OUT/'config/robot.json').read_text());sensors=json.loads((OUT/'config/sensors.json').read_text())
 cfg['_joint_contract']=json.loads((OUT/'config/joints.json').read_text())
 from motion_limiter import MotionLimiter

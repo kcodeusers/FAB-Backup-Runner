@@ -48,4 +48,4 @@
 
 Isaac에서 수정본의 `isaacpjt/amr_arm/scene.usda` 또는 `isaacpjt/fab_scene/fab_practice_fabmover.usda`를 열고 PLAY한다. 기존 `/home/rokey/Codex/FAB-Backup-Runner` 작업 트리는 다른 팀원 변경 보존을 위해 그대로 뒀다.
 
-팀 저장소에 포함한 `isaacpjt/amr_arm/scripts/inspect_play_startup.py`는 `--stage <씬 절대경로> --out <새 출력 폴더>`로 기본 PLAY 관절값을 관측한다. `--align-arm-initial-state`는 원인 비교용 옵션이며 수정 검증에서는 사용하지 않는다. SimulationApp 생성 뒤에 Isaac API를 import한다. 운영 Task/Controller나 외부 ROS 노드 구조를 대체하는 스크립트가 아니다.
+팀 저장소에 포함한 `src/navigation/scripts/inspect_play_startup.py`는 `--stage <씬 절대경로> --out <새 출력 폴더>`로 기본 PLAY 관절값을 관측한다. `--align-arm-initial-state`는 원인 비교용 옵션이며 수정 검증에서는 사용하지 않는다. SimulationApp 생성 뒤에 Isaac API를 import한다. 운영 Task/Controller나 외부 ROS 노드 구조를 대체하는 스크립트가 아니다.

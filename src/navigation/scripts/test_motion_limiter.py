@@ -6,7 +6,7 @@ sys.dont_write_bytecode=True
 from motion_limiter import AxisLimits,JerkLimitedAxis,MotionLimiter
 
 ROOT=Path(__file__).resolve().parents[1]
-BASE=json.loads((ROOT/'config/robot.json').read_text())['base']
+BASE=json.loads((ROOT.parents[1]/'isaacpjt/amr_arm/config/robot.json').read_text())['base']
 
 
 class CommandChecks(unittest.TestCase):

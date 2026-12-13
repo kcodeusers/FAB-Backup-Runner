@@ -31,7 +31,7 @@ control_profile=json.loads(a.control_profile.read_text()) if a.control_profile e
 cfg['base']['command_smoothing'].update(control_profile.get('command_smoothing',{}))
 cfg['base']['cmd_vel_limits_proposal'].update(control_profile.get('cmd_vel_limits',{}))
 pass
-sys.path.insert(0, str(ASSET / 'scripts'))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
 from motion_limiter import MotionLimiter
 from isaacsim import SimulationApp
 app = SimulationApp({'headless': not a.gui, 'width': 1280, 'height': 900})

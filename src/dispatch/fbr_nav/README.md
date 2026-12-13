@@ -54,7 +54,7 @@ Isaac 뷰포트에서 `/World/NavObstacles` 아래에 큐브를 만들어 로봇
 ## 한계 (정직하게)
 
 - 시뮬·Isaac 기본(raycast) 센서는 같은 장착 위치에서 광선을 계산한 값이다. 실제 RTX 라이다·D455 출력(`--sensors ros`)은
-  팀 에셋 런타임(`isaacpjt/amr_arm/scripts/run_asset.py --simulate --ros2`) 토픽 형식에 맞춰 연결만 해 뒀고 아직 실행 검증 전이다.
+  팀 에셋 런타임(`src/navigation/scripts/run_asset.py --simulate --ros2`) 토픽 형식에 맞춰 연결만 해 뒀고 아직 실행 검증 전이다.
 - 주행은 키네마틱(속도 적분). 바퀴 미끄럼·랙 흔들림은 없다. 가감속·안전정지 감속은 robot.json 매뉴얼 값.
 - 위치는 정답 자세를 쓴다(로컬라이제이션 오차 없음). 실제로는 Nav2 AMCL 등에서 받아야 한다.
 - 교통 조정은 같은 프로세스(실행기) 안에서 돈다. 여러 PC로 나누면 `/fabflow/amr_status` 의 `nav.plan` 으로 공유하면 된다.
