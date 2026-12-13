@@ -1,0 +1,184 @@
+"""AMR 여러 대(기본 2대) 교통 조정: 서로 계획 경로를 공유 → 시간까지 맞춰 충돌을 미리 찾고 → 우선순위로 정리.
+
+한 대씩 따로 '장애물로 보고 피하기'만 하면 두 대가 같은 쪽으로 동시에 비켜서 춤추거나,
+좁은 곳에서 마주 보고 둘 다 멈추는(교착) 일이 생긴다. 그래서 관제(또는 같은 실행기)에서 한 번 더 본다.
+
+1) 예측: 각 AMR의 남은 계획 경로 + 지금 속도 → 0~8초 뒤 자세 (0.15 s 간격, 지역 회피와 같은 시간축)
+2) 충돌 예측: 두 AMR 외곽(원 6개씩)이 같은 시각에 안전거리 안으로 들어오면 '충돌 예정'
+3) 우선순위: 핫 랏 > FOUP 싣고 있음 > 먼저 그 구간에 들어선 쪽(목표까지 남은 거리 짧은 쪽) > 이름
+   - 우선 AMR: 그대로 간다 (그래도 지역 회피에서 상대를 움직이는 물체로 계속 본다)
+   - 양보 AMR: (a) 우선 AMR이 지나갈 띠를 비싸게 해서 전역 경로를 다시 짠다 → 넓은 곳이면 옆으로 비켜 지나감
+               (b) 다시 짜도 시간상 겹치면 그 띠 앞에서 멈춰 기다림 (YIELD)
+4) 교착: 둘 다 2.5초 넘게 거의 정지 + 서로 길을 막음 → 양보 AMR을 옆 빈자리로 잠깐 비키게 함 (RETREAT)
+한 번 정한 양보 관계는 충돌 예정이 풀릴 때까지 유지한다 (우선순위가 왔다 갔다 하며 떨지 않게).
+"""
+from __future__ import annotations
+
+import math
+from dataclasses import dataclass, field
+
+import numpy as np
+
+
+@dataclass
+class Shared:
+    """AMR 한 대가 공유하는 정보 (ROS 로는 /fabflow/amr_status 의 nav 필드)."""
+    name: str
+    pose: tuple
+    v: float = 0.0
+    plan: list = field(default_factory=list)     # 남은 경로 [(x,y), ...]
+    hot: bool = False
+    loaded: bool = False
+    remaining: float = 0.0
+    state: str = "IDLE"
+    stopped_since: float | None = None
+
+
+def predict(s: Shared, n: int, dt: float, v_nom: float, acc: float) -> np.ndarray:
+    """계획 경로를 따라 가는 예측 자세 (n, 3)."""
+    x, y, th = s.pose
+    out = np.empty((n, 3))
+    if not s.plan or len(s.plan) < 2 or s.state in ("IDLE", "ARRIVED", "YIELD", "WORK"):
+        out[:] = (x, y, th)
+        return out
+    pts = np.array([(x, y)] + [tuple(p) for p in s.plan[1:]])
+    seg = np.diff(pts, axis=0)
+    L = np.hypot(seg[:, 0], seg[:, 1])
+    cum = np.concatenate([[0], np.cumsum(L)])
+    v = max(s.v, 0.0)
+    dist = 0.0
+    for k in range(n):
+        v = min(v_nom, v + acc * dt)
+        dist += v * dt
+        if dist >= cum[-1]:
+            px, py = pts[-1]
+            h = math.atan2(seg[-1, 1], seg[-1, 0]) if len(seg) else th
+        else:
+            i = int(np.searchsorted(cum, dist, side="right") - 1)
+            u = (dist - cum[i]) / max(L[i], 1e-9)
+            px, py = pts[i] + u * seg[i]
+            h = math.atan2(seg[i, 1], seg[i, 0])
+        if k == 0 and abs(((h - th + math.pi) % (2 * math.pi)) - math.pi) > math.pi / 2 and s.v < 0:
+            h = th
+        out[k] = (px, py, h)
+    return out
+
+
+class TrafficManager:
+    def __init__(self, robot, dt=0.15, horizon=8.0, safe=0.25, deadlock_s=2.5):
+        self.robot = robot
+        self.cx, self.cr = robot.circles
+        self.dt, self.n = dt, int(round(horizon / dt))
+        self.safe = safe
+        self.deadlock_s = deadlock_s
+        self.shared: dict[str, Shared] = {}
+        self.pred: dict[str, np.ndarray] = {}
+        self.yield_to: dict[str, str] = {}          # 양보 AMR → 우선 AMR
+        self.conflict_at: dict[str, tuple] = {}     # 양보 AMR → (t, x, y)
+        self.retreat: dict[str, tuple] = {}
+        self.events: list[tuple] = []
+
+    def update_robot(self, s: Shared, t: float):
+        old = self.shared.get(s.name)
+        if abs(s.v) < 0.03 and s.state not in ("IDLE", "ARRIVED", "WORK"):
+            s.stopped_since = old.stopped_since if old and old.stopped_since is not None else t
+        else:
+            s.stopped_since = None
+        self.shared[s.name] = s
+
+    def _circles(self, P):
+        c, s = np.cos(P[:, 2:3]), np.sin(P[:, 2:3])
+        return np.stack([P[:, 0:1] + c * self.cx, P[:, 1:2] + s * self.cx], -1)   # (n,6,2)
+
+    def _first_conflict(self, a: np.ndarray, b: np.ndarray):
+        ca, cb = self._circles(a), self._circles(b)
+        d = np.linalg.norm(ca[:, :, None, :] - cb[:, None, :, :], axis=-1).min(axis=(1, 2)) - 2 * self.cr
+        bad = np.nonzero(d < self.safe)[0]
+        if len(bad) == 0:
+            return None
+        k = bad[0]
+        return k * self.dt, (a[k, 0] + b[k, 0]) / 2, (a[k, 1] + b[k, 1]) / 2
+
+    def _rank(self, s: Shared):
+        return (s.hot, s.loaded, -s.remaining, s.name)
+
+    def step(self, t: float):
+        names = sorted(self.shared)
+        for n in names:
+            s = self.shared[n]
+            self.pred[n] = predict(s, self.n, self.dt, self.robot.v_max, self.robot.acc)
+        active = set()
+        for i, a in enumerate(names):
+            for b in names[i + 1:]:
+                c = self._first_conflict(self.pred[a], self.pred[b])
+                if c is None:
+                    continue
+                pair = None
+                if self.yield_to.get(a) == b:
+                    pair = (a, b)
+                elif self.yield_to.get(b) == a:
+                    pair = (b, a)
+                else:
+                    sa, sb = self.shared[a], self.shared[b]
+                    # 이미 일하는 중(WORK)이거나 도착한 차는 비킬 수 없음 → 움직이는 쪽이 양보
+                    if sa.state in ("WORK", "ARRIVED", "IDLE"):
+                        pair = (b, a)
+                    elif sb.state in ("WORK", "ARRIVED", "IDLE"):
+                        pair = (a, b)
+                    else:
+                        pair = (a, b) if self._rank(sa) < self._rank(sb) else (b, a)
+                    self.events.append((round(t, 2), "conflict", pair[0], "yields to", pair[1], round(c[0], 2)))
+                lo, hi = pair
+                self.yield_to[lo] = hi
+                self.conflict_at[lo] = c
+                active.add(lo)
+        for n in list(self.yield_to):
+            if n not in active:
+                self.events.append((round(t, 2), "clear", n))
+                self.yield_to.pop(n)
+                self.conflict_at.pop(n, None)
+        # 교착: 둘 다 정지 + 서로 양보 관계
+        for lo, hi in list(self.yield_to.items()):
+            a, b = self.shared[lo], self.shared[hi]
+            if (a.stopped_since is not None and b.stopped_since is not None
+                    and t - a.stopped_since > self.deadlock_s and t - b.stopped_since > self.deadlock_s
+                    and lo not in self.retreat):
+                self.retreat[lo] = (t, hi)
+                self.events.append((round(t, 2), "deadlock", lo, "retreats for", hi))
+
+    # ---- 양보 AMR이 쓸 정보 --------------------------------------------------
+    def corridor_of(self, name: str) -> np.ndarray | None:
+        """name 이 양보해야 하는 상대의 예측 궤적 점들 (전역 계획 추가 비용용)."""
+        hi = self.yield_to.get(name)
+        if hi is None:
+            return None
+        P = self.pred[hi]
+        # 상대 몸 전체가 쓸고 갈 자리: 원 중심까지 포함
+        return self._circles(P).reshape(-1, 2)
+
+    def others_pred(self, name: str) -> list[np.ndarray]:
+        """지역 회피가 볼 다른 AMR 궤적. 나에게 양보 중인 AMR은 '지금 자리'만 (그쪽이 비키니까 내 길을 막지 않게)."""
+        out = []
+        for n, p in self.pred.items():
+            if n == name:
+                continue
+            if self.yield_to.get(n) == name:
+                out.append(np.repeat(p[:1], len(p), axis=0) if self.shared[n].v < 0.05 else p)
+            else:
+                out.append(p)
+        return out
+
+    def others_now(self, name: str) -> list[tuple]:
+        """서 있는(일하는·양보 중·도착한) 다른 AMR 자리. 움직이는 AMR은 충돌 예측·양보로 다룬다."""
+        return [s.pose for n, s in self.shared.items()
+                if n != name and (abs(s.v) < 0.05 or s.state in ("WORK", "YIELD", "IDLE", "ARRIVED"))]
+
+    def must_hold(self, name: str, my_pred: np.ndarray) -> bool:
+        """다시 짠 경로로도 시간상 겹치면 그 자리에서 기다려야 함."""
+        hi = self.yield_to.get(name)
+        if hi is None:
+            return False
+        return self._first_conflict(my_pred, self.pred[hi]) is not None
+
+    def retreat_done(self, name: str):
+        self.retreat.pop(name, None)

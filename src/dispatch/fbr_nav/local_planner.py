@@ -1,0 +1,158 @@
+"""지역 회피: 속도 후보 수백 개를 3초 앞까지 한꺼번에 굴려 보고(벡터 연산) 가장 좋은 것 하나 고르기 (DWA 계열).
+
+후보 하나 = 목표 (v, w). 실제 가감속 한계(0.3 m/s², 각가속)를 지키며 그 속도로 다가가는 궤적을 만든다.
+각 궤적에서
+  ✗ 버림: 몸(원 6개)이 정적·동적 장애물 거리장에 닿음 / 움직이는 장애물(사람·카트)의 예측 위치와 겹침 /
+          다른 AMR의 예측 궤적(공유된 계획 경로)과 같은 시각에 겹침
+  점수  : 목표까지 남은 비용 감소(전역 비용장) + 속도 − 장애물 근접 − 방향 오차
+모든 후보가 막히면 → 최대 감속(정지), 정지 상태에서도 막히면 후진·제자리 회전 후보까지 본다.
+
+안전 정지(보호 필드)는 이것과 따로: 지금 속도로 멈추는 데 필요한 거리 안에 장애물이 있으면
+DWA 결과와 상관없이 안전정지 감속(1.25 m/s²)으로 바로 멈춘다 → '빠르게 인지 → 즉시 감속'.
+"""
+from __future__ import annotations
+
+import math
+from dataclasses import dataclass
+
+import numpy as np
+
+from .costmap import CostMap
+from .planner import GlobalPlanner
+from .robot_model import RobotModel
+
+
+@dataclass
+class Moving:
+    """움직이는 장애물(추적 결과) 또는 다른 AMR의 예측."""
+    x: float
+    y: float
+    vx: float
+    vy: float
+    r: float
+
+
+class LocalPlanner:
+    def __init__(self, robot: RobotModel, cm: CostMap, gp: GlobalPlanner, horizon=3.0, dt=0.15,
+                 nv=9, nw=15, margin=0.06):
+        self.r, self.cm, self.gp = robot, cm, gp
+        self.T, self.dt = horizon, dt
+        self.n = int(round(horizon / dt))
+        self.nv, self.nw = nv, nw
+        self.margin = margin
+        self.cx, self.cr = robot.circles
+        self.w_prog, self.w_speed, self.w_clear, self.w_head = 1.0, 0.25, 0.35, 0.25
+        self.last_best = None
+
+    def _rollout(self, state, targets):
+        """state=(x,y,th,v,w), targets=(N,2) → poses (N, n, 3), vels (N, n, 2)."""
+        x, y, th, v, w = state
+        N = len(targets)
+        P = np.empty((N, self.n, 3))
+        V = np.empty((N, self.n, 2))
+        xs = np.full(N, x)
+        ys = np.full(N, y)
+        ts = np.full(N, th)
+        vs = np.full(N, v)
+        ws = np.full(N, w)
+        dv = self.r.acc * self.dt
+        dw = self.r.acc_w * self.dt
+        for k in range(self.n):
+            vs = vs + np.clip(targets[:, 0] - vs, -dv, dv)
+            ws = ws + np.clip(targets[:, 1] - ws, -dw, dw)
+            mid = ts + ws * self.dt / 2
+            xs = xs + vs * np.cos(mid) * self.dt
+            ys = ys + vs * np.sin(mid) * self.dt
+            ts = ts + ws * self.dt
+            P[:, k, 0], P[:, k, 1], P[:, k, 2] = xs, ys, ts
+            V[:, k, 0], V[:, k, 1] = vs, ws
+        return P, V
+
+    def circles_world(self, P):
+        """(..., 3) 자세 → (..., 6, 2) 원 중심."""
+        c, s = np.cos(P[..., 2:3]), np.sin(P[..., 2:3])
+        return np.stack([P[..., 0:1] + c * self.cx, P[..., 1:2] + s * self.cx], axis=-1)
+
+    def choose(self, state, movers: list[Moving] = (), others: list[np.ndarray] = (),
+               ref_heading: float | None = None, v_cap: float | None = None, allow_reverse=True):
+        """others: 다른 AMR 예측 자세 배열 [(n, 3)], 같은 시간 간격 dt.
+        반환 ((목표 v, 목표 w), info)."""
+        x, y, th, v, w = state
+        vmax = self.r.v_max if v_cap is None else min(v_cap, self.r.v_max)
+        vlo = -self.r.v_rev if allow_reverse else 0.0
+        vt = np.unique(np.concatenate([np.linspace(vlo, vmax, self.nv), [0.0, vmax * 0.5]]))
+        wt = np.linspace(-self.r.w_max, self.r.w_max, self.nw)
+        T = np.array(np.meshgrid(vt, wt, indexing="ij")).reshape(2, -1).T
+        P, V = self._rollout(state, T)
+        C = self.circles_world(P)                                   # (N, n, 6, 2)
+        d = self.cm.dist_at(C[..., 0], C[..., 1]) - self.cr          # (N, n, 6)
+        dmin_t = d.min(axis=2)                                       # (N, n)
+        # 움직이는 장애물: 시각 k 의 예측 위치와 원 거리
+        tk = (np.arange(self.n) + 1) * self.dt
+        for m in movers:
+            ox = m.x + m.vx * tk
+            oy = m.y + m.vy * tk
+            dd = np.hypot(C[..., 0] - ox[None, :, None], C[..., 1] - oy[None, :, None]) - self.cr - m.r
+            dmin_t = np.minimum(dmin_t, dd.min(axis=2))
+        for o in others:                                             # 다른 AMR: 원 6개 vs 원 6개
+            oc = self.circles_world(o[: self.n])                     # (n, 4, 2)
+            dd = np.linalg.norm(C[:, :, :, None, :] - oc[None, :, None, :, :], axis=-1) - 2 * self.cr
+            dmin_t = np.minimum(dmin_t, dd.min(axis=(2, 3)) - 0.05)
+        hit = dmin_t < self.margin
+        # 끝 속도로 멈추는 데 필요한 거리까지 비어 있어야 '허용 속도'
+        first_hit = np.where(hit.any(1), hit.argmax(1), self.n)
+        valid = first_hit == self.n
+        # 이미 너무 붙어 있으면(시작부터 걸림: 벽·다른 AMR) 더 나빠지지 않고 멀어지는 후보는 허용 → 빠져나오기
+        pen = dmin_t[:, 0] < self.margin
+        if pen.any():
+            escape = pen & (dmin_t.min(1) >= dmin_t[:, 0] - 0.01) & (dmin_t[:, -1] > dmin_t[:, 0] + 0.03)
+            valid = valid | escape
+        end = P[:, -1, :]
+        ctg0 = float(self.gp.ctg(x, y))
+        ctg = self.gp.ctg(end[:, 0], end[:, 1])
+        prog = ctg0 - ctg
+        clear = np.clip(dmin_t.min(1), 0.01, 2.0)
+        score = (self.w_prog * prog + self.w_speed * V[:, -1, 0] - self.w_clear * (1.0 / clear) * 0.1)
+        if ref_heading is not None:
+            dh = np.abs((end[:, 2] - ref_heading + math.pi) % (2 * math.pi) - math.pi)
+            score -= self.w_head * dh
+        score = np.where(T[:, 0] < 0, score - 0.3, score)            # 후진은 꼭 필요할 때만
+        info = {"n": len(T), "valid": int(valid.sum()), "dmin": float(dmin_t[:, 0].min())}
+        if not valid.any():
+            # 막힘: 그 자리 정지 (가장 늦게 부딪히는 후보 중 정지 쪽)
+            info["blocked"] = True
+            return (0.0, 0.0), info
+        k = int(np.argmax(np.where(valid, score, -np.inf)))
+        self.last_best = P[k]
+        info["blocked"] = False
+        info["ttc"] = float(first_hit[k] * self.dt)
+        return (float(T[k, 0]), float(T[k, 1])), info   # 목표 속도 (가감속은 호출 쪽에서)
+
+    def _brake(self, v, w):
+        dv = self.r.acc * self.dt
+        dw = self.r.acc_w * self.dt
+        return (v - math.copysign(min(abs(v), dv), v), w - math.copysign(min(abs(w), dw), w))
+
+    # ---- 보호 필드 (안전 정지) -------------------------------------------------
+    def protective_stop(self, state, movers: list[Moving] = (), latency=0.1) -> bool:
+        """지금 속도·회전 그대로 '안전정지 감속으로 멈출 때까지' 쓸고 갈 자리에 장애물이 있으면 True."""
+        x, y, th, v, w = state
+        if abs(v) < 0.05:
+            return False
+        s = v * v / (2 * self.r.e_stop_dec) + abs(v) * latency + 0.08
+        n = max(2, int(s / 0.05))
+        u = np.linspace(0, s, n)
+        tt = u / max(abs(v), 1e-3)
+        ths = th + w * tt
+        xs = x + math.copysign(1, v) * u * np.cos(ths)
+        ys = y + math.copysign(1, v) * u * np.sin(ths)
+        P = np.stack([xs, ys, ths], -1)
+        C = self.circles_world(P)
+        d = self.cm.dist_at(C[..., 0], C[..., 1]) - self.cr
+        if (d < 0.02).any():
+            return True
+        for m in movers:
+            dd = np.hypot(C[..., 0] - (m.x + m.vx * tt[:, None]), C[..., 1] - (m.y + m.vy * tt[:, None])) - self.cr - m.r
+            if (dd < 0.02).any():
+                return True
+        return False
