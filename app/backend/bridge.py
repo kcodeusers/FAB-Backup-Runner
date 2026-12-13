@@ -1,5 +1,6 @@
 """HTTP 작업 조회와 ROS 2 Action 실행 사이의 브리지."""
 import json
+import math
 import os
 from time import monotonic
 from urllib.error import URLError
@@ -18,7 +19,11 @@ DEVICES = ("amr_1",)
 
 # 장치별 ROS Action 목표, 피드백, 결과를 추적합니다. 서버 작업 ID와 현재 ROS 목표를 장치 단위로 대응시킵니다.
 class Execution:
-    def __init__(self, client, load_client):
+    def __init__(self, client, load_client, logger=None):
+        self.logger = logger
+        self.last_error = None
+        self.generation = 0
+        self.cancel_requested = False
         self.client = client
         self.load_client = load_client
         self.loading = False
@@ -34,7 +39,7 @@ class Execution:
     # 액션 서버 준비 여부와 마지막 작업 결과를 묶어 HTTP 요청으로 되돌려 보냅니다.
     def report(self):
         return {
-            "online": self.client.server_is_ready() and self.load_client.server_is_ready(), "job_id": self.job_id,
+            "online": self.last_error is None and self.client.server_is_ready() and self.load_client.server_is_ready(), "job_id": self.job_id,
             "progress": self.progress, "finished": self.finished,
             "load_result": self.load_result, "load_feedback": self.load_feedback,
         }
@@ -49,13 +54,19 @@ class Execution:
         # 완료가 서버에 반영되기 전 같은 작업이 다시 내려와도 다시 실행하지 않습니다.
         if self.job_id == job["job_id"] and self.finished:
             return
+        if self.last_error is not None:
+            return  # 결과 불명 상태에서 중복 목표를 보내지 않습니다.
         loading = job.get("phase") == "loading"
         client = self.load_client if loading else self.client
         if job["enabled"] and client.server_is_ready():
             self.job_id = job["job_id"]
             self.progress = job["progress"]
             self.finished = False
+            self.generation += 1
+            generation = self.generation
             self.active = True
+            self.cancel_requested = False
+            self.canceling = False
             self.loading = loading
             self.load_feedback = self.load_result = None
             # 이동 목적지는 시뮬레이션 박스 이름이 아닌 Nav2와 공유하는 정차 지점 키입니다.
@@ -65,35 +76,73 @@ class Execution:
             else:
                 goal = DeviceJob.Goal(job_id=self.job_id, pod=job["pod"], source=job["source"],
                                       destination=job["station"], seconds=job["seconds"])
-            client.send_goal_async(goal, feedback_callback=self.feedback).add_done_callback(self.accepted)
+            try:
+                client.send_goal_async(goal, feedback_callback=lambda msg: self.feedback(msg, generation)).add_done_callback(lambda f: self.accepted(f, generation))
+            except Exception as error:
+                self.execution_error("send_goal", error)
+
+    def execution_error(self, operation, error):
+        # 목표가 원격에서 실행 중일 수 있으므로 완료·비점유·재시도를 추정하지 않습니다.
+        self.last_error = f"{operation}: {error}"
+        if self.logger:
+            self.logger.error(self.last_error)
+        self.hold()
 
     def hold(self):
-        # 목표 수락 이후에만 취소할 수 있습니다. 취소 처리 중에는 중복 요청을 보내지 않습니다.
+        self.cancel_requested = True
         if self.handle is not None and not self.canceling:
             self.canceling = True
-            self.handle.cancel_goal_async()
+            try:
+                generation = self.generation
+                self.handle.cancel_goal_async().add_done_callback(lambda f: self.cancel_response(f, generation))
+            except Exception as error:
+                self.canceling = False
+                self.last_error = f"cancel_goal: {error}"
 
-    def accepted(self, future):
-        handle = future.result()
-        # 서버가 목표를 수락해야 결과를 기다립니다. 거절된 경우 다음 폴링에서 재시도할 수 있도록 실행 상태를 해제합니다.
-        if handle.accepted:
-            self.handle = handle
-            handle.get_result_async().add_done_callback(self.result)
-        else:
-            self.active = False
+    def cancel_response(self, future, generation=None):
+        if generation is not None and generation != self.generation: return
+        try:
+            # 응답은 물리 정차나 Action 종료가 아닙니다. 최종 결과를 계속 기다립니다.
+            if not future.result().goals_canceling:
+                self.canceling = False
+        except Exception as error:
+            self.canceling = False
+            self.last_error = f"cancel_response: {error}"
 
-    def feedback(self, message):
+    def accepted(self, future, generation=None):
+        if generation is not None and generation != self.generation: return
+        try:
+            handle = future.result()
+            if handle.accepted:
+                self.handle = handle
+                handle.get_result_async().add_done_callback(lambda f: self.result(f, generation))
+                if self.cancel_requested:
+                    self.hold()
+            else:
+                self.active = False
+                self.cancel_requested = False
+        except Exception as error:
+            self.execution_error("goal_response", error)
+
+    def feedback(self, message, generation=None):
+        if generation is not None and generation != self.generation: return
         feedback = message.feedback
         if self.loading:
             self.load_feedback = {
                 "loaded": feedback.loaded, "current_pod": feedback.current_pod, "phase": feedback.phase,
             }
         else:
-            self.progress = feedback.progress
+            if math.isfinite(feedback.progress) and 0 <= feedback.progress <= 1:
+                self.progress = feedback.progress
 
     # 완료 여부는 Action 결과에서만 결정합니다. 취소가 끝나면 같은 배정으로 새 목표를 보낼 수 있습니다.
-    def result(self, future):
-        response = future.result()
+    def result(self, future, generation=None):
+        if generation is not None and generation != self.generation: return
+        try:
+            response = future.result()
+        except Exception as error:
+            self.execution_error("action_result", error)
+            return
         result = response.result
         if self.loading:
             self.load_result = {field: list(getattr(result, field)) for field in
@@ -103,11 +152,12 @@ class Execution:
             self.finished = response.status != GoalStatus.STATUS_CANCELED or bool(
                 result.loaded or result.failed_pods)
         else:
-            self.finished = result.completed
+            self.finished = response.status == GoalStatus.STATUS_SUCCEEDED and result.completed
         if self.finished:
             self.progress = 1.0
         self.handle = None
         self.canceling = False
+        self.cancel_requested = False
         self.active = False
 
 
@@ -117,7 +167,7 @@ class Bridge(Node):
         self.url = os.environ.get("FAB_URL", "http://127.0.0.1:8000")
         self.devices = {
             name: Execution(ActionClient(self, DeviceJob, f"{name}/run_job"),
-                            ActionClient(self, LoadPods, f"{name}/load"))
+                            ActionClient(self, LoadPods, f"{name}/load"), self.get_logger())
             for name in DEVICES
         }
         self.isaac_seen = float("-inf")

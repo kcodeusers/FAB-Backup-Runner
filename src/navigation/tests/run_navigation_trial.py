@@ -13,6 +13,7 @@ import shutil
 import signal
 import subprocess
 import time
+import sys
 
 NAV = Path(__file__).resolve().parents[1]
 ASSET = NAV.parents[1]/'isaacpjt/amr_arm'
@@ -21,7 +22,10 @@ ROOT = NAV/'tests/nav_profile'
 
 def main():
     p = argparse.ArgumentParser()
-    p.add_argument('--output', type=Path, required=True)
+    p.add_argument('--output', type=Path)
+    p.add_argument('--list', action='store_true')
+    p.add_argument('--dry-run', action='store_true')
+    p.add_argument('--backend-bindings', type=Path)
     p.add_argument('--domain-id', type=int, default=157)
     p.add_argument('--team-root', type=Path, default=ASSET.parents[1])
     p.add_argument('--gui', action='store_true')
@@ -30,8 +34,21 @@ def main():
     p.add_argument('--physics-candidate', choices=['cylinder_mesh_d500'])
     p.add_argument('--low-speed-minimum', action='store_true')
     a = p.parse_args()
+    sys.path.insert(0, str(NAV/'scripts'))
+    from stations import load_profile, describe
+    if a.list or a.dry_run:
+        cfg = load_profile(a.trial_profile or NAV/'tests/config/empty_robot_ports.json', a.backend_bindings)
+        view = describe(cfg)
+        print(json.dumps(view, indent=2))
+        return 2 if view['unconfirmed_backend_ports'] else 0
+    if not a.output: p.error('--output is required for execution')
+    if a.backend_bindings:
+        cfg = load_profile(a.trial_profile or NAV/'tests/config/empty_robot_ports.json', a.backend_bindings)
+        missing = describe(cfg)['unconfirmed_backend_ports']
+        if missing: p.error('Unconfirmed backend ports: '+', '.join(missing))
     if a.trial_profile and a.low_speed_minimum: p.error('Select one trial profile')
     supplied=json.loads(a.trial_profile.read_text()) if a.trial_profile else {}
+    if a.backend_bindings: supplied['backend']=json.loads(a.backend_bindings.read_text())['backend']
     if not a.physics_candidate: a.physics_candidate=supplied.get('physics_candidate')
     out = a.output.resolve()
     out.mkdir(parents=True, exist_ok=False)
@@ -40,7 +57,7 @@ def main():
     (profile/'config').mkdir(parents=True)
     run.mkdir()
     hashes = {}
-    for name in ['executor.py', 'safety.py', 'observe.py', 'navigation.launch.py', 'config/navigation.xml']:
+    for name in ['executor.py', 'safety.py', 'device_job_server.py', 'dock_obstacle_guard.py', 'observe.py', 'navigation.launch.py', 'config/navigation.xml']:
         shutil.copyfile(ROOT/name, profile/name)
         hashes[name] = hashlib.sha256((ROOT/name).read_bytes()).hexdigest()
     if a.low_speed_minimum:
@@ -51,6 +68,7 @@ def main():
         path.write_text(text)
         (out/'low_speed_comparison.json').write_text(json.dumps(dict(status='two_forward_workpoints_only_not_round_trip',max_linear_mps=.1,max_angular_rps=.1,actual_profile_sha256=hashlib.sha256(path.read_bytes()).hexdigest()),indent=2))
     shutil.copyfile(NAV/'scripts/navigation_bridge.py',profile/'bridge.py')
+    shutil.copyfile(NAV/'scripts/motion_limiter.py',profile/'motion_limiter.py')
     cfg = json.loads((ROOT/'config/smoke.json').read_text())
     cfg.update(status='actual_FABMOVER_practice_trial_not_team_contract',
         base='actual_FABMOVER_empty_pod_authored_candidate_pose',
@@ -62,6 +80,7 @@ def main():
     if a.low_speed_minimum: cfg['stations']=cfg['stations'][:2]
     cfg['reservation'].update(center_bounds_m=[-.6,.6,-.6,4.5], valid_until_sim_s=240.)
     cfg.update(supplied)
+    load_profile(a.trial_profile or ROOT/'config/smoke.json', a.backend_bindings)
     if cfg.get('station_catalog'):
         catalog=Path(cfg['station_catalog'])
         if catalog.name!=str(catalog): raise ValueError('Catalog must be a config basename')
@@ -120,7 +139,7 @@ def main():
             'practice',str(NAV/'tests/wait_for_tf.py'),cfg['robot_id']],env)
         if check.wait(timeout=15)!=0: raise RuntimeError('TF not ready before any movement goal')
         exe = start('executor',['bash','-c','source /opt/ros/jazzy/setup.bash\nexec python3 -B "$1" --run-dir "$2"',
-                                'practice',str(profile/'executor.py'),str(run)],env)
+                                'practice',str(profile/'executor.py'),str(run)]+(['--backend'] if a.backend_bindings else []),env)
         deadline = time.monotonic()+cfg.get('wall_watchdog_s',300)
         startup_deadline=time.monotonic()+30
         goal_started=False

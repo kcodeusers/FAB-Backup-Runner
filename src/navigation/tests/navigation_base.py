@@ -210,7 +210,7 @@ def run(step_hook=None):
             t = float(world.current_time)
             if bridge:
                 valid = not bridge.reset_inhibit and 0 <= time.monotonic() - bridge.latest[2] <= 0.3
-                valid = valid and bridge.external_mode in ('NAVIGATING', 'DOCKING', 'UNDOCKING')
+                valid = valid and bridge.external_mode in ('NAVIGATING', 'DOCKING', 'UNDOCKING', 'CANCELING')
                 phase, requested = ('external', bridge.latest[:2])
             else:
                 phase, requested = ('stationary', (0.0, 0.0)) if a.stationary_only else probe_request(t)

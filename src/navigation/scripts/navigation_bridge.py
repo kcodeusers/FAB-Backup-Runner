@@ -4,13 +4,14 @@ from geometry_msgs.msg import Twist, TransformStamped
 from nav_msgs.msg import Odometry
 from rosgraph_msgs.msg import Clock
 from tf2_msgs.msg import TFMessage
-from std_msgs.msg import Bool
+from std_msgs.msg import Bool, Empty
 class AmrBridge:
     """Reused ROS I/O. Callbacks cache input; the main loop applies actions."""
     def __init__(self, cfg, out):
         self.ns = cfg['robot_id']
         self.node = rclpy.create_node('isaac_fabmover_base', namespace=self.ns)
         self.odom_pub = self.node.create_publisher(Odometry, 'odom', 10)
+        self.heartbeat_pub = self.node.create_publisher(Empty, '/fabflow/isaac/heartbeat', 10) if cfg.get('backend') else None
         self.clock_pub = self.node.create_publisher(Clock, '/clock', 10)
         self.tf_pub = self.node.create_publisher(TFMessage, '/tf', 10)
         self.node.create_subscription(Twist, 'cmd_vel', self.command, 10)
@@ -44,6 +45,8 @@ class AmrBridge:
         stamp = Clock().clock
         stamp.sec, stamp.nanosec = int(t), int((t-int(t))*1e9)
         self.clock_pub.publish(Clock(clock=stamp))
+        if self.heartbeat_pub and frame % 24 == 0:
+            self.heartbeat_pub.publish(Empty())
         pos,q,vel,ang = (o[k] for k in ('position','orientation','linear_velocity','angular_velocity'))
         yaw = math.atan2(2*(q[0]*q[3]+q[1]*q[2]),1-2*(q[2]**2+q[3]**2))
         od = Odometry()

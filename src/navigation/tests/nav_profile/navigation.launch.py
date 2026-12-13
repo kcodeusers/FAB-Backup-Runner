@@ -55,6 +55,7 @@ def generate_launch_description():
                   footprint=str(cfg['footprint_m']), robot_radius=0.0,
                   plugins=['static_layer','inflation_layer'])
         if key=='local_costmap': cm.update(navigation.get('local_costmap',{}))
+        if cfg.get('dock_obstacle_guard',{}).get('enabled'): cm['always_send_full_costmap']=True
         cm['static_layer'].update(map_topic=f'/{ns}/map', map_subscribe_transient_local=True)
         cm['inflation_layer'].update(inflation_radius=0.5, cost_scaling_factor=5.0)
     p['map_server'] = {'ros__parameters':dict(use_sim_time=True, yaml_filename=str(out/'map.yaml'))}
