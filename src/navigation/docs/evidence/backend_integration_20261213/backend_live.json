@@ -1,0 +1,96 @@
+{
+  "passed": true,
+  "scope": "live_HTTP_DDS_contract_only",
+  "isaac": false,
+  "motion": "mock",
+  "arm": "mock",
+  "heartbeat": "mock",
+  "events": [
+    {
+      "event": "goal_requested",
+      "job_id": "50390c424a04483197bbe88307a17bf3:to_stocker",
+      "destination": "s3"
+    },
+    {
+      "event": "canceled",
+      "job_id": "50390c424a04483197bbe88307a17bf3:to_stocker"
+    },
+    {
+      "event": "goal_requested",
+      "job_id": "50390c424a04483197bbe88307a17bf3:to_stocker",
+      "destination": "s3"
+    },
+    {
+      "event": "mock_move_complete",
+      "job_id": "50390c424a04483197bbe88307a17bf3:to_stocker"
+    },
+    {
+      "event": "goal_requested",
+      "job_id": "50390c424a04483197bbe88307a17bf3:to_tool",
+      "destination": "tool1"
+    },
+    {
+      "event": "mock_move_complete",
+      "job_id": "50390c424a04483197bbe88307a17bf3:to_tool"
+    }
+  ],
+  "final": {
+    "paused": false,
+    "running": true,
+    "bridge_online": true,
+    "isaac_online": true,
+    "devices": {
+      "amr_1": {
+        "online": true,
+        "fault": false,
+        "enabled": false,
+        "job_id": "50390c424a04483197bbe88307a17bf3:arrived_loaded",
+        "phase": "arrived_loaded",
+        "load_result": {
+          "loaded": 1,
+          "success": true,
+          "loaded_pods": [
+            "pod_01"
+          ],
+          "loaded_slots": [
+            "S3"
+          ],
+          "failed_pods": [],
+          "reasons": []
+        },
+        "load_feedback": null,
+        "pod": "pod_01",
+        "seconds": 1.5,
+        "source": "stocker",
+        "destination": "tool_1",
+        "station": "tool1",
+        "progress": 0
+      }
+    },
+    "pods": {
+      "pod_01": "on_amr",
+      "pod_02": "stocker",
+      "pod_03": "stocker",
+      "pod_04": "stocker"
+    },
+    "inventory": {
+      "stocker": {
+        "capacity": 4,
+        "reserved": 0,
+        "removable": 3
+      },
+      "tool_1": {
+        "capacity": 1,
+        "reserved": 1,
+        "removable": 0
+      }
+    }
+  },
+  "checks": [
+    "pause_before_goal_acceptance_canceled",
+    "same_stage_resumed",
+    "s3_load_tool1_order",
+    "distinct_move_and_load_results",
+    "no_unload_or_inventory_claim"
+  ]
+}

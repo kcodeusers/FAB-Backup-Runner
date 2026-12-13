@@ -19,8 +19,8 @@ from safety import angle, fresh, dock_ok, departure_ok, within, CommandLedger, D
 
 
 class Executor(Node):
-    def __init__(self, out):
-        self.cfg = json.loads((Path(__file__).parent/'config/smoke.json').read_text())
+    def __init__(self, out, backend=False, config_path=None):
+        self.cfg = json.loads((config_path or Path(__file__).parent/'config/smoke.json').read_text())
         super().__init__('amr_smoke_executor', namespace=self.cfg['robot_id'],
             parameter_overrides=[Parameter('use_sim_time', value=True)])
         self.out = out
@@ -38,7 +38,7 @@ class Executor(Node):
         self.pose_stamp = -100.0
         self.pose_wall = -100.0
         self.odom_buffer = deque(maxlen=32)
-        self.v = self.w = 0.0
+        self.v = self.w = self.forward_v = 0.0
         self.nav_cmd = (0.0,0.0)
         self.nav_stamp = -100.0
         self.state = 'STARTING'
@@ -55,16 +55,35 @@ class Executor(Node):
         self.hold_anchor = None
         self.max_arm_drift = 0.0
         self.goal_handle = None
+        self.nav_pending = False
+        self.nav_terminal = True
+        self.goal_generation = 0
+        self.nav_feedback = None
+        self.cancel_info = {}
+        self.cancel_hold = DockHold()
+        self.obstacle_guard = None
+        self.obstacle_wait = None
+        self.backend_job = None
+        self.backend = None
         self.ledger = CommandLedger()
         self.wall_start = time.monotonic()
         self.finished = False
+        if self.cfg.get('dock_obstacle_guard',{}).get('enabled'):
+            from dock_obstacle_guard import DockObstacleGuard
+            self.obstacle_guard = DockObstacleGuard(self)
+        if backend:
+            from device_job_server import DeviceJobServer
+            self.backend = DeviceJobServer(self)
         self.create_timer(0.05, self.tick)
 
     def now_s(self): return self.get_clock().now().nanoseconds/1e9
 
     def lifecycle_reply(self, future):
         self.query_pending = False
-        self.nav_active = future.result().current_state.id == 3
+        try:
+            self.nav_active = future.result().current_state.id == 3
+        except Exception as error:
+            self.fail(f"nav_lifecycle_exception:{error}")
 
     def odom(self, msg):
         q = msg.pose.pose.orientation
@@ -74,7 +93,7 @@ class Executor(Node):
         pose = [p.x,p.y,math.atan2(2*(q.w*q.z+q.x*q.y),1-2*(q.y*q.y+q.z*q.z))]
         stamp = msg.header.stamp.sec+msg.header.stamp.nanosec/1e9
         self.pose_wall = time.monotonic()
-        self.odom_buffer.append((stamp,pose,math.hypot(msg.twist.twist.linear.x,msg.twist.twist.linear.y),msg.twist.twist.angular.z))
+        self.odom_buffer.append((stamp,pose,math.hypot(msg.twist.twist.linear.x,msg.twist.twist.linear.y),msg.twist.twist.angular.z,msg.twist.twist.linear.x))
 
     def nav_command(self,msg):
         self.nav_cmd = (msg.linear.x,msg.angular.z)
@@ -83,6 +102,7 @@ class Executor(Node):
     def event(self, name):
         e = dict(event=name,stamp=self.now_s(),run_id=self.out.name,
                  command_id=f'smoke_{min(self.leg,len(self.cfg["stations"])-1)}',leg=self.leg)
+        if self.backend_job: e.update(command_id=self.backend_job.job_id, job_id=self.backend_job.job_id)
         self.events.append(e)
         self.log.write(json.dumps(e)+'\n')
         self.get_logger().info(name+f' leg={self.leg}')
@@ -92,7 +112,7 @@ class Executor(Node):
         self.failure = reason
         self.state = 'FAULT'
         self.event('move_failed:'+reason)
-        if self.goal_handle: self.goal_handle.cancel_goal_async()
+        self.request_nav_cancel()
 
     def send_goal(self):
         previous=self.leg-1
@@ -115,28 +135,104 @@ class Executor(Node):
         goal.pose.pose.position.x,goal.pose.pose.position.y = station['approach'][:2]
         goal.pose.pose.orientation.z = math.sin(station['approach'][2]/2)
         goal.pose.pose.orientation.w = math.cos(station['approach'][2]/2)
-        future = self.nav.send_goal_async(goal)
-        future.add_done_callback(self.accepted)
+        self.nav_feedback = None
+        self.cancel_info = {}
+        self.goal_generation += 1
+        generation = self.goal_generation
+        self.nav_pending = True
+        self.nav_terminal = False
+        try:
+            future = self.nav.send_goal_async(goal, feedback_callback=lambda msg: self.feedback(msg, generation))
+            future.add_done_callback(lambda f: self.accepted(f, generation))
+        except Exception as error:
+            self.nav_pending = False
+            self.fail(f'nav_send_exception:{error}')
         self.event('move_accepted')
 
-    def accepted(self,future):
-        self.goal_handle = future.result()
-        if not self.goal_handle.accepted:
-            self.fail('nav_goal_rejected'); return
-        if self.state!='NAVIGATING':
-            self.goal_handle.cancel_goal_async(); return
-        self.goal_handle.get_result_async().add_done_callback(self.arrived)
+    def feedback(self, message, generation):
+        if generation != self.goal_generation or self.state!='NAVIGATING': return
+        f = message.feedback
+        remaining = float(f.distance_remaining)
+        eta = f.estimated_time_remaining.sec+f.estimated_time_remaining.nanosec/1e9
+        if not math.isfinite(remaining) or not math.isfinite(eta): return
+        self.nav_feedback = dict(distance_remaining_m=remaining, estimated_time_remaining_s=eta,
+            received_sim_s=self.now_s(), pose_scope='Nav2 feedback; not final stopped pose')
 
-    def arrived(self,future):
-        result = future.result()
+    def accepted(self, future, generation):
+        try:
+            handle = future.result()
+        except Exception as error:
+            if generation == self.goal_generation:
+                self.nav_pending = False
+                self.fail(f'nav_accept_exception:{error}')
+            return
+        if generation != self.goal_generation:
+            if handle.accepted:
+                try: handle.cancel_goal_async()
+                except Exception as error: self.get_logger().error(f'old_goal_cancel_exception:{error}')
+            return
+        self.nav_pending = False
+        if not handle.accepted:
+            self.nav_terminal = True
+            if self.state!='CANCELING': self.fail('nav_goal_rejected')
+            return
+        self.goal_handle = handle
+        try:
+            handle.get_result_async().add_done_callback(lambda f: self.arrived(f, generation))
+        except Exception as error:
+            self.fail(f'nav_result_request_exception:{error}')
+        if self.state!='NAVIGATING': self.request_nav_cancel()
+
+    def arrived(self, future, generation):
+        if generation != self.goal_generation: return
+        try:
+            response = future.result()
+        except Exception as error:
+            self.fail(f'nav_result_exception:{error}')
+            return
         self.goal_handle = None
+        self.nav_terminal = True
+        result = response.result
+        self.cancel_info['action_terminal_status'] = response.status
+        self.cancel_info['nav_error_code'] = int(result.error_code)
+        self.cancel_info['nav_error_msg'] = result.error_msg
         if self.state!='NAVIGATING': return
-        if result.status!=GoalStatus.STATUS_SUCCEEDED:
-            self.fail(f'nav_result_{result.status}'); return
+        if response.status!=GoalStatus.STATUS_SUCCEEDED or result.error_code!=0:
+            self.fail(f'nav_result_status={response.status},code={result.error_code},message={result.error_msg}')
+            return
         self.event('approach_arrived')
-        # Action terminal result is the handover barrier. Old Nav2 output is gated.
         self.state='DOCKING'
         self.dock_line_aligned=False
+
+    def request_nav_cancel(self):
+        if not self.goal_handle or self.cancel_info.get('request_sent'): return
+        self.cancel_info['request_sent'] = True
+        self.cancel_info['requested_sim_s'] = self.now_s()
+        try:
+            generation=self.goal_generation
+            self.goal_handle.cancel_goal_async().add_done_callback(lambda f: self.canceled_response(f,generation))
+        except Exception as error:
+            self.cancel_info['error'] = str(error)
+
+    def canceled_response(self, future, generation=None):
+        if generation is not None and generation != self.goal_generation: return
+        try:
+            self.cancel_info['acknowledged'] = bool(future.result().goals_canceling)
+            self.cancel_info['ack_sim_s'] = self.now_s()
+        except Exception as error:
+            self.cancel_info['error'] = str(error)
+        self.event('nav_cancel_response')
+
+    def cancel_move(self, reason):
+        if self.state in ('CANCELING','CANCELLED','FAULT'): return
+        previous_state=self.state
+        self.state='CANCELING'
+        self.cancel_info = dict(reason=reason, from_state=previous_state, requested_sim_s=self.now_s())
+        self.nav_cmd = (0.,0.)
+        self.nav_stamp = -100.
+        self.cancel_hold = DockHold()
+        self.request_nav_cancel()
+        self.event('move_cancel_requested')
 
     def tick(self):
         now = self.now_s()
@@ -148,13 +244,15 @@ class Executor(Node):
         # before the current clock rather than treating a newer sample as stale.
         sample=sample_at_clock(self.odom_buffer,now)
         if sample:
-            self.pose_stamp,self.pose,self.v,self.w=sample
+            self.pose_stamp,self.pose,self.v,self.w=sample[:4]
+            self.forward_v=sample[4]
+        if self.backend: self.backend.check_cancel()
         if self.state in ('NAVIGATING','UNDOCKING'): self.timing['travel_s'] += dt
         elif self.state=='DOCKING': self.timing['dock_s'] += dt
         elif self.state in ('STARTING','WAIT_DEPARTURE'): self.timing['wait_s'] += dt
         valid = self.pose is not None and fresh(self.pose_stamp,now,self.cfg['max_pose_age_s'])
         reservation = now <= self.cfg['reservation']['valid_until_sim_s']
-        if self.state!='STARTING' and (not valid or not reservation):
+        if self.state not in ('STARTING','IDLE') and (not valid or not reservation):
             self.fail('pose_stale' if not valid else 'reservation_expired_occupancy_retained')
         if self.pose and not within(self.pose,self.cfg['reservation']['center_bounds_m']):
             self.fail('outside_reserved_corridor')
@@ -162,7 +260,7 @@ class Executor(Node):
         output = (0.0,0.0)
         station = self.cfg['stations'][min(self.leg,len(self.cfg['stations'])-1)]
         target = station['dock']
-        if self.state=='STARTING' and not self.nav_active and not self.query_pending and self.nav_lifecycle.service_is_ready():
+        if self.state in ('STARTING','IDLE') and not self.nav_active and not self.query_pending and self.nav_lifecycle.service_is_ready():
             self.query_pending=True
             self.nav_lifecycle.call_async(GetState.Request()).add_done_callback(self.lifecycle_reply)
         if self.state=='STARTING' and valid and self.nav_active and self.nav.server_is_ready(): self.send_goal()
@@ -186,13 +284,18 @@ class Executor(Node):
                 output=(0.0,max(-0.2,min(0.2,1.2*angle(target[2]-self.pose[2]))))
             if output[1]!=0:
                 output=(output[0],math.copysign(max(control.get('min_angular_rps',0.),abs(output[1])),output[1]))
-            if self.hold.update(dock_ok(self.pose,target,self.v,self.w,reservation,entry),now,entry['hold_s']):
-                self.state='ARM_HOLD'
+            clear = True
+            if self.obstacle_guard:
+                self.obstacle_wait = self.obstacle_guard.check(output,now)
+                clear = not self.obstacle_wait['blocked']
+                if not clear: output=(0.,0.)
+            if self.hold.update(clear and dock_ok(self.pose,target,self.v,self.w,reservation,entry),now,entry['hold_s']):
+                self.state='DOCKED' if self.backend else 'ARM_HOLD'
                 self.arm_started=now
                 self.arm_reply = dict(done=False,travel_posture=False,load_valid=True)
                 self.hold_anchor=self.pose[:]
                 self.event('amr_arrived_docked')
-                self.event('mock_arm_started')
+                if not self.backend: self.event('mock_arm_started')
                 output=(0.0,0.0)
         elif self.state=='UNDOCKING' and valid and reservation:
             # Departure permission was consumed before entering this AMR-only phase.
@@ -212,13 +315,29 @@ class Executor(Node):
                 output=(0.,max(-.2,min(.2,1.2*angle(exit_target[2]-self.pose[2]))))
             if output[1]!=0:
                 output=(output[0],math.copysign(max(control.get('min_angular_rps',0.),abs(output[1])),output[1]))
-            if self.hold.update(dock_ok(self.pose,exit_target,self.v,self.w,reservation,entry),now,entry['hold_s']):
+            clear = True
+            if self.obstacle_guard:
+                self.obstacle_wait = self.obstacle_guard.check(output,now)
+                clear = not self.obstacle_wait['blocked']
+                if not clear: output=(0.,0.)
+            if self.hold.update(clear and dock_ok(self.pose,exit_target,self.v,self.w,reservation,entry),now,entry['hold_s']):
                 self.event('amr_egress_complete')
                 self.egress_completed_leg=self.leg
                 self.leg+=1
                 self.hold=DockHold()
                 self.send_goal()
                 output=(0.,0.)
+        elif self.state=='CANCELING':
+            # A cancel response, Action terminal result and measured stop are separate.
+            stopped = valid and abs(self.v)<=self.cfg['dock']['linear_mps'] and abs(self.w)<=self.cfg['dock']['angular_rps']
+            if self.cancel_hold.update(stopped and self.nav_terminal and not self.nav_pending,
+                                       now, self.cfg['dock']['hold_s']):
+                self.state='CANCELLED'
+                self.cancel_info['measured_stop_sim_s'] = now
+                self.event('move_cancelled_stopped')
+        elif self.state=='DOCKED':
+            if not dock_ok(self.pose,target,self.v,self.w,reservation,self.cfg['dock']):
+                self.fail('stop_lost_waiting_external_work')
         elif self.state=='ARM_HOLD':
             drift=math.hypot(self.pose[0]-self.hold_anchor[0],self.pose[1]-self.hold_anchor[1])
             self.max_arm_drift=max(self.max_arm_drift,drift)
@@ -243,6 +362,7 @@ class Executor(Node):
                 else:
                     self.hold=DockHold()
                     self.send_goal()
+        if self.state not in ('DOCKING','UNDOCKING'): self.obstacle_wait = None
         if self.state in ('FAULT','COMPLETE'): output=(0.0,0.0)
         msg=Twist()
         msg.linear.x,msg.angular.z=output
@@ -256,9 +376,14 @@ class Executor(Node):
             occupancy_clearance='not_inferred_from_timeout',dock_error_m=None if not self.pose else math.hypot(target[0]-self.pose[0],target[1]-self.pose[1]),
             failure=self.failure,timing=self.timing.copy(),final_command=output,
             arm_integration='mock',arm_reply=self.arm_reply.copy(),fleet_integration='mock',move_allowed=self.state=='NAVIGATING')
+        row.update(body_forward_mps=self.forward_v,nav_feedback=self.nav_feedback, cancel=self.cancel_info.copy(), obstacle_wait=self.obstacle_wait,
+            current_target=station, pose_stamp=self.pose_stamp)
+        if self.backend:
+            row.update(self.backend.state_fields())
+            self.backend.tick()
         self.state_pub.publish(String(data=json.dumps(row)))
         self.log.write(json.dumps(row)+'\n')
-        if self.state in ('FAULT','COMPLETE') and not self.finished:
+        if not self.backend and self.state in ('FAULT','COMPLETE') and not self.finished:
             self.finished=True
             result=dict(status=self.state,failure=self.failure,events=self.events,timing=self.timing,
                 mock_arm_max_drift_m=self.max_arm_drift,isaac_physics=True,nav2=True,
@@ -268,8 +393,8 @@ class Executor(Node):
 
 
 def main():
-    p=argparse.ArgumentParser();p.add_argument('--run-dir',type=Path,required=True);args=p.parse_args()
-    rclpy.init(); node=Executor(args.run_dir)
+    p=argparse.ArgumentParser();p.add_argument('--run-dir',type=Path,required=True);p.add_argument('--backend',action='store_true');args=p.parse_args()
+    rclpy.init(); node=Executor(args.run_dir, backend=args.backend)
     try:
         while rclpy.ok() and not node.finished and time.monotonic()-node.wall_start<node.cfg.get('wall_watchdog_s',230):
             rclpy.spin_once(node,timeout_sec=0.1)

@@ -1,0 +1,18 @@
+{
+  "backend": {
+    "action_name": "/fabflow/amr_1/run_job",
+    "required_destinations": [
+      "s3",
+      "tool1"
+    ],
+    "station_bindings": {
+      "s3": null,
+      "tool1": null
+    },
+    "status": "blocked_until_user_and_arm_owner_select_actual_ports",
+    "load_action_owner": "external manipulation node; not navigation",
+    "seconds_semantics": "backend mock duration; never synthesize motion completion",
+    "empty_robot_trial": false,
+    "departure_contract_status": "external arm completion/travel posture/load validity and departure permission not yet agreed; new move from dock rejected"
+  }
+}

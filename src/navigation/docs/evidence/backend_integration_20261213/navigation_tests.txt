@@ -1,0 +1,26 @@
+test_approach_success_is_not_docking_success (__main__.ActionBoundaries.test_approach_success_is_not_docking_success) ... ok
+test_async_exception_uses_existing_fault (__main__.ActionBoundaries.test_async_exception_uses_existing_fault) ... ok
+test_cancel_ack_is_not_physical_stop (__main__.ActionBoundaries.test_cancel_ack_is_not_physical_stop) ... ok
+test_feedback_is_actual_remaining_path_field (__main__.ActionBoundaries.test_feedback_is_actual_remaining_path_field) ... ok
+test_late_goal_acceptance_is_canceled (__main__.ActionBoundaries.test_late_goal_acceptance_is_canceled) ... ok
+test_odometry_preserves_signed_forward_speed_and_stop_norm (__main__.ActionBoundaries.test_odometry_preserves_signed_forward_speed_and_stop_norm) ... ok
+test_old_goal_result_cannot_finish_current_goal (__main__.ActionBoundaries.test_old_goal_result_cannot_finish_current_goal) ... ok
+test_success_status_with_nav_error_is_failure (__main__.ActionBoundaries.test_success_status_with_nav_error_is_failure) ... ok
+test_fault_does_not_claim_stop_from_stale_zero_odometry (__main__.BackendStopBoundary.test_fault_does_not_claim_stop_from_stale_zero_odometry) ... ok
+test_pending_cancel_is_applied_before_control_tick (__main__.BackendStopBoundary.test_pending_cancel_is_applied_before_control_tick) ... ok
+test_no_samples (__main__.FailureAudit.test_no_samples) ... ok
+test_one_invalid_command (__main__.FailureAudit.test_one_invalid_command) ... ok
+test_single_valid_command (__main__.FailureAudit.test_single_valid_command) ... ok
+test_truncated_log_keeps_original_failure (__main__.FailureAudit.test_truncated_log_keeps_original_failure) ... ok
+test_braking_sweep_uses_limiter_and_detects_obstacle (__main__.InputsAndGeometry.test_braking_sweep_uses_limiter_and_detects_obstacle) ... ok
+test_grid_uses_actual_lethal_unknown_not_inflation (__main__.InputsAndGeometry.test_grid_uses_actual_lethal_unknown_not_inflation) ... ok
+test_nonfinite_pose_and_conflicting_duplicate_rejected (__main__.InputsAndGeometry.test_nonfinite_pose_and_conflicting_duplicate_rejected) ... ok
+test_reverse_coasting_uses_signed_measured_velocity (__main__.InputsAndGeometry.test_reverse_coasting_uses_signed_measured_velocity) ... ok
+test_unconfirmed_backend_ports_are_explicit (__main__.InputsAndGeometry.test_unconfirmed_backend_ports_are_explicit) ... ok
+test_unconfirmed_ports_stop_before_isaac_or_output_creation (__main__.InputsAndGeometry.test_unconfirmed_ports_stop_before_isaac_or_output_creation) ... ok
+test_whole_polygon_cell_edges_and_touches (__main__.InputsAndGeometry.test_whole_polygon_cell_edges_and_touches) ... ok
+
+----------------------------------------------------------------------
+Ran 21 tests in 0.055s
+
+OK

@@ -1,0 +1,21 @@
+{
+  "base_main": "5f2ba35b1f7a511d0219d386a2e59e3bea3aa674",
+  "sha256": {
+    "app/backend/bridge.py": "87c238a56b5f95149dc3e00875fb3b0b5de6544631099c318f997f54ab79e7e6",
+    "src/navigation/scripts/navigation_bridge.py": "f2239122114f37a6dbf870bf594f052f6930d35afc176c2401e14c4779412798",
+    "src/navigation/tests/nav_profile/executor.py": "5ae94a1d6a23bb7b4b6142ecd9ccf2516855b1935a7db28701cb2ed71df57e39",
+    "src/navigation/tests/nav_profile/navigation.launch.py": "8028b3bf7f2edfec2a81ebceeced4ad552c37a8d5057f415bf6bdf546df4353d",
+    "src/navigation/tests/navigation_base.py": "eab46d5d2271fc909766cd2c762a704ff0d9c7b1efb707f1b209a1b0f3dc8bd6",
+    "src/navigation/tests/run_navigation_trial.py": "5acc7eefe12855103bf870e2bac5acc9860909ad542b9943049055b1eece5274",
+    "src/navigation/tests/verify_empty_trial.py": "2916e3ac1cb98aab337aeea96e02e6379392ceabf4345564c02216e8b35e9bc5",
+    "src/navigation/scripts/stations.py": "85638da2aa6ef6657601404ac731ba1c32cfb9d8f808717dd4848027660fcd45",
+    "src/navigation/tests/config/backend_station_bindings.json": "30a57abba81bbae5ed31ab1c2583b0cb01ffd12537879750dc77d3b8a1b22f76",
+    "src/navigation/tests/integration/run_backend_contract.py": "6a429c7b822284b68a63509f7dd6fbc8d76e59809d67908fa7812faa1950566d",
+    "src/navigation/tests/integration/run_executor_action_contract.py": "92ea37e559ebadc625b67280d8ccb27778d86c3efda589f42c17c578e813ae98",
+    "src/navigation/tests/integration/test_backend_contract.py": "faa8ade488144fc10513d4ea76a872d1760bd63c65e8928676db884e1301bd0b",
+    "src/navigation/tests/integration/test_navigation_boundaries.py": "800636b0c3ae95b865f2c673e06016ba9cc68c1e8041d59cd7fe752dff7d5cab",
+    "src/navigation/tests/nav_profile/device_job_server.py": "6433ff83bd6e8bfc7fbbe30593237ab607bdfe8c9887b3050102563f5ce7be10",
+    "src/navigation/tests/nav_profile/dock_obstacle_guard.py": "e8bd621914c4ad30a1ebff3f7d87061e71b9753c91ca82700ebaca99a4fb376d"
+  },
+  "physical_scope": "physical_source_hashes.json identifies the actually executed copy. Later optional adapter/guard and diagnostic changes are covered by separate contract tests, not claimed as physical s3/tool1 validation."
+}

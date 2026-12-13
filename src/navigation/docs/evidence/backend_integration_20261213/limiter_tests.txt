@@ -1,0 +1,11 @@
+test_actual_ROS_watchdog_methods_without_loading_ROS (__main__.CommandChecks.test_actual_ROS_watchdog_methods_without_loading_ROS) ... ok
+test_invalid_inputs_and_fault_zero_are_separate (__main__.CommandChecks.test_invalid_inputs_and_fault_zero_are_separate) ... ok
+test_manual_ceiling_and_no_legacy_hardcoded_clip (__main__.CommandChecks.test_manual_ceiling_and_no_legacy_hardcoded_clip) ... ok
+test_retarget_during_acceleration_and_command_saturation (__main__.CommandChecks.test_retarget_during_acceleration_and_command_saturation) ... ok
+test_seeded_command_changes_at_multiple_fixed_periods (__main__.CommandChecks.test_seeded_command_changes_at_multiple_fixed_periods) ... ok
+test_steps_settle_stop_and_reverse_without_velocity_jump (__main__.CommandChecks.test_steps_settle_stop_and_reverse_without_velocity_jump) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.109s
+
+OK
