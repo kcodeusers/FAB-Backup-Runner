@@ -1,0 +1,17 @@
+{
+  "messages": 5487,
+  "states": {
+    "STARTING": 2,
+    "NAVIGATING": 3097,
+    "DOCKING": 1682,
+    "ARM_HOLD": 120,
+    "WAIT_DEPARTURE": 30,
+    "UNDOCKING": 555,
+    "COMPLETE": 1
+  },
+  "position_sources": [
+    "simulator_ground_truth"
+  ],
+  "terminal_state": "COMPLETE",
+  "wall_budget_s": 1020.0
+}

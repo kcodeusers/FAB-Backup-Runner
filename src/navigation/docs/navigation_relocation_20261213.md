@@ -27,3 +27,12 @@
 [src/navigation README](../README.md)의 명령을 따른다. 에셋 원점·외곽·도킹 좌표·허용 오차·토픽/TF와 simulator_ground_truth 구분은 경로 변경에서 유지한다. 과거 해시의 옛 파일 경로는 당시 provenance이며, 현재 파일은 [이전 manifest](evidence/navigation_relocation_20261213.json)로 찾는다.
 
 PR 생성은 최신 main rebase/로컬 검증 후 사용자의 확인을 받은 다음 진행한다.
+
+
+## src/navigation 이전 후 실제 팹 재시험
+
+`relocated_front_round1_headless` / ROS domain198: **COMPLETE**, tool3→s1→tool3 **도킹3회**·정차 유지·저속 이탈 검증 통과. 정차 유지 최대 위치 오차 **14.62mm**, 물리 궤적 27.431m. 바닥 이외 접촉/Isaac Error/지도 exact polygon 겹침0건. 별도 DDS 관측자가 simulator_ground_truth 상태와 **COMPLETE** 이벤트를 수신했다.
+
+이전 커밋은 구조만 이동했고, 이후240초 관측 제한을 시험 watchdog과 맞춘 수정을 별도 커밋했다. 안전/제한기12검사 통과. 이 결과는 제작 후보 빈 로봇+기존 접촉 후보+GT+모의 팔/관제 조건이다. 실제 센서 위치 추정·FOUP 파지/적재·실물 검증은 아니다.
+
+[새 경로 검증](evidence/tool3_s1_20261213/relocated_verification.json) · [지도 검사](evidence/tool3_s1_20261213/relocated_footprint.json) · [완료 사건 수신](evidence/tool3_s1_20261213/relocated_telemetry.json). 원시 중단/실패/이전 전 기록은 보존한다.

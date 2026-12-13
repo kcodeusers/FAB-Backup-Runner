@@ -73,3 +73,12 @@ python3 -B src/navigation/tests/verify_empty_trial.py /tmp/fab-front-empty-run1
 출력은 매번 새 폴더를 쓴다. 원시 실패·이전 대각 후보·계산 입력·실제 주행 로그는 `Cobot3/foup_digital_twin/reports/tool3_s1_20261213/`에 보존한다. 과거 tool3↔tool5 기록을 s1 성공으로 바꾸지 않는다.
 
 **Git:** PR#16은 닫힌 상태를 유지한다. 최신 main 동기화와 로컬 검증 후 결과를 사용자에게 보여 준다. Push·새 PR 생성은 사용자 확인 후에만 한다.
+
+
+## src/navigation 이전 후 실제 팹 재시험
+
+`relocated_front_round1_headless` / ROS domain198: **COMPLETE**, tool3→s1→tool3 **도킹3회**·정차 유지·저속 이탈 검증 통과. 정차 유지 최대 위치 오차 **14.62mm**, 물리 궤적 27.431m. 바닥 이외 접촉/Isaac Error/지도 exact polygon 겹침0건. 별도 DDS 관측자가 simulator_ground_truth 상태와 **COMPLETE** 이벤트를 수신했다.
+
+이전 커밋은 구조만 이동했고, 이후240초 관측 제한을 시험 watchdog과 맞춘 수정을 별도 커밋했다. 안전/제한기12검사 통과. 이 결과는 제작 후보 빈 로봇+기존 접촉 후보+GT+모의 팔/관제 조건이다. 실제 센서 위치 추정·FOUP 파지/적재·실물 검증은 아니다.
+
+[새 경로 검증](evidence/tool3_s1_20261213/relocated_verification.json) · [지도 검사](evidence/tool3_s1_20261213/relocated_footprint.json) · [완료 사건 수신](evidence/tool3_s1_20261213/relocated_telemetry.json). 원시 중단/실패/이전 전 기록은 보존한다.
