@@ -1,0 +1,486 @@
+{
+  "frame_id": "map",
+  "source_map": "fabmover_map.yaml",
+  "occupancy_map": "fabmover_map_named.yaml",
+  "resolution_m": 0.15,
+  "origin_xy_m": [
+    -7.0,
+    -2.0
+  ],
+  "image_size_px": [
+    94,
+    134
+  ],
+  "approach_offset_m": 0.8,
+  "coordinate_note": "approach_pose is an approximate robot base target 0.8m outside the aisle-facing bounding-box edge, facing the equipment. Front faces are assumed to face the central aisle. Goal cells checked free; robot footprint, costmap and docking not validated. center_xy_m is equipment bounding-box center, not a goal. Image boxes use exclusive right/bottom edges.",
+  "objects": [
+    {
+      "name": "s1",
+      "type": "stocker",
+      "center_xy_m": [
+        6.35,
+        2.5
+      ],
+      "bounds_xy_m": {
+        "min": [
+          6.05,
+          1.6
+        ],
+        "max": [
+          6.65,
+          3.4
+        ]
+      },
+      "image_bbox_px": [
+        87,
+        98,
+        91,
+        110
+      ],
+      "approach_pose": {
+        "x": 5.25,
+        "y": 2.5,
+        "z": 0.0,
+        "yaw_rad": 0.0,
+        "orientation": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0,
+          "w": 1.0
+        }
+      }
+    },
+    {
+      "name": "s2",
+      "type": "stocker",
+      "center_xy_m": [
+        6.35,
+        4.6
+      ],
+      "bounds_xy_m": {
+        "min": [
+          6.05,
+          3.7
+        ],
+        "max": [
+          6.65,
+          5.5
+        ]
+      },
+      "image_bbox_px": [
+        87,
+        84,
+        91,
+        96
+      ],
+      "approach_pose": {
+        "x": 5.25,
+        "y": 4.6,
+        "z": 0.0,
+        "yaw_rad": 0.0,
+        "orientation": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0,
+          "w": 1.0
+        }
+      }
+    },
+    {
+      "name": "s3",
+      "type": "stocker",
+      "center_xy_m": [
+        6.35,
+        6.7
+      ],
+      "bounds_xy_m": {
+        "min": [
+          6.05,
+          5.8
+        ],
+        "max": [
+          6.65,
+          7.6
+        ]
+      },
+      "image_bbox_px": [
+        87,
+        70,
+        91,
+        82
+      ],
+      "approach_pose": {
+        "x": 5.25,
+        "y": 6.7,
+        "z": 0.0,
+        "yaw_rad": 0.0,
+        "orientation": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0,
+          "w": 1.0
+        }
+      }
+    },
+    {
+      "name": "s4",
+      "type": "stocker",
+      "center_xy_m": [
+        6.35,
+        8.8
+      ],
+      "bounds_xy_m": {
+        "min": [
+          6.05,
+          7.9
+        ],
+        "max": [
+          6.65,
+          9.7
+        ]
+      },
+      "image_bbox_px": [
+        87,
+        56,
+        91,
+        68
+      ],
+      "approach_pose": {
+        "x": 5.25,
+        "y": 8.8,
+        "z": 0.0,
+        "yaw_rad": 0.0,
+        "orientation": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0,
+          "w": 1.0
+        }
+      }
+    },
+    {
+      "name": "s5",
+      "type": "stocker",
+      "center_xy_m": [
+        6.35,
+        10.9
+      ],
+      "bounds_xy_m": {
+        "min": [
+          6.05,
+          10.0
+        ],
+        "max": [
+          6.65,
+          11.8
+        ]
+      },
+      "image_bbox_px": [
+        87,
+        42,
+        91,
+        54
+      ],
+      "approach_pose": {
+        "x": 5.25,
+        "y": 10.9,
+        "z": 0.0,
+        "yaw_rad": 0.0,
+        "orientation": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0,
+          "w": 1.0
+        }
+      }
+    },
+    {
+      "name": "tool1",
+      "type": "tool",
+      "center_xy_m": [
+        5.675,
+        14.575
+      ],
+      "bounds_xy_m": {
+        "min": [
+          4.7,
+          13.3
+        ],
+        "max": [
+          6.65,
+          15.85
+        ]
+      },
+      "image_bbox_px": [
+        78,
+        15,
+        91,
+        32
+      ],
+      "approach_pose": {
+        "x": 3.9,
+        "y": 14.575,
+        "z": 0.0,
+        "yaw_rad": 0.0,
+        "orientation": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0,
+          "w": 1.0
+        }
+      }
+    },
+    {
+      "name": "s6",
+      "type": "stocker",
+      "center_xy_m": [
+        2.975,
+        17.35
+      ],
+      "bounds_xy_m": {
+        "min": [
+          2.0,
+          17.05
+        ],
+        "max": [
+          3.95,
+          17.65
+        ]
+      },
+      "image_bbox_px": [
+        60,
+        3,
+        73,
+        7
+      ],
+      "approach_pose": {
+        "x": 2.975,
+        "y": 16.25,
+        "z": 0.0,
+        "yaw_rad": 1.5707963267948966,
+        "orientation": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.7071067811865475,
+          "w": 0.7071067811865476
+        }
+      }
+    },
+    {
+      "name": "s7",
+      "type": "stocker",
+      "center_xy_m": [
+        0.875,
+        17.35
+      ],
+      "bounds_xy_m": {
+        "min": [
+          -0.1,
+          17.05
+        ],
+        "max": [
+          1.85,
+          17.65
+        ]
+      },
+      "image_bbox_px": [
+        46,
+        3,
+        59,
+        7
+      ],
+      "approach_pose": {
+        "x": 0.875,
+        "y": 16.25,
+        "z": 0.0,
+        "yaw_rad": 1.5707963267948966,
+        "orientation": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.7071067811865475,
+          "w": 0.7071067811865476
+        }
+      }
+    },
+    {
+      "name": "s8",
+      "type": "stocker",
+      "center_xy_m": [
+        -1.225,
+        17.35
+      ],
+      "bounds_xy_m": {
+        "min": [
+          -2.2,
+          17.05
+        ],
+        "max": [
+          -0.25,
+          17.65
+        ]
+      },
+      "image_bbox_px": [
+        32,
+        3,
+        45,
+        7
+      ],
+      "approach_pose": {
+        "x": -1.225,
+        "y": 16.25,
+        "z": 0.0,
+        "yaw_rad": 1.5707963267948966,
+        "orientation": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.7071067811865475,
+          "w": 0.7071067811865476
+        }
+      }
+    },
+    {
+      "name": "tool2",
+      "type": "tool",
+      "center_xy_m": [
+        -5.275,
+        13.225
+      ],
+      "bounds_xy_m": {
+        "min": [
+          -6.7,
+          12.4
+        ],
+        "max": [
+          -3.85,
+          14.05
+        ]
+      },
+      "image_bbox_px": [
+        2,
+        27,
+        21,
+        38
+      ],
+      "approach_pose": {
+        "x": -3.05,
+        "y": 13.225,
+        "z": 0.0,
+        "yaw_rad": 3.141592653589793,
+        "orientation": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 1.0,
+          "w": 6.123233995736766e-17
+        }
+      }
+    },
+    {
+      "name": "tool3",
+      "type": "tool",
+      "center_xy_m": [
+        -4.9,
+        9.85
+      ],
+      "bounds_xy_m": {
+        "min": [
+          -6.7,
+          8.5
+        ],
+        "max": [
+          -3.1,
+          11.2
+        ]
+      },
+      "image_bbox_px": [
+        2,
+        46,
+        26,
+        64
+      ],
+      "approach_pose": {
+        "x": -2.3,
+        "y": 9.85,
+        "z": 0.0,
+        "yaw_rad": 3.141592653589793,
+        "orientation": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 1.0,
+          "w": 6.123233995736766e-17
+        }
+      }
+    },
+    {
+      "name": "tool4",
+      "type": "tool",
+      "center_xy_m": [
+        -5.2,
+        6.325
+      ],
+      "bounds_xy_m": {
+        "min": [
+          -6.7,
+          5.35
+        ],
+        "max": [
+          -3.7,
+          7.3
+        ]
+      },
+      "image_bbox_px": [
+        2,
+        72,
+        22,
+        85
+      ],
+      "approach_pose": {
+        "x": -2.9,
+        "y": 6.325,
+        "z": 0.0,
+        "yaw_rad": 3.141592653589793,
+        "orientation": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 1.0,
+          "w": 6.123233995736766e-17
+        }
+      }
+    },
+    {
+      "name": "tool5",
+      "type": "tool",
+      "center_xy_m": [
+        -4.3,
+        3.25
+      ],
+      "bounds_xy_m": {
+        "min": [
+          -6.7,
+          2.35
+        ],
+        "max": [
+          -1.9,
+          4.15
+        ]
+      },
+      "image_bbox_px": [
+        2,
+        93,
+        34,
+        105
+      ],
+      "approach_pose": {
+        "x": -1.1,
+        "y": 3.25,
+        "z": 0.0,
+        "yaw_rad": 3.141592653589793,
+        "orientation": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 1.0,
+          "w": 6.123233995736766e-17
+        }
+      }
+    }
+  ]
+}
