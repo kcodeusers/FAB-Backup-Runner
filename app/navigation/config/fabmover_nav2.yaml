@@ -1,0 +1,139 @@
+# FABMOVER 한 대의 ROS 2 Jazzy Nav2 설정.
+# 월드 포즈는 Isaac이 제공하고, 정적 지도와 LiDAR는 Nav2 비용 지도에 들어간다.
+bt_navigator:
+  ros__parameters:
+    global_frame: map
+    robot_base_frame: base_link
+    odom_topic: /odom
+    navigators: [navigate_to_pose]
+    navigate_to_pose:
+      plugin: nav2_bt_navigator::NavigateToPoseNavigator
+    error_code_names: [compute_path_error_code, follow_path_error_code]
+
+planner_server:
+  ros__parameters:
+    expected_planner_frequency: 2.0
+    planner_plugins: [GridBased]
+    GridBased:
+      plugin: nav2_navfn_planner::NavfnPlanner
+      use_astar: true
+      tolerance: 0.15
+      allow_unknown: false
+
+controller_server:
+  ros__parameters:
+    controller_frequency: 15.0
+    enable_stamped_cmd_vel: false  # Jazzy에서 geometry_msgs/Twist로 Isaac과 연결
+    odom_topic: /odom
+    failure_tolerance: 1.0
+    progress_checker_plugins: [progress_checker]
+    goal_checker_plugins: [general_goal_checker]
+    controller_plugins: [FollowPath]
+    progress_checker:
+      plugin: nav2_controller::SimpleProgressChecker
+      required_movement_radius: 0.10
+      movement_time_allowance: 35.0
+    general_goal_checker:
+      plugin: nav2_controller::SimpleGoalChecker
+      xy_goal_tolerance: 0.18
+      yaw_goal_tolerance: 0.16
+      stateful: true
+    FollowPath:
+      plugin: nav2_regulated_pure_pursuit_controller::RegulatedPurePursuitController
+      desired_linear_vel: 1.5
+      # 도착 위치를 지나쳐 스토커 쪽에 붙지 않도록 마지막 2 m에서 감속한다.
+      approach_velocity_scaling_dist: 2.0
+      min_approach_linear_velocity: 0.10
+      lookahead_dist: 0.55
+      use_velocity_scaled_lookahead_dist: false
+      use_rotate_to_heading: true
+      rotate_to_heading_angular_vel: 0.32
+      # 15 Hz에서 정지 상태의 첫 회전 명령도 실측으로 확인한 0.32 rad/s에 도달한다.
+      max_angular_accel: 4.8
+      allow_reversing: false
+      use_collision_detection: true
+      max_allowed_time_to_collision_up_to_carrot: 1.0
+
+global_costmap:
+  global_costmap:
+    ros__parameters:
+      use_sim_time: true
+      global_frame: map
+      robot_base_frame: base_link
+      update_frequency: 2.0
+      publish_frequency: 1.0
+      resolution: 0.15
+      # 뒤로 돌출된 팔의 회전 외곽에 지도 해상도와 추종 오차를 위한 여유를 둔다.
+      robot_radius: 1.40
+      track_unknown_space: true
+      plugins: [static_layer, obstacle_layer, inflation_layer]
+      static_layer:
+        plugin: nav2_costmap_2d::StaticLayer
+        map_topic: /map
+        map_subscribe_transient_local: true
+      obstacle_layer:
+        plugin: nav2_costmap_2d::ObstacleLayer
+        observation_sources: front rear
+        front:
+          topic: /fabmover_01/lidar_front/scan
+          data_type: LaserScan
+          marking: true
+          clearing: true
+          obstacle_min_range: 0.12
+          obstacle_max_range: 3.5
+          raytrace_max_range: 5.0
+        rear:
+          topic: /fabmover_01/lidar_rear/scan
+          data_type: LaserScan
+          marking: true
+          clearing: true
+          obstacle_min_range: 0.12
+          obstacle_max_range: 3.5
+          raytrace_max_range: 5.0
+      inflation_layer:
+        plugin: nav2_costmap_2d::InflationLayer
+        inflation_radius: 1.50
+        cost_scaling_factor: 3.0
+
+local_costmap:
+  local_costmap:
+    ros__parameters:
+      use_sim_time: true
+      global_frame: odom
+      robot_base_frame: base_link
+      rolling_window: true
+      width: 6
+      height: 6
+      resolution: 0.075
+      update_frequency: 6.0
+      publish_frequency: 3.0
+      # 제어기는 방향에 따른 차체 외곽을 사용한다. +X 전방, +Y 좌측이다.
+      footprint: "[[0.72, 0.44], [0.72, -0.44], [-1.18, -0.44], [-1.18, 0.44]]"
+      plugins: [static_layer, obstacle_layer, inflation_layer]
+      static_layer:
+        plugin: nav2_costmap_2d::StaticLayer
+        map_topic: /map
+        map_subscribe_transient_local: true
+      obstacle_layer:
+        plugin: nav2_costmap_2d::ObstacleLayer
+        observation_sources: front rear
+        front:
+          topic: /fabmover_01/lidar_front/scan
+          data_type: LaserScan
+          marking: true
+          clearing: true
+          obstacle_min_range: 0.12
+          obstacle_max_range: 3.5
+          raytrace_max_range: 5.0
+        rear:
+          topic: /fabmover_01/lidar_rear/scan
+          data_type: LaserScan
+          marking: true
+          clearing: true
+          obstacle_min_range: 0.12
+          obstacle_max_range: 3.5
+          raytrace_max_range: 5.0
+      inflation_layer:
+        plugin: nav2_costmap_2d::InflationLayer
+        inflation_radius: 0.80
+        cost_scaling_factor: 4.0
