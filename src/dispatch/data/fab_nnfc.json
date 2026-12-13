@@ -1,0 +1,6701 @@
+{
+"source": "isaacpjt/fab_scene/fab_nnfc.usd (tools/build_nnfc_fab.py 로 생성)",
+"spec": {
+"name": "NNFC 팀 3D 팹",
+"amr_bay": null
+},
+"bay_types": {
+"MEMS_E": "depo",
+"MEMS_W": "depo",
+"LITHO_N": "photo",
+"LITHO_S": "photo",
+"CMOS_E": "diffusion",
+"CMOS_W": "depo"
+},
+"nodes": [
+[
+28.5546,
+-1.7715
+],
+[
+29.0618,
+-1.7047
+],
+[
+29.4195,
+-1.5397
+],
+[
+29.7223,
+-1.2878
+],
+[
+29.9496,
+-0.9661
+],
+[
+30.0859,
+-0.5965
+],
+[
+30.1219,
+-0.2042
+],
+[
+30.1141,
+0.9783
+],
+[
+30.0551,
+1.366
+],
+[
+29.8901,
+1.7237
+],
+[
+29.6382,
+2.0266
+],
+[
+29.3165,
+2.2539
+],
+[
+28.9469,
+2.3902
+],
+[
+28.5546,
+2.4261
+],
+[
+26.6305,
+2.4183
+],
+[
+16.5641,
+2.4183
+],
+[
+6.5908,
+2.4183
+],
+[
+-1.4669,
+2.4183
+],
+[
+-9.449,
+2.4183
+],
+[
+-15.4458,
+2.4183
+],
+[
+-22.444,
+2.4183
+],
+[
+-28.5048,
+2.4183
+],
+[
+-29.5469,
+2.4183
+],
+[
+-29.9347,
+2.3594
+],
+[
+-30.2924,
+2.1944
+],
+[
+-30.5952,
+1.9425
+],
+[
+-30.8225,
+1.6207
+],
+[
+-30.9588,
+1.2511
+],
+[
+-30.9948,
+0.8588
+],
+[
+-30.9869,
+-0.3237
+],
+[
+-30.928,
+-0.7114
+],
+[
+-30.763,
+-1.0691
+],
+[
+-30.5111,
+-1.3719
+],
+[
+-30.1893,
+-1.5992
+],
+[
+-29.8197,
+-1.7355
+],
+[
+-29.4275,
+-1.7715
+],
+[
+-28.4582,
+-1.7637
+],
+[
+-22.4731,
+-1.7637
+],
+[
+-12.4882,
+-1.7637
+],
+[
+-0.4364,
+-1.7637
+],
+[
+12.6167,
+-1.7637
+],
+[
+23.5739,
+-1.7637
+],
+[
+-21.1991,
+3.3925
+],
+[
+-20.6919,
+3.4592
+],
+[
+-20.3342,
+3.6242
+],
+[
+-20.0313,
+3.8762
+],
+[
+-19.804,
+4.1979
+],
+[
+-19.6678,
+4.5675
+],
+[
+-19.6318,
+4.9598
+],
+[
+-19.6396,
+16.5809
+],
+[
+-19.6986,
+16.9686
+],
+[
+-19.8635,
+17.3263
+],
+[
+-20.1155,
+17.6292
+],
+[
+-20.4372,
+17.8565
+],
+[
+-20.8068,
+17.9927
+],
+[
+-21.1991,
+18.0287
+],
+[
+-26.1405,
+18.0209
+],
+[
+-30.2016,
+18.0209
+],
+[
+-30.5893,
+17.962
+],
+[
+-30.947,
+17.797
+],
+[
+-31.2499,
+17.545
+],
+[
+-31.4772,
+17.2233
+],
+[
+-31.6134,
+16.8537
+],
+[
+-31.6494,
+16.4614
+],
+[
+-31.6416,
+4.8403
+],
+[
+-31.5827,
+4.4526
+],
+[
+-31.4177,
+4.0949
+],
+[
+-31.1657,
+3.792
+],
+[
+-30.844,
+3.5647
+],
+[
+-30.4744,
+3.4284
+],
+[
+-30.0821,
+3.3925
+],
+[
+-28.1409,
+3.4003
+],
+[
+-26.1405,
+3.4003
+],
+[
+-23.174,
+3.4003
+],
+[
+-21.4173,
+-18.2469
+],
+[
+-20.9101,
+-18.1802
+],
+[
+-20.5524,
+-18.0152
+],
+[
+-20.2496,
+-17.7632
+],
+[
+-20.0223,
+-17.4415
+],
+[
+-19.886,
+-17.0719
+],
+[
+-19.85,
+-16.6796
+],
+[
+-19.8578,
+-4.1856
+],
+[
+-19.9168,
+-3.7979
+],
+[
+-20.0818,
+-3.4402
+],
+[
+-20.3337,
+-3.1374
+],
+[
+-20.6554,
+-2.9101
+],
+[
+-21.025,
+-2.7738
+],
+[
+-21.4173,
+-2.7378
+],
+[
+-22.4544,
+-2.7456
+],
+[
+-29.0432,
+-2.7456
+],
+[
+-30.2016,
+-2.7456
+],
+[
+-30.5893,
+-2.8046
+],
+[
+-30.947,
+-2.9696
+],
+[
+-31.2499,
+-3.2215
+],
+[
+-31.4772,
+-3.5432
+],
+[
+-31.6134,
+-3.9128
+],
+[
+-31.6494,
+-4.3051
+],
+[
+-31.6416,
+-16.7991
+],
+[
+-31.5827,
+-17.1868
+],
+[
+-31.4177,
+-17.5445
+],
+[
+-31.1657,
+-17.8474
+],
+[
+-30.844,
+-18.0747
+],
+[
+-30.4744,
+-18.211
+],
+[
+-30.0821,
+-18.2469
+],
+[
+-8.5425,
+3.3925
+],
+[
+-8.0353,
+3.4592
+],
+[
+-7.6775,
+3.6242
+],
+[
+-7.3747,
+3.8762
+],
+[
+-7.1474,
+4.1979
+],
+[
+-7.0111,
+4.5675
+],
+[
+-6.9751,
+4.9598
+],
+[
+-6.983,
+16.5809
+],
+[
+-7.0419,
+16.9686
+],
+[
+-7.2069,
+17.3263
+],
+[
+-7.4588,
+17.6292
+],
+[
+-7.7806,
+17.8565
+],
+[
+-8.1502,
+17.9927
+],
+[
+-8.5425,
+18.0287
+],
+[
+-16.8903,
+18.0209
+],
+[
+-17.278,
+17.962
+],
+[
+-17.6357,
+17.797
+],
+[
+-17.9386,
+17.545
+],
+[
+-18.1659,
+17.2233
+],
+[
+-18.3022,
+16.8537
+],
+[
+-18.3381,
+16.4614
+],
+[
+-18.3303,
+4.8403
+],
+[
+-18.2714,
+4.4526
+],
+[
+-18.1064,
+4.0949
+],
+[
+-17.8544,
+3.792
+],
+[
+-17.5327,
+3.5647
+],
+[
+-17.1631,
+3.4284
+],
+[
+-16.7708,
+3.3925
+],
+[
+-15.8056,
+3.4003
+],
+[
+-9.5305,
+3.4003
+],
+[
+9.3514,
+3.3925
+],
+[
+9.8586,
+3.4592
+],
+[
+10.2163,
+3.6242
+],
+[
+10.5192,
+3.8762
+],
+[
+10.7465,
+4.1979
+],
+[
+10.8827,
+4.5675
+],
+[
+10.9187,
+4.9598
+],
+[
+10.9109,
+16.5809
+],
+[
+10.852,
+16.9686
+],
+[
+10.687,
+17.3263
+],
+[
+10.435,
+17.6292
+],
+[
+10.1133,
+17.8565
+],
+[
+9.7437,
+17.9927
+],
+[
+9.3514,
+18.0287
+],
+[
+4.2706,
+18.0209
+],
+[
+0.1572,
+18.0209
+],
+[
+-4.0154,
+18.0209
+],
+[
+-4.4032,
+17.962
+],
+[
+-4.7609,
+17.797
+],
+[
+-5.0637,
+17.545
+],
+[
+-5.291,
+17.2233
+],
+[
+-5.4273,
+16.8537
+],
+[
+-5.4633,
+16.4614
+],
+[
+-5.4554,
+4.8403
+],
+[
+-5.3965,
+4.4526
+],
+[
+-5.2315,
+4.0949
+],
+[
+-4.9796,
+3.792
+],
+[
+-4.6578,
+3.5647
+],
+[
+-4.2882,
+3.4284
+],
+[
+-3.896,
+3.3925
+],
+[
+-0.8704,
+3.4003
+],
+[
+0.1572,
+3.4003
+],
+[
+4.2706,
+3.4003
+],
+[
+6.311,
+3.4003
+],
+[
+30.3003,
+3.3925
+],
+[
+30.8075,
+3.4592
+],
+[
+31.1652,
+3.6242
+],
+[
+31.4681,
+3.8762
+],
+[
+31.6954,
+4.1979
+],
+[
+31.8317,
+4.5675
+],
+[
+31.8676,
+4.9598
+],
+[
+31.8598,
+16.5809
+],
+[
+31.8009,
+16.9686
+],
+[
+31.6359,
+17.3263
+],
+[
+31.3839,
+17.6292
+],
+[
+31.0622,
+17.8565
+],
+[
+30.6926,
+17.9927
+],
+[
+30.3003,
+18.0287
+],
+[
+21.2042,
+18.0209
+],
+[
+13.0055,
+18.0209
+],
+[
+12.6178,
+17.962
+],
+[
+12.2601,
+17.797
+],
+[
+11.9573,
+17.545
+],
+[
+11.73,
+17.2233
+],
+[
+11.5937,
+16.8537
+],
+[
+11.5577,
+16.4614
+],
+[
+11.5655,
+4.8403
+],
+[
+11.6245,
+4.4526
+],
+[
+11.7895,
+4.0949
+],
+[
+12.0414,
+3.792
+],
+[
+12.3631,
+3.5647
+],
+[
+12.7328,
+3.4284
+],
+[
+13.125,
+3.3925
+],
+[
+17.1345,
+3.4003
+],
+[
+21.2042,
+3.4003
+],
+[
+26.2717,
+3.4003
+],
+[
+4.1142,
+-18.2469
+],
+[
+4.6214,
+-18.1802
+],
+[
+4.9791,
+-18.0152
+],
+[
+5.2819,
+-17.7632
+],
+[
+5.5092,
+-17.4415
+],
+[
+5.6455,
+-17.0719
+],
+[
+5.6815,
+-16.6796
+],
+[
+5.6737,
+-4.1856
+],
+[
+5.6147,
+-3.7979
+],
+[
+5.4497,
+-3.4402
+],
+[
+5.1978,
+-3.1374
+],
+[
+4.8761,
+-2.9101
+],
+[
+4.5065,
+-2.7738
+],
+[
+4.1142,
+-2.7378
+],
+[
+-0.8276,
+-2.7456
+],
+[
+-4.8285,
+-2.7456
+],
+[
+-10.8298,
+-2.7456
+],
+[
+-11.7973,
+-2.7456
+],
+[
+-16.8903,
+-2.7456
+],
+[
+-17.278,
+-2.8046
+],
+[
+-17.6357,
+-2.9696
+],
+[
+-17.9386,
+-3.2215
+],
+[
+-18.1659,
+-3.5432
+],
+[
+-18.3022,
+-3.9128
+],
+[
+-18.3381,
+-4.3051
+],
+[
+-18.3303,
+-16.7991
+],
+[
+-18.2714,
+-17.1868
+],
+[
+-18.1064,
+-17.5445
+],
+[
+-17.8544,
+-17.8474
+],
+[
+-17.5327,
+-18.0747
+],
+[
+-17.1631,
+-18.211
+],
+[
+-16.7708,
+-18.2469
+],
+[
+-10.8298,
+-18.2391
+],
+[
+-4.8285,
+-18.2391
+],
+[
+-0.8276,
+-18.2391
+],
+[
+28.3364,
+-18.2469
+],
+[
+28.8436,
+-18.1802
+],
+[
+29.2013,
+-18.0152
+],
+[
+29.5041,
+-17.7632
+],
+[
+29.7314,
+-17.4415
+],
+[
+29.8677,
+-17.0719
+],
+[
+29.9037,
+-16.6796
+],
+[
+29.8959,
+-4.1856
+],
+[
+29.8369,
+-3.7979
+],
+[
+29.6719,
+-3.4402
+],
+[
+29.42,
+-3.1374
+],
+[
+29.0982,
+-2.9101
+],
+[
+28.7286,
+-2.7738
+],
+[
+28.3364,
+-2.7378
+],
+[
+25.3113,
+-2.7456
+],
+[
+24.3163,
+-2.7456
+],
+[
+20.1684,
+-2.7456
+],
+[
+13.9994,
+-2.7456
+],
+[
+11.941,
+-2.7456
+],
+[
+7.7683,
+-2.7456
+],
+[
+7.3806,
+-2.8046
+],
+[
+7.0229,
+-2.9696
+],
+[
+6.7201,
+-3.2215
+],
+[
+6.4928,
+-3.5432
+],
+[
+6.3565,
+-3.9128
+],
+[
+6.3205,
+-4.3051
+],
+[
+6.3283,
+-16.7991
+],
+[
+6.3873,
+-17.1868
+],
+[
+6.5522,
+-17.5445
+],
+[
+6.8042,
+-17.8474
+],
+[
+7.1259,
+-18.0747
+],
+[
+7.4955,
+-18.211
+],
+[
+7.8878,
+-18.2469
+],
+[
+13.9994,
+-18.2391
+],
+[
+20.1684,
+-18.2391
+],
+[
+25.3113,
+-18.2391
+],
+[
+22.8478,
+18.0223
+],
+[
+-1.4364,
+18.0209
+],
+[
+21.2042,
+14.5367
+],
+[
+11.5585,
+15.3006
+],
+[
+8.2981,
+18.0271
+],
+[
+-5.4619,
+14.372
+],
+[
+4.2706,
+13.3838
+],
+[
+21.2042,
+12.8455
+],
+[
+31.8616,
+13.8817
+],
+[
+10.9138,
+12.3008
+],
+[
+0.1572,
+11.497
+],
+[
+11.5609,
+11.7543
+],
+[
+21.2042,
+11.4662
+],
+[
+31.8638,
+10.5557
+],
+[
+4.2706,
+8.0448
+],
+[
+10.9161,
+8.8024
+],
+[
+21.2042,
+7.7174
+],
+[
+21.2042,
+8.6375
+],
+[
+31.8656,
+7.9556
+],
+[
+0.1572,
+5.5898
+],
+[
+23.0293,
+3.4003
+],
+[
+31.8664,
+6.7775
+],
+[
+4.2706,
+6.4635
+],
+[
+28.5951,
+3.3958
+],
+[
+8.5021,
+3.3947
+],
+[
+17.4801,
+3.4003
+],
+[
+4.2706,
+4.5896
+],
+[
+7.2538,
+3.3979
+],
+[
+3.8734,
+3.4003
+],
+[
+-19.6363,
+11.5917
+],
+[
+-26.1405,
+12.5728
+],
+[
+-26.1405,
+8.5557
+],
+[
+-26.1405,
+5.4734
+],
+[
+-29.393,
+3.3953
+],
+[
+-21.8078,
+3.3949
+],
+[
+-19.8559,
+-7.2118
+],
+[
+-31.6473,
+-7.7483
+],
+[
+-31.6434,
+-13.9782
+],
+[
+-19.8523,
+-13.0489
+],
+[
+-31.6437,
+-13.5699
+],
+[
+-31.6428,
+-14.9123
+],
+[
+-19.8502,
+-16.322
+],
+[
+-28.4548,
+-18.2469
+],
+[
+-26.5061,
+-2.7456
+],
+[
+6.3209,
+-4.8662
+],
+[
+-10.8298,
+-5.6297
+],
+[
+-4.8285,
+-3.504
+],
+[
+-0.8276,
+-5.0842
+],
+[
+3.3342,
+-2.739
+],
+[
+9.3653,
+-2.7456
+],
+[
+13.9994,
+-7.2118
+],
+[
+20.1684,
+-5.3024
+],
+[
+25.3113,
+-7.2118
+],
+[
+-4.8285,
+-6.1207
+],
+[
+6.3218,
+-6.2934
+],
+[
+-18.3363,
+-7.2133
+],
+[
+-4.8285,
+-7.6555
+],
+[
+-0.8276,
+-9.0121
+],
+[
+20.1684,
+-7.8738
+],
+[
+6.3231,
+-8.3566
+],
+[
+-10.8298,
+-8.442
+],
+[
+25.3113,
+-9.565
+],
+[
+-18.3346,
+-9.8865
+],
+[
+6.324,
+-9.8937
+],
+[
+5.678,
+-11.1462
+],
+[
+-10.8298,
+-12.7763
+],
+[
+-0.8276,
+-11.9572
+],
+[
+-18.3324,
+-13.3777
+],
+[
+6.3254,
+-12.0754
+],
+[
+13.9994,
+-12.1836
+],
+[
+-18.3327,
+-12.8381
+],
+[
+20.1684,
+-13.8674
+],
+[
+-0.8276,
+-12.9228
+],
+[
+13.9994,
+-14.1402
+],
+[
+-4.8285,
+-14.6312
+],
+[
+5.6813,
+-16.3218
+],
+[
+-0.8276,
+-16.8134
+],
+[
+-10.8298,
+-16.8134
+],
+[
+-15.5578,
+-18.2453
+],
+[
+13.6643,
+-18.2395
+],
+[
+3.2703,
+-18.2456
+],
+[
+17.021,
+-18.2391
+],
+[
+-7.8558,
+-18.2391
+],
+[
+-5.8846,
+-18.2391
+],
+[
+25.3113,
+-11.7974
+],
+[
+25.3113,
+-14.6206
+],
+[
+20.1684,
+-16.59
+],
+[
+25.3113,
+-17.2638
+],
+[
+-4.8285,
+-12.2448
+],
+[
+29.9029,
+-15.4379
+],
+[
+-7.8968,
+-2.7456
+],
+[
+-0.8276,
+-3.1821
+]
+],
+"edges": [
+{
+"from": 0,
+"to": 1,
+"length": 0.5116,
+"zone": "ib_S4",
+"curve": true
+},
+{
+"from": 1,
+"to": 2,
+"length": 0.5116,
+"zone": "ib_S4",
+"curve": true
+},
+{
+"from": 2,
+"to": 3,
+"length": 0.5116,
+"zone": "ib_E",
+"curve": true
+},
+{
+"from": 3,
+"to": 4,
+"length": 0.5116,
+"zone": "ib_E",
+"curve": true
+},
+{
+"from": 4,
+"to": 5,
+"length": 0.5116,
+"zone": "ib_E",
+"curve": true
+},
+{
+"from": 5,
+"to": 6,
+"length": 0.5116,
+"zone": "ib_E",
+"curve": false
+},
+{
+"from": 6,
+"to": 7,
+"length": 1.302,
+"zone": "ib_E",
+"curve": false
+},
+{
+"from": 7,
+"to": 8,
+"length": 0.5116,
+"zone": "ib_E",
+"curve": true
+},
+{
+"from": 8,
+"to": 9,
+"length": 0.5116,
+"zone": "ib_E",
+"curve": true
+},
+{
+"from": 9,
+"to": 10,
+"length": 0.5116,
+"zone": "ib_E",
+"curve": true
+},
+{
+"from": 10,
+"to": 11,
+"length": 0.5116,
+"zone": "ib_N4",
+"curve": true
+},
+{
+"from": 11,
+"to": 12,
+"length": 0.5116,
+"zone": "ib_N4",
+"curve": true
+},
+{
+"from": 12,
+"to": 13,
+"length": 0.5116,
+"zone": "ib_N4",
+"curve": false
+},
+{
+"from": 13,
+"to": 14,
+"length": 2.0436,
+"zone": "ib_N4",
+"curve": false
+},
+{
+"from": 14,
+"to": 15,
+"length": 10.0489,
+"zone": "ib_N4",
+"curve": false
+},
+{
+"from": 15,
+"to": 16,
+"length": 9.9733,
+"zone": "ib_N3",
+"curve": false
+},
+{
+"from": 16,
+"to": 17,
+"length": 8.0403,
+"zone": "ib_N2",
+"curve": false
+},
+{
+"from": 17,
+"to": 18,
+"length": 7.9821,
+"zone": "ib_N2",
+"curve": false
+},
+{
+"from": 18,
+"to": 19,
+"length": 5.9909,
+"zone": "ib_N1",
+"curve": false
+},
+{
+"from": 19,
+"to": 20,
+"length": 6.9982,
+"zone": "ib_N0",
+"curve": false
+},
+{
+"from": 20,
+"to": 21,
+"length": 6.0317,
+"zone": "ib_N0",
+"curve": false
+},
+{
+"from": 21,
+"to": 22,
+"length": 1.0422,
+"zone": "ib_N0",
+"curve": false
+},
+{
+"from": 22,
+"to": 23,
+"length": 0.5116,
+"zone": "ib_N0",
+"curve": true
+},
+{
+"from": 23,
+"to": 24,
+"length": 0.5116,
+"zone": "ib_W",
+"curve": true
+},
+{
+"from": 24,
+"to": 25,
+"length": 0.5116,
+"zone": "ib_W",
+"curve": true
+},
+{
+"from": 25,
+"to": 26,
+"length": 0.5116,
+"zone": "ib_W",
+"curve": true
+},
+{
+"from": 26,
+"to": 27,
+"length": 0.5116,
+"zone": "ib_W",
+"curve": true
+},
+{
+"from": 27,
+"to": 28,
+"length": 0.5116,
+"zone": "ib_W",
+"curve": false
+},
+{
+"from": 28,
+"to": 29,
+"length": 1.302,
+"zone": "ib_W",
+"curve": false
+},
+{
+"from": 29,
+"to": 30,
+"length": 0.5116,
+"zone": "ib_W",
+"curve": true
+},
+{
+"from": 30,
+"to": 31,
+"length": 0.5116,
+"zone": "ib_W",
+"curve": true
+},
+{
+"from": 31,
+"to": 32,
+"length": 0.5116,
+"zone": "ib_W",
+"curve": true
+},
+{
+"from": 32,
+"to": 33,
+"length": 0.5116,
+"zone": "ib_W",
+"curve": true
+},
+{
+"from": 33,
+"to": 34,
+"length": 0.5116,
+"zone": "ib_W",
+"curve": true
+},
+{
+"from": 34,
+"to": 35,
+"length": 0.5116,
+"zone": "ib_S0",
+"curve": false
+},
+{
+"from": 35,
+"to": 36,
+"length": 1.0887,
+"zone": "ib_S0",
+"curve": false
+},
+{
+"from": 36,
+"to": 37,
+"length": 5.9851,
+"zone": "ib_S0",
+"curve": false
+},
+{
+"from": 37,
+"to": 38,
+"length": 9.9849,
+"zone": "ib_S1",
+"curve": false
+},
+{
+"from": 38,
+"to": 39,
+"length": 12.0517,
+"zone": "ib_S1",
+"curve": false
+},
+{
+"from": 39,
+"to": 40,
+"length": 13.0299,
+"zone": "ib_S3",
+"curve": false
+},
+{
+"from": 40,
+"to": 41,
+"length": 10.9572,
+"zone": "ib_S4",
+"curve": false
+},
+{
+"from": 41,
+"to": 0,
+"length": 5.071,
+"zone": "ib_S4",
+"curve": false
+},
+{
+"from": 42,
+"to": 43,
+"length": 0.5116,
+"zone": "LITHO_N",
+"curve": true
+},
+{
+"from": 43,
+"to": 44,
+"length": 0.5116,
+"zone": "LITHO_N",
+"curve": true
+},
+{
+"from": 44,
+"to": 45,
+"length": 0.5116,
+"zone": "LITHO_N",
+"curve": true
+},
+{
+"from": 45,
+"to": 46,
+"length": 0.5116,
+"zone": "LITHO_N",
+"curve": true
+},
+{
+"from": 46,
+"to": 47,
+"length": 0.5116,
+"zone": "LITHO_N",
+"curve": true
+},
+{
+"from": 47,
+"to": 48,
+"length": 0.5116,
+"zone": "LITHO_N",
+"curve": false
+},
+{
+"from": 48,
+"to": 300,
+"length": 6.7001,
+"zone": "LITHO_N",
+"curve": false
+},
+{
+"from": 49,
+"to": 50,
+"length": 0.5116,
+"zone": "LITHO_N",
+"curve": true
+},
+{
+"from": 50,
+"to": 51,
+"length": 0.5116,
+"zone": "LITHO_N",
+"curve": true
+},
+{
+"from": 51,
+"to": 52,
+"length": 0.5116,
+"zone": "LITHO_N",
+"curve": true
+},
+{
+"from": 52,
+"to": 53,
+"length": 0.5116,
+"zone": "LITHO_N",
+"curve": true
+},
+{
+"from": 53,
+"to": 54,
+"length": 0.5116,
+"zone": "LITHO_N",
+"curve": true
+},
+{
+"from": 54,
+"to": 55,
+"length": 0.5116,
+"zone": "LITHO_N",
+"curve": false
+},
+{
+"from": 55,
+"to": 56,
+"length": 5.0609,
+"zone": "LITHO_N",
+"curve": false
+},
+{
+"from": 56,
+"to": 57,
+"length": 4.0611,
+"zone": "LITHO_N",
+"curve": false
+},
+{
+"from": 57,
+"to": 58,
+"length": 0.5116,
+"zone": "LITHO_N",
+"curve": true
+},
+{
+"from": 58,
+"to": 59,
+"length": 0.5116,
+"zone": "LITHO_N",
+"curve": true
+},
+{
+"from": 59,
+"to": 60,
+"length": 0.5116,
+"zone": "LITHO_N",
+"curve": true
+},
+{
+"from": 60,
+"to": 61,
+"length": 0.5116,
+"zone": "LITHO_N",
+"curve": true
+},
+{
+"from": 61,
+"to": 62,
+"length": 0.5116,
+"zone": "LITHO_N",
+"curve": true
+},
+{
+"from": 62,
+"to": 63,
+"length": 0.5116,
+"zone": "LITHO_N",
+"curve": false
+},
+{
+"from": 63,
+"to": 64,
+"length": 11.7406,
+"zone": "LITHO_N",
+"curve": false
+},
+{
+"from": 64,
+"to": 65,
+"length": 0.5116,
+"zone": "LITHO_N",
+"curve": true
+},
+{
+"from": 65,
+"to": 66,
+"length": 0.5116,
+"zone": "LITHO_N",
+"curve": true
+},
+{
+"from": 66,
+"to": 67,
+"length": 0.5116,
+"zone": "LITHO_N",
+"curve": true
+},
+{
+"from": 67,
+"to": 68,
+"length": 0.5116,
+"zone": "LITHO_N",
+"curve": true
+},
+{
+"from": 68,
+"to": 69,
+"length": 0.5116,
+"zone": "LITHO_N",
+"curve": true
+},
+{
+"from": 69,
+"to": 70,
+"length": 0.5116,
+"zone": "LITHO_N",
+"curve": false
+},
+{
+"from": 70,
+"to": 304,
+"length": 0.7315,
+"zone": "LITHO_N",
+"curve": false
+},
+{
+"from": 71,
+"to": 72,
+"length": 1.9804,
+"zone": "LITHO_N",
+"curve": false
+},
+{
+"from": 72,
+"to": 73,
+"length": 2.9665,
+"zone": "LITHO_N",
+"curve": false
+},
+{
+"from": 73,
+"to": 305,
+"length": 1.4489,
+"zone": "LITHO_N",
+"curve": false
+},
+{
+"from": 74,
+"to": 75,
+"length": 0.5116,
+"zone": "LITHO_S",
+"curve": true
+},
+{
+"from": 75,
+"to": 76,
+"length": 0.5116,
+"zone": "LITHO_S",
+"curve": true
+},
+{
+"from": 76,
+"to": 77,
+"length": 0.5116,
+"zone": "LITHO_S",
+"curve": true
+},
+{
+"from": 77,
+"to": 78,
+"length": 0.5116,
+"zone": "LITHO_S",
+"curve": true
+},
+{
+"from": 78,
+"to": 79,
+"length": 0.5116,
+"zone": "LITHO_S",
+"curve": true
+},
+{
+"from": 79,
+"to": 80,
+"length": 0.5116,
+"zone": "LITHO_S",
+"curve": false
+},
+{
+"from": 80,
+"to": 312,
+"length": 0.361,
+"zone": "LITHO_S",
+"curve": false
+},
+{
+"from": 81,
+"to": 82,
+"length": 0.5116,
+"zone": "LITHO_S",
+"curve": true
+},
+{
+"from": 82,
+"to": 83,
+"length": 0.5116,
+"zone": "LITHO_S",
+"curve": true
+},
+{
+"from": 83,
+"to": 84,
+"length": 0.5116,
+"zone": "LITHO_S",
+"curve": true
+},
+{
+"from": 84,
+"to": 85,
+"length": 0.5116,
+"zone": "LITHO_S",
+"curve": true
+},
+{
+"from": 85,
+"to": 86,
+"length": 0.5116,
+"zone": "LITHO_S",
+"curve": true
+},
+{
+"from": 86,
+"to": 87,
+"length": 0.5116,
+"zone": "LITHO_S",
+"curve": false
+},
+{
+"from": 87,
+"to": 88,
+"length": 1.1566,
+"zone": "LITHO_S",
+"curve": false
+},
+{
+"from": 88,
+"to": 314,
+"length": 4.0517,
+"zone": "LITHO_S",
+"curve": false
+},
+{
+"from": 89,
+"to": 90,
+"length": 1.1281,
+"zone": "LITHO_S",
+"curve": false
+},
+{
+"from": 90,
+"to": 91,
+"length": 0.5116,
+"zone": "LITHO_S",
+"curve": true
+},
+{
+"from": 91,
+"to": 92,
+"length": 0.5116,
+"zone": "LITHO_S",
+"curve": true
+},
+{
+"from": 92,
+"to": 93,
+"length": 0.5116,
+"zone": "LITHO_S",
+"curve": true
+},
+{
+"from": 93,
+"to": 94,
+"length": 0.5116,
+"zone": "LITHO_S",
+"curve": true
+},
+{
+"from": 94,
+"to": 95,
+"length": 0.5116,
+"zone": "LITHO_S",
+"curve": true
+},
+{
+"from": 95,
+"to": 96,
+"length": 0.5116,
+"zone": "LITHO_S",
+"curve": false
+},
+{
+"from": 96,
+"to": 307,
+"length": 3.4762,
+"zone": "LITHO_S",
+"curve": false
+},
+{
+"from": 97,
+"to": 98,
+"length": 0.5116,
+"zone": "LITHO_S",
+"curve": true
+},
+{
+"from": 98,
+"to": 99,
+"length": 0.5116,
+"zone": "LITHO_S",
+"curve": true
+},
+{
+"from": 99,
+"to": 100,
+"length": 0.5116,
+"zone": "LITHO_S",
+"curve": true
+},
+{
+"from": 100,
+"to": 101,
+"length": 0.5116,
+"zone": "LITHO_S",
+"curve": true
+},
+{
+"from": 101,
+"to": 102,
+"length": 0.5116,
+"zone": "LITHO_S",
+"curve": true
+},
+{
+"from": 102,
+"to": 103,
+"length": 0.5116,
+"zone": "LITHO_S",
+"curve": false
+},
+{
+"from": 103,
+"to": 313,
+"length": 1.6722,
+"zone": "LITHO_S",
+"curve": false
+},
+{
+"from": 104,
+"to": 105,
+"length": 0.5116,
+"zone": "B300",
+"curve": true
+},
+{
+"from": 105,
+"to": 106,
+"length": 0.5116,
+"zone": "B300",
+"curve": true
+},
+{
+"from": 106,
+"to": 107,
+"length": 0.5116,
+"zone": "B300",
+"curve": true
+},
+{
+"from": 107,
+"to": 108,
+"length": 0.5116,
+"zone": "B300",
+"curve": true
+},
+{
+"from": 108,
+"to": 109,
+"length": 0.5116,
+"zone": "B300",
+"curve": true
+},
+{
+"from": 109,
+"to": 110,
+"length": 0.5116,
+"zone": "B300",
+"curve": false
+},
+{
+"from": 110,
+"to": 111,
+"length": 11.7406,
+"zone": "B300",
+"curve": false
+},
+{
+"from": 111,
+"to": 112,
+"length": 0.5116,
+"zone": "B300",
+"curve": true
+},
+{
+"from": 112,
+"to": 113,
+"length": 0.5116,
+"zone": "B300",
+"curve": true
+},
+{
+"from": 113,
+"to": 114,
+"length": 0.5116,
+"zone": "B300",
+"curve": true
+},
+{
+"from": 114,
+"to": 115,
+"length": 0.5116,
+"zone": "B300",
+"curve": true
+},
+{
+"from": 115,
+"to": 116,
+"length": 0.5116,
+"zone": "B300",
+"curve": true
+},
+{
+"from": 116,
+"to": 117,
+"length": 0.5116,
+"zone": "B300",
+"curve": false
+},
+{
+"from": 117,
+"to": 118,
+"length": 8.4673,
+"zone": "B300",
+"curve": false
+},
+{
+"from": 118,
+"to": 119,
+"length": 0.5116,
+"zone": "B300",
+"curve": true
+},
+{
+"from": 119,
+"to": 120,
+"length": 0.5116,
+"zone": "B300",
+"curve": true
+},
+{
+"from": 120,
+"to": 121,
+"length": 0.5116,
+"zone": "B300",
+"curve": true
+},
+{
+"from": 121,
+"to": 122,
+"length": 0.5116,
+"zone": "B300",
+"curve": true
+},
+{
+"from": 122,
+"to": 123,
+"length": 0.5116,
+"zone": "B300",
+"curve": true
+},
+{
+"from": 123,
+"to": 124,
+"length": 0.5116,
+"zone": "B300",
+"curve": false
+},
+{
+"from": 124,
+"to": 125,
+"length": 11.7406,
+"zone": "B300",
+"curve": false
+},
+{
+"from": 125,
+"to": 126,
+"length": 0.5116,
+"zone": "B300",
+"curve": true
+},
+{
+"from": 126,
+"to": 127,
+"length": 0.5116,
+"zone": "B300",
+"curve": true
+},
+{
+"from": 127,
+"to": 128,
+"length": 0.5116,
+"zone": "B300",
+"curve": true
+},
+{
+"from": 128,
+"to": 129,
+"length": 0.5116,
+"zone": "B300",
+"curve": true
+},
+{
+"from": 129,
+"to": 130,
+"length": 0.5116,
+"zone": "B300",
+"curve": true
+},
+{
+"from": 130,
+"to": 131,
+"length": 0.5116,
+"zone": "B300",
+"curve": false
+},
+{
+"from": 131,
+"to": 132,
+"length": 1.0847,
+"zone": "B300",
+"curve": false
+},
+{
+"from": 132,
+"to": 133,
+"length": 6.2565,
+"zone": "B300",
+"curve": false
+},
+{
+"from": 133,
+"to": 104,
+"length": 1.1075,
+"zone": "B300",
+"curve": false
+},
+{
+"from": 134,
+"to": 135,
+"length": 0.5116,
+"zone": "MEMS_W",
+"curve": true
+},
+{
+"from": 135,
+"to": 136,
+"length": 0.5116,
+"zone": "MEMS_W",
+"curve": true
+},
+{
+"from": 136,
+"to": 137,
+"length": 0.5116,
+"zone": "MEMS_W",
+"curve": true
+},
+{
+"from": 137,
+"to": 138,
+"length": 0.5116,
+"zone": "MEMS_W",
+"curve": true
+},
+{
+"from": 138,
+"to": 139,
+"length": 0.5116,
+"zone": "MEMS_W",
+"curve": true
+},
+{
+"from": 139,
+"to": 140,
+"length": 0.5116,
+"zone": "MEMS_W",
+"curve": false
+},
+{
+"from": 140,
+"to": 286,
+"length": 3.882,
+"zone": "MEMS_W",
+"curve": false
+},
+{
+"from": 141,
+"to": 142,
+"length": 0.5116,
+"zone": "MEMS_W",
+"curve": true
+},
+{
+"from": 142,
+"to": 143,
+"length": 0.5116,
+"zone": "MEMS_W",
+"curve": true
+},
+{
+"from": 143,
+"to": 144,
+"length": 0.5116,
+"zone": "MEMS_W",
+"curve": true
+},
+{
+"from": 144,
+"to": 145,
+"length": 0.5116,
+"zone": "MEMS_W",
+"curve": true
+},
+{
+"from": 145,
+"to": 146,
+"length": 0.5116,
+"zone": "MEMS_W",
+"curve": true
+},
+{
+"from": 146,
+"to": 147,
+"length": 0.5116,
+"zone": "MEMS_W",
+"curve": false
+},
+{
+"from": 147,
+"to": 275,
+"length": 1.0781,
+"zone": "MEMS_W",
+"curve": false
+},
+{
+"from": 148,
+"to": 149,
+"length": 4.1133,
+"zone": "MEMS_W",
+"curve": false
+},
+{
+"from": 149,
+"to": 272,
+"length": 1.5937,
+"zone": "MEMS_W",
+"curve": false
+},
+{
+"from": 150,
+"to": 151,
+"length": 0.5116,
+"zone": "MEMS_W",
+"curve": true
+},
+{
+"from": 151,
+"to": 152,
+"length": 0.5116,
+"zone": "MEMS_W",
+"curve": true
+},
+{
+"from": 152,
+"to": 153,
+"length": 0.5116,
+"zone": "MEMS_W",
+"curve": true
+},
+{
+"from": 153,
+"to": 154,
+"length": 0.5116,
+"zone": "MEMS_W",
+"curve": true
+},
+{
+"from": 154,
+"to": 155,
+"length": 0.5116,
+"zone": "MEMS_W",
+"curve": true
+},
+{
+"from": 155,
+"to": 156,
+"length": 0.5116,
+"zone": "MEMS_W",
+"curve": false
+},
+{
+"from": 156,
+"to": 276,
+"length": 2.1109,
+"zone": "MEMS_W",
+"curve": false
+},
+{
+"from": 157,
+"to": 158,
+"length": 0.5116,
+"zone": "MEMS_W",
+"curve": true
+},
+{
+"from": 158,
+"to": 159,
+"length": 0.5116,
+"zone": "MEMS_W",
+"curve": true
+},
+{
+"from": 159,
+"to": 160,
+"length": 0.5116,
+"zone": "MEMS_W",
+"curve": true
+},
+{
+"from": 160,
+"to": 161,
+"length": 0.5116,
+"zone": "MEMS_W",
+"curve": true
+},
+{
+"from": 161,
+"to": 162,
+"length": 0.5116,
+"zone": "MEMS_W",
+"curve": true
+},
+{
+"from": 162,
+"to": 163,
+"length": 0.5116,
+"zone": "MEMS_W",
+"curve": false
+},
+{
+"from": 163,
+"to": 164,
+"length": 3.145,
+"zone": "MEMS_W",
+"curve": false
+},
+{
+"from": 164,
+"to": 165,
+"length": 0.998,
+"zone": "MEMS_W",
+"curve": false
+},
+{
+"from": 165,
+"to": 299,
+"length": 3.7161,
+"zone": "MEMS_W",
+"curve": false
+},
+{
+"from": 166,
+"to": 167,
+"length": 2.0405,
+"zone": "MEMS_W",
+"curve": false
+},
+{
+"from": 167,
+"to": 298,
+"length": 0.9799,
+"zone": "MEMS_W",
+"curve": false
+},
+{
+"from": 168,
+"to": 169,
+"length": 0.5116,
+"zone": "MEMS_E",
+"curve": true
+},
+{
+"from": 169,
+"to": 170,
+"length": 0.5116,
+"zone": "MEMS_E",
+"curve": true
+},
+{
+"from": 170,
+"to": 171,
+"length": 0.5116,
+"zone": "MEMS_E",
+"curve": true
+},
+{
+"from": 171,
+"to": 172,
+"length": 0.5116,
+"zone": "MEMS_E",
+"curve": true
+},
+{
+"from": 172,
+"to": 173,
+"length": 0.5116,
+"zone": "MEMS_E",
+"curve": true
+},
+{
+"from": 173,
+"to": 174,
+"length": 0.5116,
+"zone": "MEMS_E",
+"curve": false
+},
+{
+"from": 174,
+"to": 292,
+"length": 1.8364,
+"zone": "MEMS_E",
+"curve": false
+},
+{
+"from": 175,
+"to": 176,
+"length": 0.5116,
+"zone": "MEMS_E",
+"curve": true
+},
+{
+"from": 176,
+"to": 177,
+"length": 0.5116,
+"zone": "MEMS_E",
+"curve": true
+},
+{
+"from": 177,
+"to": 178,
+"length": 0.5116,
+"zone": "MEMS_E",
+"curve": true
+},
+{
+"from": 178,
+"to": 179,
+"length": 0.5116,
+"zone": "MEMS_E",
+"curve": true
+},
+{
+"from": 179,
+"to": 180,
+"length": 0.5116,
+"zone": "MEMS_E",
+"curve": true
+},
+{
+"from": 180,
+"to": 181,
+"length": 0.5116,
+"zone": "MEMS_E",
+"curve": false
+},
+{
+"from": 181,
+"to": 271,
+"length": 7.5504,
+"zone": "MEMS_E",
+"curve": false
+},
+{
+"from": 182,
+"to": 183,
+"length": 8.1986,
+"zone": "MEMS_E",
+"curve": false
+},
+{
+"from": 183,
+"to": 184,
+"length": 0.5116,
+"zone": "MEMS_E",
+"curve": true
+},
+{
+"from": 184,
+"to": 185,
+"length": 0.5116,
+"zone": "MEMS_E",
+"curve": true
+},
+{
+"from": 185,
+"to": 186,
+"length": 0.5116,
+"zone": "MEMS_E",
+"curve": true
+},
+{
+"from": 186,
+"to": 187,
+"length": 0.5116,
+"zone": "MEMS_E",
+"curve": true
+},
+{
+"from": 187,
+"to": 188,
+"length": 0.5116,
+"zone": "MEMS_E",
+"curve": true
+},
+{
+"from": 188,
+"to": 189,
+"length": 0.5116,
+"zone": "MEMS_E",
+"curve": false
+},
+{
+"from": 189,
+"to": 274,
+"length": 1.1728,
+"zone": "MEMS_E",
+"curve": false
+},
+{
+"from": 190,
+"to": 191,
+"length": 0.5116,
+"zone": "MEMS_E",
+"curve": true
+},
+{
+"from": 191,
+"to": 192,
+"length": 0.5116,
+"zone": "MEMS_E",
+"curve": true
+},
+{
+"from": 192,
+"to": 193,
+"length": 0.5116,
+"zone": "MEMS_E",
+"curve": true
+},
+{
+"from": 193,
+"to": 194,
+"length": 0.5116,
+"zone": "MEMS_E",
+"curve": true
+},
+{
+"from": 194,
+"to": 195,
+"length": 0.5116,
+"zone": "MEMS_E",
+"curve": true
+},
+{
+"from": 195,
+"to": 196,
+"length": 0.5116,
+"zone": "MEMS_E",
+"curve": false
+},
+{
+"from": 196,
+"to": 197,
+"length": 4.1289,
+"zone": "MEMS_E",
+"curve": false
+},
+{
+"from": 197,
+"to": 296,
+"length": 0.3431,
+"zone": "MEMS_E",
+"curve": false
+},
+{
+"from": 198,
+"to": 291,
+"length": 1.8252,
+"zone": "MEMS_E",
+"curve": false
+},
+{
+"from": 199,
+"to": 294,
+"length": 2.3923,
+"zone": "MEMS_E",
+"curve": false
+},
+{
+"from": 200,
+"to": 201,
+"length": 0.5116,
+"zone": "CMOS_W",
+"curve": true
+},
+{
+"from": 201,
+"to": 202,
+"length": 0.5116,
+"zone": "CMOS_W",
+"curve": true
+},
+{
+"from": 202,
+"to": 203,
+"length": 0.5116,
+"zone": "CMOS_W",
+"curve": true
+},
+{
+"from": 203,
+"to": 204,
+"length": 0.5116,
+"zone": "CMOS_W",
+"curve": true
+},
+{
+"from": 204,
+"to": 205,
+"length": 0.5116,
+"zone": "CMOS_W",
+"curve": true
+},
+{
+"from": 205,
+"to": 206,
+"length": 0.5116,
+"zone": "CMOS_W",
+"curve": false
+},
+{
+"from": 206,
+"to": 346,
+"length": 0.3613,
+"zone": "CMOS_W",
+"curve": false
+},
+{
+"from": 207,
+"to": 208,
+"length": 0.5116,
+"zone": "CMOS_W",
+"curve": true
+},
+{
+"from": 208,
+"to": 209,
+"length": 0.5116,
+"zone": "CMOS_W",
+"curve": true
+},
+{
+"from": 209,
+"to": 210,
+"length": 0.5116,
+"zone": "CMOS_W",
+"curve": true
+},
+{
+"from": 210,
+"to": 211,
+"length": 0.5116,
+"zone": "CMOS_W",
+"curve": true
+},
+{
+"from": 211,
+"to": 212,
+"length": 0.5116,
+"zone": "CMOS_W",
+"curve": true
+},
+{
+"from": 212,
+"to": 213,
+"length": 0.5116,
+"zone": "CMOS_W",
+"curve": false
+},
+{
+"from": 213,
+"to": 319,
+"length": 0.7988,
+"zone": "CMOS_W",
+"curve": false
+},
+{
+"from": 214,
+"to": 215,
+"length": 3.9798,
+"zone": "CMOS_W",
+"curve": false
+},
+{
+"from": 215,
+"to": 361,
+"length": 3.0683,
+"zone": "CMOS_W",
+"curve": false
+},
+{
+"from": 216,
+"to": 217,
+"length": 0.9675,
+"zone": "CMOS_W",
+"curve": false
+},
+{
+"from": 217,
+"to": 218,
+"length": 5.0613,
+"zone": "CMOS_W",
+"curve": false
+},
+{
+"from": 218,
+"to": 219,
+"length": 0.5116,
+"zone": "CMOS_W",
+"curve": true
+},
+{
+"from": 219,
+"to": 220,
+"length": 0.5116,
+"zone": "CMOS_W",
+"curve": true
+},
+{
+"from": 220,
+"to": 221,
+"length": 0.5116,
+"zone": "CMOS_W",
+"curve": true
+},
+{
+"from": 221,
+"to": 222,
+"length": 0.5116,
+"zone": "CMOS_W",
+"curve": true
+},
+{
+"from": 222,
+"to": 223,
+"length": 0.5116,
+"zone": "CMOS_W",
+"curve": true
+},
+{
+"from": 223,
+"to": 224,
+"length": 0.5116,
+"zone": "CMOS_W",
+"curve": false
+},
+{
+"from": 224,
+"to": 326,
+"length": 2.936,
+"zone": "CMOS_W",
+"curve": false
+},
+{
+"from": 225,
+"to": 226,
+"length": 0.5116,
+"zone": "CMOS_W",
+"curve": true
+},
+{
+"from": 226,
+"to": 227,
+"length": 0.5116,
+"zone": "CMOS_W",
+"curve": true
+},
+{
+"from": 227,
+"to": 228,
+"length": 0.5116,
+"zone": "CMOS_W",
+"curve": true
+},
+{
+"from": 228,
+"to": 229,
+"length": 0.5116,
+"zone": "CMOS_W",
+"curve": true
+},
+{
+"from": 229,
+"to": 230,
+"length": 0.5116,
+"zone": "CMOS_W",
+"curve": true
+},
+{
+"from": 230,
+"to": 231,
+"length": 0.5116,
+"zone": "CMOS_W",
+"curve": false
+},
+{
+"from": 231,
+"to": 349,
+"length": 1.2374,
+"zone": "CMOS_W",
+"curve": false
+},
+{
+"from": 232,
+"to": 353,
+"length": 2.974,
+"zone": "CMOS_W",
+"curve": false
+},
+{
+"from": 233,
+"to": 234,
+"length": 4.0009,
+"zone": "CMOS_W",
+"curve": false
+},
+{
+"from": 234,
+"to": 351,
+"length": 4.197,
+"zone": "CMOS_W",
+"curve": false
+},
+{
+"from": 235,
+"to": 236,
+"length": 0.5116,
+"zone": "CMOS_E",
+"curve": true
+},
+{
+"from": 236,
+"to": 237,
+"length": 0.5116,
+"zone": "CMOS_E",
+"curve": true
+},
+{
+"from": 237,
+"to": 238,
+"length": 0.5116,
+"zone": "CMOS_E",
+"curve": true
+},
+{
+"from": 238,
+"to": 239,
+"length": 0.5116,
+"zone": "CMOS_E",
+"curve": true
+},
+{
+"from": 239,
+"to": 240,
+"length": 0.5116,
+"zone": "CMOS_E",
+"curve": true
+},
+{
+"from": 240,
+"to": 241,
+"length": 0.5116,
+"zone": "CMOS_E",
+"curve": false
+},
+{
+"from": 241,
+"to": 360,
+"length": 1.2536,
+"zone": "CMOS_E",
+"curve": false
+},
+{
+"from": 242,
+"to": 243,
+"length": 0.5116,
+"zone": "CMOS_E",
+"curve": true
+},
+{
+"from": 243,
+"to": 244,
+"length": 0.5116,
+"zone": "CMOS_E",
+"curve": true
+},
+{
+"from": 244,
+"to": 245,
+"length": 0.5116,
+"zone": "CMOS_E",
+"curve": true
+},
+{
+"from": 245,
+"to": 246,
+"length": 0.5116,
+"zone": "CMOS_E",
+"curve": true
+},
+{
+"from": 246,
+"to": 247,
+"length": 0.5116,
+"zone": "CMOS_E",
+"curve": true
+},
+{
+"from": 247,
+"to": 248,
+"length": 0.5116,
+"zone": "CMOS_E",
+"curve": false
+},
+{
+"from": 248,
+"to": 249,
+"length": 3.1445,
+"zone": "CMOS_E",
+"curve": false
+},
+{
+"from": 249,
+"to": 250,
+"length": 0.9951,
+"zone": "CMOS_E",
+"curve": false
+},
+{
+"from": 250,
+"to": 251,
+"length": 4.1479,
+"zone": "CMOS_E",
+"curve": false
+},
+{
+"from": 251,
+"to": 252,
+"length": 6.169,
+"zone": "CMOS_E",
+"curve": false
+},
+{
+"from": 252,
+"to": 253,
+"length": 2.0584,
+"zone": "CMOS_E",
+"curve": false
+},
+{
+"from": 253,
+"to": 320,
+"length": 2.5552,
+"zone": "CMOS_E",
+"curve": false
+},
+{
+"from": 254,
+"to": 255,
+"length": 0.5116,
+"zone": "CMOS_E",
+"curve": true
+},
+{
+"from": 255,
+"to": 256,
+"length": 0.5116,
+"zone": "CMOS_E",
+"curve": true
+},
+{
+"from": 256,
+"to": 257,
+"length": 0.5116,
+"zone": "CMOS_E",
+"curve": true
+},
+{
+"from": 257,
+"to": 258,
+"length": 0.5116,
+"zone": "CMOS_E",
+"curve": true
+},
+{
+"from": 258,
+"to": 259,
+"length": 0.5116,
+"zone": "CMOS_E",
+"curve": true
+},
+{
+"from": 259,
+"to": 260,
+"length": 0.5116,
+"zone": "CMOS_E",
+"curve": false
+},
+{
+"from": 260,
+"to": 315,
+"length": 0.5664,
+"zone": "CMOS_E",
+"curve": false
+},
+{
+"from": 261,
+"to": 262,
+"length": 0.5116,
+"zone": "CMOS_E",
+"curve": true
+},
+{
+"from": 262,
+"to": 263,
+"length": 0.5116,
+"zone": "CMOS_E",
+"curve": true
+},
+{
+"from": 263,
+"to": 264,
+"length": 0.5116,
+"zone": "CMOS_E",
+"curve": true
+},
+{
+"from": 264,
+"to": 265,
+"length": 0.5116,
+"zone": "CMOS_E",
+"curve": true
+},
+{
+"from": 265,
+"to": 266,
+"length": 0.5116,
+"zone": "CMOS_E",
+"curve": true
+},
+{
+"from": 266,
+"to": 267,
+"length": 0.5116,
+"zone": "CMOS_E",
+"curve": false
+},
+{
+"from": 267,
+"to": 350,
+"length": 5.8894,
+"zone": "CMOS_E",
+"curve": false
+},
+{
+"from": 268,
+"to": 352,
+"length": 3.0216,
+"zone": "CMOS_E",
+"curve": false
+},
+{
+"from": 269,
+"to": 270,
+"length": 5.1429,
+"zone": "CMOS_E",
+"curve": false
+},
+{
+"from": 270,
+"to": 235,
+"length": 3.1445,
+"zone": "CMOS_E",
+"curve": false
+},
+{
+"from": 21,
+"to": 71,
+"length": 1.1605,
+"zone": "LITHO_N",
+"curve": true
+},
+{
+"from": 73,
+"to": 20,
+"length": 1.3061,
+"zone": "LITHO_N",
+"curve": true
+},
+{
+"from": 36,
+"to": 89,
+"length": 1.2497,
+"zone": "LITHO_S",
+"curve": true
+},
+{
+"from": 88,
+"to": 37,
+"length": 1.1022,
+"zone": "LITHO_S",
+"curve": false
+},
+{
+"from": 19,
+"to": 132,
+"length": 1.1542,
+"zone": "B300",
+"curve": true
+},
+{
+"from": 133,
+"to": 18,
+"length": 1.1048,
+"zone": "B300",
+"curve": true
+},
+{
+"from": 17,
+"to": 164,
+"length": 1.2541,
+"zone": "MEMS_W",
+"curve": true
+},
+{
+"from": 167,
+"to": 16,
+"length": 1.1332,
+"zone": "MEMS_W",
+"curve": true
+},
+{
+"from": 15,
+"to": 197,
+"length": 1.2414,
+"zone": "MEMS_E",
+"curve": true
+},
+{
+"from": 199,
+"to": 14,
+"length": 1.1528,
+"zone": "MEMS_E",
+"curve": true
+},
+{
+"from": 38,
+"to": 217,
+"length": 1.2856,
+"zone": "CMOS_W",
+"curve": true
+},
+{
+"from": 214,
+"to": 39,
+"length": 1.1769,
+"zone": "CMOS_W",
+"curve": true
+},
+{
+"from": 40,
+"to": 253,
+"length": 1.2945,
+"zone": "CMOS_E",
+"curve": true
+},
+{
+"from": 250,
+"to": 41,
+"length": 1.3127,
+"zone": "CMOS_E",
+"curve": true
+},
+{
+"from": 56,
+"to": 301,
+"length": 5.4928,
+"zone": "LITHO_N",
+"curve": false
+},
+{
+"from": 148,
+"to": 277,
+"length": 4.6752,
+"zone": "MEMS_W",
+"curve": false
+},
+{
+"from": 182,
+"to": 273,
+"length": 3.5128,
+"zone": "MEMS_E",
+"curve": false
+},
+{
+"from": 215,
+"to": 317,
+"length": 0.7642,
+"zone": "CMOS_W",
+"curve": false
+},
+{
+"from": 251,
+"to": 322,
+"length": 2.5766,
+"zone": "CMOS_E",
+"curve": false
+},
+{
+"from": 149,
+"to": 281,
+"length": 6.5774,
+"zone": "MEMS_W",
+"curve": false
+},
+{
+"from": 214,
+"to": 362,
+"length": 0.4399,
+"zone": "CMOS_W",
+"curve": false
+},
+{
+"from": 252,
+"to": 321,
+"length": 4.5008,
+"zone": "CMOS_E",
+"curve": false
+},
+{
+"from": 216,
+"to": 316,
+"length": 2.9064,
+"zone": "CMOS_W",
+"curve": false
+},
+{
+"from": 249,
+"to": 323,
+"length": 4.5008,
+"zone": "CMOS_E",
+"curve": false
+},
+{
+"from": 271,
+"to": 182,
+"length": 1.6652,
+"zone": "MEMS_E",
+"curve": false
+},
+{
+"from": 272,
+"to": 150,
+"length": 2.579,
+"zone": "MEMS_W",
+"curve": false
+},
+{
+"from": 273,
+"to": 278,
+"length": 1.705,
+"zone": "MEMS_E",
+"curve": false
+},
+{
+"from": 274,
+"to": 282,
+"length": 3.5828,
+"zone": "MEMS_E",
+"curve": false
+},
+{
+"from": 275,
+"to": 148,
+"length": 4.1222,
+"zone": "MEMS_W",
+"curve": false
+},
+{
+"from": 276,
+"to": 157,
+"length": 9.6297,
+"zone": "MEMS_W",
+"curve": false
+},
+{
+"from": 277,
+"to": 285,
+"length": 5.3828,
+"zone": "MEMS_W",
+"curve": false
+},
+{
+"from": 278,
+"to": 283,
+"length": 1.3907,
+"zone": "MEMS_E",
+"curve": false
+},
+{
+"from": 279,
+"to": 175,
+"length": 2.727,
+"zone": "MEMS_E",
+"curve": false
+},
+{
+"from": 280,
+"to": 141,
+"length": 4.3242,
+"zone": "MEMS_W",
+"curve": false
+},
+{
+"from": 281,
+"to": 290,
+"length": 5.9557,
+"zone": "MEMS_W",
+"curve": false
+},
+{
+"from": 282,
+"to": 190,
+"length": 6.985,
+"zone": "MEMS_E",
+"curve": false
+},
+{
+"from": 283,
+"to": 288,
+"length": 2.8518,
+"zone": "MEMS_E",
+"curve": false
+},
+{
+"from": 284,
+"to": 279,
+"length": 3.3602,
+"zone": "MEMS_E",
+"curve": false
+},
+{
+"from": 285,
+"to": 293,
+"length": 1.5942,
+"zone": "MEMS_W",
+"curve": false
+},
+{
+"from": 286,
+"to": 280,
+"length": 3.5344,
+"zone": "MEMS_W",
+"curve": false
+},
+{
+"from": 287,
+"to": 198,
+"length": 4.3526,
+"zone": "MEMS_E",
+"curve": false
+},
+{
+"from": 288,
+"to": 287,
+"length": 0.9277,
+"zone": "MEMS_E",
+"curve": false
+},
+{
+"from": 289,
+"to": 284,
+"length": 2.6268,
+"zone": "MEMS_E",
+"curve": false
+},
+{
+"from": 290,
+"to": 165,
+"length": 2.2075,
+"zone": "MEMS_W",
+"curve": false
+},
+{
+"from": 291,
+"to": 199,
+"length": 3.2424,
+"zone": "MEMS_E",
+"curve": false
+},
+{
+"from": 292,
+"to": 289,
+"length": 1.1902,
+"zone": "MEMS_E",
+"curve": false
+},
+{
+"from": 293,
+"to": 297,
+"length": 1.8893,
+"zone": "MEMS_W",
+"curve": false
+},
+{
+"from": 294,
+"to": 168,
+"length": 1.7558,
+"zone": "MEMS_E",
+"curve": false
+},
+{
+"from": 295,
+"to": 134,
+"length": 0.8826,
+"zone": "MEMS_W",
+"curve": false
+},
+{
+"from": 296,
+"to": 198,
+"length": 3.697,
+"zone": "MEMS_E",
+"curve": false
+},
+{
+"from": 297,
+"to": 166,
+"length": 1.1991,
+"zone": "MEMS_W",
+"curve": false
+},
+{
+"from": 298,
+"to": 295,
+"length": 1.2973,
+"zone": "MEMS_W",
+"curve": false
+},
+{
+"from": 299,
+"to": 166,
+"length": 0.3972,
+"zone": "MEMS_W",
+"curve": false
+},
+{
+"from": 300,
+"to": 49,
+"length": 5.0405,
+"zone": "LITHO_N",
+"curve": false
+},
+{
+"from": 301,
+"to": 302,
+"length": 4.0501,
+"zone": "LITHO_N",
+"curve": false
+},
+{
+"from": 302,
+"to": 303,
+"length": 3.1076,
+"zone": "LITHO_N",
+"curve": false
+},
+{
+"from": 303,
+"to": 72,
+"length": 2.0901,
+"zone": "LITHO_N",
+"curve": false
+},
+{
+"from": 304,
+"to": 71,
+"length": 1.3292,
+"zone": "LITHO_N",
+"curve": false
+},
+{
+"from": 305,
+"to": 42,
+"length": 0.6455,
+"zone": "LITHO_N",
+"curve": false
+},
+{
+"from": 306,
+"to": 81,
+"length": 3.0551,
+"zone": "LITHO_S",
+"curve": false
+},
+{
+"from": 307,
+"to": 310,
+"length": 5.8772,
+"zone": "LITHO_S",
+"curve": false
+},
+{
+"from": 308,
+"to": 311,
+"length": 0.9431,
+"zone": "LITHO_S",
+"curve": false
+},
+{
+"from": 309,
+"to": 306,
+"length": 5.893,
+"zone": "LITHO_S",
+"curve": false
+},
+{
+"from": 310,
+"to": 308,
+"length": 0.4122,
+"zone": "LITHO_S",
+"curve": false
+},
+{
+"from": 311,
+"to": 97,
+"length": 1.9048,
+"zone": "LITHO_S",
+"curve": false
+},
+{
+"from": 312,
+"to": 309,
+"length": 3.3044,
+"zone": "LITHO_S",
+"curve": false
+},
+{
+"from": 313,
+"to": 74,
+"length": 7.2316,
+"zone": "LITHO_S",
+"curve": false
+},
+{
+"from": 314,
+"to": 89,
+"length": 2.5371,
+"zone": "LITHO_S",
+"curve": false
+},
+{
+"from": 315,
+"to": 325,
+"length": 1.4408,
+"zone": "CMOS_E",
+"curve": false
+},
+{
+"from": 316,
+"to": 331,
+"length": 2.8341,
+"zone": "CMOS_W",
+"curve": false
+},
+{
+"from": 317,
+"to": 324,
+"length": 2.637,
+"zone": "CMOS_W",
+"curve": false
+},
+{
+"from": 318,
+"to": 328,
+"length": 3.9583,
+"zone": "CMOS_W",
+"curve": false
+},
+{
+"from": 319,
+"to": 214,
+"length": 4.2625,
+"zone": "CMOS_W",
+"curve": false
+},
+{
+"from": 320,
+"to": 254,
+"length": 1.5844,
+"zone": "CMOS_E",
+"curve": false
+},
+{
+"from": 321,
+"to": 340,
+"length": 5.0103,
+"zone": "CMOS_E",
+"curve": false
+},
+{
+"from": 322,
+"to": 329,
+"length": 2.5913,
+"zone": "CMOS_E",
+"curve": false
+},
+{
+"from": 323,
+"to": 332,
+"length": 2.3714,
+"zone": "CMOS_E",
+"curve": false
+},
+{
+"from": 324,
+"to": 327,
+"length": 1.5467,
+"zone": "CMOS_W",
+"curve": false
+},
+{
+"from": 325,
+"to": 330,
+"length": 2.083,
+"zone": "CMOS_E",
+"curve": false
+},
+{
+"from": 326,
+"to": 333,
+"length": 2.6987,
+"zone": "CMOS_W",
+"curve": false
+},
+{
+"from": 327,
+"to": 359,
+"length": 4.6248,
+"zone": "CMOS_W",
+"curve": false
+},
+{
+"from": 328,
+"to": 337,
+"length": 2.9679,
+"zone": "CMOS_W",
+"curve": false
+},
+{
+"from": 329,
+"to": 342,
+"length": 6.0401,
+"zone": "CMOS_E",
+"curve": false
+},
+{
+"from": 330,
+"to": 334,
+"length": 1.5518,
+"zone": "CMOS_E",
+"curve": false
+},
+{
+"from": 331,
+"to": 336,
+"length": 4.3679,
+"zone": "CMOS_W",
+"curve": false
+},
+{
+"from": 332,
+"to": 355,
+"length": 2.2497,
+"zone": "CMOS_E",
+"curve": false
+},
+{
+"from": 333,
+"to": 341,
+"length": 2.9799,
+"zone": "CMOS_W",
+"curve": false
+},
+{
+"from": 334,
+"to": 339,
+"length": 2.2025,
+"zone": "CMOS_E",
+"curve": false
+},
+{
+"from": 335,
+"to": 207,
+"length": 7.0272,
+"zone": "CMOS_W",
+"curve": false
+},
+{
+"from": 336,
+"to": 348,
+"length": 4.0683,
+"zone": "CMOS_W",
+"curve": false
+},
+{
+"from": 337,
+"to": 343,
+"length": 0.9731,
+"zone": "CMOS_W",
+"curve": false
+},
+{
+"from": 338,
+"to": 225,
+"length": 3.4541,
+"zone": "CMOS_W",
+"curve": false
+},
+{
+"from": 339,
+"to": 261,
+"length": 4.769,
+"zone": "CMOS_E",
+"curve": false
+},
+{
+"from": 340,
+"to": 344,
+"length": 1.9718,
+"zone": "CMOS_E",
+"curve": false
+},
+{
+"from": 341,
+"to": 338,
+"length": 0.5448,
+"zone": "CMOS_W",
+"curve": false
+},
+{
+"from": 342,
+"to": 357,
+"length": 2.7437,
+"zone": "CMOS_E",
+"curve": false
+},
+{
+"from": 343,
+"to": 347,
+"length": 3.9207,
+"zone": "CMOS_W",
+"curve": false
+},
+{
+"from": 344,
+"to": 268,
+"length": 4.1306,
+"zone": "CMOS_E",
+"curve": false
+},
+{
+"from": 345,
+"to": 233,
+"length": 3.6359,
+"zone": "CMOS_W",
+"curve": false
+},
+{
+"from": 346,
+"to": 335,
+"length": 5.225,
+"zone": "CMOS_W",
+"curve": false
+},
+{
+"from": 347,
+"to": 234,
+"length": 1.4368,
+"zone": "CMOS_W",
+"curve": false
+},
+{
+"from": 348,
+"to": 232,
+"length": 1.4368,
+"zone": "CMOS_W",
+"curve": false
+},
+{
+"from": 349,
+"to": 232,
+"length": 4.8231,
+"zone": "CMOS_W",
+"curve": false
+},
+{
+"from": 350,
+"to": 268,
+"length": 0.3417,
+"zone": "CMOS_E",
+"curve": false
+},
+{
+"from": 351,
+"to": 200,
+"length": 0.8643,
+"zone": "CMOS_W",
+"curve": false
+},
+{
+"from": 352,
+"to": 269,
+"length": 3.1474,
+"zone": "CMOS_E",
+"curve": false
+},
+{
+"from": 353,
+"to": 354,
+"length": 1.9712,
+"zone": "CMOS_W",
+"curve": false
+},
+{
+"from": 354,
+"to": 233,
+"length": 1.0561,
+"zone": "CMOS_W",
+"curve": false
+},
+{
+"from": 355,
+"to": 356,
+"length": 2.8451,
+"zone": "CMOS_E",
+"curve": false
+},
+{
+"from": 356,
+"to": 358,
+"length": 2.6636,
+"zone": "CMOS_E",
+"curve": false
+},
+{
+"from": 357,
+"to": 269,
+"length": 1.6618,
+"zone": "CMOS_E",
+"curve": false
+},
+{
+"from": 358,
+"to": 270,
+"length": 0.9829,
+"zone": "CMOS_E",
+"curve": false
+},
+{
+"from": 359,
+"to": 345,
+"length": 2.4049,
+"zone": "CMOS_W",
+"curve": false
+},
+{
+"from": 360,
+"to": 242,
+"length": 11.3599,
+"zone": "CMOS_E",
+"curve": false
+},
+{
+"from": 361,
+"to": 216,
+"length": 2.933,
+"zone": "CMOS_W",
+"curve": false
+},
+{
+"from": 362,
+"to": 318,
+"length": 1.9168,
+"zone": "CMOS_W",
+"curve": false
+}
+],
+"merges": {
+"M15": 14,
+"M35": 16,
+"M51": 18,
+"M64": 20,
+"M91": 37,
+"M113": 39,
+"M137": 41,
+"M199": 71,
+"M201": 72,
+"M237": 89,
+"M325": 132,
+"M394": 164,
+"M395": 165,
+"M399": 166,
+"M471": 197,
+"M475": 198,
+"M524": 217,
+"M559": 232,
+"M565": 233,
+"M569": 234,
+"M614": 253,
+"M648": 268,
+"M654": 269,
+"M659": 270
+},
+"stations": {
+"FOUP_CLN": {
+"node": 271,
+"bay": "MEMS_E",
+"type": "clean",
+"floor": [
+22.848,
+18.216
+],
+"group": "Z_MEMS",
+"rail_gap": 0.19,
+"box": [
+22.09,
+15.55,
+24.25,
+17.82,
+2.43
+]
+},
+"NNT20": {
+"node": 272,
+"bay": "MEMS_W",
+"type": "depo",
+"floor": [
+-1.436,
+17.535
+],
+"group": "Z_MEMS",
+"rail_gap": 0.49,
+"box": [
+-1.84,
+16.32,
+-1.04,
+17.22,
+2.0
+]
+},
+"FSB10": {
+"node": 273,
+"bay": "MEMS_E",
+"type": "clean",
+"floor": [
+19.744,
+14.537
+],
+"group": "Z_MEMS",
+"rail_gap": 1.46,
+"box": [
+16.43,
+13.44,
+19.36,
+16.27,
+2.0
+]
+},
+"NSP50": {
+"node": 274,
+"bay": "MEMS_E",
+"type": "depo",
+"floor": [
+11.461,
+15.3
+],
+"group": "Z_MEMS",
+"rail_gap": 0.1,
+"box": [
+11.85,
+14.43,
+14.34,
+16.81,
+2.0
+]
+},
+"NEV30": {
+"node": 275,
+"bay": "MEMS_W",
+"type": "depo",
+"floor": [
+8.3,
+17.016
+],
+"group": "Z_MEMS",
+"rail_gap": 1.01,
+"box": [
+7.72,
+15.12,
+9.52,
+16.62,
+2.2
+]
+},
+"NSP10": {
+"node": 276,
+"bay": "MEMS_W",
+"type": "depo",
+"floor": [
+-3.905,
+14.373
+],
+"group": "Z_MEMS",
+"rail_gap": 1.56,
+"box": [
+-3.51,
+13.69,
+-1.9,
+15.7,
+2.2
+]
+},
+"DLA10": {
+"node": 277,
+"bay": "MEMS_W",
+"type": "diffusion",
+"floor": [
+3.853,
+13.384
+],
+"group": "Z_MEMS",
+"rail_gap": 0.42,
+"box": [
+4.24,
+12.84,
+5.43,
+13.93,
+2.0
+]
+},
+"NCM20": {
+"node": 278,
+"bay": "MEMS_E",
+"type": "depo",
+"floor": [
+22.608,
+12.846
+],
+"group": "Z_MEMS",
+"rail_gap": 1.4,
+"box": [
+23.0,
+12.16,
+24.94,
+14.17,
+2.2
+]
+},
+"NWS50": {
+"node": 279,
+"bay": "MEMS_E",
+"type": "clean",
+"floor": [
+32.492,
+13.882
+],
+"group": "Z_MEMS",
+"rail_gap": 0.63,
+"box": [
+28.98,
+13.27,
+30.65,
+15.14,
+2.19
+]
+},
+"NWS22": {
+"node": 280,
+"bay": "MEMS_W",
+"type": "clean",
+"floor": [
+9.797,
+12.3
+],
+"group": "Z_MEMS",
+"rail_gap": 1.12,
+"box": [
+6.34,
+11.19,
+8.99,
+14.05,
+2.19
+]
+},
+"NEV50": {
+"node": 281,
+"bay": "MEMS_W",
+"type": "depo",
+"floor": [
+-0.156,
+11.497
+],
+"group": "Z_MEMS",
+"rail_gap": 0.31,
+"box": [
+-0.51,
+11.94,
+0.83,
+13.12,
+2.0
+]
+},
+"FCP10": {
+"node": 282,
+"bay": "MEMS_E",
+"type": "cmp",
+"floor": [
+11.806,
+11.754
+],
+"group": "Z_MEMS",
+"rail_gap": 0.25,
+"box": [
+12.49,
+11.3,
+13.84,
+12.85,
+2.0
+]
+},
+"EQ014": {
+"node": 283,
+"bay": "MEMS_E",
+"type": "depo",
+"floor": [
+21.167,
+11.466
+],
+"group": "Z_MEMS",
+"rail_gap": 0.04,
+"box": [
+20.87,
+11.72,
+21.47,
+12.41,
+2.0
+],
+"type_assumed": true
+},
+"NPS20": {
+"node": 284,
+"bay": "MEMS_E",
+"type": "depo",
+"floor": [
+29.764,
+10.554
+],
+"group": "Z_MEMS",
+"rail_gap": 2.1,
+"box": [
+27.59,
+9.98,
+29.32,
+11.77,
+2.0
+]
+},
+"NPE20": {
+"node": 285,
+"bay": "MEMS_W",
+"type": "depo",
+"floor": [
+3.86,
+8.045
+],
+"group": "Z_MEMS",
+"rail_gap": 0.41,
+"box": [
+4.3,
+7.47,
+5.7,
+9.26,
+2.0
+]
+},
+"NDE20": {
+"node": 286,
+"bay": "MEMS_W",
+"type": "depo",
+"floor": [
+9.142,
+8.801
+],
+"group": "Z_MEMS",
+"rail_gap": 1.77,
+"box": [
+7.03,
+8.25,
+8.75,
+9.35,
+2.2
+]
+},
+"NEV20": {
+"node": 287,
+"bay": "MEMS_E",
+"type": "depo",
+"floor": [
+18.635,
+7.717
+],
+"group": "Z_MEMS",
+"rail_gap": 2.57,
+"box": [
+16.52,
+7.13,
+18.24,
+8.94,
+2.3
+]
+},
+"EQ019": {
+"node": 288,
+"bay": "MEMS_E",
+"type": "depo",
+"floor": [
+23.726,
+8.638
+],
+"group": "Z_MEMS",
+"rail_gap": 2.52,
+"box": [
+24.04,
+8.24,
+24.94,
+9.04,
+2.0
+],
+"type_assumed": true
+},
+"EQ020": {
+"node": 289,
+"bay": "MEMS_E",
+"type": "depo",
+"floor": [
+31.86,
+7.956
+],
+"group": "Z_MEMS",
+"rail_gap": 0.01,
+"box": [
+31.46,
+8.2,
+32.26,
+8.8,
+2.0
+],
+"type_assumed": true
+},
+"NWS11": {
+"node": 290,
+"bay": "MEMS_W",
+"type": "clean",
+"floor": [
+1.16,
+5.59
+],
+"group": "Z_MEMS",
+"rail_gap": 1.0,
+"box": [
+-2.16,
+4.5,
+0.76,
+7.32,
+2.19
+]
+},
+"EQ023": {
+"node": 163,
+"bay": "MEMS_W",
+"type": "depo",
+"floor": [
+-3.702,
+3.205
+],
+"group": "Z_MEMS",
+"rail_gap": 0.19,
+"box": [
+-4.21,
+4.94,
+-2.56,
+6.39,
+2.43
+],
+"type_assumed": true
+},
+"TSP20": {
+"node": 291,
+"bay": "MEMS_E",
+"type": "depo",
+"floor": [
+23.029,
+3.205
+],
+"group": "Z_MEMS",
+"rail_gap": 0.2,
+"box": [
+21.84,
+3.71,
+24.86,
+6.73,
+2.3
+]
+},
+"EQ025": {
+"node": 292,
+"bay": "MEMS_E",
+"type": "depo",
+"floor": [
+31.478,
+6.777
+],
+"group": "Z_MEMS",
+"rail_gap": 0.39,
+"box": [
+31.18,
+6.15,
+31.78,
+6.83,
+2.0
+],
+"type_assumed": true
+},
+"EQ028": {
+"node": 293,
+"bay": "MEMS_W",
+"type": "depo",
+"floor": [
+4.382,
+6.464
+],
+"group": "Z_MEMS",
+"rail_gap": 0.11,
+"box": [
+4.08,
+5.52,
+4.68,
+6.21,
+2.0
+],
+"type_assumed": true
+},
+"EME40": {
+"node": 195,
+"bay": "MEMS_E",
+"type": "etch",
+"floor": [
+12.428,
+2.55
+],
+"group": "Z_MEMS",
+"rail_gap": 0.93,
+"box": [
+11.25,
+2.99,
+14.24,
+5.6,
+2.0
+]
+},
+"EME30": {
+"node": 294,
+"bay": "MEMS_E",
+"type": "etch",
+"floor": [
+28.594,
+2.768
+],
+"group": "Z_MEMS",
+"rail_gap": 0.63,
+"box": [
+27.54,
+3.16,
+30.29,
+5.21,
+2.3
+]
+},
+"EME20": {
+"node": 295,
+"bay": "MEMS_W",
+"type": "etch",
+"floor": [
+8.502,
+3.462
+],
+"group": "Z_MEMS",
+"rail_gap": 0.07,
+"box": [
+8.76,
+3.03,
+9.44,
+4.54,
+2.0
+]
+},
+"EOX20": {
+"node": 296,
+"bay": "MEMS_E",
+"type": "etch",
+"floor": [
+17.48,
+3.244
+],
+"group": "Z_MEMS",
+"rail_gap": 0.16,
+"box": [
+17.92,
+2.34,
+20.09,
+4.78,
+2.0
+]
+},
+"EPR30": {
+"node": 297,
+"bay": "MEMS_W",
+"type": "etch",
+"floor": [
+4.546,
+4.59
+],
+"group": "Z_MEMS",
+"rail_gap": 0.28,
+"box": [
+4.22,
+3.56,
+4.87,
+4.31,
+2.0
+]
+},
+"EQ035": {
+"node": 298,
+"bay": "MEMS_W",
+"type": "depo",
+"floor": [
+7.256,
+4.15
+],
+"group": "Z_MEMS",
+"rail_gap": 0.75,
+"box": [
+6.95,
+4.12,
+7.56,
+4.72,
+2.0
+],
+"type_assumed": true
+},
+"EQ037": {
+"node": 167,
+"bay": "MEMS_W",
+"type": "depo",
+"floor": [
+6.301,
+3.509
+],
+"group": "Z_MEMS",
+"rail_gap": 0.11,
+"box": [
+6.55,
+3.21,
+7.15,
+3.81,
+2.43
+],
+"type_assumed": true
+},
+"EQ038": {
+"node": 299,
+"bay": "MEMS_W",
+"type": "depo",
+"floor": [
+3.873,
+3.068
+],
+"group": "Z_MEMS",
+"rail_gap": 0.33,
+"box": [
+3.57,
+2.44,
+4.17,
+3.04,
+2.0
+],
+"type_assumed": true
+},
+"LTS30_A": {
+"node": 300,
+"bay": "LITHO_N",
+"type": "photo",
+"floor": [
+-20.972,
+11.591
+],
+"group": "Z_LITHO",
+"rail_gap": 1.34,
+"box": [
+-22.76,
+11.27,
+-21.37,
+12.55,
+3.12
+]
+},
+"LEL10": {
+"node": 301,
+"bay": "LITHO_N",
+"type": "photo",
+"floor": [
+-25.245,
+12.573
+],
+"group": "Z_LITHO",
+"rail_gap": 0.9,
+"box": [
+-31.87,
+10.1,
+-26.47,
+15.69,
+2.64
+]
+},
+"EQ021": {
+"node": 302,
+"bay": "LITHO_N",
+"type": "photo",
+"floor": [
+-26.35,
+8.556
+],
+"group": "Z_LITHO",
+"rail_gap": 0.21,
+"box": [
+-26.65,
+7.7,
+-26.05,
+8.32,
+2.4
+],
+"type_assumed": true
+},
+"LCD40": {
+"node": 303,
+"bay": "LITHO_N",
+"type": "photo",
+"floor": [
+-26.618,
+5.473
+],
+"group": "Z_LITHO",
+"rail_gap": 0.48,
+"box": [
+-26.39,
+4.88,
+-24.94,
+6.06,
+1.8
+]
+},
+"LCD10": {
+"node": 304,
+"bay": "LITHO_N",
+"type": "photo",
+"floor": [
+-29.398,
+4.514
+],
+"group": "Z_LITHO",
+"rail_gap": 1.12,
+"box": [
+-29.98,
+4.81,
+-28.17,
+6.52,
+2.0
+]
+},
+"AOA10": {
+"node": 305,
+"bay": "LITHO_N",
+"type": "metrology",
+"floor": [
+-21.804,
+4.405
+],
+"group": "Z_LITHO",
+"rail_gap": 1.01,
+"box": [
+-22.39,
+4.63,
+-21.21,
+6.08,
+1.8
+]
+},
+"EQ036": {
+"node": 67,
+"bay": "LITHO_N",
+"type": "photo",
+"floor": [
+-31.151,
+3.769
+],
+"group": "Z_LITHO",
+"rail_gap": 0.01,
+"box": [
+-31.71,
+2.52,
+-30.59,
+3.39,
+2.4
+],
+"type_assumed": true
+},
+"LST10": {
+"node": 306,
+"bay": "LITHO_S",
+"type": "photo",
+"floor": [
+-19.862,
+-7.212
+],
+"group": "Z_LITHO",
+"rail_gap": 0.01,
+"box": [
+-22.66,
+-7.79,
+-20.45,
+-5.99,
+2.76
+]
+},
+"EQ049": {
+"node": 95,
+"bay": "LITHO_S",
+"type": "photo",
+"floor": [
+-31.587,
+-3.957
+],
+"group": "Z_LITHO",
+"rail_gap": 0.03,
+"box": [
+-32.04,
+-4.94,
+-31.14,
+-4.28,
+2.1
+],
+"type_assumed": true
+},
+"EQ053": {
+"node": 307,
+"bay": "LITHO_S",
+"type": "photo",
+"floor": [
+-31.587,
+-7.748
+],
+"group": "Z_LITHO",
+"rail_gap": 0.06,
+"box": [
+-32.13,
+-7.36,
+-31.05,
+-6.18,
+2.0
+],
+"type_assumed": true
+},
+"LTS30": {
+"node": 308,
+"bay": "LITHO_S",
+"type": "photo",
+"floor": [
+-29.018,
+-13.977
+],
+"group": "Z_LITHO",
+"rail_gap": 2.63,
+"box": [
+-28.29,
+-14.91,
+-25.28,
+-12.4,
+3.0
+]
+},
+"LST20": {
+"node": 309,
+"bay": "LITHO_S",
+"type": "photo",
+"floor": [
+-20.19,
+-13.049
+],
+"group": "Z_LITHO",
+"rail_gap": 0.34,
+"box": [
+-22.62,
+-13.83,
+-20.81,
+-11.62,
+2.76
+]
+},
+"EQ076": {
+"node": 310,
+"bay": "LITHO_S",
+"type": "photo",
+"floor": [
+-32.016,
+-13.57
+],
+"group": "Z_LITHO",
+"rail_gap": 0.37,
+"box": [
+-32.36,
+-15.77,
+-31.03,
+-14.64,
+2.1
+],
+"type_assumed": true
+},
+"EQ077": {
+"node": 311,
+"bay": "LITHO_S",
+"type": "photo",
+"floor": [
+-30.0,
+-14.911
+],
+"group": "Z_LITHO",
+"rail_gap": 1.64,
+"box": [
+-29.97,
+-15.21,
+-29.37,
+-14.61,
+2.0
+],
+"type_assumed": true
+},
+"LTK40": {
+"node": 312,
+"bay": "LITHO_S",
+"type": "photo",
+"floor": [
+-20.408,
+-16.322
+],
+"group": "Z_LITHO",
+"rail_gap": 0.56,
+"box": [
+-22.68,
+-17.21,
+-20.97,
+-14.79,
+2.83
+]
+},
+"EQ089": {
+"node": 313,
+"bay": "LITHO_S",
+"type": "photo",
+"floor": [
+-28.455,
+-18.403
+],
+"group": "Z_LITHO",
+"rail_gap": 0.16,
+"box": [
+-27.71,
+-18.96,
+-26.8,
+-17.85,
+2.0
+],
+"type_assumed": true
+},
+"EOX30": {
+"node": 314,
+"bay": "LITHO_S",
+"type": "etch",
+"floor": [
+-26.506,
+-4.114
+],
+"group": "Z_LITHO",
+"rail_gap": 1.37,
+"box": [
+-27.34,
+-5.79,
+-25.03,
+-4.51,
+2.2
+]
+},
+"LOA11": {
+"node": 89,
+"bay": "LITHO_S",
+"type": "photo",
+"floor": [
+-28.802,
+-2.993
+],
+"group": "Z_LITHO",
+"rail_gap": 0.25,
+"box": [
+-30.29,
+-3.39,
+-29.03,
+-1.95,
+2.0
+]
+},
+"NPE40": {
+"node": 315,
+"bay": "CMOS_E",
+"type": "depo",
+"floor": [
+6.678,
+-4.866
+],
+"group": "Z_CMOS",
+"rail_gap": 0.36,
+"box": [
+7.07,
+-5.19,
+8.46,
+-3.9,
+2.0
+]
+},
+"MTM40": {
+"node": 316,
+"bay": "CMOS_W",
+"type": "metrology",
+"floor": [
+-11.525,
+-5.63
+],
+"group": "Z_CMOS",
+"rail_gap": 0.7,
+"box": [
+-11.43,
+-6.4,
+-8.86,
+-4.22,
+1.8
+]
+},
+"EQ042": {
+"node": 317,
+"bay": "CMOS_W",
+"type": "depo",
+"floor": [
+-4.473,
+-3.504
+],
+"group": "Z_CMOS",
+"rail_gap": 0.36,
+"box": [
+-4.77,
+-3.48,
+-4.17,
+-2.87,
+2.56
+],
+"type_assumed": true
+},
+"TCW20": {
+"node": 318,
+"bay": "CMOS_W",
+"type": "depo",
+"floor": [
+-1.287,
+-5.084
+],
+"group": "Z_CMOS",
+"rail_gap": 0.46,
+"box": [
+-0.89,
+-6.17,
+1.05,
+-3.36,
+2.3
+]
+},
+"NPE30": {
+"node": 319,
+"bay": "CMOS_W",
+"type": "depo",
+"floor": [
+3.335,
+-3.314
+],
+"group": "Z_CMOS",
+"rail_gap": 0.57,
+"box": [
+2.74,
+-5.65,
+4.57,
+-3.71,
+2.0
+]
+},
+"EQ045": {
+"node": 320,
+"bay": "CMOS_E",
+"type": "diffusion",
+"floor": [
+9.365,
+-3.212
+],
+"group": "Z_CMOS",
+"rail_gap": 0.47,
+"box": [
+8.86,
+-4.28,
+9.87,
+-3.56,
+2.0
+],
+"type_assumed": true
+},
+"DWS41": {
+"node": 321,
+"bay": "CMOS_E",
+"type": "clean",
+"floor": [
+15.489,
+-7.212
+],
+"group": "Z_CMOS",
+"rail_gap": 1.49,
+"box": [
+12.06,
+-8.36,
+15.09,
+-5.43,
+2.19
+]
+},
+"DWS63": {
+"node": 322,
+"bay": "CMOS_E",
+"type": "clean",
+"floor": [
+20.053,
+-5.302
+],
+"group": "Z_CMOS",
+"rail_gap": 0.12,
+"box": [
+17.83,
+-5.84,
+19.65,
+-4.12,
+2.19
+]
+},
+"DIM21": {
+"node": 323,
+"bay": "CMOS_E",
+"type": "diffusion",
+"floor": [
+25.336,
+-7.212
+],
+"group": "Z_CMOS",
+"rail_gap": 0.02,
+"box": [
+25.72,
+-8.41,
+28.87,
+-5.37,
+2.4
+]
+},
+"TCW10": {
+"node": 324,
+"bay": "CMOS_W",
+"type": "depo",
+"floor": [
+-4.496,
+-6.121
+],
+"group": "Z_CMOS",
+"rail_gap": 0.33,
+"box": [
+-6.83,
+-7.06,
+-4.89,
+-4.55,
+2.2
+]
+},
+"EQ051": {
+"node": 325,
+"bay": "CMOS_E",
+"type": "diffusion",
+"floor": [
+9.03,
+-6.292
+],
+"group": "Z_CMOS",
+"rail_gap": 2.71,
+"box": [
+9.29,
+-6.59,
+9.97,
+-5.99,
+2.0
+],
+"type_assumed": true
+},
+"EDT40": {
+"node": 326,
+"bay": "CMOS_W",
+"type": "etch",
+"floor": [
+-15.925,
+-7.212
+],
+"group": "Z_CMOS",
+"rail_gap": 2.41,
+"box": [
+-15.53,
+-7.65,
+-13.92,
+-6.14,
+2.0
+]
+},
+"EQ054": {
+"node": 327,
+"bay": "CMOS_W",
+"type": "depo",
+"floor": [
+-7.444,
+-7.656
+],
+"group": "Z_CMOS",
+"rail_gap": 2.62,
+"box": [
+-8.13,
+-7.96,
+-7.52,
+-7.35,
+2.0
+],
+"type_assumed": true
+},
+"DIM10": {
+"node": 328,
+"bay": "CMOS_W",
+"type": "diffusion",
+"floor": [
+-1.287,
+-9.012
+],
+"group": "Z_CMOS",
+"rail_gap": 0.46,
+"box": [
+0.42,
+-10.12,
+3.44,
+-7.26,
+2.5
+]
+},
+"EQ056": {
+"node": 329,
+"bay": "CMOS_E",
+"type": "diffusion",
+"floor": [
+20.193,
+-7.874
+],
+"group": "Z_CMOS",
+"rail_gap": 0.02,
+"box": [
+19.29,
+-8.27,
+19.9,
+-7.48,
+2.0
+],
+"type_assumed": true
+},
+"EQ057": {
+"node": 330,
+"bay": "CMOS_E",
+"type": "diffusion",
+"floor": [
+6.437,
+-8.357
+],
+"group": "Z_CMOS",
+"rail_gap": 0.11,
+"box": [
+6.14,
+-8.25,
+6.74,
+-7.56,
+2.0
+],
+"type_assumed": true
+},
+"EQ058": {
+"node": 329,
+"bay": "CMOS_E",
+"type": "diffusion",
+"floor": [
+18.78,
+-8.092
+],
+"group": "Z_CMOS",
+"rail_gap": 1.39,
+"box": [
+18.21,
+-8.39,
+18.81,
+-7.79,
+2.0
+],
+"type_assumed": true
+},
+"DRT22": {
+"node": 331,
+"bay": "CMOS_W",
+"type": "diffusion",
+"floor": [
+-10.838,
+-8.442
+],
+"group": "Z_CMOS",
+"rail_gap": 0.01,
+"box": [
+-11.43,
+-10.12,
+-10.24,
+-8.82,
+2.0
+]
+},
+"DRT32": {
+"node": 332,
+"bay": "CMOS_E",
+"type": "diffusion",
+"floor": [
+24.229,
+-9.565
+],
+"group": "Z_CMOS",
+"rail_gap": 1.08,
+"box": [
+23.19,
+-9.89,
+23.96,
+-9.24,
+2.0
+]
+},
+"EPR10": {
+"node": 333,
+"bay": "CMOS_W",
+"type": "etch",
+"floor": [
+-15.925,
+-9.885
+],
+"group": "Z_CMOS",
+"rail_gap": 2.41,
+"box": [
+-15.48,
+-10.34,
+-13.97,
+-8.79,
+2.0
+]
+},
+"EQ062": {
+"node": 334,
+"bay": "CMOS_E",
+"type": "diffusion",
+"floor": [
+8.65,
+-9.892
+],
+"group": "Z_CMOS",
+"rail_gap": 2.33,
+"box": [
+8.94,
+-10.25,
+9.77,
+-9.53,
+2.56
+],
+"type_assumed": true
+},
+"EQ064": {
+"node": 335,
+"bay": "CMOS_W",
+"type": "depo",
+"floor": [
+4.359,
+-11.147
+],
+"group": "Z_CMOS",
+"rail_gap": 1.32,
+"box": [
+3.73,
+-11.45,
+4.33,
+-10.85,
+2.0
+],
+"type_assumed": true
+},
+"DAL20": {
+"node": 336,
+"bay": "CMOS_W",
+"type": "diffusion",
+"floor": [
+-11.525,
+-12.776
+],
+"group": "Z_CMOS",
+"rail_gap": 0.7,
+"box": [
+-10.71,
+-13.71,
+-8.2,
+-11.2,
+2.2
+]
+},
+"DRT11": {
+"node": 337,
+"bay": "CMOS_W",
+"type": "diffusion",
+"floor": [
+-0.6,
+-11.957
+],
+"group": "Z_CMOS",
+"rail_gap": 0.23,
+"box": [
+-0.9,
+-11.77,
+-0.3,
+-11.16,
+2.0
+]
+},
+"EOX10": {
+"node": 338,
+"bay": "CMOS_W",
+"type": "etch",
+"floor": [
+-16.253,
+-13.376
+],
+"group": "Z_CMOS",
+"rail_gap": 2.08,
+"box": [
+-15.86,
+-14.31,
+-13.92,
+-11.8,
+2.2
+]
+},
+"DVG10": {
+"node": 339,
+"bay": "CMOS_E",
+"type": "diffusion",
+"floor": [
+7.769,
+-12.074
+],
+"group": "Z_CMOS",
+"rail_gap": 1.44,
+"box": [
+8.24,
+-12.66,
+9.37,
+-11.48,
+2.0
+]
+},
+"EQ070": {
+"node": 340,
+"bay": "CMOS_E",
+"type": "diffusion",
+"floor": [
+14.029,
+-12.184
+],
+"group": "Z_CMOS",
+"rail_gap": 0.03,
+"box": [
+14.22,
+-12.48,
+14.82,
+-11.88,
+2.0
+],
+"type_assumed": true
+},
+"EQ071": {
+"node": 341,
+"bay": "CMOS_W",
+"type": "depo",
+"floor": [
+-18.535,
+-12.838
+],
+"group": "Z_CMOS",
+"rail_gap": 0.2,
+"box": [
+-19.11,
+-13.14,
+-18.51,
+-12.54,
+2.0
+],
+"type_assumed": true
+},
+"DCM20": {
+"node": 342,
+"bay": "CMOS_E",
+"type": "diffusion",
+"floor": [
+20.053,
+-13.867
+],
+"group": "Z_CMOS",
+"rail_gap": 0.12,
+"box": [
+17.14,
+-14.59,
+19.16,
+-12.5,
+2.2
+]
+},
+"TPE40": {
+"node": 343,
+"bay": "CMOS_W",
+"type": "depo",
+"floor": [
+-0.647,
+-12.923
+],
+"group": "Z_CMOS",
+"rail_gap": 0.18,
+"box": [
+-1.58,
+-14.04,
+0.93,
+-13.22,
+2.2
+]
+},
+"EQ074": {
+"node": 344,
+"bay": "CMOS_E",
+"type": "diffusion",
+"floor": [
+14.38,
+-14.14
+],
+"group": "Z_CMOS",
+"rail_gap": 0.38,
+"box": [
+12.4,
+-14.59,
+13.74,
+-13.05,
+2.0
+],
+"type_assumed": true
+},
+"EQ075": {
+"node": 345,
+"bay": "CMOS_W",
+"type": "depo",
+"floor": [
+-4.387,
+-14.631
+],
+"group": "Z_CMOS",
+"rail_gap": 0.44,
+"box": [
+-6.97,
+-15.39,
+-4.86,
+-13.23,
+2.0
+],
+"type_assumed": true
+},
+"FURN_DLT": {
+"node": 346,
+"bay": "CMOS_W",
+"type": "diffusion",
+"floor": [
+4.696,
+-16.322
+],
+"group": "Z_CMOS",
+"rail_gap": 0.98,
+"box": [
+5.64,
+-17.98,
+9.42,
+-14.03,
+3.84
+]
+},
+"TSP10": {
+"node": 347,
+"bay": "CMOS_W",
+"type": "depo",
+"floor": [
+-1.287,
+-16.813
+],
+"group": "Z_CMOS",
+"rail_gap": 0.46,
+"box": [
+-0.9,
+-18.0,
+1.7,
+-14.99,
+2.3
+]
+},
+"TPE10": {
+"node": 348,
+"bay": "CMOS_W",
+"type": "depo",
+"floor": [
+-11.525,
+-16.813
+],
+"group": "Z_CMOS",
+"rail_gap": 0.7,
+"box": [
+-11.13,
+-17.36,
+-9.3,
+-15.63,
+2.2
+]
+},
+"EME10": {
+"node": 349,
+"bay": "CMOS_W",
+"type": "etch",
+"floor": [
+-15.559,
+-17.562
+],
+"group": "Z_CMOS",
+"rail_gap": 0.68,
+"box": [
+-16.56,
+-17.17,
+-13.92,
+-14.9,
+2.2
+]
+},
+"DCM10": {
+"node": 350,
+"bay": "CMOS_E",
+"type": "diffusion",
+"floor": [
+13.664,
+-17.998
+],
+"group": "Z_CMOS",
+"rail_gap": 0.24,
+"box": [
+12.98,
+-17.61,
+14.99,
+-15.66,
+2.2
+]
+},
+"EQ084": {
+"node": 351,
+"bay": "CMOS_W",
+"type": "depo",
+"floor": [
+3.273,
+-16.379
+],
+"group": "Z_CMOS",
+"rail_gap": 1.87,
+"box": [
+2.97,
+-16.35,
+3.57,
+-15.75,
+2.0
+],
+"type_assumed": true
+},
+"EQ085": {
+"node": 352,
+"bay": "CMOS_E",
+"type": "diffusion",
+"floor": [
+17.021,
+-16.379
+],
+"group": "Z_CMOS",
+"rail_gap": 1.86,
+"box": [
+16.72,
+-16.35,
+17.32,
+-15.75,
+2.0
+],
+"type_assumed": true
+},
+"EQ086": {
+"node": 225,
+"bay": "CMOS_W",
+"type": "depo",
+"floor": [
+-18.535,
+-16.657
+],
+"group": "Z_CMOS",
+"rail_gap": 0.2,
+"box": [
+-19.11,
+-16.96,
+-18.5,
+-16.36,
+2.0
+],
+"type_assumed": true
+},
+"EQ087": {
+"node": 353,
+"bay": "CMOS_W",
+"type": "depo",
+"floor": [
+-7.856,
+-17.213
+],
+"group": "Z_CMOS",
+"rail_gap": 1.03,
+"box": [
+-8.16,
+-17.16,
+-7.55,
+-16.48,
+2.0
+],
+"type_assumed": true
+},
+"TPE60": {
+"node": 354,
+"bay": "CMOS_W",
+"type": "depo",
+"floor": [
+-5.885,
+-18.544
+],
+"group": "Z_CMOS",
+"rail_gap": 0.3,
+"box": [
+-6.32,
+-18.15,
+-4.81,
+-16.54,
+2.2
+]
+},
+"DOX10": {
+"node": 218,
+"bay": "CMOS_W",
+"type": "diffusion",
+"floor": [
+-16.889,
+-3.048
+],
+"group": "Z_CMOS",
+"rail_gap": 0.3,
+"box": [
+-16.01,
+-3.5,
+-14.5,
+-1.96,
+3.2
+]
+},
+"DNT10": {
+"node": 355,
+"bay": "CMOS_E",
+"type": "diffusion",
+"floor": [
+24.557,
+-11.797
+],
+"group": "Z_CMOS",
+"rail_gap": 0.75,
+"box": [
+24.12,
+-13.1,
+25.63,
+-12.13,
+3.2
+]
+},
+"DRT21": {
+"node": 356,
+"bay": "CMOS_E",
+"type": "diffusion",
+"floor": [
+24.963,
+-14.621
+],
+"group": "Z_CMOS",
+"rail_gap": 0.35,
+"box": [
+23.41,
+-15.16,
+24.45,
+-14.08,
+2.08
+]
+},
+"LOA10": {
+"node": 357,
+"bay": "CMOS_E",
+"type": "photo",
+"floor": [
+19.811,
+-16.59
+],
+"group": "Z_CMOS",
+"rail_gap": 0.36,
+"box": [
+19.37,
+-16.39,
+20.89,
+-15.38,
+2.0
+]
+},
+"DWS30": {
+"node": 358,
+"bay": "CMOS_E",
+"type": "clean",
+"floor": [
+24.768,
+-17.264
+],
+"group": "Z_CMOS",
+"rail_gap": 0.54,
+"box": [
+24.41,
+-16.97,
+25.13,
+-16.14,
+2.19
+]
+},
+"MTM20": {
+"node": 359,
+"bay": "CMOS_W",
+"type": "metrology",
+"floor": [
+-4.746,
+-12.245
+],
+"group": "Z_CMOS",
+"rail_gap": 0.08,
+"box": [
+-5.11,
+-12.06,
+-4.38,
+-11.12,
+1.8
+]
+},
+"DIM30": {
+"node": 360,
+"bay": "CMOS_E",
+"type": "diffusion",
+"floor": [
+28.3,
+-15.439
+],
+"group": "Z_CMOS",
+"rail_gap": 1.6,
+"box": [
+27.0,
+-15.87,
+27.97,
+-15.01,
+2.4
+]
+},
+"MTM21": {
+"node": 361,
+"bay": "CMOS_W",
+"type": "metrology",
+"floor": [
+-7.897,
+-2.619
+],
+"group": "Z_CMOS",
+"rail_gap": 0.13,
+"box": [
+-7.63,
+-3.18,
+-6.64,
+-2.05,
+1.8
+]
+},
+"STK_LITHO": {
+"node": 43,
+"bay": "LITHO_N",
+"type": "stocker",
+"floor": [
+-20.949,
+3.837
+],
+"group": "",
+"rail_gap": 0.41,
+"box": [
+-22.15,
+3.24,
+-19.75,
+4.44,
+3.0
+]
+},
+"STK_MEMS": {
+"node": 162,
+"bay": "MEMS_W",
+"type": "stocker",
+"floor": [
+-4.037,
+4.273
+],
+"group": "",
+"rail_gap": 0.86,
+"box": [
+-5.24,
+3.67,
+-2.84,
+4.87,
+3.0
+]
+},
+"STK_CMOS": {
+"node": 362,
+"bay": "CMOS_W",
+"type": "stocker",
+"floor": [
+-0.637,
+-3.182
+],
+"group": "",
+"rail_gap": 0.19,
+"box": [
+-1.84,
+-3.78,
+0.56,
+-2.58,
+3.0
+]
+}
+},
+"vehicles": {
+"V00": [
+13.999,
+-14.575
+],
+"V01": [
+25.808,
+18.021
+],
+"V02": [
+5.674,
+-4.828
+],
+"V03": [
+30.105,
+-0.329
+],
+"V04": [
+9.083,
+2.418
+],
+"V05": [
+-17.964,
+2.418
+],
+"V06": [
+20.169,
+-7.344
+],
+"V07": [
+25.105,
+-1.764
+],
+"V08": [
+1.673,
+-2.746
+],
+"V09": [
+-31.565,
+-3.796
+],
+"V10": [
+-19.858,
+-16.414
+],
+"V11": [
+11.807,
+17.324
+],
+"V12": [
+27.506,
+2.418
+],
+"V13": [
+-19.858,
+-6.91
+],
+"V14": [
+16.527,
+-18.239
+],
+"V15": [
+5.674,
+-11.075
+],
+"V16": [
+3.714,
+3.4
+],
+"V17": [
+-18.33,
+-5.354
+],
+"V18": [
+25.756,
+3.4
+],
+"V19": [
+29.887,
+-16.805
+],
+"V20": [
+26.811,
+-18.239
+],
+"V21": [
+2.264,
+3.4
+],
+"V22": [
+-0.827,
+-5.279
+],
+"V23": [
+7.379,
+-18.163
+]
+},
+"rail_z": 3.5,
+"room": [
+-32.73,
+-19.11,
+32.73,
+19.11
+],
+"amr": {
+"nodes": [
+[
+-12.711,
+-0.218
+],
+[
+-12.711,
+21.512
+],
+[
+-23.895,
+-0.218
+],
+[
+-23.895,
+18.785
+],
+[
+-23.895,
+-18.676
+],
+[
+2.51,
+-0.218
+],
+[
+2.51,
+21.512
+],
+[
+15.384,
+-0.218
+],
+[
+15.384,
+21.512
+],
+[
+26.077,
+-0.218
+],
+[
+26.077,
+21.512
+],
+[
+-12.875,
+-0.218
+],
+[
+-12.875,
+-18.676
+],
+[
+-2.837,
+-0.218
+],
+[
+-2.837,
+-18.676
+],
+[
+11.02,
+-0.218
+],
+[
+11.02,
+-18.676
+],
+[
+22.149,
+-0.218
+],
+[
+22.149,
+-18.676
+],
+[
+-31.796,
+-0.218
+],
+[
+31.796,
+-0.218
+],
+[
+-16.194,
+21.512
+],
+[
+31.796,
+21.512
+]
+],
+"edges": [
+[
+0,
+1,
+21.73,
+"WAREHOUSE"
+],
+[
+2,
+3,
+19.003,
+"LITHO_N"
+],
+[
+2,
+4,
+18.457,
+"LITHO_S"
+],
+[
+5,
+6,
+21.73,
+"MEMS_W"
+],
+[
+7,
+8,
+21.73,
+"MEMS_E1"
+],
+[
+9,
+10,
+21.73,
+"MEMS_E2"
+],
+[
+11,
+12,
+18.457,
+"CMOS_W1"
+],
+[
+13,
+14,
+18.457,
+"CMOS_W2"
+],
+[
+15,
+16,
+18.457,
+"CMOS_E1"
+],
+[
+17,
+18,
+18.457,
+"CMOS_E2"
+],
+[
+19,
+2,
+7.901,
+"MAIN"
+],
+[
+2,
+11,
+11.02,
+"MAIN"
+],
+[
+11,
+0,
+0.164,
+"MAIN"
+],
+[
+0,
+13,
+9.874,
+"MAIN"
+],
+[
+13,
+5,
+5.346,
+"MAIN"
+],
+[
+5,
+15,
+8.51,
+"MAIN"
+],
+[
+15,
+7,
+4.364,
+"MAIN"
+],
+[
+7,
+17,
+6.765,
+"MAIN"
+],
+[
+17,
+9,
+3.928,
+"MAIN"
+],
+[
+9,
+20,
+5.719,
+"MAIN"
+],
+[
+21,
+1,
+3.483,
+"LOGI"
+],
+[
+1,
+6,
+15.221,
+"LOGI"
+],
+[
+6,
+8,
+12.875,
+"LOGI"
+],
+[
+8,
+10,
+10.693,
+"LOGI"
+],
+[
+10,
+22,
+5.719,
+"LOGI"
+]
+],
+"spots": {
+"Charge0": [
+-10.244,
+20.012
+],
+"Charge1": [
+-8.344,
+20.012
+],
+"Charge2": [
+-6.444,
+20.012
+],
+"Wait3": [
+-4.544,
+20.012
+],
+"Wait4": [
+-2.644,
+20.012
+],
+"Wait5": [
+-0.744,
+20.012
+],
+"Wait6": [
+4.756,
+20.012
+],
+"Wait7": [
+6.656,
+20.012
+],
+"Wait8": [
+8.556,
+20.012
+],
+"Wait9": [
+10.456,
+20.012
+],
+"AMR1": [
+-10.244,
+20.012
+],
+"AMR2": [
+-8.344,
+20.012
+]
+},
+"lanes": {
+"MAIN": [
+[
+-32.29624938964844,
+-1.7182178902359924,
+0.0024999999525025488
+],
+[
+32.29624938964844,
+1.2817821097640076,
+0.004500000047497451
+]
+],
+"LOGI": [
+[
+-16.69406606218252,
+20.611985715280248,
+0.0024999999525025488
+],
+[
+32.29624842146006,
+22.411985667596532,
+0.004500000047497451
+]
+],
+"WAREHOUSE": [
+[
+-14.211192106246555,
+1.2817817901027446,
+0.0024999999525025488
+],
+[
+-11.211192106246555,
+22.30287706598165,
+0.004500000047497451
+]
+],
+"LITHO_N": [
+[
+-24.794858956999306,
+1.2817823420550614,
+0.0024999999525025488
+],
+[
+-22.994859004683022,
+18.78465862379334,
+0.004500000047497451
+]
+],
+"LITHO_S": [
+[
+-24.794858956999306,
+-18.675550206143186,
+0.0024999999525025488
+],
+[
+-22.994859004683022,
+-1.718217595059203,
+0.004500000047497451
+]
+],
+"MEMS_W": [
+[
+1.60950576155577,
+1.2817817901027446,
+0.0024999999525025488
+],
+[
+3.409505713872054,
+22.30287706598165,
+0.004500000047497451
+]
+],
+"MEMS_E1": [
+[
+14.48436128547932,
+1.2817817901027446,
+0.0024999999525025488
+],
+[
+16.284361237795604,
+22.30287706598165,
+0.004500000047497451
+]
+],
+"MEMS_E2": [
+[
+25.177037907042944,
+1.2817817901027446,
+0.0024999999525025488
+],
+[
+26.97703785935923,
+22.30287706598165,
+0.004500000047497451
+]
+],
+"CMOS_W1": [
+[
+-13.774855500081692,
+-18.675550206143186,
+0.0024999999525025488
+],
+[
+-11.974855547765408,
+-1.718217595059203,
+0.004500000047497451
+]
+],
+"CMOS_W2": [
+[
+-3.736832549226043,
+-18.675550206143186,
+0.0024999999525025488
+],
+[
+-1.9368325969097588,
+-1.718217595059203,
+0.004500000047497451
+]
+],
+"CMOS_E1": [
+[
+10.120003480759472,
+-18.675550206143186,
+0.0024999999525025488
+],
+[
+11.920003433075756,
+-1.718217595059203,
+0.004500000047497451
+]
+],
+"CMOS_E2": [
+[
+21.24911588279508,
+-18.675550206143186,
+0.0024999999525025488
+],
+[
+23.049115835111365,
+-1.718217595059203,
+0.004500000047497451
+]
+]
+}
+},
+"assumptions": {
+"tool_type_by_prefix": [
+[
+"FOUP_CLN",
+"clean"
+],
+[
+"FURN",
+"diffusion"
+],
+[
+"AOA",
+"metrology"
+],
+[
+"FCP",
+"cmp"
+],
+[
+"FSB",
+"clean"
+],
+[
+"DWS",
+"clean"
+],
+[
+"NWS",
+"clean"
+],
+[
+"L",
+"photo"
+],
+[
+"M",
+"metrology"
+],
+[
+"E",
+"etch"
+],
+[
+"D",
+"diffusion"
+],
+[
+"T",
+"depo"
+],
+[
+"N",
+"depo"
+]
+],
+"eq_tools": "베이 최다 공정으로 가정"
+}
+}

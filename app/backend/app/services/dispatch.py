@@ -1,5 +1,8 @@
 """FabFlow의 공정 순서와 배차 규칙을 HTTP 백엔드에서 실행한다."""
+import os
+import sys
 from collections import Counter
+from pathlib import Path
 from time import monotonic
 from uuid import uuid4
 
@@ -17,9 +20,20 @@ TOOL_SECONDS = dict(zip(TOOLS, (240, 360, 180)))
 CAPACITY = {"stocker": 8, "tool_1": 4, "tool_2": 4, "tool_3": 4, "shipping": 8}
 
 
+def load_policy():
+    """FAB_POLICY=ai이면 src/dispatch 배차 엔진을 사용합니다. 기본값은 기존 규칙 그대로입니다."""
+    if os.getenv("FAB_POLICY", "rule").lower() != "ai":
+        return None
+    sys.path.insert(0, str(Path(__file__).resolve().parents[4] / "src" / "dispatch"))
+    from fbr_dispatch.backend_adapter import BackendPolicy
+    return BackendPolicy.from_env(route=ROUTE, tools=TOOLS, robots=ROBOTS, oht=OHT,
+                                  tool_seconds=TOOL_SECONDS)
+
+
 class Dispatch:
     def __init__(self, storage, speed):
         self.speed = speed
+        self.policy = load_policy()
         self.storage = storage
         self.reports = {}
         self.updated_at = float("-inf")
@@ -79,7 +93,16 @@ class Dispatch:
             upstream = ROUTE[source]
             if upstream in TOOLS and not self.ready(upstream):
                 continue
-            candidates.setdefault(destination, pod)
+            if self.policy is not None and pod["id"] in self.policy.hot_pods:
+                candidates[destination] = pod  # 같은 도착지 후보 중 핫 랏을 먼저
+            else:
+                candidates.setdefault(destination, pod)
+
+        if self.policy is not None:
+            # AI 배차: 핫 랏·예약·정체·완료 후 재배정은 src/dispatch 엔진이 판단합니다.
+            for device, pod, destination, seconds in self.policy.choose(self, jobs, pods, candidates):
+                self.assign(device, pod["id"], pod["location"], destination, seconds)
+            return
 
         oht_ready = self.ready(OHT)
         oht_job = jobs.get(OHT)

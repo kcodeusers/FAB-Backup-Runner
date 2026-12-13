@@ -1,0 +1,44 @@
+
+[nnfc/base] seeds=10 hours=1.0 {}  (34s)
+KPI                                 mode A              mode C    C vs A
+moves_per_h                   95.5 ± 27.6       121.0 ±  8.2    +26.7%
+lots_processed_per_h          92.5 ±  6.2        97.6 ±  3.5     +5.5%
+delivery_avg_s               129.6 ± 41.1       115.7 ±  2.5    -10.7%
+delivery_p95_s               241.2 ± 81.4       176.4 ± 14.7    -26.9%
+hot_delivery_avg_s           119.7 ± 10.3       106.1 ±  6.9    -11.4%
+qtime_violations               0.0 ±  0.0         0.0 ±  0.0          
+photo_util_pct                86.6 ± 11.8        95.3 ±  4.0    +10.0%
+amr_moves                      0.0 ±  0.0         8.9 ±  2.0          
+
+[nnfc/breakdowns] seeds=10 hours=1.0 {'oht_breakdowns': 12}  (35s)
+KPI                                 mode A              mode C    C vs A
+moves_per_h                   99.8 ± 25.2       121.4 ±  8.5    +21.6%
+lots_processed_per_h          93.1 ±  6.4        96.9 ±  2.8     +4.1%
+delivery_avg_s               195.8 ± 52.1       160.5 ± 15.4    -18.0%
+delivery_p95_s               474.3 ±126.1       469.1 ±101.7     -1.1%
+hot_delivery_avg_s           206.0 ± 47.3       148.3 ± 25.6    -28.0%
+qtime_violations               0.0 ±  0.0         0.0 ±  0.0          
+photo_util_pct                87.3 ± 12.2        95.3 ±  3.9     +9.2%
+amr_moves                      0.0 ±  0.0        19.3 ±  3.3          
+
+[nnfc/busy] seeds=10 hours=1.0 {'lots': 220}  (37s)
+KPI                                 mode A              mode C    C vs A
+moves_per_h                   24.7 ± 32.3       133.6 ±  8.8   +440.9%
+lots_processed_per_h          72.9 ±  8.2       100.3 ±  3.1    +37.6%
+delivery_avg_s                24.4 ± 31.9       117.9 ±  2.9   +382.8%
+delivery_p95_s                37.4 ± 48.9       184.9 ± 12.2   +394.5%
+hot_delivery_avg_s           110.9 ± 15.8       112.3 ±  9.8     +1.2%
+qtime_violations               0.0 ±  0.0         0.0 ±  0.0          
+photo_util_pct                46.7 ± 17.0        97.6 ±  3.0   +109.1%
+amr_moves                      0.0 ±  0.0        10.4 ±  3.8          
+
+[nnfc/lean_oht] seeds=10 hours=1.0 {'n_oht': 12}  (19s)
+KPI                                 mode A              mode C    C vs A
+moves_per_h                   99.3 ± 33.7       121.2 ±  6.6    +22.1%
+lots_processed_per_h          89.5 ±  7.3        97.4 ±  2.8     +8.8%
+delivery_avg_s               131.9 ± 49.1       118.1 ±  2.3    -10.5%
+delivery_p95_s               287.5 ±129.9       170.4 ± 11.4    -40.7%
+hot_delivery_avg_s           135.1 ± 22.2       107.8 ± 11.0    -20.2%
+qtime_violations               0.0 ±  0.0         0.0 ±  0.0          
+photo_util_pct                80.2 ± 18.1        94.8 ±  4.1    +18.1%
+amr_moves                      0.0 ±  0.0        16.9 ±  2.7          

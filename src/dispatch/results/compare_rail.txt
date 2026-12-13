@@ -1,0 +1,42 @@
+seeds=30 traffic=1.0 pods=16 oht=2 amr=2
+KPI                                   mode A                mode C    C vs A
+makespan_s                    6762.8 ±  39.7        6478.3 ±  32.7     -4.2%
+throughput_pph                   8.5 ±   0.0           8.9 ±   0.0     +4.4%
+transport_wait_s              3980.0 ± 177.5         490.0 ±  21.0    -87.7%
+bottleneck_idle_s              995.3 ±  21.5         710.8 ±   8.9    -28.6%
+tool_idle_s                   7782.9 ±  98.1        6929.4 ±  72.9    -11.0%
+hot_cycle_s                   1452.9 ±  66.7        1225.2 ±  46.1    -15.7%
+normal_cycle_s                1981.1 ±  17.0        1955.0 ±  19.6     -1.3%
+qtime_violations                 0.8 ±   0.4           0.0 ±   0.0   -100.0%
+amr_done                         0.0 ±   0.0          40.7 ±   1.1          
+oht_done                        64.0 ±   0.0          23.3 ±   1.1    -63.6%
+staging_moves                    0.0 ±   0.0          19.1 ±   0.6          
+
+seeds=30 traffic=2.0 pods=16 oht=2 amr=2
+KPI                                   mode A                mode C    C vs A
+makespan_s                    6767.2 ±  38.0        6483.5 ±  36.8     -4.2%
+throughput_pph                   8.5 ±   0.0           8.9 ±   0.1     +4.4%
+transport_wait_s              3959.3 ± 197.1         514.1 ±  32.8    -87.0%
+bottleneck_idle_s              999.7 ±  17.9         716.0 ±  10.4    -28.4%
+tool_idle_s                   7796.0 ±  88.2        6944.8 ±  83.4    -10.9%
+hot_cycle_s                   1480.4 ±  56.7        1222.6 ±  46.5    -17.4%
+normal_cycle_s                1986.2 ±  18.1        1958.3 ±  20.6     -1.4%
+qtime_violations                 0.9 ±   0.4           0.0 ±   0.0   -100.0%
+amr_done                         0.0 ±   0.0          42.7 ±   0.8          
+oht_done                        64.0 ±   0.0          21.3 ±   0.8    -66.8%
+staging_moves                    0.0 ±   0.0          22.7 ±   1.1          
+
+seeds=30 traffic=2.0 pods=16 oht=1 amr=2
+KPI                                   mode A                mode C    C vs A
+makespan_s                    8966.2 ±  52.1        6478.6 ±  36.0    -27.7%
+throughput_pph                   6.4 ±   0.0           8.9 ±   0.0    +38.4%
+transport_wait_s             16676.2 ± 274.2         562.0 ±  33.5    -96.6%
+bottleneck_idle_s             3198.7 ±  51.7         711.1 ±   8.2    -77.8%
+tool_idle_s                  14393.1 ± 147.6        6930.1 ±  81.2    -51.9%
+hot_cycle_s                   1909.9 ±  74.6        1222.9 ±  46.1    -36.0%
+normal_cycle_s                2241.8 ±  22.7        1954.4 ±  20.3    -12.8%
+qtime_violations                 4.6 ±   1.4           0.0 ±   0.0   -100.0%
+amr_done                         0.0 ±   0.0          48.8 ±   0.5          
+oht_done                        64.0 ±   0.0          15.2 ±   0.5    -76.2%
+staging_moves                    0.0 ±   0.0          21.0 ±   0.6          
+
