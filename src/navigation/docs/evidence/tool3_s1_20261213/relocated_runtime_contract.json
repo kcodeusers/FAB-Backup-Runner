@@ -1,0 +1,68 @@
+{
+  "topics": {
+    "/clock": {
+      "publishers": [
+        {
+          "name": "/amr_01/isaac_fabmover_base",
+          "type": "rosgraph_msgs/msg/Clock"
+        }
+      ]
+    },
+    "/tf": {
+      "publishers": [
+        {
+          "name": "/amr_01/isaac_fabmover_base",
+          "type": "tf2_msgs/msg/TFMessage"
+        }
+      ]
+    },
+    "/amr_01/cmd_vel": {
+      "publishers": [
+        {
+          "name": "/amr_01/amr_smoke_executor",
+          "type": "geometry_msgs/msg/Twist"
+        }
+      ]
+    },
+    "/amr_01/cmd_vel_nav": {
+      "publishers": [
+        {
+          "name": "/amr_01/controller_server",
+          "type": "geometry_msgs/msg/Twist"
+        }
+      ]
+    },
+    "/amr_01/odom": {
+      "publishers": [
+        {
+          "name": "/amr_01/isaac_fabmover_base",
+          "type": "nav_msgs/msg/Odometry"
+        }
+      ]
+    }
+  },
+  "parameters": {
+    "/amr_01/bt_navigator": {
+      "default_server_timeout": 2000,
+      "bt_loop_duration": 50
+    },
+    "/amr_01/controller_server": {
+      "general_goal_checker.xy_goal_tolerance": 0.08,
+      "general_goal_checker.yaw_goal_tolerance": 3.141592653589793,
+      "FollowPath.sim_time": 5.0,
+      "FollowPath.RotateToGoal.lookahead_time": 0.5,
+      "FollowPath.acc_lim_x": 0.3,
+      "FollowPath.acc_lim_theta": 0.8,
+      "FollowPath.max_vel_x": 0.2,
+      "FollowPath.max_vel_theta": 0.4,
+      "enable_stamped_cmd_vel": false
+    },
+    "/amr_01/local_costmap/local_costmap": {
+      "resolution": 0.05,
+      "rolling_window": true,
+      "robot_base_frame": "amr_01/base_link",
+      "global_frame": "amr_01/odom",
+      "footprint": "[[0.587, 0.37], [0.587, -0.37], [-1.192, -0.37], [-1.192, 0.37]]"
+    }
+  }
+}

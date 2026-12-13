@@ -1,0 +1,117 @@
+{
+  "status": "FAULT",
+  "failure": "nav_result_6",
+  "events": [
+    {
+      "event": "move_accepted",
+      "stamp": 2.05833344,
+      "run_id": "run",
+      "command_id": "smoke_0",
+      "leg": 0
+    },
+    {
+      "event": "approach_arrived",
+      "stamp": 42.825002233,
+      "run_id": "run",
+      "command_id": "smoke_0",
+      "leg": 0
+    },
+    {
+      "event": "amr_arrived_docked",
+      "stamp": 70.208336994,
+      "run_id": "run",
+      "command_id": "smoke_0",
+      "leg": 0
+    },
+    {
+      "event": "mock_arm_started",
+      "stamp": 70.208336994,
+      "run_id": "run",
+      "command_id": "smoke_0",
+      "leg": 0
+    },
+    {
+      "event": "mock_arm_finished",
+      "stamp": 72.208337099,
+      "run_id": "run",
+      "command_id": "smoke_0",
+      "leg": 0
+    },
+    {
+      "event": "mock_fleet_departure_permitted",
+      "stamp": 72.708337125,
+      "run_id": "run",
+      "command_id": "smoke_0",
+      "leg": 0
+    },
+    {
+      "event": "move_accepted",
+      "stamp": 72.708337125,
+      "run_id": "run",
+      "command_id": "smoke_1",
+      "leg": 1
+    },
+    {
+      "event": "approach_arrived",
+      "stamp": 136.308340442,
+      "run_id": "run",
+      "command_id": "smoke_1",
+      "leg": 1
+    },
+    {
+      "event": "amr_arrived_docked",
+      "stamp": 162.408341803,
+      "run_id": "run",
+      "command_id": "smoke_1",
+      "leg": 1
+    },
+    {
+      "event": "mock_arm_started",
+      "stamp": 162.408341803,
+      "run_id": "run",
+      "command_id": "smoke_1",
+      "leg": 1
+    },
+    {
+      "event": "mock_arm_finished",
+      "stamp": 164.408341907,
+      "run_id": "run",
+      "command_id": "smoke_1",
+      "leg": 1
+    },
+    {
+      "event": "mock_fleet_departure_permitted",
+      "stamp": 164.908341933,
+      "run_id": "run",
+      "command_id": "smoke_1",
+      "leg": 1
+    },
+    {
+      "event": "move_accepted",
+      "stamp": 164.908341933,
+      "run_id": "run",
+      "command_id": "smoke_2",
+      "leg": 2
+    },
+    {
+      "event": "move_failed:nav_result_6",
+      "stamp": 208.891677561,
+      "run_id": "run",
+      "command_id": "smoke_2",
+      "leg": 2
+    }
+  ],
+  "timing": {
+    "travel_s": 148.300007735,
+    "wait_s": 1.0500000540000043,
+    "dock_s": 53.50000279000002
+  },
+  "mock_arm_max_drift_m": 0.0006587512243752551,
+  "isaac_physics": true,
+  "nav2": true,
+  "localization": "ground_truth_not_AMCL",
+  "robot": "actual_FABMOVER_empty_pod_authored_candidate_pose",
+  "arm": "mock",
+  "fleet": "mock",
+  "transport_complete_claimed": false
+}

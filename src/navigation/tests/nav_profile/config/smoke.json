@@ -1,0 +1,93 @@
+{
+  "status": "actual_FABMOVER_practice_trial_not_team_contract",
+  "robot_id": "amr_01",
+  "base": "actual_FABMOVER_empty_pod_authored_candidate_pose",
+  "footprint_m": [
+    [
+      0.587,
+      0.37
+    ],
+    [
+      0.587,
+      -0.37
+    ],
+    [
+      -1.192,
+      -0.37
+    ],
+    [
+      -1.192,
+      0.37
+    ]
+  ],
+  "wheel_radius_m": 0.1,
+  "wheel_separation_m": 0.48,
+  "position_source": "simulator_ground_truth",
+  "max_pose_age_s": 0.3,
+  "max_command_age_s": 0.3,
+  "dock": {
+    "position_m": 0.025,
+    "yaw_rad": 0.04,
+    "linear_mps": 0.015,
+    "angular_rps": 0.025,
+    "hold_s": 0.6
+  },
+  "tolerances_status": "smoke_only_arm_workspace_agreement_pending",
+  "stations": [
+    {
+      "station_id": "test_1",
+      "frame_id": "map",
+      "approach": [
+        0.0,
+        1.2,
+        1.5707963267948966
+      ],
+      "dock": [
+        0.0,
+        1.5499999999999998,
+        1.5707963267948966
+      ]
+    },
+    {
+      "station_id": "test_2",
+      "frame_id": "map",
+      "approach": [
+        0.0,
+        3.6,
+        1.5707963267948966
+      ],
+      "dock": [
+        0.0,
+        3.95,
+        1.5707963267948966
+      ]
+    },
+    {
+      "station_id": "test_1",
+      "frame_id": "map",
+      "approach": [
+        0.0,
+        1.2,
+        1.5707963267948966
+      ],
+      "dock": [
+        0.0,
+        1.5499999999999998,
+        1.5707963267948966
+      ]
+    }
+  ],
+  "reservation": {
+    "reservation_id": "mock_lane_1",
+    "segment_id": "smoke_lane",
+    "center_bounds_m": [
+      -0.6,
+      0.6,
+      -0.6,
+      4.5
+    ],
+    "valid_until_sim_s": 240.0
+  },
+  "mock_arm_duration_s": 2.0,
+  "timeout_sim_s": 180.0
+}

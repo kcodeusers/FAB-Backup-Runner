@@ -1,0 +1,22 @@
+{
+  "map": {
+    "image": "fabmover_map.pgm",
+    "mode": "trinary",
+    "resolution": 0.15,
+    "origin": [
+      -7.0,
+      -2.0,
+      0.0
+    ],
+    "negate": 0,
+    "occupied_thresh": 0.65,
+    "free_thresh": 0.196
+  },
+  "position_source": "simulator_ground_truth",
+  "scope": "static supplied map raster overlap, not dynamic obstacle sensing or exact USD collision proof",
+  "samples": 2630,
+  "occupied_overlap_samples": 0,
+  "out_of_map_footprint_samples": 0,
+  "first_overlaps": [],
+  "passed": true
+}

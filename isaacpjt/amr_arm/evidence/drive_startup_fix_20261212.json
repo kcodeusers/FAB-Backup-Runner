@@ -1,0 +1,164 @@
+{
+  "status": "component_fix_verified_navigation_incomplete",
+  "base_commit": "aaffdc3",
+  "robot": "actual FABMOVER empty POD",
+  "wheel_contact_layer": "independent implementation; teammate file was not available",
+  "contact_fix": {
+    "support_collision_lift_m": 0.002,
+    "tire_collision": "64-segment explicit convex mesh, radius .1m, width .045m",
+    "max_chord_error_m": 0.0001204543794827595,
+    "wheel_geometry_and_motor_parameters": "radius/track/torque/gains unchanged",
+    "source_layers": "all existing rack,empty POD,sensor layers retained"
+  },
+  "arm_scene_native_play": {
+    "diagnostic_overlay_used": false,
+    "joint_range_deg": [
+      0.003633660638456604,
+      0.09071174236694901,
+      0.1670937478551906,
+      0.00894754781272411,
+      0.0036951323409795123,
+      0.0010744249417713723
+    ],
+    "last_joint_deg": [
+      179.99814719750208,
+      -99.73200437356,
+      70.52354050126839,
+      -99.97736525911438,
+      -89.98936106975128,
+      -0.003765463195731863
+    ],
+    "goal_deg": [
+      180,
+      -100,
+      70,
+      -100,
+      -90,
+      0
+    ]
+  },
+  "motion": {
+    "stationary": {
+      "samples": 30,
+      "last_speed_m_s": 7.599665664256641e-05,
+      "last_yaw_rate_rad_s": 0.001622948213480413,
+      "start_position": [
+        4.364732831163565e-06,
+        -8.139759302139282e-06,
+        -1.4901161193847656e-07
+      ],
+      "last_position": [
+        7.631315384060144e-06,
+        -0.009421281516551971,
+        -0.0004805624485015869
+      ]
+    },
+    "forward": {
+      "samples": 60,
+      "last_speed_m_s": 0.09155487175160977,
+      "last_yaw_rate_rad_s": 0.0019341702573001385,
+      "start_position": [
+        7.633409040863626e-06,
+        -0.009420972317457199,
+        -0.00048047304153442383
+      ],
+      "last_position": [
+        2.254466016893275e-05,
+        0.4708459973335266,
+        4.971027374267578e-05
+      ]
+    },
+    "reverse": {
+      "samples": 60,
+      "last_speed_m_s": 0.0638721086953622,
+      "last_yaw_rate_rad_s": -0.00018152021220885217,
+      "start_position": [
+        -6.413952360162511e-05,
+        0.53680419921875,
+        -0.0004799962043762207
+      ],
+      "last_position": [
+        0.0004944387474097311,
+        0.05854693427681923,
+        0.0009930431842803955
+      ]
+    },
+    "turn": {
+      "samples": 60,
+      "last_speed_m_s": 0.0006509609687491211,
+      "last_yaw_rate_rad_s": -9.448973287362605e-05,
+      "start_position": [
+        0.0005959702539257705,
+        -0.010240282863378525,
+        -0.0004805028438568115
+      ],
+      "last_position": [
+        0.0005960323614999652,
+        -0.01024102047085762,
+        -0.00048044323921203613
+      ]
+    },
+    "final_stop": {
+      "samples": 50,
+      "last_speed_m_s": 0.0002881758127954058,
+      "last_yaw_rate_rad_s": -0.00044567426084540784,
+      "start_position": [
+        0.0005958772962912917,
+        -0.01023690402507782,
+        -0.00048035383224487305
+      ],
+      "last_position": [
+        0.0005958786932751536,
+        -0.010237015783786774,
+        -0.0004806220531463623
+      ]
+    }
+  },
+  "nav2_result": {
+    "status": "FAULT",
+    "failure": "nav_result_6",
+    "events": [
+      {
+        "event": "move_accepted",
+        "stamp": 1.558333414,
+        "run_id": "run",
+        "command_id": "smoke_0",
+        "leg": 0
+      },
+      {
+        "event": "move_failed:nav_result_6",
+        "stamp": 30.441668254,
+        "run_id": "run",
+        "command_id": "smoke_0",
+        "leg": 0
+      }
+    ],
+    "timing": {
+      "travel_s": 28.850001505,
+      "wait_s": 0.4333333560000001,
+      "dock_s": 0.0
+    },
+    "mock_arm_max_drift_m": 0.0,
+    "isaac_physics": true,
+    "nav2": true,
+    "localization": "ground_truth_not_AMCL",
+    "robot": "actual_FABMOVER_empty_pod_authored_candidate_pose",
+    "arm": "mock",
+    "fleet": "mock",
+    "transport_complete_claimed": false
+  },
+  "scope": {
+    "position_source": "simulator_ground_truth",
+    "arm_integration": "mock; hold phase never reached",
+    "sensors_localization_validated": false,
+    "low_speed_rotation_validated": false,
+    "full_transport_complete": false
+  },
+  "deferred": [
+    "low-speed rotation tracking and wheel torque/resistance causes",
+    "Nav2 approach progress failure",
+    "camera rigid-body reference errors",
+    "docking and mock arm hold not reached"
+  ],
+  "static_full_asset_checker": "could not complete: installed Isaac Python lacks python-fcl; no new dependency installed"
+}

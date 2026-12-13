@@ -1,0 +1,8 @@
+{
+  "robot.usda": "612167ac98bbfc6fa5c641a7c00528bdc77a6e5610bbe2ddbf61cf68e58dc57b",
+  "layers/arm_initial_state.usda": "683830b67e4fb2a834f5b12de4e459e5e4bf6358c76bb7b736247cf3ac4b0985",
+  "layers/wheel_contact.usda": "9899a3730a187ebfc690cb24e0c30eba622cf5ffb14d49453f612e91d8afbe0d",
+  "scripts/inspect_play_startup.py": "6b5d1e9f7fc0c644fc49c4b9a74c6d26fe08013a3213d8cdfb89737969f3beb5",
+  "docs/drive_startup_fix_20261212.md": "c932001b2081f4fb999fe850060fad348cc02c4e0feda810fab41c86a0179b4b",
+  "evidence/drive_startup_fix_20261212.json": "a3df2fe87b4f16074cde001a586beed1a38358a702764e98d21cb297282619a9"
+}

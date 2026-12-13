@@ -1,0 +1,16 @@
+{
+  "max_matrix_error": 7.457468820248891e-08,
+  "per_link": {
+    "/FABMOVER/links/base_link": 0.0,
+    "/FABMOVER/Manipulator/links/arm_base_link_inertia": 2.384185793236071e-09,
+    "/FABMOVER/Manipulator/links/arm_shoulder_link": 6.4849853265158686e-09,
+    "/FABMOVER/Manipulator/links/arm_upper_arm_link": 3.4433645323961315e-08,
+    "/FABMOVER/Manipulator/links/arm_forearm_link": 3.443364532396131e-08,
+    "/FABMOVER/Manipulator/links/arm_wrist_1_link": 3.443364532396131e-08,
+    "/FABMOVER/Manipulator/links/arm_wrist_2_link": 6.845708155900354e-08,
+    "/FABMOVER/Manipulator/links/arm_wrist_3_link": 7.457468820248891e-08,
+    "/FABMOVER/Manipulator/links/tool_adapter": 7.457468820248891e-08,
+    "/FABMOVER/Manipulator/links/gripper_fixed": 7.457468820248891e-08,
+    "/FABMOVER/Manipulator/links/gripper_moving": 7.457468820248891e-08
+  }
+}

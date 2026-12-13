@@ -1,0 +1,13 @@
+{
+  "src/navigation/tests/nav_profile/navigation.launch.py": "byte_identical",
+  "src/navigation/tests/nav_profile/safety.py": "byte_identical",
+  "src/navigation/tests/nav_profile/executor.py": "byte_identical",
+  "src/navigation/scripts/motion_limiter.py": "byte_identical",
+  "src/navigation/scripts/navigation_bridge.py": "byte_identical",
+  "src/navigation/scripts/ros2_io.py": "byte_identical",
+  "PracticeTask": "AST_identical",
+  "PracticeController": "AST_identical",
+  "L5_main_loop": "AST_identical",
+  "assets_USD_geometry_config_maps": "unchanged",
+  "legacy_runtime_absent_from_asset_folder": true
+}

@@ -1,0 +1,309 @@
+[
+  {
+    "base_pose": [
+      -3.0,
+      5.98,
+      0.0
+    ],
+    "target_tcp_world": [
+      -4.025,
+      5.98,
+      1.013
+    ],
+    "q_rad": [
+      3.4917911362224983,
+      -0.7932416295883188,
+      0.9704812685338299,
+      -3.3188323923010294,
+      -3.4917911362145633,
+      -1.570796420505525
+    ],
+    "q_deg": [
+      200.06489504673945,
+      -45.44939750949043,
+      55.60448078349076,
+      -190.15508899015532,
+      -200.06489504628482,
+      -90.0000053692235
+    ],
+    "position_error_m": 2.6939767585153337e-11,
+    "orientation_error_rad": 7.948402464647408e-12,
+    "ik_found": true,
+    "bounds": {
+      "environment_bounds_overlaps": [
+        [
+          "/FABMOVER/Manipulator/links/arm_forearm_link/collision/refined/h006",
+          "/World/Tools/LST10/LP0/Stand"
+        ]
+      ],
+      "self_bounds_overlaps": [
+        [
+          "/FABMOVER/Manipulator/links/arm_base_link_inertia/collision/refined/h000",
+          "/FABMOVER/Manipulator/links/arm_upper_arm_link/collision/refined/h005"
+        ],
+        [
+          "/FABMOVER/Manipulator/links/arm_forearm_link/collision/refined/h006",
+          "/FABMOVER/Manipulator/links/gripper_fixed/collision_current/housing"
+        ],
+        [
+          "/FABMOVER/Manipulator/links/arm_forearm_link/collision/refined/h006",
+          "/FABMOVER/Manipulator/links/gripper_fixed/collision_current/cover"
+        ],
+        [
+          "/FABMOVER/Manipulator/links/arm_forearm_link/collision/refined/h006",
+          "/FABMOVER/Manipulator/links/gripper_fixed/collision_current/retained_mount"
+        ]
+      ]
+    },
+    "environment_mesh_refinement": [
+      {
+        "pair": [
+          "/FABMOVER/Manipulator/links/arm_forearm_link/collision/refined/h006",
+          "/World/Tools/LST10/LP0/Stand"
+        ],
+        "convex_vs_environment_AABB_intersection": true,
+        "depth_m": 0.016520999216767973
+      }
+    ],
+    "gravity_Nm": [
+      0.0,
+      121.02745977897482,
+      46.75974965346724,
+      -10.173644957915037,
+      -2.8795210568272796e-06,
+      -0.34623213156621047
+    ]
+  },
+  {
+    "base_pose": [
+      -3.0,
+      5.98,
+      0.0
+    ],
+    "target_tcp_world": [
+      -4.025,
+      5.98,
+      1.013
+    ],
+    "q_rad": [
+      0.8446706780944002,
+      -3.17017739113638,
+      0.9704812490097642,
+      -0.9418964656882,
+      -0.8446706780942347,
+      -1.5707963571884649
+    ],
+    "q_deg": [
+      48.39606493326249,
+      -181.63778481990857,
+      55.60447966484419,
+      -53.96669222222261,
+      -48.39606493325301,
+      -90.00000174142319
+    ],
+    "position_error_m": 1.885303843059339e-13,
+    "orientation_error_rad": 2.5256001870372726e-13,
+    "ik_found": true,
+    "bounds": {
+      "environment_bounds_overlaps": [
+        [
+          "/FABMOVER/Manipulator/links/arm_upper_arm_link/collision/refined/h005",
+          "/World/Tools/LST10/LP0/Stand"
+        ]
+      ],
+      "self_bounds_overlaps": []
+    },
+    "environment_mesh_refinement": [
+      {
+        "pair": [
+          "/FABMOVER/Manipulator/links/arm_upper_arm_link/collision/refined/h005",
+          "/World/Tools/LST10/LP0/Stand"
+        ],
+        "convex_vs_environment_AABB_intersection": true,
+        "depth_m": 0.05062605123117868
+      }
+    ],
+    "gravity_Nm": [
+      0.0,
+      -117.19275508625995,
+      -11.372010811562909,
+      22.652389086233164,
+      -9.419365627664167e-07,
+      -0.3462321307204035
+    ]
+  },
+  {
+    "base_pose": [
+      -3.0,
+      5.98,
+      0.0
+    ],
+    "target_tcp_world": [
+      -4.025,
+      5.98,
+      1.013
+    ],
+    "q_rad": [
+      3.4917911362220537,
+      0.02858474349137705,
+      -0.9704812683791297,
+      -2.1996962284692048,
+      2.791394170957538,
+      -1.570796420506657
+    ],
+    "q_deg": [
+      200.06489504671399,
+      1.6377851605199545,
+      -55.60448077462709,
+      -126.03331010213032,
+      159.9351049532863,
+      -90.00000536928836
+    ],
+    "position_error_m": 9.155133597044475e-16,
+    "orientation_error_rad": 2.1080081613587137e-16,
+    "ik_found": true,
+    "bounds": {
+      "environment_bounds_overlaps": [
+        [
+          "/FABMOVER/Manipulator/links/arm_forearm_link/collision/refined/h006",
+          "/World/Tools/LST10/LP0/Stand"
+        ]
+      ],
+      "self_bounds_overlaps": [
+        [
+          "/FABMOVER/Manipulator/links/arm_forearm_link/collision/refined/h006",
+          "/FABMOVER/Manipulator/links/gripper_fixed/collision_current/housing"
+        ],
+        [
+          "/FABMOVER/Manipulator/links/arm_forearm_link/collision/refined/h006",
+          "/FABMOVER/Manipulator/links/gripper_fixed/collision_current/cover"
+        ]
+      ]
+    },
+    "environment_mesh_refinement": [
+      {
+        "pair": [
+          "/FABMOVER/Manipulator/links/arm_forearm_link/collision/refined/h006",
+          "/World/Tools/LST10/LP0/Stand"
+        ],
+        "convex_vs_environment_AABB_intersection": true,
+        "depth_m": 0.02321633896495271
+      }
+    ],
+    "gravity_Nm": [
+      0.0,
+      129.67149856752326,
+      23.85075431081314,
+      -10.173644959070291,
+      -2.8795625915742814e-06,
+      -0.3462321307157705
+    ]
+  },
+  {
+    "base_pose": [
+      -3.0,
+      5.98,
+      0.0
+    ],
+    "target_tcp_world": [
+      -4.025,
+      5.98,
+      1.013
+    ],
+    "q_rad": [
+      0.8446706780943013,
+      -2.3483510340192058,
+      -0.9704812490082162,
+      0.17723967521285916,
+      -0.8446706780943027,
+      -1.5707963571886232
+    ],
+    "q_deg": [
+      48.396064933256824,
+      -134.5506030644833,
+      -55.604479664755495,
+      10.155085351966301,
+      -48.3960649332569,
+      -90.00000174143226
+    ],
+    "position_error_m": 2.220446049250313e-16,
+    "orientation_error_rad": 2.2598872114364763e-16,
+    "ik_found": true,
+    "bounds": {
+      "environment_bounds_overlaps": [
+        [
+          "/FABMOVER/Manipulator/links/arm_upper_arm_link/collision/refined/h005",
+          "/World/Tools/LST10/LP0/Stand"
+        ],
+        [
+          "/FABMOVER/Manipulator/links/arm_upper_arm_link/collision/refined/h005",
+          "/World/FOUPs/LST10_LP0/BasePlate"
+        ],
+        [
+          "/FABMOVER/Manipulator/links/arm_upper_arm_link/collision/refined/h005",
+          "/World/FOUPs/LST10_LP0/Shell"
+        ]
+      ],
+      "self_bounds_overlaps": [
+        [
+          "/FABMOVER/Manipulator/links/arm_base_link_inertia/collision/refined/h000",
+          "/FABMOVER/Manipulator/links/arm_upper_arm_link/collision/refined/h005"
+        ],
+        [
+          "/FABMOVER/Manipulator/links/arm_base_link_inertia/collision/refined/h001",
+          "/FABMOVER/Manipulator/links/arm_upper_arm_link/collision/refined/h005"
+        ],
+        [
+          "/FABMOVER/Manipulator/links/arm_upper_arm_link/collision/refined/h005",
+          "/FABMOVER/Manipulator/links/gripper_fixed/collision_current/housing"
+        ],
+        [
+          "/FABMOVER/Manipulator/links/arm_upper_arm_link/collision/refined/h005",
+          "/FABMOVER/Manipulator/links/gripper_fixed/collision_current/cover"
+        ],
+        [
+          "/FABMOVER/Manipulator/links/arm_upper_arm_link/collision/refined/h005",
+          "/FABMOVER/Manipulator/links/gripper_fixed/collision_current/retained_mount"
+        ],
+        [
+          "/FABMOVER/Manipulator/links/arm_upper_arm_link/collision/refined/h005",
+          "/FABMOVER/Manipulator/links/gripper_fixed/collision_current/taper"
+        ]
+      ]
+    },
+    "environment_mesh_refinement": [
+      {
+        "pair": [
+          "/FABMOVER/Manipulator/links/arm_upper_arm_link/collision/refined/h005",
+          "/World/Tools/LST10/LP0/Stand"
+        ],
+        "convex_vs_environment_AABB_intersection": true,
+        "depth_m": 0.02340668500158749
+      },
+      {
+        "pair": [
+          "/FABMOVER/Manipulator/links/arm_upper_arm_link/collision/refined/h005",
+          "/World/FOUPs/LST10_LP0/BasePlate"
+        ],
+        "convex_vs_environment_AABB_intersection": false,
+        "depth_m": 0
+      },
+      {
+        "pair": [
+          "/FABMOVER/Manipulator/links/arm_upper_arm_link/collision/refined/h005",
+          "/World/FOUPs/LST10_LP0/Shell"
+        ],
+        "convex_vs_environment_AABB_intersection": false,
+        "depth_m": 0
+      }
+    ],
+    "gravity_Nm": [
+      0.0,
+      -108.54871650336278,
+      -34.28100562209767,
+      22.65238908624459,
+      -9.41941766410586e-07,
+      -0.34623213071573367
+    ]
+  }
+]

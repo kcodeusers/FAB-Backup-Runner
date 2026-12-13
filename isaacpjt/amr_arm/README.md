@@ -1,4 +1,12 @@
-# FABMOVER 참고 로봇 에셋
+# FABMOVER 로봇 에셋
+
+이 경로는 로봇 USD·레이어·메시·센서 에셋·로봇 기술 설정과 에셋 제작/검사 도구를 보관한다. AMR 실행 로직은 [src/navigation](../../src/navigation/README.md)으로 이전했다. 이곳에는 바퀴 명령·Nav2 실행기·Bridge·속도 제한기의 복사본이나 실행 wrapper를 두지 않는다.
+
+- 팹 테스트 환경: `../fab_scene/fab_practice_sector.usd`
+- 팹+로봇 참조 장면: `../fab_scene/fab_practice_fabmover.usda`
+- 이동/도킹 실행·검증: [src/navigation 실행 안내](../../src/navigation/README.md)
+- 정면 도킹 상태/한계: [검증 기록](../../src/navigation/docs/docking_workspace_20261213.md)
+- 과거 README: [이전 이력](../../src/navigation/docs/history/asset_README_before_navigation_relocation_20261213.md). 그 안의 옛 실행 경로는 당시 기록이다.
 
 **현재 로봇에는 FOUP가 들어 있지 않습니다.** POD에 놓여 있던 테스트용 FOUP 4개를 제거했습니다. 실제 작업에는 팹 환경에 이미 있는 FOUP를 사용합니다. 빈 POD의 2단·4개 적재 공간은 그대로입니다.
 
@@ -54,45 +62,9 @@ Isaac Sim의 `File > Open`에서 이 폴더의 **`scene.usda`**를 열면 로봇
 
 고정 jaw와 이동 jaw를 유지했으므로 개폐 중 파지 중심은 바뀝니다. 팔 담당자는 최신 TCP/광학 TF를 사용해야 합니다. 짧게 만든 헤드의 내부 레일·모터와 전체260 mm 스트로크가 실물에서 성립하는지는 확인하지 않았습니다. Gemini 2를 반듯하게 옮긴 뒤의 최소 관측 거리·시야·가림도 재검토 대상입니다.
 
-## 속도는 어떻게 설정돼 있나요?
 
-| 명령 제한 | 설정값 | 근거 |
-|---|---:|---|
-| 최대 직진·후진 | ±1.5 m/s | 제공 KMR iisy-2 설명서 |
-| 최대 회전 | ±40°/s | 제공 설명서 |
-| 정상 선형 가속·감속 | ±0.3 m/s² | 가속은 설명서, 같은 감속값은 프로젝트 가정 |
-| 선형 jerk | ±0.3 m/s³ | 프로젝트 가정 |
-| 각가속·감속 / 각 jerk | ±0.2 rad/s² / ±0.4 rad/s³ | 프로젝트 가정 |
+## 설정과 실행 경로
 
-설정은 `config/robot.json`에 있습니다. 명령 필터는 `scripts/run_asset.py`의 경로를 통해 적용되며 다른 제어기가 USD 관절을 직접 움직이면 자동 적용되지 않습니다. 통신 이상/잘못된 입력의 즉시0 요청은 완충 필터를 우회합니다. 이 설정으로 실제 충격 감소나 웨이퍼 보호가 검증된 것은 아닙니다. 닫힌 미병합 PR #12의 속도 제한 변경을 이번 PR에 함께 포함합니다.
+`config/robot.json`, `config/joints.json`, `config/sensors.json`은 에셋의 구조·설정 원본으로 유지한다. 실제 주행 시험의 명령 제한/동작 설정은 `src/navigation/tests/config/empty_robot_ports.json`과 해당 실행기가 읽는다. 설정 파일 존재 자체가 주행·센서·파지 실행 검증은 아니다.
 
-## 팀원이 참고할 파일
-
-| 목적 | 파일 |
-|---|---|
-| AMR 경로·도킹·위치 추적 | [handoff_navigation.md](handoff_navigation.md) |
-| 팔 장착·TCP·파지 조건 | [handoff_manipulation.md](handoff_manipulation.md) |
-| 슬롯·물성·속도 | [config/robot.json](config/robot.json) |
-| 센서 경로·TF | [config/sensors.json](config/sensors.json) |
-| ROS 토픽 계약 | [config/ros2_contract.json](config/ros2_contract.json) |
-| 최신 파일 검사 | [evidence/file_checks.json](evidence/file_checks.json) |
-| 테스트 FOUP 제거 기록 | [evidence/empty_pod_20261212.json](evidence/empty_pod_20261212.json) |
-| 형상 변경 및 출처/가정 | [evidence/centering_rack_20261212.json](evidence/centering_rack_20261212.json) |
-| 이전 상세 검토 이력 | [docs/REVIEW_BEFORE_TEST_FOUP_REMOVAL_20261212.md](docs/REVIEW_BEFORE_TEST_FOUP_REMOVAL_20261212.md) |
-
-팔 담당자는 팹 FOUP의 작업 시 연결·해제 정책을 별도로 구현해야 합니다. 로봇 안에 테스트 FOUP나 가상 운반 고정을 다시 추가할 필요는 없습니다. 사용자의 담당 범위는 AMR 경로·도킹·위치 추적을 유지합니다.
-
-## 확인 명령과 파일 보존
-
-```bash
-# usd-core/numpy/scipy/trimesh/python-fcl 환경: 파일·정적 형상 검사
-python3 scripts/check_asset.py
-# 로봇·Isaac 없이 명령 필터 수치 검사만 수행
-PYTHONDONTWRITEBYTECODE=1 python3 scripts/test_motion_limiter.py
-# 설치된 Isaac Sim에서 재생하지 않고 정지 화면 열기
-/path/to/isaacsim/isaac-sim.sh --exec /absolute/path/to/amr_arm/scripts/open_paused_stage.py
-```
-
-`robot.usda`의 레이어 순서는 `lower_rack_layout → empty_pod → centering_rack → approved_revision → manual_sensor_mounts → current_design → arm_collision → baseline`입니다. 테스트 FOUP 원본은 이전 레이어에 보존하고 최상위에서 비활성화해 활성 물리/렌더 구성에서 제외했습니다. 새 레이어를 빼면 과거 테스트 물체가 다시 나타날 수 있습니다.
-
-원본 CAD·메시·출처·해시·라이선스는 보존했습니다. 다른 기능 폴더, 팹 FOUP, OHT 정상/AMR 보조 공급 흐름과 공유 Nav2 설정은 변경하지 않았습니다. **이 변경은 PR 검토용이며 main에 직접 병합하지 않습니다.**
+`scripts/`에는 USD 제작·의존 에셋 준비·정지 상태 검사/미리보기 도구만 남긴다. PLAY 초기 상태 진단도 `src/navigation/scripts/inspect_play_startup.py`로 옮겼다. 로봇 파일과 FAB/지도는 경로 이전에서 변경하지 않았다.

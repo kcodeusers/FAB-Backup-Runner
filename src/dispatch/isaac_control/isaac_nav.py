@@ -6,7 +6,7 @@
   raycast (기본) 같은 장착 위치(sensors.json)에서 광선 계산. 장면 정적 상자(nav_map.json) + 데모 장애물 +
                  /World/NavObstacles 아래에 사용자가 놓은 물체(뷰포트에서 큐브 만들어 끌어다 놓기) + 다른 AMR.
                  Isaac 타임라인을 돌리지 않는 지금 키네마틱 실행기와 바로 맞물린다.
-  ros            팀 에셋 런타임(isaacpjt/amr_arm/scripts/run_asset.py --simulate --ros2)이 내보내는 실제 RTX 센서 토픽
+  ros            팀 에셋 런타임(src/navigation/scripts/run_asset.py --simulate --ros2)이 내보내는 실제 RTX 센서 토픽
                  /{ns}/lidar_front/scan · lidar_rear/scan (LaserScan), /{ns}/camera_*/depth/image_raw (32FC1) 를 구독.
                  (ros2_contract.json 기준. 그 런타임은 아직 실행 검증 전이라 기본값은 raycast)
 

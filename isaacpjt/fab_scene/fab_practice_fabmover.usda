@@ -1,7 +1,7 @@
 #usda 1.0
 (
     doc = """픽앤플레이스 실습 섹터 + FABMOVER 1대 (출발 자리, 북쪽 +Y 를 봄)
-    원본 두 파일은 그대로 두고 참조만 함: ./fab_practice_sector.usd (환경), ../amr_arm/robot.usd (로봇)
+    원본 두 파일은 그대로 두고 참조만 함: ./fab_practice_sector.usd (환경), ../amr_arm/robot.usda (로봇)
     조명은 Stage Lights 모드에 맞춤"""
     metersPerUnit = 1
     upAxis = "Z"
@@ -13,7 +13,7 @@
 over "World"
 {
     def Xform "FABMOVER_01" (
-        prepend references = @../amr_arm/robot.usd@
+        prepend references = @../amr_arm/robot.usda@
     )
     {
         quatf xformOp:orient = (0.70710677, 0, 0, 0.70710677)

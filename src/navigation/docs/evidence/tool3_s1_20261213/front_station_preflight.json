@@ -1,0 +1,1666 @@
+{
+  "status": "PASS",
+  "basis": "explicit user aliases checked against actual USD geometry",
+  "source_scene_sha256": "53ea0e157b37f91e90abc3184499016a6bfebdfa9e8308a323f4276cc6f76bad",
+  "facilities": [
+    {
+      "facility_id": "tool1",
+      "kind": "process_tool",
+      "prim": "/World/Tools/EPR10",
+      "ports": [
+        "LP0",
+        "LP1"
+      ],
+      "service_outward_xy": [
+        1,
+        0
+      ],
+      "bounds_world_m": [
+        [
+          -6.529285751172474,
+          12.49678572852271,
+          0.0
+        ],
+        [
+          -4.000000005960464,
+          14.00321427147729,
+          2.5300000001490117
+        ]
+      ],
+      "port_details": [
+        {
+          "port_id": "LP0",
+          "prim": "/World/Tools/EPR10/LP0",
+          "position_world_m": [
+            -4.225,
+            12.930000000000001,
+            0.9089999996125698
+          ],
+          "position_basis": "Plate world bounding box XY center / upper surface Z",
+          "surface_bounds_world_m": [
+            [
+              -4.449999994039535,
+              12.705000005960466,
+              0.8910000003874302
+            ],
+            [
+              -4.000000005960464,
+              13.154999994039537,
+              0.9089999996125698
+            ]
+          ],
+          "scene_snapshot_foups": [],
+          "scene_snapshot_empty": true
+        },
+        {
+          "port_id": "LP1",
+          "prim": "/World/Tools/EPR10/LP1",
+          "position_world_m": [
+            -4.225,
+            13.570000000000002,
+            0.9089999996125698
+          ],
+          "position_basis": "Plate world bounding box XY center / upper surface Z",
+          "surface_bounds_world_m": [
+            [
+              -4.449999994039535,
+              13.345000005960467,
+              0.8910000003874302
+            ],
+            [
+              -4.000000005960464,
+              13.794999994039538,
+              0.9089999996125698
+            ]
+          ],
+          "scene_snapshot_foups": [],
+          "scene_snapshot_empty": true
+        }
+      ]
+    },
+    {
+      "facility_id": "tool2",
+      "kind": "process_tool",
+      "prim": "/World/Tools/EOX10",
+      "ports": [
+        "LP0",
+        "LP1"
+      ],
+      "service_outward_xy": [
+        1,
+        0
+      ],
+      "bounds_world_m": [
+        [
+          -6.531000018119812,
+          8.594642852936474,
+          0.0
+        ],
+        [
+          -3.200000005960464,
+          11.105357147063529,
+          2.730000000149012
+        ]
+      ],
+      "port_details": [
+        {
+          "port_id": "LP0",
+          "prim": "/World/Tools/EOX10/LP0",
+          "position_world_m": [
+            -3.4249999999999994,
+            9.530000000000001,
+            0.9089999996125698
+          ],
+          "position_basis": "Plate world bounding box XY center / upper surface Z",
+          "surface_bounds_world_m": [
+            [
+              -3.649999994039535,
+              9.305000005960466,
+              0.8910000003874302
+            ],
+            [
+              -3.200000005960464,
+              9.754999994039537,
+              0.9089999996125698
+            ]
+          ],
+          "scene_snapshot_foups": [],
+          "scene_snapshot_empty": true
+        },
+        {
+          "port_id": "LP1",
+          "prim": "/World/Tools/EOX10/LP1",
+          "position_world_m": [
+            -3.4249999999999994,
+            10.170000000000002,
+            0.9089999996125698
+          ],
+          "position_basis": "Plate world bounding box XY center / upper surface Z",
+          "surface_bounds_world_m": [
+            [
+              -3.649999994039535,
+              9.945000005960466,
+              0.8910000003874302
+            ],
+            [
+              -3.200000005960464,
+              10.394999994039537,
+              0.9089999996125698
+            ]
+          ],
+          "scene_snapshot_foups": [
+            "/World/FOUPs/EOX10_LP1"
+          ],
+          "scene_snapshot_empty": false
+        }
+      ]
+    },
+    {
+      "facility_id": "tool3",
+      "kind": "process_tool",
+      "prim": "/World/Tools/LST10",
+      "ports": [
+        "LP0",
+        "LP1"
+      ],
+      "service_outward_xy": [
+        1,
+        0
+      ],
+      "bounds_world_m": [
+        [
+          -6.529400054709115,
+          5.396914213296345,
+          0.0
+        ],
+        [
+          -3.800000005960464,
+          7.203857220713584,
+          2.8300000001490115
+        ]
+      ],
+      "port_details": [
+        {
+          "port_id": "LP0",
+          "prim": "/World/Tools/LST10/LP0",
+          "position_world_m": [
+            -4.0249999999999995,
+            5.98,
+            0.9089999996125698
+          ],
+          "position_basis": "Plate world bounding box XY center / upper surface Z",
+          "surface_bounds_world_m": [
+            [
+              -4.249999994039535,
+              5.755000005960465,
+              0.8910000003874302
+            ],
+            [
+              -3.800000005960464,
+              6.204999994039536,
+              0.9089999996125698
+            ]
+          ],
+          "scene_snapshot_foups": [
+            "/World/FOUPs/LST10_LP0"
+          ],
+          "scene_snapshot_empty": false
+        },
+        {
+          "port_id": "LP1",
+          "prim": "/World/Tools/LST10/LP1",
+          "position_world_m": [
+            -4.0249999999999995,
+            6.620000000000001,
+            0.9089999996125698
+          ],
+          "position_basis": "Plate world bounding box XY center / upper surface Z",
+          "surface_bounds_world_m": [
+            [
+              -4.249999994039535,
+              6.3950000059604655,
+              0.8910000003874302
+            ],
+            [
+              -3.800000005960464,
+              6.8449999940395365,
+              0.9089999996125698
+            ]
+          ],
+          "scene_snapshot_foups": [],
+          "scene_snapshot_empty": true
+        }
+      ]
+    },
+    {
+      "facility_id": "tool4",
+      "kind": "process_tool",
+      "prim": "/World/Tools/DOX10",
+      "ports": [
+        "LP0",
+        "LP1"
+      ],
+      "service_outward_xy": [
+        1,
+        0
+      ],
+      "bounds_world_m": [
+        [
+          -6.541000013033546,
+          2.497749984264374,
+          0.0
+        ],
+        [
+          -2.0000000059604637,
+          4.002250015735626,
+          3.200000047683716
+        ]
+      ],
+      "port_details": [
+        {
+          "port_id": "LP0",
+          "prim": "/World/Tools/DOX10/LP0",
+          "position_world_m": [
+            -2.224999999999999,
+            2.93,
+            0.9089999996125698
+          ],
+          "position_basis": "Plate world bounding box XY center / upper surface Z",
+          "surface_bounds_world_m": [
+            [
+              -2.4499999940395347,
+              2.7050000059604646,
+              0.8910000003874302
+            ],
+            [
+              -2.0000000059604637,
+              3.1549999940395357,
+              0.9089999996125698
+            ]
+          ],
+          "scene_snapshot_foups": [],
+          "scene_snapshot_empty": true
+        },
+        {
+          "port_id": "LP1",
+          "prim": "/World/Tools/DOX10/LP1",
+          "position_world_m": [
+            -2.224999999999999,
+            3.57,
+            0.9089999996125698
+          ],
+          "position_basis": "Plate world bounding box XY center / upper surface Z",
+          "surface_bounds_world_m": [
+            [
+              -2.4499999940395347,
+              3.3450000059604643,
+              0.8910000003874302
+            ],
+            [
+              -2.0000000059604637,
+              3.7949999940395354,
+              0.9089999996125698
+            ]
+          ],
+          "scene_snapshot_foups": [],
+          "scene_snapshot_empty": true
+        }
+      ]
+    },
+    {
+      "facility_id": "tool5",
+      "kind": "process_tool",
+      "prim": "/World/Stocker",
+      "ports": [
+        "IO0",
+        "IO1"
+      ],
+      "service_outward_xy": [
+        -1,
+        0
+      ],
+      "note": "USD historical name Stocker; user classifies this object as tool5",
+      "bounds_world_m": [
+        [
+          4.800000005960465,
+          13.399999952316284,
+          0.0
+        ],
+        [
+          6.525000023841858,
+          15.800000047683715,
+          3.0
+        ]
+      ],
+      "port_details": [
+        {
+          "port_id": "IO0",
+          "prim": "/World/Stocker/IO0",
+          "position_world_m": [
+            5.025,
+            14.1,
+            0.9089999996125698
+          ],
+          "position_basis": "Plate world bounding box XY center / upper surface Z",
+          "surface_bounds_world_m": [
+            [
+              4.800000005960465,
+              13.875000005960464,
+              0.8910000003874302
+            ],
+            [
+              5.249999994039536,
+              14.324999994039535,
+              0.9089999996125698
+            ]
+          ],
+          "scene_snapshot_foups": [
+            "/World/FOUPs/STK_IO0"
+          ],
+          "scene_snapshot_empty": false
+        },
+        {
+          "port_id": "IO1",
+          "prim": "/World/Stocker/IO1",
+          "position_world_m": [
+            5.025,
+            15.1,
+            0.9089999996125698
+          ],
+          "position_basis": "Plate world bounding box XY center / upper surface Z",
+          "surface_bounds_world_m": [
+            [
+              4.800000005960465,
+              14.875000005960464,
+              0.8910000003874302
+            ],
+            [
+              5.249999994039536,
+              15.324999994039535,
+              0.9089999996125698
+            ]
+          ],
+          "scene_snapshot_foups": [],
+          "scene_snapshot_empty": true
+        }
+      ]
+    },
+    {
+      "facility_id": "s1",
+      "kind": "stocker",
+      "prim": "/World/Shelves/N0",
+      "ports": [
+        "Slot_0",
+        "Slot_1",
+        "Slot_2",
+        "Slot_3",
+        "Slot_4",
+        "Slot_5",
+        "Slot_6",
+        "Slot_7"
+      ],
+      "service_outward_xy": [
+        0,
+        -1
+      ],
+      "bounds_world_m": [
+        [
+          -2.020000047236681,
+          17.105000540614128,
+          1.1920928910669204e-08
+        ],
+        [
+          -0.3800000481307506,
+          17.545000533610583,
+          1.399999988079071
+        ]
+      ],
+      "port_details": [
+        {
+          "port_id": "Slot_0",
+          "prim": "/World/Shelves/N0/Slot_0",
+          "position_world_m": [
+            -1.800000047683716,
+            17.315000534057617,
+            0.558
+          ],
+          "position_basis": "authored Slot Xform world translation (FOUP base target)",
+          "surface_bounds_world_m": null,
+          "scene_snapshot_foups": [
+            "/World/FOUPs/N0_L0_0"
+          ],
+          "scene_snapshot_empty": false
+        },
+        {
+          "port_id": "Slot_1",
+          "prim": "/World/Shelves/N0/Slot_1",
+          "position_world_m": [
+            -1.4000000476837158,
+            17.315000534057617,
+            0.558
+          ],
+          "position_basis": "authored Slot Xform world translation (FOUP base target)",
+          "surface_bounds_world_m": null,
+          "scene_snapshot_foups": [
+            "/World/FOUPs/N0_L0_1"
+          ],
+          "scene_snapshot_empty": false
+        },
+        {
+          "port_id": "Slot_2",
+          "prim": "/World/Shelves/N0/Slot_2",
+          "position_world_m": [
+            -1.0000000476837159,
+            17.315000534057617,
+            0.558
+          ],
+          "position_basis": "authored Slot Xform world translation (FOUP base target)",
+          "surface_bounds_world_m": null,
+          "scene_snapshot_foups": [
+            "/World/FOUPs/N0_L0_2"
+          ],
+          "scene_snapshot_empty": false
+        },
+        {
+          "port_id": "Slot_3",
+          "prim": "/World/Shelves/N0/Slot_3",
+          "position_world_m": [
+            -0.6000000476837157,
+            17.315000534057617,
+            0.558
+          ],
+          "position_basis": "authored Slot Xform world translation (FOUP base target)",
+          "surface_bounds_world_m": null,
+          "scene_snapshot_foups": [
+            "/World/FOUPs/N0_L0_3"
+          ],
+          "scene_snapshot_empty": false
+        },
+        {
+          "port_id": "Slot_4",
+          "prim": "/World/Shelves/N0/Slot_4",
+          "position_world_m": [
+            -1.800000047683716,
+            17.315000534057617,
+            0.958
+          ],
+          "position_basis": "authored Slot Xform world translation (FOUP base target)",
+          "surface_bounds_world_m": null,
+          "scene_snapshot_foups": [],
+          "scene_snapshot_empty": true
+        },
+        {
+          "port_id": "Slot_5",
+          "prim": "/World/Shelves/N0/Slot_5",
+          "position_world_m": [
+            -1.4000000476837158,
+            17.315000534057617,
+            0.958
+          ],
+          "position_basis": "authored Slot Xform world translation (FOUP base target)",
+          "surface_bounds_world_m": null,
+          "scene_snapshot_foups": [],
+          "scene_snapshot_empty": true
+        },
+        {
+          "port_id": "Slot_6",
+          "prim": "/World/Shelves/N0/Slot_6",
+          "position_world_m": [
+            -1.0000000476837159,
+            17.315000534057617,
+            0.958
+          ],
+          "position_basis": "authored Slot Xform world translation (FOUP base target)",
+          "surface_bounds_world_m": null,
+          "scene_snapshot_foups": [],
+          "scene_snapshot_empty": true
+        },
+        {
+          "port_id": "Slot_7",
+          "prim": "/World/Shelves/N0/Slot_7",
+          "position_world_m": [
+            -0.6000000476837157,
+            17.315000534057617,
+            0.958
+          ],
+          "position_basis": "authored Slot Xform world translation (FOUP base target)",
+          "surface_bounds_world_m": null,
+          "scene_snapshot_foups": [],
+          "scene_snapshot_empty": true
+        }
+      ]
+    },
+    {
+      "facility_id": "s2",
+      "kind": "stocker",
+      "prim": "/World/Shelves/N1",
+      "ports": [
+        "Slot_0",
+        "Slot_1",
+        "Slot_2",
+        "Slot_3",
+        "Slot_4",
+        "Slot_5",
+        "Slot_6",
+        "Slot_7"
+      ],
+      "service_outward_xy": [
+        0,
+        -1
+      ],
+      "bounds_world_m": [
+        [
+          0.07999997660517688,
+          17.105000540614128,
+          1.1920928910669204e-08
+        ],
+        [
+          1.7199999757111073,
+          17.545000533610583,
+          1.399999988079071
+        ]
+      ],
+      "port_details": [
+        {
+          "port_id": "Slot_0",
+          "prim": "/World/Shelves/N1/Slot_0",
+          "position_world_m": [
+            0.299999976158142,
+            17.315000534057617,
+            0.558
+          ],
+          "position_basis": "authored Slot Xform world translation (FOUP base target)",
+          "surface_bounds_world_m": null,
+          "scene_snapshot_foups": [],
+          "scene_snapshot_empty": true
+        },
+        {
+          "port_id": "Slot_1",
+          "prim": "/World/Shelves/N1/Slot_1",
+          "position_world_m": [
+            0.6999999761581421,
+            17.315000534057617,
+            0.558
+          ],
+          "position_basis": "authored Slot Xform world translation (FOUP base target)",
+          "surface_bounds_world_m": null,
+          "scene_snapshot_foups": [],
+          "scene_snapshot_empty": true
+        },
+        {
+          "port_id": "Slot_2",
+          "prim": "/World/Shelves/N1/Slot_2",
+          "position_world_m": [
+            1.099999976158142,
+            17.315000534057617,
+            0.558
+          ],
+          "position_basis": "authored Slot Xform world translation (FOUP base target)",
+          "surface_bounds_world_m": null,
+          "scene_snapshot_foups": [],
+          "scene_snapshot_empty": true
+        },
+        {
+          "port_id": "Slot_3",
+          "prim": "/World/Shelves/N1/Slot_3",
+          "position_world_m": [
+            1.4999999761581422,
+            17.315000534057617,
+            0.558
+          ],
+          "position_basis": "authored Slot Xform world translation (FOUP base target)",
+          "surface_bounds_world_m": null,
+          "scene_snapshot_foups": [],
+          "scene_snapshot_empty": true
+        },
+        {
+          "port_id": "Slot_4",
+          "prim": "/World/Shelves/N1/Slot_4",
+          "position_world_m": [
+            0.299999976158142,
+            17.315000534057617,
+            0.958
+          ],
+          "position_basis": "authored Slot Xform world translation (FOUP base target)",
+          "surface_bounds_world_m": null,
+          "scene_snapshot_foups": [],
+          "scene_snapshot_empty": true
+        },
+        {
+          "port_id": "Slot_5",
+          "prim": "/World/Shelves/N1/Slot_5",
+          "position_world_m": [
+            0.6999999761581421,
+            17.315000534057617,
+            0.958
+          ],
+          "position_basis": "authored Slot Xform world translation (FOUP base target)",
+          "surface_bounds_world_m": null,
+          "scene_snapshot_foups": [],
+          "scene_snapshot_empty": true
+        },
+        {
+          "port_id": "Slot_6",
+          "prim": "/World/Shelves/N1/Slot_6",
+          "position_world_m": [
+            1.099999976158142,
+            17.315000534057617,
+            0.958
+          ],
+          "position_basis": "authored Slot Xform world translation (FOUP base target)",
+          "surface_bounds_world_m": null,
+          "scene_snapshot_foups": [],
+          "scene_snapshot_empty": true
+        },
+        {
+          "port_id": "Slot_7",
+          "prim": "/World/Shelves/N1/Slot_7",
+          "position_world_m": [
+            1.4999999761581422,
+            17.315000534057617,
+            0.958
+          ],
+          "position_basis": "authored Slot Xform world translation (FOUP base target)",
+          "surface_bounds_world_m": null,
+          "scene_snapshot_foups": [],
+          "scene_snapshot_empty": true
+        }
+      ]
+    },
+    {
+      "facility_id": "s3",
+      "kind": "stocker",
+      "prim": "/World/Shelves/N2",
+      "ports": [
+        "Slot_0",
+        "Slot_1",
+        "Slot_2",
+        "Slot_3",
+        "Slot_4",
+        "Slot_5",
+        "Slot_6",
+        "Slot_7"
+      ],
+      "service_outward_xy": [
+        0,
+        -1
+      ],
+      "bounds_world_m": [
+        [
+          2.180000000447035,
+          17.105000540614128,
+          1.1920928910669204e-08
+        ],
+        [
+          3.819999999552965,
+          17.545000533610583,
+          1.399999988079071
+        ]
+      ],
+      "port_details": [
+        {
+          "port_id": "Slot_0",
+          "prim": "/World/Shelves/N2/Slot_0",
+          "position_world_m": [
+            2.4,
+            17.315000534057617,
+            0.558
+          ],
+          "position_basis": "authored Slot Xform world translation (FOUP base target)",
+          "surface_bounds_world_m": null,
+          "scene_snapshot_foups": [],
+          "scene_snapshot_empty": true
+        },
+        {
+          "port_id": "Slot_1",
+          "prim": "/World/Shelves/N2/Slot_1",
+          "position_world_m": [
+            2.8,
+            17.315000534057617,
+            0.558
+          ],
+          "position_basis": "authored Slot Xform world translation (FOUP base target)",
+          "surface_bounds_world_m": null,
+          "scene_snapshot_foups": [],
+          "scene_snapshot_empty": true
+        },
+        {
+          "port_id": "Slot_2",
+          "prim": "/World/Shelves/N2/Slot_2",
+          "position_world_m": [
+            3.2,
+            17.315000534057617,
+            0.558
+          ],
+          "position_basis": "authored Slot Xform world translation (FOUP base target)",
+          "surface_bounds_world_m": null,
+          "scene_snapshot_foups": [],
+          "scene_snapshot_empty": true
+        },
+        {
+          "port_id": "Slot_3",
+          "prim": "/World/Shelves/N2/Slot_3",
+          "position_world_m": [
+            3.6,
+            17.315000534057617,
+            0.558
+          ],
+          "position_basis": "authored Slot Xform world translation (FOUP base target)",
+          "surface_bounds_world_m": null,
+          "scene_snapshot_foups": [],
+          "scene_snapshot_empty": true
+        },
+        {
+          "port_id": "Slot_4",
+          "prim": "/World/Shelves/N2/Slot_4",
+          "position_world_m": [
+            2.4,
+            17.315000534057617,
+            0.958
+          ],
+          "position_basis": "authored Slot Xform world translation (FOUP base target)",
+          "surface_bounds_world_m": null,
+          "scene_snapshot_foups": [
+            "/World/FOUPs/N2_L1_0"
+          ],
+          "scene_snapshot_empty": false
+        },
+        {
+          "port_id": "Slot_5",
+          "prim": "/World/Shelves/N2/Slot_5",
+          "position_world_m": [
+            2.8,
+            17.315000534057617,
+            0.958
+          ],
+          "position_basis": "authored Slot Xform world translation (FOUP base target)",
+          "surface_bounds_world_m": null,
+          "scene_snapshot_foups": [
+            "/World/FOUPs/N2_L1_1"
+          ],
+          "scene_snapshot_empty": false
+        },
+        {
+          "port_id": "Slot_6",
+          "prim": "/World/Shelves/N2/Slot_6",
+          "position_world_m": [
+            3.2,
+            17.315000534057617,
+            0.958
+          ],
+          "position_basis": "authored Slot Xform world translation (FOUP base target)",
+          "surface_bounds_world_m": null,
+          "scene_snapshot_foups": [
+            "/World/FOUPs/N2_L1_2"
+          ],
+          "scene_snapshot_empty": false
+        },
+        {
+          "port_id": "Slot_7",
+          "prim": "/World/Shelves/N2/Slot_7",
+          "position_world_m": [
+            3.6,
+            17.315000534057617,
+            0.958
+          ],
+          "position_basis": "authored Slot Xform world translation (FOUP base target)",
+          "surface_bounds_world_m": null,
+          "scene_snapshot_foups": [
+            "/World/FOUPs/N2_L1_3"
+          ],
+          "scene_snapshot_empty": false
+        }
+      ]
+    },
+    {
+      "facility_id": "s4",
+      "kind": "stocker",
+      "prim": "/World/Shelves/E4",
+      "ports": [
+        "Slot_0",
+        "Slot_1",
+        "Slot_2",
+        "Slot_3",
+        "Slot_4",
+        "Slot_5",
+        "Slot_6",
+        "Slot_7"
+      ],
+      "service_outward_xy": [
+        -1,
+        0
+      ],
+      "bounds_world_m": [
+        [
+          6.1050000357095655,
+          10.079999611104745,
+          1.1920928910669204e-08
+        ],
+        [
+          6.5450000848408285,
+          11.71999961856571,
+          1.399999988079071
+        ]
+      ],
+      "port_details": [
+        {
+          "port_id": "Slot_0",
+          "prim": "/World/Shelves/E4/Slot_0",
+          "position_world_m": [
+            6.315000077757584,
+            11.499999618530273,
+            0.558
+          ],
+          "position_basis": "authored Slot Xform world translation (FOUP base target)",
+          "surface_bounds_world_m": null,
+          "scene_snapshot_foups": [
+            "/World/FOUPs/E4_L0_0"
+          ],
+          "scene_snapshot_empty": false
+        },
+        {
+          "port_id": "Slot_1",
+          "prim": "/World/Shelves/E4/Slot_1",
+          "position_world_m": [
+            6.315000064066167,
+            11.099999618530273,
+            0.558
+          ],
+          "position_basis": "authored Slot Xform world translation (FOUP base target)",
+          "surface_bounds_world_m": null,
+          "scene_snapshot_foups": [
+            "/World/FOUPs/E4_L0_1"
+          ],
+          "scene_snapshot_empty": false
+        },
+        {
+          "port_id": "Slot_2",
+          "prim": "/World/Shelves/E4/Slot_2",
+          "position_world_m": [
+            6.315000050374751,
+            10.699999618530274,
+            0.558
+          ],
+          "position_basis": "authored Slot Xform world translation (FOUP base target)",
+          "surface_bounds_world_m": null,
+          "scene_snapshot_foups": [
+            "/World/FOUPs/E4_L0_2"
+          ],
+          "scene_snapshot_empty": false
+        },
+        {
+          "port_id": "Slot_3",
+          "prim": "/World/Shelves/E4/Slot_3",
+          "position_world_m": [
+            6.315000036683334,
+            10.299999618530274,
+            0.558
+          ],
+          "position_basis": "authored Slot Xform world translation (FOUP base target)",
+          "surface_bounds_world_m": null,
+          "scene_snapshot_foups": [
+            "/World/FOUPs/E4_L0_3"
+          ],
+          "scene_snapshot_empty": false
+        },
+        {
+          "port_id": "Slot_4",
+          "prim": "/World/Shelves/E4/Slot_4",
+          "position_world_m": [
+            6.315000077757584,
+            11.499999618530273,
+            0.958
+          ],
+          "position_basis": "authored Slot Xform world translation (FOUP base target)",
+          "surface_bounds_world_m": null,
+          "scene_snapshot_foups": [
+            "/World/FOUPs/E4_L1_0"
+          ],
+          "scene_snapshot_empty": false
+        },
+        {
+          "port_id": "Slot_5",
+          "prim": "/World/Shelves/E4/Slot_5",
+          "position_world_m": [
+            6.315000064066167,
+            11.099999618530273,
+            0.958
+          ],
+          "position_basis": "authored Slot Xform world translation (FOUP base target)",
+          "surface_bounds_world_m": null,
+          "scene_snapshot_foups": [
+            "/World/FOUPs/E4_L1_1"
+          ],
+          "scene_snapshot_empty": false
+        },
+        {
+          "port_id": "Slot_6",
+          "prim": "/World/Shelves/E4/Slot_6",
+          "position_world_m": [
+            6.315000050374751,
+            10.699999618530274,
+            0.958
+          ],
+          "position_basis": "authored Slot Xform world translation (FOUP base target)",
+          "surface_bounds_world_m": null,
+          "scene_snapshot_foups": [
+            "/World/FOUPs/E4_L1_2"
+          ],
+          "scene_snapshot_empty": false
+        },
+        {
+          "port_id": "Slot_7",
+          "prim": "/World/Shelves/E4/Slot_7",
+          "position_world_m": [
+            6.315000036683334,
+            10.299999618530274,
+            0.958
+          ],
+          "position_basis": "authored Slot Xform world translation (FOUP base target)",
+          "surface_bounds_world_m": null,
+          "scene_snapshot_foups": [
+            "/World/FOUPs/E4_L1_3"
+          ],
+          "scene_snapshot_empty": false
+        }
+      ]
+    },
+    {
+      "facility_id": "s5",
+      "kind": "stocker",
+      "prim": "/World/Shelves/E3",
+      "ports": [
+        "Slot_0",
+        "Slot_1",
+        "Slot_2",
+        "Slot_3",
+        "Slot_4",
+        "Slot_5",
+        "Slot_6",
+        "Slot_7"
+      ],
+      "service_outward_xy": [
+        -1,
+        0
+      ],
+      "bounds_world_m": [
+        [
+          6.1050000357095655,
+          7.980000183309333,
+          1.1920928910669204e-08
+        ],
+        [
+          6.5450000848408285,
+          9.620000190770298,
+          1.399999988079071
+        ]
+      ],
+      "port_details": [
+        {
+          "port_id": "Slot_0",
+          "prim": "/World/Shelves/E3/Slot_0",
+          "position_world_m": [
+            6.315000077757584,
+            9.400000190734863,
+            0.558
+          ],
+          "position_basis": "authored Slot Xform world translation (FOUP base target)",
+          "surface_bounds_world_m": null,
+          "scene_snapshot_foups": [],
+          "scene_snapshot_empty": true
+        },
+        {
+          "port_id": "Slot_1",
+          "prim": "/World/Shelves/E3/Slot_1",
+          "position_world_m": [
+            6.315000064066167,
+            9.000000190734863,
+            0.558
+          ],
+          "position_basis": "authored Slot Xform world translation (FOUP base target)",
+          "surface_bounds_world_m": null,
+          "scene_snapshot_foups": [],
+          "scene_snapshot_empty": true
+        },
+        {
+          "port_id": "Slot_2",
+          "prim": "/World/Shelves/E3/Slot_2",
+          "position_world_m": [
+            6.315000050374751,
+            8.600000190734864,
+            0.558
+          ],
+          "position_basis": "authored Slot Xform world translation (FOUP base target)",
+          "surface_bounds_world_m": null,
+          "scene_snapshot_foups": [],
+          "scene_snapshot_empty": true
+        },
+        {
+          "port_id": "Slot_3",
+          "prim": "/World/Shelves/E3/Slot_3",
+          "position_world_m": [
+            6.315000036683334,
+            8.200000190734864,
+            0.558
+          ],
+          "position_basis": "authored Slot Xform world translation (FOUP base target)",
+          "surface_bounds_world_m": null,
+          "scene_snapshot_foups": [],
+          "scene_snapshot_empty": true
+        },
+        {
+          "port_id": "Slot_4",
+          "prim": "/World/Shelves/E3/Slot_4",
+          "position_world_m": [
+            6.315000077757584,
+            9.400000190734863,
+            0.958
+          ],
+          "position_basis": "authored Slot Xform world translation (FOUP base target)",
+          "surface_bounds_world_m": null,
+          "scene_snapshot_foups": [],
+          "scene_snapshot_empty": true
+        },
+        {
+          "port_id": "Slot_5",
+          "prim": "/World/Shelves/E3/Slot_5",
+          "position_world_m": [
+            6.315000064066167,
+            9.000000190734863,
+            0.958
+          ],
+          "position_basis": "authored Slot Xform world translation (FOUP base target)",
+          "surface_bounds_world_m": null,
+          "scene_snapshot_foups": [],
+          "scene_snapshot_empty": true
+        },
+        {
+          "port_id": "Slot_6",
+          "prim": "/World/Shelves/E3/Slot_6",
+          "position_world_m": [
+            6.315000050374751,
+            8.600000190734864,
+            0.958
+          ],
+          "position_basis": "authored Slot Xform world translation (FOUP base target)",
+          "surface_bounds_world_m": null,
+          "scene_snapshot_foups": [],
+          "scene_snapshot_empty": true
+        },
+        {
+          "port_id": "Slot_7",
+          "prim": "/World/Shelves/E3/Slot_7",
+          "position_world_m": [
+            6.315000036683334,
+            8.200000190734864,
+            0.958
+          ],
+          "position_basis": "authored Slot Xform world translation (FOUP base target)",
+          "surface_bounds_world_m": null,
+          "scene_snapshot_foups": [],
+          "scene_snapshot_empty": true
+        }
+      ]
+    },
+    {
+      "facility_id": "s6",
+      "kind": "stocker",
+      "prim": "/World/Shelves/E2",
+      "ports": [
+        "Slot_0",
+        "Slot_1",
+        "Slot_2",
+        "Slot_3",
+        "Slot_4",
+        "Slot_5",
+        "Slot_6",
+        "Slot_7"
+      ],
+      "service_outward_xy": [
+        -1,
+        0
+      ],
+      "bounds_world_m": [
+        [
+          6.1050000357095655,
+          5.879999801839607,
+          1.1920928910669204e-08
+        ],
+        [
+          6.5450000848408285,
+          7.519999809300571,
+          1.399999988079071
+        ]
+      ],
+      "port_details": [
+        {
+          "port_id": "Slot_0",
+          "prim": "/World/Shelves/E2/Slot_0",
+          "position_world_m": [
+            6.315000077757584,
+            7.299999809265136,
+            0.558
+          ],
+          "position_basis": "authored Slot Xform world translation (FOUP base target)",
+          "surface_bounds_world_m": null,
+          "scene_snapshot_foups": [],
+          "scene_snapshot_empty": true
+        },
+        {
+          "port_id": "Slot_1",
+          "prim": "/World/Shelves/E2/Slot_1",
+          "position_world_m": [
+            6.315000064066167,
+            6.899999809265137,
+            0.558
+          ],
+          "position_basis": "authored Slot Xform world translation (FOUP base target)",
+          "surface_bounds_world_m": null,
+          "scene_snapshot_foups": [],
+          "scene_snapshot_empty": true
+        },
+        {
+          "port_id": "Slot_2",
+          "prim": "/World/Shelves/E2/Slot_2",
+          "position_world_m": [
+            6.315000050374751,
+            6.4999998092651365,
+            0.558
+          ],
+          "position_basis": "authored Slot Xform world translation (FOUP base target)",
+          "surface_bounds_world_m": null,
+          "scene_snapshot_foups": [],
+          "scene_snapshot_empty": true
+        },
+        {
+          "port_id": "Slot_3",
+          "prim": "/World/Shelves/E2/Slot_3",
+          "position_world_m": [
+            6.315000036683334,
+            6.099999809265137,
+            0.558
+          ],
+          "position_basis": "authored Slot Xform world translation (FOUP base target)",
+          "surface_bounds_world_m": null,
+          "scene_snapshot_foups": [],
+          "scene_snapshot_empty": true
+        },
+        {
+          "port_id": "Slot_4",
+          "prim": "/World/Shelves/E2/Slot_4",
+          "position_world_m": [
+            6.315000077757584,
+            7.299999809265136,
+            0.958
+          ],
+          "position_basis": "authored Slot Xform world translation (FOUP base target)",
+          "surface_bounds_world_m": null,
+          "scene_snapshot_foups": [
+            "/World/FOUPs/E2_L1_0"
+          ],
+          "scene_snapshot_empty": false
+        },
+        {
+          "port_id": "Slot_5",
+          "prim": "/World/Shelves/E2/Slot_5",
+          "position_world_m": [
+            6.315000064066167,
+            6.899999809265137,
+            0.958
+          ],
+          "position_basis": "authored Slot Xform world translation (FOUP base target)",
+          "surface_bounds_world_m": null,
+          "scene_snapshot_foups": [
+            "/World/FOUPs/E2_L1_1"
+          ],
+          "scene_snapshot_empty": false
+        },
+        {
+          "port_id": "Slot_6",
+          "prim": "/World/Shelves/E2/Slot_6",
+          "position_world_m": [
+            6.315000050374751,
+            6.4999998092651365,
+            0.958
+          ],
+          "position_basis": "authored Slot Xform world translation (FOUP base target)",
+          "surface_bounds_world_m": null,
+          "scene_snapshot_foups": [
+            "/World/FOUPs/E2_L1_2"
+          ],
+          "scene_snapshot_empty": false
+        },
+        {
+          "port_id": "Slot_7",
+          "prim": "/World/Shelves/E2/Slot_7",
+          "position_world_m": [
+            6.315000036683334,
+            6.099999809265137,
+            0.958
+          ],
+          "position_basis": "authored Slot Xform world translation (FOUP base target)",
+          "surface_bounds_world_m": null,
+          "scene_snapshot_foups": [
+            "/World/FOUPs/E2_L1_3"
+          ],
+          "scene_snapshot_empty": false
+        }
+      ]
+    },
+    {
+      "facility_id": "s7",
+      "kind": "stocker",
+      "prim": "/World/Shelves/E1",
+      "ports": [
+        "Slot_0",
+        "Slot_1",
+        "Slot_2",
+        "Slot_3",
+        "Slot_4",
+        "Slot_5",
+        "Slot_6",
+        "Slot_7"
+      ],
+      "service_outward_xy": [
+        -1,
+        0
+      ],
+      "bounds_world_m": [
+        [
+          6.1050000357095655,
+          3.7799998972070386,
+          1.1920928910669204e-08
+        ],
+        [
+          6.5450000848408285,
+          5.4199999046680025,
+          1.399999988079071
+        ]
+      ],
+      "port_details": [
+        {
+          "port_id": "Slot_0",
+          "prim": "/World/Shelves/E1/Slot_0",
+          "position_world_m": [
+            6.315000077757584,
+            5.199999904632568,
+            0.558
+          ],
+          "position_basis": "authored Slot Xform world translation (FOUP base target)",
+          "surface_bounds_world_m": null,
+          "scene_snapshot_foups": [
+            "/World/FOUPs/E1_L0_0"
+          ],
+          "scene_snapshot_empty": false
+        },
+        {
+          "port_id": "Slot_1",
+          "prim": "/World/Shelves/E1/Slot_1",
+          "position_world_m": [
+            6.315000064066167,
+            4.7999999046325685,
+            0.558
+          ],
+          "position_basis": "authored Slot Xform world translation (FOUP base target)",
+          "surface_bounds_world_m": null,
+          "scene_snapshot_foups": [
+            "/World/FOUPs/E1_L0_1"
+          ],
+          "scene_snapshot_empty": false
+        },
+        {
+          "port_id": "Slot_2",
+          "prim": "/World/Shelves/E1/Slot_2",
+          "position_world_m": [
+            6.315000050374751,
+            4.399999904632568,
+            0.558
+          ],
+          "position_basis": "authored Slot Xform world translation (FOUP base target)",
+          "surface_bounds_world_m": null,
+          "scene_snapshot_foups": [
+            "/World/FOUPs/E1_L0_2"
+          ],
+          "scene_snapshot_empty": false
+        },
+        {
+          "port_id": "Slot_3",
+          "prim": "/World/Shelves/E1/Slot_3",
+          "position_world_m": [
+            6.315000036683334,
+            3.9999999046325687,
+            0.558
+          ],
+          "position_basis": "authored Slot Xform world translation (FOUP base target)",
+          "surface_bounds_world_m": null,
+          "scene_snapshot_foups": [
+            "/World/FOUPs/E1_L0_3"
+          ],
+          "scene_snapshot_empty": false
+        },
+        {
+          "port_id": "Slot_4",
+          "prim": "/World/Shelves/E1/Slot_4",
+          "position_world_m": [
+            6.315000077757584,
+            5.199999904632568,
+            0.958
+          ],
+          "position_basis": "authored Slot Xform world translation (FOUP base target)",
+          "surface_bounds_world_m": null,
+          "scene_snapshot_foups": [],
+          "scene_snapshot_empty": true
+        },
+        {
+          "port_id": "Slot_5",
+          "prim": "/World/Shelves/E1/Slot_5",
+          "position_world_m": [
+            6.315000064066167,
+            4.7999999046325685,
+            0.958
+          ],
+          "position_basis": "authored Slot Xform world translation (FOUP base target)",
+          "surface_bounds_world_m": null,
+          "scene_snapshot_foups": [],
+          "scene_snapshot_empty": true
+        },
+        {
+          "port_id": "Slot_6",
+          "prim": "/World/Shelves/E1/Slot_6",
+          "position_world_m": [
+            6.315000050374751,
+            4.399999904632568,
+            0.958
+          ],
+          "position_basis": "authored Slot Xform world translation (FOUP base target)",
+          "surface_bounds_world_m": null,
+          "scene_snapshot_foups": [],
+          "scene_snapshot_empty": true
+        },
+        {
+          "port_id": "Slot_7",
+          "prim": "/World/Shelves/E1/Slot_7",
+          "position_world_m": [
+            6.315000036683334,
+            3.9999999046325687,
+            0.958
+          ],
+          "position_basis": "authored Slot Xform world translation (FOUP base target)",
+          "surface_bounds_world_m": null,
+          "scene_snapshot_foups": [],
+          "scene_snapshot_empty": true
+        }
+      ]
+    },
+    {
+      "facility_id": "s8",
+      "kind": "stocker",
+      "prim": "/World/Shelves/E0",
+      "ports": [
+        "Slot_0",
+        "Slot_1",
+        "Slot_2",
+        "Slot_3",
+        "Slot_4",
+        "Slot_5",
+        "Slot_6",
+        "Slot_7"
+      ],
+      "service_outward_xy": [
+        -1,
+        0
+      ],
+      "bounds_world_m": [
+        [
+          6.1050000357095655,
+          1.679999992574471,
+          1.1920928910669204e-08
+        ],
+        [
+          6.5450000848408285,
+          3.3200000000354364,
+          1.399999988079071
+        ]
+      ],
+      "port_details": [
+        {
+          "port_id": "Slot_0",
+          "prim": "/World/Shelves/E0/Slot_0",
+          "position_world_m": [
+            6.315000077757584,
+            3.0999999999999996,
+            0.558
+          ],
+          "position_basis": "authored Slot Xform world translation (FOUP base target)",
+          "surface_bounds_world_m": null,
+          "scene_snapshot_foups": [
+            "/World/FOUPs/E0_L0_0"
+          ],
+          "scene_snapshot_empty": false
+        },
+        {
+          "port_id": "Slot_1",
+          "prim": "/World/Shelves/E0/Slot_1",
+          "position_world_m": [
+            6.315000064066167,
+            2.6999999999999997,
+            0.558
+          ],
+          "position_basis": "authored Slot Xform world translation (FOUP base target)",
+          "surface_bounds_world_m": null,
+          "scene_snapshot_foups": [
+            "/World/FOUPs/E0_L0_1"
+          ],
+          "scene_snapshot_empty": false
+        },
+        {
+          "port_id": "Slot_2",
+          "prim": "/World/Shelves/E0/Slot_2",
+          "position_world_m": [
+            6.315000050374751,
+            2.3000000000000003,
+            0.558
+          ],
+          "position_basis": "authored Slot Xform world translation (FOUP base target)",
+          "surface_bounds_world_m": null,
+          "scene_snapshot_foups": [
+            "/World/FOUPs/E0_L0_2"
+          ],
+          "scene_snapshot_empty": false
+        },
+        {
+          "port_id": "Slot_3",
+          "prim": "/World/Shelves/E0/Slot_3",
+          "position_world_m": [
+            6.315000036683334,
+            1.9000000000000004,
+            0.558
+          ],
+          "position_basis": "authored Slot Xform world translation (FOUP base target)",
+          "surface_bounds_world_m": null,
+          "scene_snapshot_foups": [
+            "/World/FOUPs/E0_L0_3"
+          ],
+          "scene_snapshot_empty": false
+        },
+        {
+          "port_id": "Slot_4",
+          "prim": "/World/Shelves/E0/Slot_4",
+          "position_world_m": [
+            6.315000077757584,
+            3.0999999999999996,
+            0.958
+          ],
+          "position_basis": "authored Slot Xform world translation (FOUP base target)",
+          "surface_bounds_world_m": null,
+          "scene_snapshot_foups": [
+            "/World/FOUPs/E0_L1_0"
+          ],
+          "scene_snapshot_empty": false
+        },
+        {
+          "port_id": "Slot_5",
+          "prim": "/World/Shelves/E0/Slot_5",
+          "position_world_m": [
+            6.315000064066167,
+            2.6999999999999997,
+            0.958
+          ],
+          "position_basis": "authored Slot Xform world translation (FOUP base target)",
+          "surface_bounds_world_m": null,
+          "scene_snapshot_foups": [
+            "/World/FOUPs/E0_L1_1"
+          ],
+          "scene_snapshot_empty": false
+        },
+        {
+          "port_id": "Slot_6",
+          "prim": "/World/Shelves/E0/Slot_6",
+          "position_world_m": [
+            6.315000050374751,
+            2.3000000000000003,
+            0.958
+          ],
+          "position_basis": "authored Slot Xform world translation (FOUP base target)",
+          "surface_bounds_world_m": null,
+          "scene_snapshot_foups": [
+            "/World/FOUPs/E0_L1_2"
+          ],
+          "scene_snapshot_empty": false
+        },
+        {
+          "port_id": "Slot_7",
+          "prim": "/World/Shelves/E0/Slot_7",
+          "position_world_m": [
+            6.315000036683334,
+            1.9000000000000004,
+            0.958
+          ],
+          "position_basis": "authored Slot Xform world translation (FOUP base target)",
+          "surface_bounds_world_m": null,
+          "scene_snapshot_foups": [
+            "/World/FOUPs/E0_L1_3"
+          ],
+          "scene_snapshot_empty": false
+        }
+      ]
+    }
+  ],
+  "selected": [
+    {
+      "station_id": "tool3_LP0",
+      "facility_id": "tool3",
+      "facility_type": "process_tool",
+      "fixture_prim": "/World/Tools/LST10",
+      "port_id": "LP0",
+      "prim": "/World/Tools/LST10/LP0",
+      "position_world_m": [
+        -4.0249999999999995,
+        5.98,
+        0.9089999996125698
+      ],
+      "position_basis": "Plate world bounding box XY center / upper surface Z",
+      "surface_bounds_world_m": [
+        [
+          -4.249999994039535,
+          5.755000005960465,
+          0.8910000003874302
+        ],
+        [
+          -3.800000005960464,
+          6.204999994039536,
+          0.9089999996125698
+        ]
+      ],
+      "scene_snapshot_foups": [
+        "/World/FOUPs/LST10_LP0"
+      ],
+      "scene_snapshot_empty": false,
+      "approach": [
+        -2.1,
+        5.98,
+        0.0
+      ],
+      "dock": [
+        -2.45,
+        5.98,
+        0.0
+      ],
+      "pose_status": "empty_robot_geometry_not_arm_approved",
+      "work_pose_check": null
+    },
+    {
+      "station_id": "s1_Slot_4",
+      "facility_id": "s1",
+      "facility_type": "stocker",
+      "fixture_prim": "/World/Shelves/N0",
+      "port_id": "Slot_4",
+      "prim": "/World/Shelves/N0/Slot_4",
+      "position_world_m": [
+        -1.800000047683716,
+        17.315000534057617,
+        0.958
+      ],
+      "position_basis": "authored Slot Xform world translation (FOUP base target)",
+      "surface_bounds_world_m": null,
+      "scene_snapshot_foups": [],
+      "scene_snapshot_empty": true,
+      "approach": [
+        -1.8,
+        15.35,
+        -1.5707963267948966
+      ],
+      "dock": [
+        -1.8,
+        15.8,
+        -1.5707963267948966
+      ],
+      "pose_status": "empty_robot_geometry_not_arm_approved",
+      "work_pose_check": null
+    },
+    {
+      "station_id": "tool3_LP0",
+      "facility_id": "tool3",
+      "facility_type": "process_tool",
+      "fixture_prim": "/World/Tools/LST10",
+      "port_id": "LP0",
+      "prim": "/World/Tools/LST10/LP0",
+      "position_world_m": [
+        -4.0249999999999995,
+        5.98,
+        0.9089999996125698
+      ],
+      "position_basis": "Plate world bounding box XY center / upper surface Z",
+      "surface_bounds_world_m": [
+        [
+          -4.249999994039535,
+          5.755000005960465,
+          0.8910000003874302
+        ],
+        [
+          -3.800000005960464,
+          6.204999994039536,
+          0.9089999996125698
+        ]
+      ],
+      "scene_snapshot_foups": [
+        "/World/FOUPs/LST10_LP0"
+      ],
+      "scene_snapshot_empty": false,
+      "approach": [
+        -2.1,
+        5.98,
+        0.0
+      ],
+      "dock": [
+        -2.45,
+        5.98,
+        0.0
+      ],
+      "pose_status": "empty_robot_geometry_not_arm_approved",
+      "work_pose_check": null
+    }
+  ],
+  "occupancy_scope": "authored scene snapshot; not runtime arm/fleet load state",
+  "port_matching_radius_m": 0.02
+}

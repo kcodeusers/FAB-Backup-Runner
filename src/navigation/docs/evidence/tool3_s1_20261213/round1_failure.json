@@ -1,0 +1,75 @@
+{
+  "status": "FAULT",
+  "failure": "nav_result_6",
+  "events": [
+    {
+      "event": "move_accepted",
+      "stamp": 2.258333451,
+      "run_id": "run",
+      "command_id": "smoke_0",
+      "leg": 0
+    },
+    {
+      "event": "approach_arrived",
+      "stamp": 43.341668927,
+      "run_id": "run",
+      "command_id": "smoke_0",
+      "leg": 0
+    },
+    {
+      "event": "amr_arrived_docked",
+      "stamp": 70.50833701,
+      "run_id": "run",
+      "command_id": "smoke_0",
+      "leg": 0
+    },
+    {
+      "event": "mock_arm_started",
+      "stamp": 70.50833701,
+      "run_id": "run",
+      "command_id": "smoke_0",
+      "leg": 0
+    },
+    {
+      "event": "mock_arm_finished",
+      "stamp": 72.508337114,
+      "run_id": "run",
+      "command_id": "smoke_0",
+      "leg": 0
+    },
+    {
+      "event": "mock_fleet_departure_permitted",
+      "stamp": 73.008337141,
+      "run_id": "run",
+      "command_id": "smoke_0",
+      "leg": 0
+    },
+    {
+      "event": "move_accepted",
+      "stamp": 73.008337141,
+      "run_id": "run",
+      "command_id": "smoke_1",
+      "leg": 1
+    },
+    {
+      "event": "move_failed:nav_result_6",
+      "stamp": 113.425005915,
+      "run_id": "run",
+      "command_id": "smoke_1",
+      "leg": 1
+    }
+  ],
+  "timing": {
+    "travel_s": 81.45000424800001,
+    "wait_s": 0.7166667049999984,
+    "dock_s": 27.200001418000006
+  },
+  "mock_arm_max_drift_m": 0.0001289985529159426,
+  "isaac_physics": true,
+  "nav2": true,
+  "localization": "ground_truth_not_AMCL",
+  "robot": "actual_FABMOVER_empty_pod_authored_candidate_pose",
+  "arm": "mock",
+  "fleet": "mock",
+  "transport_complete_claimed": false
+}
