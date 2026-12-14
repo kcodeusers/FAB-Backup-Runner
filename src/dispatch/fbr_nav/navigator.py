@@ -335,6 +335,7 @@ class Navigator:
 
     MOVER_PAD = 0.3
     REDOCK = True
+    DIRECT_DOCK = True
     APPROACH_DIST_W = 0.15
 
     # ---- 제어 한 번 (10 Hz) ----------------------------------------------------
@@ -360,8 +361,19 @@ class Navigator:
             self._replan(t, pose, force=True)
         self.info = {}
         self._record_trail(pose, v)
+        s0 = self.state
+        self._why = "기타"
         out = self._step(t, pose, v, w, dt)
+        o0 = out
+        if s0 not in ("IDLE", "ARRIVED", "FAILED"):
+            ss = self.stats.setdefault("state_s", {})
+            ss[s0] = ss.get(s0, 0.0) + dt
+            if s0 in ("APPROACH", "ALIGN", "DOCK"):
+                k = s0 + ("_정지_" + self._why if abs(out[0]) < 0.02 and abs(out[1]) < 0.02 else "_회전" if abs(out[0]) < 0.02 else "_이동")
+                ss[k] = ss.get(k, 0.0) + dt
         out = self._guard(pose, v, w, out, dt)
+        if out != o0 and abs(out[0]) < abs(o0[0]) - 1e-3:
+            self._why = "guard"
         self._kpi(out, v, dt)
         self.stats["step_ms"].append((time.perf_counter() - t0) * 1e3)
         if len(self.stats["step_ms"]) > 2000:
@@ -415,6 +427,7 @@ class Navigator:
                     amr_now.append(Moving(float(cx_), float(cy_), 0.0, 0.0, self.lp.cr + 0.10))
         if self.state not in ("DOCK", "ALIGN") and self.lp.protective_stop(st, movers + amr_now):
             self.stats["estops"] += 1
+            self._why = "보호정지"
             self.info = {"estop": True}
             dv = self.robot.e_stop_dec * dt
             return (v - math.copysign(min(abs(v), dv), v), 0.0)
@@ -450,8 +463,14 @@ class Navigator:
                     if self.traffic:
                         self.traffic.retreat_done(self.name)
                     self._replan(t, pose, force=True)
-            elif dist < 0.6 and t >= self.escape_until:
+            elif dist < 1.5 and t >= self.escape_until and self._direct_dock_ok(pose):
+                self.stats["direct_dock"] = self.stats.get("direct_dock", 0) + 1
+                self.state = "DOCK"
+                self.holding = False
+                return self._ramp(v, w, min(abs(v), 0.4), 0.0, dt)
+            elif dist < 0.6 and t >= self.escape_until and (dist < 0.15 or self._approach_turn_ok(pose)):
                 self.state = "APPROACH"
+                self.appr_block_s = 0.0
                 self.holding = False
                 return self.lp._brake(v, w)
             self._replan(t, pose)
@@ -492,6 +511,10 @@ class Navigator:
             return self._ramp(v, w, vc, wc, dt)
 
         if self.state == "APPROACH":
+            if self._direct_dock_ok(pose):
+                self.stats["direct_dock"] = self.stats.get("direct_dock", 0) + 1
+                self.state = "DOCK"
+                return self._ramp(v, w, min(abs(v), 0.3) * (1 if v >= 0 else -1), 0.0, dt)
             # 접근점까지 마지막 수십 cm: 방향 맞추고 저속 직진 (DWA 가 옆걸음 못 해서 맴도는 것 방지)
             ax_, ay_ = self.approach[:2]
             d = math.dist((x, y), (ax_, ay_))
@@ -509,10 +532,20 @@ class Navigator:
                 if abs(v) > 0.03:
                     return self._ramp(v, w, 0.0, 0.0, dt)
                 # 제자리 회전: 정렬(ALIGN)과 같이 사람 쓸림도 본다 (접근 중 회전으로 옆 작업자를 친 경우)
-                if self._sweep_hits(pose, err) or self._sweep_hits_people(pose, err, self.movers()):
+                people = self._sweep_hits_people(pose, err, self.movers())
+                if self._sweep_hits(pose, err) or people:
+                    self._why = "회전막힘" + ("_사람" if people else "")
                     self.stats["blocked_s"] += dt
                     self.dyn_wait_t = t
+                    self.appr_block_s = getattr(self, "appr_block_s", 0.0) + dt
+                    if not people and self.appr_block_s > 1.5 and d > 0.15:
+                        # 회전 자리가 없음(좁은 E열에서 접근점 옆 0.5 m 에 서서 돌지 못해 30 s 기다리던 문제)
+                        # → 다시 주행으로 접근점에 더 붙은 뒤 들어온다
+                        self.appr_block_s = 0.0
+                        self.state = "DRIVE"
+                        self.last_plan_t = -1e9
                     return self.lp._brake(v, w)
+                self.appr_block_s = 0.0
                 wmax = self.robot.w_max if self._dyn_near(pose, 1.6) > 1.0 else 0.35
                 return self._ramp(v, w, 0.0, math.copysign(min(wmax, 1.2 * abs(err) + 0.05), err), dt)
             vt = min(0.3, math.sqrt(2 * self.robot.acc * d) + 0.02) * (-1 if back else 1)
@@ -522,6 +555,7 @@ class Navigator:
                     arc = False
                     vt = 0.0
             if self._dock_blocked(pose, d * (-1 if back else 1)):
+                self._why = "직진막힘"
                 self.stats["blocked_s"] += dt
                 return self.lp._brake(v, w)
             return self._ramp(v, w, vt, max(-self.robot.w_max, min(self.robot.w_max, 1.5 * err)), dt)
@@ -751,6 +785,42 @@ class Navigator:
         C = self.lp.circles_world(P)
         d = (self.cm.dist_at(C[..., 0], C[..., 1]) - self.lp.cr).min(axis=1)
         return bool(d[1:].min() < 0.01 and d[1:].min() < d[0] - 0.005)
+
+    def _approach_turn_ok(self, pose):
+        """접근점 쪽으로 방향을 맞출 수 있나: 이미 거의 그쪽을 보거나(호로 맞춤) 제자리 회전 자리가 있음."""
+        x, y, th = pose
+        ax_, ay_ = self.approach[:2]
+        hd = math.atan2(ay_ - y, ax_ - x)
+        err = wrap(hd - th)
+        if abs(err) > math.pi / 2 and math.dist((x, y), (ax_, ay_)) < 0.4:
+            err = wrap(err + math.pi)
+        return abs(err) < math.radians(50) or not self._sweep_hits(pose, err)
+
+    def _direct_dock_ok(self, pose):
+        """접근점에 서서 제자리 회전하지 않고 바로 도킹 줄로 붙어도 되나.
+
+        도킹 줄(목표 직선) 위 진입 쪽에 있고, 옆 오차·각 오차가 작고, 남은 직선이 옆·각 오차를 줄일 만큼 길면
+        DOCK 의 pure pursuit 가 ±25° 조향 안에서 줄에 붙는다 (접근 12 s + 정렬 7 s 가 운반 시간의 40%)."""
+        if not self.DIRECT_DOCK or self.goal is None or self.approach is None:
+            return False
+        x, y, th = pose
+        gx, gy, gyaw = self.goal
+        c, s = math.cos(gyaw), math.sin(gyaw)
+        along = (gx - x) * c + (gy - y) * s
+        cross = -(gx - x) * s + (gy - y) * c
+        a_al = (gx - self.approach[0]) * c + (gy - self.approach[1]) * s
+        dev = abs(wrap(th - gyaw))
+        if along * a_al <= 0 or abs(cross) > 0.5 or dev > math.radians(20):
+            return False
+        if abs(along) < 1.3 + 1.5 * abs(cross) + 1.5 * dev or abs(along) > abs(a_al) + 0.8:
+            return False
+        # 지금 자리에서 목표까지 직선이 정적 장애물에 안 걸림 (접근점에서 본 직선과 같은 기준)
+        u = np.linspace(0, 1, 20)
+        if (self.cm.dist_at(x + (gx - x) * u, y + (gy - y) * u) < self.robot.half_w + 0.05).any():
+            return False
+        if self._sweep_hits_people(pose, 0.0, self.movers()) or self._dock_blocked(pose, along):
+            return False
+        return True
 
     def _dock_blocked(self, pose, along):
         x, y, th = pose

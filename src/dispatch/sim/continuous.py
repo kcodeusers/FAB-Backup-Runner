@@ -217,6 +217,10 @@ def run(seed=1, minutes=60.0, dt=1 / 30, mode="fusion", workers=2, clutter=True,
         for e in getattr(m, "log", []):
             pass
     M["dock_err"] = [e for nv in fleet.navs.values() for e in nv.stats.get("dock_err", [])]
+    M["state_s"] = {}
+    for nv in fleet.navs.values():
+        for k, v_ in nv.stats.get("state_s", {}).items():
+            M["state_s"][k] = M["state_s"].get(k, 0.0) + v_
     return summarize(trips, M, events, seed, minutes, time.time() - wall), trips, events, movers
 
 
@@ -243,6 +247,7 @@ def summarize(trips, M, events, seed, minutes, wall):
            "멈춤감시": sum(1 for _, e in events if e.startswith("[멈춤감시]")), "계산s": round(wall)}
     de = np.array(M.get("dock_err") or [(0, 0, 0)], float)
     out["시간당운반"] = round(len(ok) / (minutes / 60), 1)
+    out["상태s/운반"] = {k: round(v_ / max(1, out.get("운반", 1)), 1) for k, v_ in sorted(M.get("state_s", {}).items())}
     out["도킹오차"] = {"n": len(M.get("dock_err") or []), "위치max_cm": round(100 * float(np.hypot(de[:, 0], de[:, 1]).max()), 1),
                    "위치평균_cm": round(100 * float(np.hypot(de[:, 0], de[:, 1]).mean()), 1),
                    "각max_deg": round(float(np.abs(de[:, 2]).max()), 2), "각평균_deg": round(float(np.abs(de[:, 2]).mean()), 2)}
@@ -314,6 +319,8 @@ def main():
                               "위치평균_cm": round(np.mean([r["도킹오차"]["위치평균_cm"] for r in good]), 1),
                               "각max_deg": max(r["도킹오차"]["각max_deg"] for r in good),
                               "각평균_deg": round(np.mean([r["도킹오차"]["각평균_deg"] for r in good]), 2)}}
+            ks = sorted({k for r in good for k in r.get("상태s/운반", {})})
+            tot["상태s/운반"] = {k: round(sum(r.get("상태s/운반", {}).get(k, 0) * r["운반"] for r in good) / max(1, tot["운반"]), 1) for k in ks}
             print("합계", json.dumps(tot, ensure_ascii=False))
         return
     summ, trips, events, movers = run(a.seed, a.minutes, a.dt, a.mode, a.workers, not a.no_clutter, a.verbose)
