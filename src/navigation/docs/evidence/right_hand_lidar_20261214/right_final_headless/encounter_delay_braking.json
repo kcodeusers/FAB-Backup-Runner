@@ -1,0 +1,59 @@
+{
+  "robots": {
+    "amr_01": {
+      "first_qualified_native_peer_stamp": 6.725000353,
+      "first_native_peer_range_m": 11.976337432861328,
+      "first_published_peer_lethal_stamps": {
+        "local": 6.941667028,
+        "global": 6.825000355
+      },
+      "scan_to_published_local_observation_sim_s": 0.21666667499999992,
+      "scan_to_normal_stop_request_sim_s": 0.23333334299999997,
+      "normal_stop_request_sim_s": 6.958333696,
+      "actual_speed_at_first_physics_sample_after_request_mps": 0.832284111801066,
+      "request_to_first_low_actual_speed_distance_m": 1.6890523813517382,
+      "first_low_actual_speed_sim_s": 10.408333876170218,
+      "held_physical_stop_event_sim_s": 11.05833391,
+      "native_fixture_proof": {
+        "front": {
+          "scans_with_native_fixture_returns": 0,
+          "first_stamp": null,
+          "max_points": 0
+        },
+        "rear": {
+          "scans_with_native_fixture_returns": 0,
+          "first_stamp": null,
+          "max_points": 0
+        }
+      }
+    },
+    "amr_02": {
+      "first_qualified_native_peer_stamp": 6.725000353,
+      "first_native_peer_range_m": 11.976037979125977,
+      "first_published_peer_lethal_stamps": {
+        "local": 6.941667028,
+        "global": 6.875000358
+      },
+      "scan_to_published_local_observation_sim_s": 0.21666667499999992,
+      "scan_to_normal_stop_request_sim_s": 0.23333334299999997,
+      "normal_stop_request_sim_s": 6.958333696,
+      "actual_speed_at_first_physics_sample_after_request_mps": 0.8296108088828432,
+      "request_to_first_low_actual_speed_distance_m": 1.6963864728638227,
+      "first_low_actual_speed_sim_s": 10.416667209938169,
+      "held_physical_stop_event_sim_s": 11.05833391,
+      "native_fixture_proof": {
+        "front": {
+          "scans_with_native_fixture_returns": 0,
+          "first_stamp": null,
+          "max_points": 0
+        },
+        "rear": {
+          "scans_with_native_fixture_returns": 0,
+          "first_stamp": null,
+          "max_points": 0
+        }
+      }
+    }
+  },
+  "scope": "real native returns/map publication/physical samples; peer GT only offline classification. Published map observation is not exact internal update time."
+}

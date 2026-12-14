@@ -1,0 +1,10 @@
+{
+  "output": "/home/rokey/Codex/Cobot3/foup_digital_twin/reports/central_headon_compact_20261214/stage3_clear_endpoint_retry",
+  "executor_exit": 0,
+  "isaac_exit": 0,
+  "nav2_exit": null,
+  "peer_results": {
+    "/home/rokey/Codex/Cobot3/foup_digital_twin/reports/central_headon_compact_20261214/stage3_clear_endpoint_retry/peers/amr_02/run": 0
+  },
+  "termination_reason": "executors_terminal"
+}

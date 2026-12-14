@@ -1,0 +1,111 @@
+{
+  "groups": [
+    {
+      "group": "navigation_boundaries_speed",
+      "exit": 0,
+      "count": 30,
+      "command": [
+        "/usr/bin/python3",
+        "-B",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "src/navigation/tests/integration",
+        "-p",
+        "test_navigation*.py",
+        "-v"
+      ]
+    },
+    {
+      "group": "control_runtime",
+      "exit": 0,
+      "count": 3,
+      "command": [
+        "/usr/bin/python3",
+        "-B",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "src/navigation/tests/integration",
+        "-p",
+        "test_control_runtime.py",
+        "-v"
+      ]
+    },
+    {
+      "group": "dock_refinement",
+      "exit": 0,
+      "count": 1,
+      "command": [
+        "/usr/bin/python3",
+        "-B",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "src/navigation/tests/integration",
+        "-p",
+        "test_dock_approach_refinement.py",
+        "-v"
+      ]
+    },
+    {
+      "group": "launch_profile",
+      "exit": 0,
+      "count": 4,
+      "command": [
+        "/usr/bin/python3",
+        "-B",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "src/navigation/tests",
+        "-p",
+        "test_launch_profile.py",
+        "-v"
+      ]
+    },
+    {
+      "group": "wheel_hold",
+      "exit": 0,
+      "count": 10,
+      "command": [
+        "/usr/bin/python3",
+        "-B",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "src/navigation/tests",
+        "-p",
+        "test_wheel_angle_hold.py",
+        "-v"
+      ]
+    },
+    {
+      "group": "motion_limiter",
+      "exit": 0,
+      "count": 6,
+      "command": [
+        "/usr/bin/python3",
+        "-B",
+        "src/navigation/scripts/test_motion_limiter.py"
+      ]
+    },
+    {
+      "group": "safety",
+      "exit": 0,
+      "count": 6,
+      "command": [
+        "/usr/bin/python3",
+        "-B",
+        "src/navigation/tests/test_safety.py"
+      ]
+    }
+  ],
+  "total": 60,
+  "passed": true
+}

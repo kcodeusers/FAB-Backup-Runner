@@ -1,0 +1,53 @@
+{
+  "amr_01": {
+    "observed_base_xy_bounds_m": [
+      -1.1968153027255055,
+      0.6183402948855204,
+      -0.38378259604329545,
+      0.38374402423552356
+    ],
+    "within_unpadded_rectangle": false,
+    "z_minmax_world_m": [
+      -0.04141869379316729,
+      1.415716313489432
+    ]
+  },
+  "amr_02": {
+    "observed_base_xy_bounds_m": [
+      -1.1968323614748373,
+      0.6183405176615793,
+      -0.38366769009528867,
+      0.38365348389637877
+    ],
+    "within_unpadded_rectangle": false,
+    "z_minmax_world_m": [
+      -0.041422324223373164,
+      1.4157142636433229
+    ]
+  },
+  "evaluation_rectangle_m": [
+    [
+      0.619,
+      0.384
+    ],
+    [
+      0.619,
+      -0.384
+    ],
+    [
+      -1.197,
+      -0.384
+    ],
+    [
+      -1.197,
+      0.384
+    ]
+  ],
+  "minimum_120Hz_pair_rectangle_gap": {
+    "gap_m": 0.6272008098078576,
+    "sim_s": 38.76666868850589,
+    "A_actual_mps": 0.19914931678291534,
+    "B_actual_mps": 0.19967153579268423
+  },
+  "scope": "Observed runtime horizontal geometry slightly pitches beyond authored rear by4.8mm; measured union rounded to-1.197 only for independent evaluation. Nav2 footprint remains original; existing0.3m padding contains all20Hz monitored projections. Not continuous hardware clearance certification."
+}

@@ -1,0 +1,42 @@
+{
+  "stations": [
+    {
+      "station_id": "central_north_test",
+      "frame_id": "map",
+      "approach": [
+        0.0,
+        14.6,
+        1.5707963267948966
+      ],
+      "dock": [
+        0.0,
+        14.8,
+        1.5707963267948966
+      ]
+    }
+  ],
+  "robot_id": "amr_01",
+  "nav2_action": "/amr_01/navigate_to_pose",
+  "final_velocity": "/amr_01/cmd_vel",
+  "frame": "map",
+  "position_source": "simulator_ground_truth",
+  "command_limits": {
+    "status": "user_confirmed_design_speed_ceilings; acceleration_jerk_existing_empty_robot_tuning_not_verified_hardware",
+    "cmd_vel_limits": {
+      "linear_m_s": 1.5,
+      "angular_rad_s": 0.6981317007977318
+    },
+    "command_smoothing": {
+      "linear_accel_decel_m_s2": 0.3,
+      "linear_jerk_m_s3": 1.2,
+      "angular_accel_decel_rad_s2": 0.8,
+      "angular_jerk_rad_s3": 3.2
+    },
+    "ramp_time_s": 0.25
+  },
+  "planner": "existing NavFn A* + DWB",
+  "backend": null,
+  "unconfirmed_backend_ports": [],
+  "runtime_ready": false,
+  "scope": "offline config only; no USD/TF/physics validation"
+}

@@ -1,0 +1,16 @@
+{
+  "passed": true,
+  "scope": "DDS_adapter_contract_only",
+  "physics": false,
+  "nav2": "mock ActionServer",
+  "position_source": "contract_test_mock_odometry_not_physics",
+  "nav_goals": 2,
+  "checks": [
+    "cancel_request_ack_terminal_mock_measured_stop_separated",
+    "same_job_resume",
+    "dock_gate_before_completed",
+    "completed_duplicate_no_second_navigation",
+    "conflicting_id_rejected",
+    "unconfirmed_s3_rejected"
+  ]
+}

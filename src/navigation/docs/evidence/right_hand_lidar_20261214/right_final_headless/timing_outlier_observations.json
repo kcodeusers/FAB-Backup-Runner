@@ -1,0 +1,72 @@
+{
+  "amr_01": {
+    "largest_publish_to_probe_receipt_samples": [
+      {
+        "sensor": "lidar_rear",
+        "sim_s": 0.7250000404193997,
+        "publish_to_rx_wall_s": 0.31000511499587446,
+        "phase": "BEFORE_EXECUTOR"
+      },
+      {
+        "sensor": "lidar_front",
+        "sim_s": 0.7250000404193997,
+        "publish_to_rx_wall_s": 0.3098075889865868,
+        "phase": "BEFORE_EXECUTOR"
+      },
+      {
+        "sensor": "lidar_rear",
+        "sim_s": 1.2250000664964318,
+        "publish_to_rx_wall_s": 0.23499011498643085,
+        "phase": "BEFORE_EXECUTOR"
+      },
+      {
+        "sensor": "lidar_front",
+        "sim_s": 1.2250000664964318,
+        "publish_to_rx_wall_s": 0.2348040919750929,
+        "phase": "BEFORE_EXECUTOR"
+      },
+      {
+        "sensor": "lidar_rear",
+        "sim_s": 0.7750000430271029,
+        "publish_to_rx_wall_s": 0.17597278102766722,
+        "phase": "BEFORE_EXECUTOR"
+      }
+    ],
+    "scope": "probe callback receipt delays; normal timing observation only, no new fault detector or exception recovery"
+  },
+  "amr_02": {
+    "largest_publish_to_probe_receipt_samples": [
+      {
+        "sensor": "lidar_rear",
+        "sim_s": 3.425000181235373,
+        "publish_to_rx_wall_s": 0.20783733599819243,
+        "phase": "BEFORE_EXECUTOR"
+      },
+      {
+        "sensor": "lidar_front",
+        "sim_s": 3.425000181235373,
+        "publish_to_rx_wall_s": 0.20761201699497178,
+        "phase": "BEFORE_EXECUTOR"
+      },
+      {
+        "sensor": "lidar_rear",
+        "sim_s": 3.4750001838430764,
+        "publish_to_rx_wall_s": 0.06909663800615817,
+        "phase": "BEFORE_EXECUTOR"
+      },
+      {
+        "sensor": "lidar_front",
+        "sim_s": 3.4750001838430764,
+        "publish_to_rx_wall_s": 0.06883849098812789,
+        "phase": "BEFORE_EXECUTOR"
+      },
+      {
+        "sensor": "lidar_rear",
+        "sim_s": 131.17500684391706,
+        "publish_to_rx_wall_s": 0.0015497049898840487,
+        "phase": "COMPLETE"
+      }
+    ],
+    "scope": "probe callback receipt delays; normal timing observation only, no new fault detector or exception recovery"
+  }
+}

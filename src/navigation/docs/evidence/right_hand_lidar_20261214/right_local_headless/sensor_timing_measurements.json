@@ -1,0 +1,202 @@
+{
+  "amr_01": {
+    "front": {
+      "emitted_scans": 2880,
+      "emitted_unique_first_ray_stamps": 2880,
+      "received_scans": 2861,
+      "received_unique_stamps": 2861,
+      "emission_sim_interval_s": {
+        "n": 2879,
+        "min": 0.050000002607689,
+        "median": 0.05000000260770321,
+        "p95": 0.05000000260770321,
+        "max": 0.09166667144745588
+      },
+      "receipt_sim_interval_s": {
+        "n": 2860,
+        "min": 0.05000000199999022,
+        "median": 0.05000000299999385,
+        "p95": 0.050000003000008064,
+        "max": 0.09166667100001291
+      },
+      "publish_call_to_receipt_wall_s": {
+        "n": 2860,
+        "min": 0.000168628990650177,
+        "median": 0.000260343513218686,
+        "p95": 0.000647856172872707,
+        "max": 0.0014847230049781501
+      },
+      "first_ray_stamp_to_completed_sim_s": {
+        "n": 2860,
+        "min": 0.04999999999999716,
+        "median": 0.04999999999999716,
+        "p95": 0.05000000000001137,
+        "max": 0.05000000000001137
+      },
+      "first_ray_stamp_age_at_rx_sim_s": {
+        "n": 2861,
+        "min": 0.04999999999998295,
+        "median": 0.04999999999999716,
+        "p95": 0.05000000000001137,
+        "max": 0.05000000000001137
+      },
+      "last_array_ray_stamp_age_at_rx_sim_s": {
+        "n": 2861,
+        "min": 0.011805555130905532,
+        "median": 0.011805555130919743,
+        "p95": 0.011805555130933953,
+        "max": 0.011805555130933953
+      },
+      "scope": "native time mapping has frame-alignment uncertainty; ROS /clock and odom/scan callback delivery differ; these are timestamp/publication delays, not measured whole physical scan-to-brake delay or hardware guarantee"
+    },
+    "rear": {
+      "emitted_scans": 2880,
+      "emitted_unique_first_ray_stamps": 2880,
+      "received_scans": 2861,
+      "received_unique_stamps": 2861,
+      "emission_sim_interval_s": {
+        "n": 2879,
+        "min": 0.050000002607689,
+        "median": 0.05000000260770321,
+        "p95": 0.05000000260770321,
+        "max": 0.09166667144745588
+      },
+      "receipt_sim_interval_s": {
+        "n": 2860,
+        "min": 0.05000000199999022,
+        "median": 0.05000000299999385,
+        "p95": 0.050000003000008064,
+        "max": 0.09166667100001291
+      },
+      "publish_call_to_receipt_wall_s": {
+        "n": 2860,
+        "min": 0.0001239849952980876,
+        "median": 0.0005162470042705536,
+        "p95": 0.0008996234944788739,
+        "max": 0.0016338109853677452
+      },
+      "first_ray_stamp_to_completed_sim_s": {
+        "n": 2860,
+        "min": 0.04999999999999716,
+        "median": 0.04999999999999716,
+        "p95": 0.05000000000001137,
+        "max": 0.05000000000001137
+      },
+      "first_ray_stamp_age_at_rx_sim_s": {
+        "n": 2861,
+        "min": 0.04999999999998295,
+        "median": 0.04999999999999716,
+        "p95": 0.05000000000001137,
+        "max": 0.05000000000001137
+      },
+      "last_array_ray_stamp_age_at_rx_sim_s": {
+        "n": 2861,
+        "min": 0.011805555130905532,
+        "median": 0.011805555130919743,
+        "p95": 0.011805555130933953,
+        "max": 0.011805555130933953
+      },
+      "scope": "native time mapping has frame-alignment uncertainty; ROS /clock and odom/scan callback delivery differ; these are timestamp/publication delays, not measured whole physical scan-to-brake delay or hardware guarantee"
+    }
+  },
+  "amr_02": {
+    "front": {
+      "emitted_scans": 2880,
+      "emitted_unique_first_ray_stamps": 2880,
+      "received_scans": 2840,
+      "received_unique_stamps": 2840,
+      "emission_sim_interval_s": {
+        "n": 2879,
+        "min": 0.050000002607689,
+        "median": 0.05000000260770321,
+        "p95": 0.05000000260770321,
+        "max": 0.09166667144745588
+      },
+      "receipt_sim_interval_s": {
+        "n": 2839,
+        "min": 0.05000000199999022,
+        "median": 0.05000000299999385,
+        "p95": 0.050000003000008064,
+        "max": 0.09166667100001291
+      },
+      "publish_call_to_receipt_wall_s": {
+        "n": 2839,
+        "min": 0.00019366503693163395,
+        "median": 0.0003273650072515011,
+        "p95": 0.0007094865955878048,
+        "max": 0.0016568980063311756
+      },
+      "first_ray_stamp_to_completed_sim_s": {
+        "n": 2839,
+        "min": 0.04999999999999716,
+        "median": 0.04999999999999716,
+        "p95": 0.05000000000001137,
+        "max": 0.05000000000001137
+      },
+      "first_ray_stamp_age_at_rx_sim_s": {
+        "n": 2840,
+        "min": 0.033333331999983784,
+        "median": 0.033333332000012206,
+        "p95": 0.03333333300000163,
+        "max": 0.05000000000001137
+      },
+      "last_array_ray_stamp_age_at_rx_sim_s": {
+        "n": 2840,
+        "min": -0.004861112869093631,
+        "median": -0.0048611128690652095,
+        "p95": -0.004861111869075785,
+        "max": 0.011805555130933953
+      },
+      "scope": "native time mapping has frame-alignment uncertainty; ROS /clock and odom/scan callback delivery differ; these are timestamp/publication delays, not measured whole physical scan-to-brake delay or hardware guarantee"
+    },
+    "rear": {
+      "emitted_scans": 2880,
+      "emitted_unique_first_ray_stamps": 2880,
+      "received_scans": 2840,
+      "received_unique_stamps": 2840,
+      "emission_sim_interval_s": {
+        "n": 2879,
+        "min": 0.050000002607689,
+        "median": 0.05000000260770321,
+        "p95": 0.05000000260770321,
+        "max": 0.09166667144745588
+      },
+      "receipt_sim_interval_s": {
+        "n": 2839,
+        "min": 0.05000000199999022,
+        "median": 0.05000000299999385,
+        "p95": 0.050000003000008064,
+        "max": 0.09166667100001291
+      },
+      "publish_call_to_receipt_wall_s": {
+        "n": 2839,
+        "min": 0.00013748701894655824,
+        "median": 0.0005574260139837861,
+        "p95": 0.0009316840616520492,
+        "max": 0.001839158998336643
+      },
+      "first_ray_stamp_to_completed_sim_s": {
+        "n": 2839,
+        "min": 0.04999999999999716,
+        "median": 0.04999999999999716,
+        "p95": 0.05000000000001137,
+        "max": 0.05000000000001137
+      },
+      "first_ray_stamp_age_at_rx_sim_s": {
+        "n": 2840,
+        "min": 0.033333331999983784,
+        "median": 0.033333332000012206,
+        "p95": 0.03333333300000163,
+        "max": 0.05000000000001137
+      },
+      "last_array_ray_stamp_age_at_rx_sim_s": {
+        "n": 2840,
+        "min": -0.004861112869093631,
+        "median": -0.0048611128690652095,
+        "p95": -0.004861111869075785,
+        "max": 0.011805555130933953
+      },
+      "scope": "native time mapping has frame-alignment uncertainty; ROS /clock and odom/scan callback delivery differ; these are timestamp/publication delays, not measured whole physical scan-to-brake delay or hardware guarantee"
+    }
+  }
+}

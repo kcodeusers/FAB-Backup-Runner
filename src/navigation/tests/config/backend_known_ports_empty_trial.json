@@ -1,0 +1,16 @@
+{
+  "backend": {
+    "action_name": "/fabflow/amr_1/run_job",
+    "required_destinations": [
+      "s1",
+      "tool3"
+    ],
+    "station_bindings": {
+      "s1": "s1_Slot_4",
+      "tool3": "tool3_LP0"
+    },
+    "empty_robot_trial": true,
+    "status": "explicit_test_only_known_ports_not_original_s3_tool1",
+    "departure_contract_status": "empty robot test only, never use mock load as real loaded departure clearance"
+  }
+}

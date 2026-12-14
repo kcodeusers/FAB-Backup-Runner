@@ -1,0 +1,81 @@
+{
+  "scope": "Recorded actual active map cells at measured peer GT ROI; expanded by half-cell diagonal solely for evaluation. Original PGM free cells required. This is published-map evidence, not exact internal update timing; no GT data was injected.",
+  "map_odom_identity_verified": {
+    "amr_01/odom": true,
+    "amr_02/odom": true
+  },
+  "topics": {
+    "/amr_02/local_costmap/costmap": {
+      "published_maps": 711,
+      "maps_with_peer_roi": 711,
+      "maps_with_new_lethal_peer_cells": 690,
+      "max_new_lethal_peer_cells": 452,
+      "first_new_peer_lethal": {
+        "stamp": 6.125000319,
+        "peer_robot": "amr_01",
+        "peer_pose_stamp": 6.125000319,
+        "peer_xy": [
+          0.0019889266695827246,
+          1.0421812534332275
+        ],
+        "roi_cells": 608,
+        "lethal_cells_on_static_free": 15,
+        "max_roi_occupancy": 100
+      }
+    },
+    "/amr_02/global_costmap/costmap": {
+      "published_maps": 711,
+      "maps_with_peer_roi": 711,
+      "maps_with_new_lethal_peer_cells": 689,
+      "max_new_lethal_peer_cells": 63,
+      "first_new_peer_lethal": {
+        "stamp": 6.275000327,
+        "peer_robot": "amr_01",
+        "peer_pose_stamp": 6.275000327,
+        "peer_xy": [
+          0.0023863378446549177,
+          1.1640962362289429
+        ],
+        "roi_cells": 98,
+        "lethal_cells_on_static_free": 8,
+        "max_roi_occupancy": 100
+      }
+    },
+    "/amr_01/global_costmap/costmap": {
+      "published_maps": 708,
+      "maps_with_peer_roi": 708,
+      "maps_with_new_lethal_peer_cells": 690,
+      "max_new_lethal_peer_cells": 58,
+      "first_new_peer_lethal": {
+        "stamp": 6.125000319,
+        "peer_robot": "amr_02",
+        "peer_pose_stamp": 6.125000319,
+        "peer_xy": [
+          -0.0021604085341095924,
+          14.00377082824707
+        ],
+        "roi_cells": 91,
+        "lethal_cells_on_static_free": 5,
+        "max_roi_occupancy": 100
+      }
+    },
+    "/amr_01/local_costmap/costmap": {
+      "published_maps": 708,
+      "maps_with_peer_roi": 708,
+      "maps_with_new_lethal_peer_cells": 690,
+      "max_new_lethal_peer_cells": 468,
+      "first_new_peer_lethal": {
+        "stamp": 6.191666989,
+        "peer_robot": "amr_02",
+        "peer_pose_stamp": 6.191666989,
+        "peer_xy": [
+          -0.0023576209787279367,
+          13.951595306396484
+        ],
+        "roi_cells": 608,
+        "lethal_cells_on_static_free": 15,
+        "max_roi_occupancy": 100
+      }
+    }
+  }
+}

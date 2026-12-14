@@ -1,0 +1,32 @@
+[
+  {
+    "file": "src/navigation/tests/test_safety.py",
+    "exit": 0,
+    "summary": "......\n----------------------------------------------------------------------\nRan 6 tests in 0.000s\n\nOK\n"
+  },
+  {
+    "file": "src/navigation/scripts/test_motion_limiter.py",
+    "exit": 0,
+    "summary": "nd_reverse_without_velocity_jump (__main__.CommandChecks.test_steps_settle_stop_and_reverse_without_velocity_jump) ... ok\n\n----------------------------------------------------------------------\nRan 6 tests in 0.108s\n\nOK\n"
+  },
+  {
+    "file": "src/navigation/tests/test_native_scan_adapter.py",
+    "exit": 0,
+    "summary": "....\n----------------------------------------------------------------------\nRan 4 tests in 0.001s\n\nOK\n"
+  },
+  {
+    "file": "src/navigation/tests/test_wheel_angle_hold.py",
+    "exit": 0,
+    "summary": "..........\n----------------------------------------------------------------------\nRan 10 tests in 0.069s\n\nOK\n"
+  },
+  {
+    "file": "src/navigation/tests/test_launch_profile.py",
+    "exit": 0,
+    "summary": "....\n----------------------------------------------------------------------\nRan 4 tests in 0.313s\n\nOK\n"
+  },
+  {
+    "file": "src/navigation/tests/test_trial_map_override.py",
+    "exit": 0,
+    "summary": "..\n----------------------------------------------------------------------\nRan 2 tests in 0.016s\n\nOK\n"
+  }
+]

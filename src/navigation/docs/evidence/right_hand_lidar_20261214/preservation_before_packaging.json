@@ -1,0 +1,9 @@
+{
+  "baseline_files": 379,
+  "changed_existing_files": [
+    "src/navigation/tests/integration/test_right_hand_preference.py",
+    "src/navigation/tests/nav_profile/executor.py"
+  ],
+  "protected_files_unchanged": 377,
+  "asset_map_camera_arm_controller_bytes_changed": false
+}

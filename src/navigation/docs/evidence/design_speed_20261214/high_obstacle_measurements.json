@@ -1,0 +1,111 @@
+{
+  "scope": "offline evaluation only; actual native LiDAR obstacle inputs; GT location; empty robot",
+  "fixtures": [
+    {
+      "event": "normal_obstacle_activated",
+      "id": "normal_box",
+      "sim": 11.816667282953858,
+      "wall": 270853.85471137,
+      "position": [
+        -1.5244299674267103,
+        13.0,
+        0.5
+      ],
+      "size": [
+        0.5,
+        0.5,
+        1.0
+      ],
+      "robot_pose_at_activation": [
+        -0.5318094491958618,
+        4.735297203063965,
+        3.933906555175781e-06
+      ],
+      "actual_body_v_mps": 1.4998819332109061,
+      "shaped_command_at_activation": [
+        1.4999999999999996,
+        0.0
+      ],
+      "actual_yaw_rate_rps": 0.00021701461810152978,
+      "speed_hold_since_sim": 10.816667230799794,
+      "obstacle_input": "actual USD geometry rendered by native LiDAR; no GT costmap injection"
+    }
+  ],
+  "native_fixture_first_hit": {
+    "stamp": 11.825000619,
+    "sensor": "front",
+    "points": 38,
+    "min_range_m": 7.508985996246338
+  },
+  "native_fixture_first_hit_within_configured_7m": {
+    "stamp": 12.175000637,
+    "sensor": "front",
+    "points": 19,
+    "min_range_m": 6.985366344451904
+  },
+  "first_active_map_marks": {
+    "/amr_01/global_costmap/costmap": {
+      "stamp": 12.27500064,
+      "delay_from_fixture_sim_s": 0.45833335704614164,
+      "new_lethal_cells_on_original_free": 5,
+      "delay_from_first_markable_native_return_sim_s": 0.10000000299999989
+    },
+    "/amr_01/local_costmap/costmap": {
+      "stamp": 12.34166731,
+      "delay_from_fixture_sim_s": 0.5250000270461417,
+      "new_lethal_cells_on_original_free": 18,
+      "delay_from_first_markable_native_return_sim_s": 0.16666667299999993
+    }
+  },
+  "stops": [
+    {
+      "initial_actual_speed_mps": 1.4998807134483243,
+      "first_low_speed_sim_s": 17.61666758544743,
+      "path_to_first_low_speed_m": 4.078414076608887,
+      "last_hold_physics_pass": true,
+      "request_sim": 12.34166731,
+      "measured_stop_sim": 18.258334285,
+      "resume_sim": 18.658334306,
+      "path_distance_during_stop_m": 4.07864992760322,
+      "requested_to_stop_s": 5.916666975,
+      "end_speed_mps": 0.0009189416987689478
+    }
+  ],
+  "peak_shaped_linear_mps": 1.5,
+  "peak_actual_angular_rps": 0.24080193042755127,
+  "peak_actual_angular_deg_s": 13.796934312101566,
+  "context_caps": [
+    0.2,
+    1.5
+  ],
+  "map_age_sim_s": {
+    "max": 0.23333334600000022,
+    "p95": 0.2000000110000002
+  },
+  "speed_guard_compute_wall_s": {
+    "max": 0.11017877800622955,
+    "p95": 0.08926178781548512
+  },
+  "whole_asset_conservative_horizontal_bound_clearance_m": {
+    "facilities_min": [
+      0.11995341915206836,
+      135.44167373050004,
+      "s1"
+    ],
+    "fixture_min": [
+      0.8768173040866377,
+      57.091669644229114
+    ],
+    "sampling_hz": 20,
+    "scope": "all visible/collision boundables incl authored stowed arm/tools/sensors/empty racks, against 13 facility AABBs and active test box; conservative 2D projection; excludes walls and continuous 3D exact distance; floor/self excluded separately by contact reports"
+  },
+  "phase_counts": {
+    "CRUISE": 123,
+    "STOPPING": 118,
+    "WAIT_REPLAN": 8,
+    "AVOIDING": 1099
+  },
+  "activation_to_first_native_return_sim_s": 0.008333336046142392,
+  "first_markable_scan_to_stop_request_sim_s": 0.16666667299999993,
+  "latency_scope": "activation-to-return includes render/readback; marking delay measured after returns enter configured7m range, not from initially out-of-range activation; published-map timestamps and sampled TF impose resolution limits"
+}

@@ -1,0 +1,31 @@
+{
+  "robots": {
+    "amr_01": {
+      "last_second_pose_displacement_max_m": 6.67613987762941e-06,
+      "last_second_pose_yaw_span_rad": 1.4543464796457073e-05,
+      "last_second_pose_difference_peak_planar_mps": 0.00022888563116307999,
+      "last_second_pose_difference_peak_yaw_rps": 0.00032485656661082206,
+      "observed_local_xy_projection_bounds_m": [
+        -1.1968383302872505,
+        0.6183402948855204,
+        -0.38388845128435967,
+        0.38368387539657134
+      ],
+      "inside_configured_padded_rectangle": true
+    },
+    "amr_02": {
+      "last_second_pose_displacement_max_m": 7.771494871619522e-07,
+      "last_second_pose_yaw_span_rad": 2.184790354631261e-06,
+      "last_second_pose_difference_peak_planar_mps": 5.7665758093493435e-05,
+      "last_second_pose_difference_peak_yaw_rps": 8.056683681009843e-05,
+      "observed_local_xy_projection_bounds_m": [
+        -1.1968838503501555,
+        0.6183405176615793,
+        -0.38362159547179403,
+        0.38380823552684334
+      ],
+      "inside_configured_padded_rectangle": true
+    }
+  },
+  "scope": "Read-only physics120Hz and active USD part bounds20Hz, not hardware/loaded/continuous3D certification"
+}

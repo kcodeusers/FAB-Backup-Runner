@@ -10,7 +10,7 @@ p=argparse.ArgumentParser();p.add_argument('--run-dir',type=Path,required=True);
 cfg=json.loads((args.run_dir.parent/'profile/config/smoke.json').read_text())
 wall_budget=float(cfg.get('wall_watchdog_s',300.))
 rclpy.init()
-node=rclpy.create_node('amr_smoke_observer')
+node=rclpy.create_node('amr_smoke_observer',namespace=cfg['robot_id'])
 seen={'messages':0,'states':{},'position_sources':[], 'terminal_state':None,'wall_budget_s':wall_budget}
 
 def receive(msg):
@@ -22,7 +22,7 @@ def receive(msg):
         seen['position_sources'].append(data['position_source'])
     if state in ('COMPLETE','FAULT'): seen['terminal_state']=state
 
-node.create_subscription(String,'/amr_01/state',receive,10)
+node.create_subscription(String,'/'+cfg['robot_id']+'/state',receive,10)
 start=time.monotonic()
 try:
     while seen['terminal_state'] is None and time.monotonic()-start<wall_budget:

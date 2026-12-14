@@ -1,0 +1,22 @@
+test_external_cancel_blocks_late_detour_resend (test_right_hand_preference.RightHandTests.test_external_cancel_blocks_late_detour_resend) ... ok
+test_failed_local_waypoint_returns_to_original_only_after_measured_stop (test_right_hand_preference.RightHandTests.test_failed_local_waypoint_returns_to_original_only_after_measured_stop) ... ok
+test_insufficient_distance_keeps_original_goal (test_right_hand_preference.RightHandTests.test_insufficient_distance_keeps_original_goal) ... ok
+test_intermediate_success_does_not_dock_and_restores_original (test_right_hand_preference.RightHandTests.test_intermediate_success_does_not_dock_and_restores_original) ... ok
+test_invalid_geometry_settings_rejected (test_right_hand_preference.RightHandTests.test_invalid_geometry_settings_rejected) ... ok
+test_local_segment_does_not_extend_to_distant_facility (test_right_hand_preference.RightHandTests.test_local_segment_does_not_extend_to_distant_facility) ... ok
+test_missing_lidar_evidence_is_not_free_space (test_right_hand_preference.RightHandTests.test_missing_lidar_evidence_is_not_free_space) ... ok
+test_nan_is_never_converted_to_free_ray (test_right_hand_preference.RightHandTests.test_nan_is_never_converted_to_free_ray) ... ok
+test_new_obstacle_abandons_right_route (test_right_hand_preference.RightHandTests.test_new_obstacle_abandons_right_route) ... ok
+test_old_or_future_grid_cannot_select_right (test_right_hand_preference.RightHandTests.test_old_or_future_grid_cannot_select_right) ... ok
+test_old_result_cannot_advance_right_route (test_right_hand_preference.RightHandTests.test_old_result_cannot_advance_right_route) ... ok
+test_pending_redirect_cannot_swallow_aborted_original_goal (test_right_hand_preference.RightHandTests.test_pending_redirect_cannot_swallow_aborted_original_goal) ... ok
+test_redirect_waits_for_action_terminal_not_cancel_ack (test_right_hand_preference.RightHandTests.test_redirect_waits_for_action_terminal_not_cancel_ack) ... ok
+test_right_is_robot_relative_for_opposing_headings (test_right_hand_preference.RightHandTests.test_right_is_robot_relative_for_opposing_headings) ... ok
+test_right_obstacle_falls_back_even_when_left_is_clear (test_right_hand_preference.RightHandTests.test_right_obstacle_falls_back_even_when_left_is_clear) ... ok
+test_unsolicited_waypoint_cancel_cannot_restart_original_goal (test_right_hand_preference.RightHandTests.test_unsolicited_waypoint_cancel_cannot_restart_original_goal) ... ok
+test_waypoint_tf_error_keeps_fault_and_does_not_restart (test_right_hand_preference.RightHandTests.test_waypoint_tf_error_keeps_fault_and_does_not_restart) ... ok
+
+----------------------------------------------------------------------
+Ran 17 tests in 0.157s
+
+OK

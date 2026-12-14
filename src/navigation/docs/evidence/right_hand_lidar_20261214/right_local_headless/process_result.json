@@ -1,0 +1,10 @@
+{
+  "output": "/home/rokey/Codex/Cobot3/foup_digital_twin/reports/right_hand_lidar_resume_20261214/right_local_headless",
+  "executor_exit": 0,
+  "isaac_exit": 0,
+  "nav2_exit": null,
+  "peer_results": {
+    "/home/rokey/Codex/Cobot3/foup_digital_twin/reports/right_hand_lidar_resume_20261214/right_local_headless/peers/amr_02/run": 0
+  },
+  "termination_reason": "executors_terminal"
+}

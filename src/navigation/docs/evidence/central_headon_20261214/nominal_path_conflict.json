@@ -1,0 +1,19 @@
+{
+  "scope": "Offline equal normalized progress on first Nav2 plans; demonstrates paths are not already disjoint lanes. Not actual motion timing or predicted collision proof. Never input to planner/obstacle map.",
+  "first_plan_sim_stamps": [
+    5.008333594,
+    4.908333589
+  ],
+  "reference_overlap": {
+    "minimum_signed_rectangle_gap_m": -0.5108017939388005,
+    "equal_normalized_route_progress": 0.542,
+    "A_xy": [
+      0.050000280141830444,
+      7.896697583099739
+    ],
+    "B_xy": [
+      0.38849593129089927,
+      7.32649169920027
+    ]
+  }
+}

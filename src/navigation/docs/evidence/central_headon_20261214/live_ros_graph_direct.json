@@ -1,0 +1,207 @@
+{
+  "publishers": {
+    "/clock": [
+      {
+        "name": "isaac_fabmover_base",
+        "namespace": "/amr_01",
+        "type": "rosgraph_msgs/msg/Clock",
+        "qos": "QoSProfile(history=3, depth=0, reliability=1, durability=2, lifespan=Infinite, deadline=Infinite, liveliness=1, liveliness_lease_duration=Infinite, avoid_ros_namespace_conventions=False)"
+      }
+    ],
+    "/amr_01/cmd_vel": [
+      {
+        "name": "amr_smoke_executor",
+        "namespace": "/amr_01",
+        "type": "geometry_msgs/msg/Twist",
+        "qos": "QoSProfile(history=3, depth=0, reliability=1, durability=2, lifespan=Infinite, deadline=Infinite, liveliness=1, liveliness_lease_duration=Infinite, avoid_ros_namespace_conventions=False)"
+      }
+    ],
+    "/amr_02/cmd_vel": [
+      {
+        "name": "amr_smoke_executor",
+        "namespace": "/amr_02",
+        "type": "geometry_msgs/msg/Twist",
+        "qos": "QoSProfile(history=3, depth=0, reliability=1, durability=2, lifespan=Infinite, deadline=Infinite, liveliness=1, liveliness_lease_duration=Infinite, avoid_ros_namespace_conventions=False)"
+      }
+    ],
+    "/amr_01/lidar_front/scan": [
+      {
+        "name": "isaac_fabmover_base",
+        "namespace": "/amr_01",
+        "type": "sensor_msgs/msg/LaserScan",
+        "qos": "QoSProfile(history=3, depth=0, reliability=2, durability=2, lifespan=Infinite, deadline=Infinite, liveliness=1, liveliness_lease_duration=Infinite, avoid_ros_namespace_conventions=False)"
+      }
+    ],
+    "/amr_02/lidar_front/scan": [
+      {
+        "name": "isaac_fabmover_base",
+        "namespace": "/amr_02",
+        "type": "sensor_msgs/msg/LaserScan",
+        "qos": "QoSProfile(history=3, depth=0, reliability=2, durability=2, lifespan=Infinite, deadline=Infinite, liveliness=1, liveliness_lease_duration=Infinite, avoid_ros_namespace_conventions=False)"
+      }
+    ],
+    "/amr_01/joint_states": [
+      {
+        "name": "isaac_fabmover_base",
+        "namespace": "/amr_01",
+        "type": "sensor_msgs/msg/JointState",
+        "qos": "QoSProfile(history=3, depth=0, reliability=1, durability=2, lifespan=Infinite, deadline=Infinite, liveliness=1, liveliness_lease_duration=Infinite, avoid_ros_namespace_conventions=False)"
+      }
+    ],
+    "/amr_02/joint_states": [
+      {
+        "name": "isaac_fabmover_base",
+        "namespace": "/amr_02",
+        "type": "sensor_msgs/msg/JointState",
+        "qos": "QoSProfile(history=3, depth=0, reliability=1, durability=2, lifespan=Infinite, deadline=Infinite, liveliness=1, liveliness_lease_duration=Infinite, avoid_ros_namespace_conventions=False)"
+      }
+    ]
+  },
+  "nodes": [
+    [
+      "lidar_integration_probe",
+      "/amr_02"
+    ],
+    [
+      "rviz",
+      "/"
+    ],
+    [
+      "transform_listener_impl_5d4558a6b3f0",
+      "/"
+    ],
+    [
+      "rosbag2_recorder",
+      "/"
+    ],
+    [
+      "lidar_integration_probe",
+      "/amr_01"
+    ],
+    [
+      "amr_smoke_observer",
+      "/amr_02"
+    ],
+    [
+      "amr_nav_trace",
+      "/amr_02"
+    ],
+    [
+      "central_aisle_read_only_graph_audit",
+      "/"
+    ],
+    [
+      "amr_smoke_observer",
+      "/amr_01"
+    ],
+    [
+      "amr_nav_trace",
+      "/amr_01"
+    ],
+    [
+      "map_server",
+      "/amr_02"
+    ],
+    [
+      "planner_server",
+      "/amr_02"
+    ],
+    [
+      "global_costmap",
+      "/amr_02/global_costmap"
+    ],
+    [
+      "transform_listener_impl_56931b9f7980",
+      "/amr_02"
+    ],
+    [
+      "controller_server",
+      "/amr_02"
+    ],
+    [
+      "local_costmap",
+      "/amr_02/local_costmap"
+    ],
+    [
+      "transform_listener_impl_5cdc8b200820",
+      "/amr_02"
+    ],
+    [
+      "isaac_fabmover_base",
+      "/amr_01"
+    ],
+    [
+      "isaac_fabmover_base",
+      "/amr_02"
+    ],
+    [
+      "behavior_server",
+      "/amr_02"
+    ],
+    [
+      "bt_navigator",
+      "/amr_02"
+    ],
+    [
+      "bt_navigator_navigate_to_pose_rclcpp_node",
+      "/amr_02"
+    ],
+    [
+      "lifecycle_manager",
+      "/amr_02"
+    ],
+    [
+      "amr_smoke_executor",
+      "/amr_01"
+    ],
+    [
+      "amr_smoke_executor",
+      "/amr_02"
+    ],
+    [
+      "map_server",
+      "/amr_01"
+    ],
+    [
+      "planner_server",
+      "/amr_01"
+    ],
+    [
+      "global_costmap",
+      "/amr_01/global_costmap"
+    ],
+    [
+      "transform_listener_impl_61fb6cf5ac50",
+      "/amr_01"
+    ],
+    [
+      "controller_server",
+      "/amr_01"
+    ],
+    [
+      "local_costmap",
+      "/amr_01/local_costmap"
+    ],
+    [
+      "transform_listener_impl_602afa1c4070",
+      "/amr_01"
+    ],
+    [
+      "behavior_server",
+      "/amr_01"
+    ],
+    [
+      "bt_navigator",
+      "/amr_01"
+    ],
+    [
+      "bt_navigator_navigate_to_pose_rclcpp_node",
+      "/amr_01"
+    ],
+    [
+      "lifecycle_manager",
+      "/amr_01"
+    ]
+  ],
+  "scope": "direct mature ROS node graph, diagnostic only; no robot or lifecycle commands"
+}

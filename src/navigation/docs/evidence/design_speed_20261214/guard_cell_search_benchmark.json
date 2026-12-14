@@ -1,0 +1,24 @@
+{
+  "before": {
+    "seconds": [
+      0.17127504799282178,
+      0.1700545059866272,
+      0.17019318405073136
+    ],
+    "median": 0.17019318405073136,
+    "blocked": false,
+    "steps": 5648
+  },
+  "optimized": {
+    "seconds": [
+      0.07918820704799145,
+      0.07914650999009609,
+      0.07949051697505638
+    ],
+    "median": 0.07918820704799145,
+    "blocked": false,
+    "steps": 5648
+  },
+  "speedup_median": 2.149223860411273,
+  "scope": "offline recorded published-map replay approximates raw lethal/unknown; numerical CPU benchmark only, no control commands"
+}

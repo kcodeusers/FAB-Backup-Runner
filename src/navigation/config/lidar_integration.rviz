@@ -1,0 +1,105 @@
+Panels:
+- Class: rviz_common/Displays
+  Name: Displays
+Visualization Manager:
+  Class: ''
+  Global Options:
+    Fixed Frame: map
+    Frame Rate: 30
+    Background Color: 40; 40; 40
+  Displays:
+  - Class: rviz_default_plugins/Grid
+    Name: Ground grid
+    Enabled: true
+    Cell Size: 1.0
+  - Class: rviz_default_plugins/TF
+    Name: TF
+    Enabled: true
+  - Class: rviz_default_plugins/LaserScan
+    Name: amr_01 front
+    Enabled: true
+    Topic:
+      Value: /amr_01/lidar_front/scan
+      Reliability Policy: Best Effort
+      Durability Policy: Volatile
+      Depth: 5
+    Color: 255; 70; 30
+    Color Transformer: FlatColor
+    Size (Pixels): 3
+    Style: Points
+    Decay Time: 0.0
+  - Class: rviz_default_plugins/LaserScan
+    Name: amr_01 rear
+    Enabled: true
+    Topic:
+      Value: /amr_01/lidar_rear/scan
+      Reliability Policy: Best Effort
+      Durability Policy: Volatile
+      Depth: 5
+    Color: 20; 170; 255
+    Color Transformer: FlatColor
+    Size (Pixels): 3
+    Style: Points
+    Decay Time: 0.0
+  - Class: rviz_default_plugins/Map
+    Name: Static map
+    Enabled: true
+    Topic:
+      Value: /amr_01/map
+      Reliability Policy: Reliable
+      Durability Policy: Transient Local
+      Depth: 5
+    Alpha: 0.5
+    Color Scheme: map
+  - Class: rviz_default_plugins/Map
+    Name: Local obstacle costmap
+    Enabled: true
+    Topic:
+      Value: /amr_01/local_costmap/costmap
+      Reliability Policy: Reliable
+      Durability Policy: Transient Local
+      Depth: 5
+    Alpha: 0.5
+    Color Scheme: costmap
+  - Class: rviz_default_plugins/Map
+    Name: Global obstacle costmap
+    Enabled: true
+    Topic:
+      Value: /amr_01/global_costmap/costmap
+      Reliability Policy: Reliable
+      Durability Policy: Transient Local
+      Depth: 5
+    Alpha: 0.5
+    Color Scheme: costmap
+  - Class: rviz_default_plugins/Path
+    Name: /amr_01/plan
+    Enabled: true
+    Topic:
+      Value: /amr_01/plan
+      Depth: 5
+  - Class: rviz_default_plugins/Path
+    Name: /amr_01/local_plan
+    Enabled: true
+    Topic:
+      Value: /amr_01/local_plan
+      Depth: 5
+  - Class: rviz_default_plugins/Polygon
+    Name: Full stowed footprint
+    Enabled: true
+    Topic:
+      Value: /amr_01/local_costmap/published_footprint
+      Depth: 5
+    Color: 0; 255; 40
+  Views:
+    Current:
+      Class: rviz_default_plugins/TopDownOrtho
+      Name: Map view
+      Scale: 38.0
+      X: 0.0
+      Y: 7.0
+      Angle: 0.0
+Window Geometry:
+  Width: 1100
+  Height: 850
+  X: 0
+  Y: 0

@@ -1,0 +1,13 @@
+Starting >>> fab_interfaces
+--- stderr: fab_interfaces
+CMake Warning:
+  Manually-specified variables were not used by the project:
+
+    CATKIN_INSTALL_INTO_PREFIX_ROOT
+
+
+---
+Finished <<< fab_interfaces [4.96s]
+
+Summary: 1 package finished [5.05s]
+  1 package had stderr output: fab_interfaces

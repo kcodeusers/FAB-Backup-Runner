@@ -1,0 +1,12 @@
+[
+  {
+    "pattern": "test_navigation*.py",
+    "exit_code": 0,
+    "log": "existing_final_navigation.log"
+  },
+  {
+    "pattern": "test_dock_approach_refinement.py",
+    "exit_code": 0,
+    "log": "existing_final_dock.log"
+  }
+]

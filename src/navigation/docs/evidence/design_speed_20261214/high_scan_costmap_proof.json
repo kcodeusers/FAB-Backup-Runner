@@ -1,0 +1,517 @@
+{
+  "scope": "Actual recorded published maps sampled every5sim seconds; exact grid-cell match to previous four real native scans per sensor, age<=.4sim seconds; originally PGM-free cells only. Existing map->odom identity/GT TF used only for offline projection. No injected obstacles. This verifies scan-backed active marking, not exact internal update latency or emergency braking.",
+  "topics": {
+    "/amr_01/global_costmap/costmap": {
+      "sampled_maps": 31,
+      "maps_with_new_lethal": 29,
+      "maps_with_new_lethal_matched_to_scan": 29,
+      "peak_matched_new_lethal_cells": 11,
+      "samples": [
+        {
+          "stamp": 0.575000029,
+          "frame": "map",
+          "new_lethal_on_static_free_cells": 0,
+          "new_lethal_exact_cell_matches_to_native_scan": 0,
+          "real_scans_compared": 0,
+          "max_compared_scan_age_sim_s": null
+        },
+        {
+          "stamp": 5.725000298,
+          "frame": "map",
+          "new_lethal_on_static_free_cells": 0,
+          "new_lethal_exact_cell_matches_to_native_scan": 0,
+          "real_scans_compared": 8,
+          "max_compared_scan_age_sim_s": 0.20000000799999995
+        },
+        {
+          "stamp": 10.825000564,
+          "frame": "map",
+          "new_lethal_on_static_free_cells": 1,
+          "new_lethal_exact_cell_matches_to_native_scan": 1,
+          "real_scans_compared": 8,
+          "max_compared_scan_age_sim_s": 0.20000000799999995
+        },
+        {
+          "stamp": 15.825000825,
+          "frame": "map",
+          "new_lethal_on_static_free_cells": 5,
+          "new_lethal_exact_cell_matches_to_native_scan": 5,
+          "real_scans_compared": 8,
+          "max_compared_scan_age_sim_s": 0.20000000799999995
+        },
+        {
+          "stamp": 20.975001093,
+          "frame": "map",
+          "new_lethal_on_static_free_cells": 5,
+          "new_lethal_exact_cell_matches_to_native_scan": 5,
+          "real_scans_compared": 8,
+          "max_compared_scan_age_sim_s": 0.20000000699999987
+        },
+        {
+          "stamp": 25.975001354,
+          "frame": "map",
+          "new_lethal_on_static_free_cells": 8,
+          "new_lethal_exact_cell_matches_to_native_scan": 8,
+          "real_scans_compared": 8,
+          "max_compared_scan_age_sim_s": 0.20000000799999995
+        },
+        {
+          "stamp": 31.00833495,
+          "frame": "map",
+          "new_lethal_on_static_free_cells": 8,
+          "new_lethal_exact_cell_matches_to_native_scan": 8,
+          "real_scans_compared": 8,
+          "max_compared_scan_age_sim_s": 0.18333333999999724
+        },
+        {
+          "stamp": 36.158335219,
+          "frame": "map",
+          "new_lethal_on_static_free_cells": 8,
+          "new_lethal_exact_cell_matches_to_native_scan": 8,
+          "real_scans_compared": 8,
+          "max_compared_scan_age_sim_s": 0.18333334100000087
+        },
+        {
+          "stamp": 41.325002155,
+          "frame": "map",
+          "new_lethal_on_static_free_cells": 4,
+          "new_lethal_exact_cell_matches_to_native_scan": 4,
+          "real_scans_compared": 8,
+          "max_compared_scan_age_sim_s": 0.2000000079999964
+        },
+        {
+          "stamp": 46.458335756,
+          "frame": "map",
+          "new_lethal_on_static_free_cells": 8,
+          "new_lethal_exact_cell_matches_to_native_scan": 8,
+          "real_scans_compared": 8,
+          "max_compared_scan_age_sim_s": 0.18333333999999724
+        },
+        {
+          "stamp": 51.625002692,
+          "frame": "map",
+          "new_lethal_on_static_free_cells": 8,
+          "new_lethal_exact_cell_matches_to_native_scan": 8,
+          "real_scans_compared": 8,
+          "max_compared_scan_age_sim_s": 0.2000000080000035
+        },
+        {
+          "stamp": 56.691669623,
+          "frame": "map",
+          "new_lethal_on_static_free_cells": 8,
+          "new_lethal_exact_cell_matches_to_native_scan": 8,
+          "real_scans_compared": 8,
+          "max_compared_scan_age_sim_s": 0.1666666730000017
+        },
+        {
+          "stamp": 61.825003224,
+          "frame": "map",
+          "new_lethal_on_static_free_cells": 5,
+          "new_lethal_exact_cell_matches_to_native_scan": 5,
+          "real_scans_compared": 8,
+          "max_compared_scan_age_sim_s": 0.2000000079999964
+        },
+        {
+          "stamp": 66.941670157,
+          "frame": "map",
+          "new_lethal_on_static_free_cells": 8,
+          "new_lethal_exact_cell_matches_to_native_scan": 8,
+          "real_scans_compared": 8,
+          "max_compared_scan_age_sim_s": 0.16666667200000518
+        },
+        {
+          "stamp": 72.141670429,
+          "frame": "map",
+          "new_lethal_on_static_free_cells": 8,
+          "new_lethal_exact_cell_matches_to_native_scan": 8,
+          "real_scans_compared": 8,
+          "max_compared_scan_age_sim_s": 0.1666666729999946
+        },
+        {
+          "stamp": 77.175004024,
+          "frame": "map",
+          "new_lethal_on_static_free_cells": 11,
+          "new_lethal_exact_cell_matches_to_native_scan": 11,
+          "real_scans_compared": 8,
+          "max_compared_scan_age_sim_s": 0.20000000699999987
+        },
+        {
+          "stamp": 82.241670955,
+          "frame": "map",
+          "new_lethal_on_static_free_cells": 8,
+          "new_lethal_exact_cell_matches_to_native_scan": 8,
+          "real_scans_compared": 8,
+          "max_compared_scan_age_sim_s": 0.16666667200000518
+        },
+        {
+          "stamp": 87.308337886,
+          "frame": "map",
+          "new_lethal_on_static_free_cells": 8,
+          "new_lethal_exact_cell_matches_to_native_scan": 8,
+          "real_scans_compared": 8,
+          "max_compared_scan_age_sim_s": 0.18333334000000434
+        },
+        {
+          "stamp": 92.35833815,
+          "frame": "map",
+          "new_lethal_on_static_free_cells": 8,
+          "new_lethal_exact_cell_matches_to_native_scan": 8,
+          "real_scans_compared": 8,
+          "max_compared_scan_age_sim_s": 0.18333334099999377
+        },
+        {
+          "stamp": 97.441671748,
+          "frame": "map",
+          "new_lethal_on_static_free_cells": 8,
+          "new_lethal_exact_cell_matches_to_native_scan": 8,
+          "real_scans_compared": 8,
+          "max_compared_scan_age_sim_s": 0.1666666730000088
+        },
+        {
+          "stamp": 102.525005347,
+          "frame": "map",
+          "new_lethal_on_static_free_cells": 8,
+          "new_lethal_exact_cell_matches_to_native_scan": 8,
+          "real_scans_compared": 8,
+          "max_compared_scan_age_sim_s": 0.2000000080000035
+        },
+        {
+          "stamp": 107.625005613,
+          "frame": "map",
+          "new_lethal_on_static_free_cells": 8,
+          "new_lethal_exact_cell_matches_to_native_scan": 8,
+          "real_scans_compared": 8,
+          "max_compared_scan_age_sim_s": 0.2000000080000035
+        },
+        {
+          "stamp": 112.725005879,
+          "frame": "map",
+          "new_lethal_on_static_free_cells": 5,
+          "new_lethal_exact_cell_matches_to_native_scan": 5,
+          "real_scans_compared": 8,
+          "max_compared_scan_age_sim_s": 0.2000000079999893
+        },
+        {
+          "stamp": 117.758339474,
+          "frame": "map",
+          "new_lethal_on_static_free_cells": 5,
+          "new_lethal_exact_cell_matches_to_native_scan": 5,
+          "real_scans_compared": 8,
+          "max_compared_scan_age_sim_s": 0.18333333999999013
+        },
+        {
+          "stamp": 122.808339738,
+          "frame": "map",
+          "new_lethal_on_static_free_cells": 5,
+          "new_lethal_exact_cell_matches_to_native_scan": 5,
+          "real_scans_compared": 8,
+          "max_compared_scan_age_sim_s": 0.18333334099999377
+        },
+        {
+          "stamp": 127.875006669,
+          "frame": "map",
+          "new_lethal_on_static_free_cells": 5,
+          "new_lethal_exact_cell_matches_to_native_scan": 5,
+          "real_scans_compared": 8,
+          "max_compared_scan_age_sim_s": 0.2000000080000035
+        },
+        {
+          "stamp": 132.975006935,
+          "frame": "map",
+          "new_lethal_on_static_free_cells": 5,
+          "new_lethal_exact_cell_matches_to_native_scan": 5,
+          "real_scans_compared": 8,
+          "max_compared_scan_age_sim_s": 0.20000000800001771
+        },
+        {
+          "stamp": 137.991673863,
+          "frame": "map",
+          "new_lethal_on_static_free_cells": 5,
+          "new_lethal_exact_cell_matches_to_native_scan": 5,
+          "real_scans_compared": 8,
+          "max_compared_scan_age_sim_s": 0.1666666729999804
+        },
+        {
+          "stamp": 143.075007461,
+          "frame": "map",
+          "new_lethal_on_static_free_cells": 5,
+          "new_lethal_exact_cell_matches_to_native_scan": 5,
+          "real_scans_compared": 8,
+          "max_compared_scan_age_sim_s": 0.20000000699999987
+        },
+        {
+          "stamp": 148.175007727,
+          "frame": "map",
+          "new_lethal_on_static_free_cells": 5,
+          "new_lethal_exact_cell_matches_to_native_scan": 5,
+          "real_scans_compared": 8,
+          "max_compared_scan_age_sim_s": 0.20000000699999987
+        },
+        {
+          "stamp": 153.241674658,
+          "frame": "map",
+          "new_lethal_on_static_free_cells": 5,
+          "new_lethal_exact_cell_matches_to_native_scan": 5,
+          "real_scans_compared": 8,
+          "max_compared_scan_age_sim_s": 0.16666667199999097
+        }
+      ]
+    },
+    "/amr_01/local_costmap/costmap": {
+      "sampled_maps": 31,
+      "maps_with_new_lethal": 29,
+      "maps_with_new_lethal_matched_to_scan": 29,
+      "peak_matched_new_lethal_cells": 34,
+      "samples": [
+        {
+          "stamp": 4.35833356,
+          "frame": "amr_01/odom",
+          "new_lethal_on_static_free_cells": 0,
+          "new_lethal_exact_cell_matches_to_native_scan": 0,
+          "real_scans_compared": 8,
+          "max_compared_scan_age_sim_s": 0.1833333399999999
+        },
+        {
+          "stamp": 9.441667159,
+          "frame": "amr_01/odom",
+          "new_lethal_on_static_free_cells": 0,
+          "new_lethal_exact_cell_matches_to_native_scan": 0,
+          "real_scans_compared": 8,
+          "max_compared_scan_age_sim_s": 0.16666667299999993
+        },
+        {
+          "stamp": 14.608334095,
+          "frame": "amr_01/odom",
+          "new_lethal_on_static_free_cells": 22,
+          "new_lethal_exact_cell_matches_to_native_scan": 22,
+          "real_scans_compared": 8,
+          "max_compared_scan_age_sim_s": 0.18333334100000087
+        },
+        {
+          "stamp": 19.741667696,
+          "frame": "amr_01/odom",
+          "new_lethal_on_static_free_cells": 22,
+          "new_lethal_exact_cell_matches_to_native_scan": 22,
+          "real_scans_compared": 8,
+          "max_compared_scan_age_sim_s": 0.1666666730000017
+        },
+        {
+          "stamp": 24.775001292,
+          "frame": "amr_01/odom",
+          "new_lethal_on_static_free_cells": 27,
+          "new_lethal_exact_cell_matches_to_native_scan": 17,
+          "real_scans_compared": 8,
+          "max_compared_scan_age_sim_s": 0.20000000799999995
+        },
+        {
+          "stamp": 29.808334887,
+          "frame": "amr_01/odom",
+          "new_lethal_on_static_free_cells": 31,
+          "new_lethal_exact_cell_matches_to_native_scan": 21,
+          "real_scans_compared": 8,
+          "max_compared_scan_age_sim_s": 0.1833333400000008
+        },
+        {
+          "stamp": 34.808335148,
+          "frame": "amr_01/odom",
+          "new_lethal_on_static_free_cells": 30,
+          "new_lethal_exact_cell_matches_to_native_scan": 21,
+          "real_scans_compared": 8,
+          "max_compared_scan_age_sim_s": 0.18333333999999724
+        },
+        {
+          "stamp": 39.991668752,
+          "frame": "amr_01/odom",
+          "new_lethal_on_static_free_cells": 19,
+          "new_lethal_exact_cell_matches_to_native_scan": 16,
+          "real_scans_compared": 8,
+          "max_compared_scan_age_sim_s": 0.1666666730000017
+        },
+        {
+          "stamp": 45.125002353,
+          "frame": "amr_01/odom",
+          "new_lethal_on_static_free_cells": 22,
+          "new_lethal_exact_cell_matches_to_native_scan": 19,
+          "real_scans_compared": 8,
+          "max_compared_scan_age_sim_s": 0.2000000079999964
+        },
+        {
+          "stamp": 50.241669286,
+          "frame": "amr_01/odom",
+          "new_lethal_on_static_free_cells": 24,
+          "new_lethal_exact_cell_matches_to_native_scan": 21,
+          "real_scans_compared": 8,
+          "max_compared_scan_age_sim_s": 0.16666667199999807
+        },
+        {
+          "stamp": 55.275002882,
+          "frame": "amr_01/odom",
+          "new_lethal_on_static_free_cells": 24,
+          "new_lethal_exact_cell_matches_to_native_scan": 21,
+          "real_scans_compared": 8,
+          "max_compared_scan_age_sim_s": 0.2000000080000035
+        },
+        {
+          "stamp": 60.375003148,
+          "frame": "amr_01/odom",
+          "new_lethal_on_static_free_cells": 19,
+          "new_lethal_exact_cell_matches_to_native_scan": 17,
+          "real_scans_compared": 8,
+          "max_compared_scan_age_sim_s": 0.2000000079999964
+        },
+        {
+          "stamp": 65.375003409,
+          "frame": "amr_01/odom",
+          "new_lethal_on_static_free_cells": 15,
+          "new_lethal_exact_cell_matches_to_native_scan": 13,
+          "real_scans_compared": 8,
+          "max_compared_scan_age_sim_s": 0.2000000080000035
+        },
+        {
+          "stamp": 70.541670345,
+          "frame": "amr_01/odom",
+          "new_lethal_on_static_free_cells": 22,
+          "new_lethal_exact_cell_matches_to_native_scan": 20,
+          "real_scans_compared": 8,
+          "max_compared_scan_age_sim_s": 0.1666666729999946
+        },
+        {
+          "stamp": 75.658337279,
+          "frame": "amr_01/odom",
+          "new_lethal_on_static_free_cells": 27,
+          "new_lethal_exact_cell_matches_to_native_scan": 25,
+          "real_scans_compared": 8,
+          "max_compared_scan_age_sim_s": 0.18333334099999377
+        },
+        {
+          "stamp": 80.675004207,
+          "frame": "amr_01/odom",
+          "new_lethal_on_static_free_cells": 36,
+          "new_lethal_exact_cell_matches_to_native_scan": 34,
+          "real_scans_compared": 8,
+          "max_compared_scan_age_sim_s": 0.2000000080000035
+        },
+        {
+          "stamp": 85.741671138,
+          "frame": "amr_01/odom",
+          "new_lethal_on_static_free_cells": 23,
+          "new_lethal_exact_cell_matches_to_native_scan": 21,
+          "real_scans_compared": 8,
+          "max_compared_scan_age_sim_s": 0.1666666729999946
+        },
+        {
+          "stamp": 90.775004734,
+          "frame": "amr_01/odom",
+          "new_lethal_on_static_free_cells": 24,
+          "new_lethal_exact_cell_matches_to_native_scan": 22,
+          "real_scans_compared": 8,
+          "max_compared_scan_age_sim_s": 0.2000000080000035
+        },
+        {
+          "stamp": 95.858338332,
+          "frame": "amr_01/odom",
+          "new_lethal_on_static_free_cells": 32,
+          "new_lethal_exact_cell_matches_to_native_scan": 22,
+          "real_scans_compared": 8,
+          "max_compared_scan_age_sim_s": 0.18333334000000434
+        },
+        {
+          "stamp": 100.891671928,
+          "frame": "amr_01/odom",
+          "new_lethal_on_static_free_cells": 31,
+          "new_lethal_exact_cell_matches_to_native_scan": 22,
+          "real_scans_compared": 8,
+          "max_compared_scan_age_sim_s": 0.1666666729999946
+        },
+        {
+          "stamp": 105.908338856,
+          "frame": "amr_01/odom",
+          "new_lethal_on_static_free_cells": 23,
+          "new_lethal_exact_cell_matches_to_native_scan": 21,
+          "real_scans_compared": 8,
+          "max_compared_scan_age_sim_s": 0.18333334000000434
+        },
+        {
+          "stamp": 110.95833912,
+          "frame": "amr_01/odom",
+          "new_lethal_on_static_free_cells": 23,
+          "new_lethal_exact_cell_matches_to_native_scan": 20,
+          "real_scans_compared": 8,
+          "max_compared_scan_age_sim_s": 0.18333334100000798
+        },
+        {
+          "stamp": 116.058339386,
+          "frame": "amr_01/odom",
+          "new_lethal_on_static_free_cells": 24,
+          "new_lethal_exact_cell_matches_to_native_scan": 22,
+          "real_scans_compared": 8,
+          "max_compared_scan_age_sim_s": 0.18333334099999377
+        },
+        {
+          "stamp": 121.108339649,
+          "frame": "amr_01/odom",
+          "new_lethal_on_static_free_cells": 24,
+          "new_lethal_exact_cell_matches_to_native_scan": 22,
+          "real_scans_compared": 8,
+          "max_compared_scan_age_sim_s": 0.18333334000000434
+        },
+        {
+          "stamp": 126.191673248,
+          "frame": "amr_01/odom",
+          "new_lethal_on_static_free_cells": 24,
+          "new_lethal_exact_cell_matches_to_native_scan": 22,
+          "real_scans_compared": 8,
+          "max_compared_scan_age_sim_s": 0.1666666729999946
+        },
+        {
+          "stamp": 131.325006849,
+          "frame": "amr_01/odom",
+          "new_lethal_on_static_free_cells": 24,
+          "new_lethal_exact_cell_matches_to_native_scan": 22,
+          "real_scans_compared": 8,
+          "max_compared_scan_age_sim_s": 0.20000000800001771
+        },
+        {
+          "stamp": 136.425007115,
+          "frame": "amr_01/odom",
+          "new_lethal_on_static_free_cells": 24,
+          "new_lethal_exact_cell_matches_to_native_scan": 22,
+          "real_scans_compared": 8,
+          "max_compared_scan_age_sim_s": 0.2000000079999893
+        },
+        {
+          "stamp": 141.508340713,
+          "frame": "amr_01/odom",
+          "new_lethal_on_static_free_cells": 24,
+          "new_lethal_exact_cell_matches_to_native_scan": 22,
+          "real_scans_compared": 8,
+          "max_compared_scan_age_sim_s": 0.18333333999999013
+        },
+        {
+          "stamp": 146.575007644,
+          "frame": "amr_01/odom",
+          "new_lethal_on_static_free_cells": 24,
+          "new_lethal_exact_cell_matches_to_native_scan": 22,
+          "real_scans_compared": 8,
+          "max_compared_scan_age_sim_s": 0.20000000800001771
+        },
+        {
+          "stamp": 151.625007907,
+          "frame": "amr_01/odom",
+          "new_lethal_on_static_free_cells": 24,
+          "new_lethal_exact_cell_matches_to_native_scan": 22,
+          "real_scans_compared": 8,
+          "max_compared_scan_age_sim_s": 0.20000000699999987
+        },
+        {
+          "stamp": 156.691674838,
+          "frame": "amr_01/odom",
+          "new_lethal_on_static_free_cells": 24,
+          "new_lethal_exact_cell_matches_to_native_scan": 22,
+          "real_scans_compared": 8,
+          "max_compared_scan_age_sim_s": 0.1666666720000194
+        }
+      ]
+    }
+  }
+}

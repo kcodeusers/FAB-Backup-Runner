@@ -1,0 +1,88 @@
+{
+  "baseline": {
+    "crossing": {
+      "sim_s": 44.14166896883398,
+      "A_xy": [
+        1.348137378692627,
+        7.556794166564941
+      ],
+      "B_xy": [
+        -1.2753349542617798,
+        7.557249546051025
+      ],
+      "A_actual_speed_mps": 0.14912549942018277,
+      "B_actual_speed_mps": 0.16629829163874388,
+      "centre_distance_m": 2.6234723724765456
+    },
+    "gap": {
+      "minimum_signed_gap_m": 1.8598398927789495,
+      "sim_s": 44.341668979264796,
+      "actual_speed_A_mps": 0.14288029074668884,
+      "actual_speed_B_mps": 0.16608957946300507,
+      "relative_heading_deg": 176.56097793449095,
+      "max_usd_base_physics_position_difference_m": 4.7673741086242385e-07,
+      "max_usd_physics_yaw_difference_rad": 1.1854097594632407e-05,
+      "mean_geometry_evaluation_cpu_wall_s": 0.025560034930226083,
+      "scope": "20Hz runtime active USD visible and hidden collision component bounding boxes -> horizontal convex bound; positive gap is conservative projection separation; overlap is not proof of physical mesh contact"
+    }
+  },
+  "adjusted": {
+    "crossing": {
+      "sim_s": 40.18333542905748,
+      "A_xy": [
+        1.4546902179718018,
+        7.3068413734436035
+      ],
+      "B_xy": [
+        -0.775568962097168,
+        7.308784008026123
+      ],
+      "A_actual_speed_mps": 0.4242690131795058,
+      "B_actual_speed_mps": 0.4996175191807724,
+      "centre_distance_m": 2.230260026120505
+    },
+    "gap": {
+      "minimum_signed_gap_m": 1.3750509188002566,
+      "sim_s": 40.39166877325624,
+      "actual_speed_A_mps": 0.48246508836746216,
+      "actual_speed_B_mps": 0.4746335446834564,
+      "relative_heading_deg": 166.49310886090433,
+      "max_usd_base_physics_position_difference_m": 4.7662942619580224e-07,
+      "max_usd_physics_yaw_difference_rad": 1.172574843177898e-05,
+      "mean_geometry_evaluation_cpu_wall_s": 0.024603300846134216,
+      "scope": "20Hz runtime active USD visible and hidden collision component bounding boxes -> horizontal convex bound; positive gap is conservative projection separation; overlap is not proof of physical mesh contact"
+    }
+  },
+  "robots": {
+    "amr_01": {
+      "old_command_to_docked_sim_s": 112.00000584099999,
+      "new_command_to_docked_sim_s": 89.100004647,
+      "shorter_percent": 20.446428571182224,
+      "old_max_nav_stop_s": 1.700000088661909,
+      "new_max_nav_stop_s": 13.925000726245344,
+      "dock_error_m": 0.011414170521319796,
+      "path_m": 15.300799100605337,
+      "post_dock_hold": {
+        "observed_after_dock_sim_s": 24.42500127435123,
+        "max_drift_from_first_post_dock_physics_m": 6.961922959891015e-05,
+        "max_actual_speed_mps": 0.0007659440283817275,
+        "max_actual_yaw_rate_rps": 0.0007156207575462759
+      }
+    },
+    "amr_02": {
+      "old_command_to_docked_sim_s": 112.200005851,
+      "new_command_to_docked_sim_s": 84.200004392,
+      "shorter_percent": 24.955436719124243,
+      "old_max_nav_stop_s": 1.6750000873580575,
+      "new_max_nav_stop_s": 1.8750000977888703,
+      "dock_error_m": 0.011185856034237657,
+      "path_m": 14.697137334018505,
+      "post_dock_hold": {
+        "observed_after_dock_sim_s": 27.808334783722614,
+        "max_drift_from_first_post_dock_physics_m": 1.0132789611816406e-06,
+        "max_actual_speed_mps": 0.000688758814955969,
+        "max_actual_yaw_rate_rps": 0.00028489925898611546
+      }
+    }
+  }
+}

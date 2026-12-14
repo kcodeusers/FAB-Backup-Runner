@@ -1,0 +1,25 @@
+{
+  "main": "e2d4eab8934b5384a804f99883d5cfac364d1f10",
+  "head": "e4a76a6bda02271476852646a14b834015059132",
+  "asset_differences_HEAD_vs_main": "",
+  "local_asset_changes": "",
+  "files": {
+    "isaacpjt/fab_scene/fab_practice_fabmover.usda": {
+      "main_blob": "b183a25fedb57815ab6e7576980afc4885d63884",
+      "local_sha256": "0328ca424ff6a65594587399bf0ea0399c570f63b766d1674cbfc9b22e6fa9ae"
+    },
+    "isaacpjt/fab_scene/fab_practice_sector.usd": {
+      "main_blob": "0a7349347c11716f2a4659c7ea3a6145f90a31ae",
+      "local_sha256": "53ea0e157b37f91e90abc3184499016a6bfebdfa9e8308a323f4276cc6f76bad"
+    },
+    "isaacpjt/amr_arm/robot.usda": {
+      "main_blob": "c2047ef4fff6a2b5dae2d54c13f9b48f90055ef1",
+      "local_sha256": "3d50b09c0ace11f895925351976979da1f5bbf4a3291e09377dec989f0d50de1"
+    }
+  },
+  "github_wrapper_blob": "b183a25fedb57815ab6e7576980afc4885d63884",
+  "read_only": true,
+  "runtime_backend_note": "Physical runs used frozen backend tree8309746b4e15ef98af57ba7da62f00075f08ac58 matching main e8f57e3 at task start. Latest fetched main backend differs; those runs do NOT validate latest backend.",
+  "previous_geometry_review_main": "8c2e3d6ed4fa8d96167c43b66dc49c9d920a0d52",
+  "latest_backend_tree": "b3997e6a82f8444f90a6c0818ef37d2880822753"
+}

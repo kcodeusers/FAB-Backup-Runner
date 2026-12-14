@@ -1,0 +1,34 @@
+{
+  "amr_01": {
+    "first_qualified_native_scan_stamp": 7.775000408,
+    "first_qualified_native_range_m": 11.981206893920898,
+    "published_map_first_peer_new_lethal": {
+      "local": 7.891667078,
+      "global": 7.825000408
+    },
+    "scan_to_published_local_map_upper_observation_delay_sim_s": 0.11666666999999986,
+    "scan_to_stop_request_sim_s": 0.13333333699999983,
+    "stop_request_sim_s": 7.908333745,
+    "stop_request_actual_speed_mps": 0.7848021683505307,
+    "first_low_measured_physics_sim_s": 11.200000584125519,
+    "request_to_low_distance_m": 1.53297787378262,
+    "held_stop_event_sim_s": 11.858333951,
+    "scope": "peer-return GT ROI classification offline only; published map observation is not exact internal update time; stop is ordinary scene encounter, not1.5mps brake certification"
+  },
+  "amr_02": {
+    "first_qualified_native_scan_stamp": 7.775000408,
+    "first_qualified_native_range_m": 11.980709075927734,
+    "published_map_first_peer_new_lethal": {
+      "local": 8.025000418,
+      "global": 7.825000408
+    },
+    "scan_to_published_local_map_upper_observation_delay_sim_s": 0.25000000999999905,
+    "scan_to_stop_request_sim_s": 0.28333334499999907,
+    "stop_request_sim_s": 8.058333753,
+    "stop_request_actual_speed_mps": 0.8593638990442038,
+    "first_low_measured_physics_sim_s": 11.600000604987144,
+    "request_to_low_distance_m": 1.7849203031149115,
+    "held_stop_event_sim_s": 12.20833397,
+    "scope": "peer-return GT ROI classification offline only; published map observation is not exact internal update time; stop is ordinary scene encounter, not1.5mps brake certification"
+  }
+}

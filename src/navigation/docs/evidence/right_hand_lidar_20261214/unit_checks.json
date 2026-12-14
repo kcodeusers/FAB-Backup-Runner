@@ -1,0 +1,25 @@
+{
+  "groups": [
+    {
+      "name": "right_preference",
+      "tests": 17,
+      "exit_code": 0,
+      "evidence": "right_hand_final_unit.log"
+    },
+    {
+      "name": "navigation_existing",
+      "tests": 30,
+      "exit_code": 0,
+      "evidence": "existing_final_navigation.log"
+    },
+    {
+      "name": "dock_refinement_existing",
+      "tests": 1,
+      "exit_code": 0,
+      "evidence": "existing_final_dock.log"
+    }
+  ],
+  "total": 48,
+  "physics_claimed_from_unit_tests": false,
+  "final_source_validated": true
+}

@@ -1,0 +1,9 @@
+test_approach_full_pose_gate_cannot_emit_final_arrival (test_dock_approach_refinement.ApproachGate.test_approach_full_pose_gate_cannot_emit_final_arrival) ... [INFO] [1797225641.375423954] [amr_01.amr_smoke_executor]: approach_pose_refined_stopped leg=0
+[INFO] [1797225641.375872501] [amr_01.amr_smoke_executor]: amr_arrived_docked leg=0
+[INFO] [1797225641.376038795] [amr_01.amr_smoke_executor]: mock_arm_started leg=0
+ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.058s
+
+OK

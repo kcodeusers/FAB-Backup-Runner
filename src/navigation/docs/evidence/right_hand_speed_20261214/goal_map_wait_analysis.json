@@ -1,0 +1,459 @@
+{
+  "goal_xy": [
+    0,
+    14.6
+  ],
+  "scope": "Recorded goal-cell occupancy only; original planner NO_VALID_PATH cause supported by current-map obstacle observation, not GT obstacle injection",
+  "samples": [
+    {
+      "sim_s": 7.075000368,
+      "frame": "map",
+      "goal_cell_occupancy": 75
+    },
+    {
+      "sim_s": 7.275000379,
+      "frame": "map",
+      "goal_cell_occupancy": 99
+    },
+    {
+      "sim_s": 7.475000389,
+      "frame": "map",
+      "goal_cell_occupancy": 75
+    },
+    {
+      "sim_s": 7.6750004,
+      "frame": "map",
+      "goal_cell_occupancy": 99
+    },
+    {
+      "sim_s": 7.87500041,
+      "frame": "map",
+      "goal_cell_occupancy": 99
+    },
+    {
+      "sim_s": 8.075000421,
+      "frame": "map",
+      "goal_cell_occupancy": 99
+    },
+    {
+      "sim_s": 8.275000431,
+      "frame": "map",
+      "goal_cell_occupancy": 99
+    },
+    {
+      "sim_s": 8.475000442,
+      "frame": "map",
+      "goal_cell_occupancy": 99
+    },
+    {
+      "sim_s": 8.675000452,
+      "frame": "map",
+      "goal_cell_occupancy": 99
+    },
+    {
+      "sim_s": 8.875000462,
+      "frame": "map",
+      "goal_cell_occupancy": 99
+    },
+    {
+      "sim_s": 9.075000473,
+      "frame": "map",
+      "goal_cell_occupancy": 99
+    },
+    {
+      "sim_s": 9.275000483,
+      "frame": "map",
+      "goal_cell_occupancy": 99
+    },
+    {
+      "sim_s": 9.475000494,
+      "frame": "map",
+      "goal_cell_occupancy": 99
+    },
+    {
+      "sim_s": 9.675000504,
+      "frame": "map",
+      "goal_cell_occupancy": 99
+    },
+    {
+      "sim_s": 9.875000515,
+      "frame": "map",
+      "goal_cell_occupancy": 99
+    },
+    {
+      "sim_s": 10.075000525,
+      "frame": "map",
+      "goal_cell_occupancy": 99
+    },
+    {
+      "sim_s": 10.275000535,
+      "frame": "map",
+      "goal_cell_occupancy": 99
+    },
+    {
+      "sim_s": 10.475000546,
+      "frame": "map",
+      "goal_cell_occupancy": 99
+    },
+    {
+      "sim_s": 10.675000556,
+      "frame": "map",
+      "goal_cell_occupancy": 99
+    },
+    {
+      "sim_s": 10.875000567,
+      "frame": "map",
+      "goal_cell_occupancy": 99
+    },
+    {
+      "sim_s": 11.075000577,
+      "frame": "map",
+      "goal_cell_occupancy": 99
+    },
+    {
+      "sim_s": 11.275000588,
+      "frame": "map",
+      "goal_cell_occupancy": 99
+    },
+    {
+      "sim_s": 11.475000598,
+      "frame": "map",
+      "goal_cell_occupancy": 99
+    },
+    {
+      "sim_s": 11.675000608,
+      "frame": "map",
+      "goal_cell_occupancy": 99
+    },
+    {
+      "sim_s": 11.875000619,
+      "frame": "map",
+      "goal_cell_occupancy": 99
+    },
+    {
+      "sim_s": 12.075000629,
+      "frame": "map",
+      "goal_cell_occupancy": 99
+    },
+    {
+      "sim_s": 12.27500064,
+      "frame": "map",
+      "goal_cell_occupancy": 99
+    },
+    {
+      "sim_s": 12.47500065,
+      "frame": "map",
+      "goal_cell_occupancy": 99
+    },
+    {
+      "sim_s": 12.675000661,
+      "frame": "map",
+      "goal_cell_occupancy": 99
+    },
+    {
+      "sim_s": 12.875000671,
+      "frame": "map",
+      "goal_cell_occupancy": 99
+    },
+    {
+      "sim_s": 13.075000681,
+      "frame": "map",
+      "goal_cell_occupancy": 99
+    },
+    {
+      "sim_s": 13.275000692,
+      "frame": "map",
+      "goal_cell_occupancy": 99
+    },
+    {
+      "sim_s": 13.475000701999999,
+      "frame": "map",
+      "goal_cell_occupancy": 99
+    },
+    {
+      "sim_s": 13.675000713,
+      "frame": "map",
+      "goal_cell_occupancy": 99
+    },
+    {
+      "sim_s": 13.875000723,
+      "frame": "map",
+      "goal_cell_occupancy": 99
+    },
+    {
+      "sim_s": 14.075000734,
+      "frame": "map",
+      "goal_cell_occupancy": 99
+    },
+    {
+      "sim_s": 14.275000744,
+      "frame": "map",
+      "goal_cell_occupancy": 99
+    },
+    {
+      "sim_s": 14.475000754,
+      "frame": "map",
+      "goal_cell_occupancy": 99
+    },
+    {
+      "sim_s": 14.675000765,
+      "frame": "map",
+      "goal_cell_occupancy": 99
+    },
+    {
+      "sim_s": 14.875000775,
+      "frame": "map",
+      "goal_cell_occupancy": 99
+    },
+    {
+      "sim_s": 15.075000786,
+      "frame": "map",
+      "goal_cell_occupancy": 99
+    },
+    {
+      "sim_s": 15.275000796,
+      "frame": "map",
+      "goal_cell_occupancy": 99
+    },
+    {
+      "sim_s": 15.475000807,
+      "frame": "map",
+      "goal_cell_occupancy": 99
+    },
+    {
+      "sim_s": 15.675000817,
+      "frame": "map",
+      "goal_cell_occupancy": 99
+    },
+    {
+      "sim_s": 15.875000827000001,
+      "frame": "map",
+      "goal_cell_occupancy": 99
+    },
+    {
+      "sim_s": 16.075000838,
+      "frame": "map",
+      "goal_cell_occupancy": 99
+    },
+    {
+      "sim_s": 16.275000848,
+      "frame": "map",
+      "goal_cell_occupancy": 99
+    },
+    {
+      "sim_s": 16.475000859,
+      "frame": "map",
+      "goal_cell_occupancy": 99
+    },
+    {
+      "sim_s": 16.675000869,
+      "frame": "map",
+      "goal_cell_occupancy": 99
+    },
+    {
+      "sim_s": 16.87500088,
+      "frame": "map",
+      "goal_cell_occupancy": 99
+    },
+    {
+      "sim_s": 17.07500089,
+      "frame": "map",
+      "goal_cell_occupancy": 99
+    },
+    {
+      "sim_s": 17.2750009,
+      "frame": "map",
+      "goal_cell_occupancy": 99
+    },
+    {
+      "sim_s": 17.475000911,
+      "frame": "map",
+      "goal_cell_occupancy": 99
+    },
+    {
+      "sim_s": 17.675000921,
+      "frame": "map",
+      "goal_cell_occupancy": 99
+    },
+    {
+      "sim_s": 17.875000932,
+      "frame": "map",
+      "goal_cell_occupancy": 99
+    },
+    {
+      "sim_s": 18.075000942,
+      "frame": "map",
+      "goal_cell_occupancy": 99
+    },
+    {
+      "sim_s": 18.275000953,
+      "frame": "map",
+      "goal_cell_occupancy": 99
+    },
+    {
+      "sim_s": 18.475000963,
+      "frame": "map",
+      "goal_cell_occupancy": 99
+    },
+    {
+      "sim_s": 18.675000973,
+      "frame": "map",
+      "goal_cell_occupancy": 99
+    },
+    {
+      "sim_s": 18.875000984,
+      "frame": "map",
+      "goal_cell_occupancy": 99
+    },
+    {
+      "sim_s": 19.075000994,
+      "frame": "map",
+      "goal_cell_occupancy": 99
+    },
+    {
+      "sim_s": 19.275001005,
+      "frame": "map",
+      "goal_cell_occupancy": 99
+    },
+    {
+      "sim_s": 19.475001015,
+      "frame": "map",
+      "goal_cell_occupancy": 99
+    },
+    {
+      "sim_s": 19.675001026,
+      "frame": "map",
+      "goal_cell_occupancy": 99
+    },
+    {
+      "sim_s": 19.875001036,
+      "frame": "map",
+      "goal_cell_occupancy": 99
+    },
+    {
+      "sim_s": 20.075001046,
+      "frame": "map",
+      "goal_cell_occupancy": 99
+    },
+    {
+      "sim_s": 20.275001057,
+      "frame": "map",
+      "goal_cell_occupancy": 99
+    },
+    {
+      "sim_s": 20.475001067,
+      "frame": "map",
+      "goal_cell_occupancy": 99
+    },
+    {
+      "sim_s": 20.675001078,
+      "frame": "map",
+      "goal_cell_occupancy": 99
+    },
+    {
+      "sim_s": 20.875001088,
+      "frame": "map",
+      "goal_cell_occupancy": 99
+    },
+    {
+      "sim_s": 21.075001099,
+      "frame": "map",
+      "goal_cell_occupancy": 99
+    },
+    {
+      "sim_s": 21.275001109,
+      "frame": "map",
+      "goal_cell_occupancy": 99
+    },
+    {
+      "sim_s": 21.47500112,
+      "frame": "map",
+      "goal_cell_occupancy": 99
+    },
+    {
+      "sim_s": 21.67500113,
+      "frame": "map",
+      "goal_cell_occupancy": 99
+    },
+    {
+      "sim_s": 21.87500114,
+      "frame": "map",
+      "goal_cell_occupancy": 99
+    },
+    {
+      "sim_s": 22.075001151,
+      "frame": "map",
+      "goal_cell_occupancy": 99
+    },
+    {
+      "sim_s": 22.275001161,
+      "frame": "map",
+      "goal_cell_occupancy": 99
+    },
+    {
+      "sim_s": 22.475001172,
+      "frame": "map",
+      "goal_cell_occupancy": 99
+    },
+    {
+      "sim_s": 22.675001182,
+      "frame": "map",
+      "goal_cell_occupancy": 99
+    },
+    {
+      "sim_s": 22.875001193,
+      "frame": "map",
+      "goal_cell_occupancy": 99
+    },
+    {
+      "sim_s": 23.075001203,
+      "frame": "map",
+      "goal_cell_occupancy": 99
+    },
+    {
+      "sim_s": 23.275001213,
+      "frame": "map",
+      "goal_cell_occupancy": 99
+    },
+    {
+      "sim_s": 23.475001224,
+      "frame": "map",
+      "goal_cell_occupancy": 59
+    },
+    {
+      "sim_s": 23.675001234,
+      "frame": "map",
+      "goal_cell_occupancy": 59
+    },
+    {
+      "sim_s": 23.875001245,
+      "frame": "map",
+      "goal_cell_occupancy": 0
+    },
+    {
+      "sim_s": 24.075001255,
+      "frame": "map",
+      "goal_cell_occupancy": 0
+    },
+    {
+      "sim_s": 24.275001266,
+      "frame": "map",
+      "goal_cell_occupancy": 0
+    },
+    {
+      "sim_s": 24.475001276,
+      "frame": "map",
+      "goal_cell_occupancy": 0
+    },
+    {
+      "sim_s": 24.675001286,
+      "frame": "map",
+      "goal_cell_occupancy": 0
+    },
+    {
+      "sim_s": 24.875001297,
+      "frame": "map",
+      "goal_cell_occupancy": 0
+    }
+  ]
+}

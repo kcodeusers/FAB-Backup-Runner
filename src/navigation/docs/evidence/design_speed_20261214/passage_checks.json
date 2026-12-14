@@ -1,0 +1,886 @@
+{
+  "scope": "read-only static 2D padded full-robot rectangle vs union of active collision-enabled and visible scene Gprim AABBs overlapping robot height; conservative, not physical travel or sensor localization proof",
+  "position_samples_step_m": 0.025,
+  "robot_rectangle": {
+    "forward_m": 0.619,
+    "rear_m": 1.192,
+    "half_width_m": 0.384
+  },
+  "padding_comparisons_m": [
+    0.0,
+    0.1,
+    0.3
+  ],
+  "excluded_floor_paint": [
+    "/World/Room/Stop00",
+    "/World/Room/Stop01",
+    "/World/Room/Stop02",
+    "/World/Room/Stop03",
+    "/World/Room/Stop04",
+    "/World/Room/Stop05",
+    "/World/Room/Stop06",
+    "/World/Room/Stop07",
+    "/World/Room/Stop08",
+    "/World/Room/Stop09",
+    "/World/Room/Stop10",
+    "/World/Room/Stop11",
+    "/World/Room/Stop12",
+    "/World/Room/StartPad"
+  ],
+  "cases": [
+    {
+      "id": "central_lane_left_north",
+      "note": "one of two parallel example centerlines; geometry only, not a two-robot motion test",
+      "checks": {
+        "0.0": {
+          "samples": 601,
+          "overlap_samples": 0,
+          "clear": true,
+          "first_overlaps": []
+        },
+        "0.1": {
+          "samples": 601,
+          "overlap_samples": 0,
+          "clear": true,
+          "first_overlaps": []
+        },
+        "0.3": {
+          "samples": 601,
+          "overlap_samples": 0,
+          "clear": true,
+          "first_overlaps": []
+        }
+      }
+    },
+    {
+      "id": "central_lane_right_south",
+      "note": "parallel footprints separated laterally; no fleet command/policy implied",
+      "checks": {
+        "0.0": {
+          "samples": 601,
+          "overlap_samples": 0,
+          "clear": true,
+          "first_overlaps": []
+        },
+        "0.1": {
+          "samples": 601,
+          "overlap_samples": 0,
+          "clear": true,
+          "first_overlaps": []
+        },
+        "0.3": {
+          "samples": 601,
+          "overlap_samples": 0,
+          "clear": true,
+          "first_overlaps": []
+        }
+      }
+    },
+    {
+      "id": "tool1_tool2_gap",
+      "note": "existing left equipment gap; straight entry/retreat only, not an approved through aisle",
+      "checks": {
+        "0.0": {
+          "samples": 121,
+          "overlap_samples": 0,
+          "clear": true,
+          "first_overlaps": []
+        },
+        "0.1": {
+          "samples": 121,
+          "overlap_samples": 0,
+          "clear": true,
+          "first_overlaps": []
+        },
+        "0.3": {
+          "samples": 121,
+          "overlap_samples": 0,
+          "clear": true,
+          "first_overlaps": []
+        }
+      }
+    },
+    {
+      "id": "tool2_tool3_gap",
+      "note": "existing left equipment gap; straight entry/retreat only, not an approved through aisle",
+      "checks": {
+        "0.0": {
+          "samples": 121,
+          "overlap_samples": 0,
+          "clear": true,
+          "first_overlaps": []
+        },
+        "0.1": {
+          "samples": 121,
+          "overlap_samples": 0,
+          "clear": true,
+          "first_overlaps": []
+        },
+        "0.3": {
+          "samples": 121,
+          "overlap_samples": 0,
+          "clear": true,
+          "first_overlaps": []
+        }
+      }
+    },
+    {
+      "id": "tool3_tool4_gap",
+      "note": "existing left equipment gap; straight entry/retreat only, not an approved through aisle",
+      "checks": {
+        "0.0": {
+          "samples": 121,
+          "overlap_samples": 0,
+          "clear": true,
+          "first_overlaps": []
+        },
+        "0.1": {
+          "samples": 121,
+          "overlap_samples": 0,
+          "clear": true,
+          "first_overlaps": []
+        },
+        "0.3": {
+          "samples": 121,
+          "overlap_samples": 0,
+          "clear": true,
+          "first_overlaps": []
+        }
+      }
+    },
+    {
+      "id": "upper_right_staggered_098m",
+      "note": "staggered s3/tool5 corner; ideal exact alignment only",
+      "checks": {
+        "0.0": {
+          "samples": 124,
+          "overlap_samples": 0,
+          "clear": true,
+          "first_overlaps": []
+        },
+        "0.1": {
+          "samples": 124,
+          "overlap_samples": 0,
+          "clear": true,
+          "first_overlaps": []
+        },
+        "0.3": {
+          "samples": 124,
+          "overlap_samples": 124,
+          "clear": false,
+          "first_overlaps": [
+            {
+              "pose": [
+                4.31,
+                14.0,
+                1.5707963267948966
+              ],
+              "colliders": [
+                "/World/FOUPs/STK_IO0/BasePlate",
+                "/World/FOUPs/STK_IO0/Shell",
+                "/World/FOUPs/STK_IO0/Door",
+                "/World/FOUPs/STK_IO0/Handle_R/Grip",
+                "/World/FOUPs/STK_IO0/Handle_R/Top",
+                "/World/FOUPs/STK_IO0/Handle_R/Bot",
+                "/World/Stocker/IO0/Stand",
+                "/World/Stocker/IO0/Plate",
+                "/World/Stocker/IO1/Stand",
+                "/World/Stocker/IO1/Plate"
+              ]
+            },
+            {
+              "pose": [
+                4.31,
+                14.02479674796748,
+                1.5707963267948966
+              ],
+              "colliders": [
+                "/World/FOUPs/STK_IO0/BasePlate",
+                "/World/FOUPs/STK_IO0/Shell",
+                "/World/FOUPs/STK_IO0/Door",
+                "/World/FOUPs/STK_IO0/Handle_R/Grip",
+                "/World/FOUPs/STK_IO0/Handle_R/Top",
+                "/World/FOUPs/STK_IO0/Handle_R/Bot",
+                "/World/Stocker/IO0/Stand",
+                "/World/Stocker/IO0/Plate",
+                "/World/Stocker/IO1/Stand",
+                "/World/Stocker/IO1/Plate"
+              ]
+            },
+            {
+              "pose": [
+                4.31,
+                14.049593495934959,
+                1.5707963267948966
+              ],
+              "colliders": [
+                "/World/FOUPs/STK_IO0/BasePlate",
+                "/World/FOUPs/STK_IO0/Shell",
+                "/World/FOUPs/STK_IO0/Door",
+                "/World/FOUPs/STK_IO0/Handle_R/Grip",
+                "/World/FOUPs/STK_IO0/Handle_R/Top",
+                "/World/FOUPs/STK_IO0/Handle_R/Bot",
+                "/World/Stocker/IO0/Stand",
+                "/World/Stocker/IO0/Plate",
+                "/World/Stocker/IO1/Stand",
+                "/World/Stocker/IO1/Plate"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "upper_right_heading_-0.025",
+      "note": "yaw sensitivity \u00b10.025rad; test perturbation, not agreed localization error",
+      "checks": {
+        "0.0": {
+          "samples": 124,
+          "overlap_samples": 0,
+          "clear": true,
+          "first_overlaps": []
+        },
+        "0.1": {
+          "samples": 124,
+          "overlap_samples": 42,
+          "clear": false,
+          "first_overlaps": [
+            {
+              "pose": [
+                4.31,
+                14.0,
+                1.5457963267948966
+              ],
+              "colliders": [
+                "/World/Stocker/IO0/Plate"
+              ]
+            },
+            {
+              "pose": [
+                4.31,
+                14.02479674796748,
+                1.5457963267948966
+              ],
+              "colliders": [
+                "/World/Stocker/IO0/Plate"
+              ]
+            },
+            {
+              "pose": [
+                4.31,
+                14.049593495934959,
+                1.5457963267948966
+              ],
+              "colliders": [
+                "/World/Stocker/IO0/Plate"
+              ]
+            }
+          ]
+        },
+        "0.3": {
+          "samples": 124,
+          "overlap_samples": 124,
+          "clear": false,
+          "first_overlaps": [
+            {
+              "pose": [
+                4.31,
+                14.0,
+                1.5457963267948966
+              ],
+              "colliders": [
+                "/World/FOUPs/STK_IO0/BasePlate",
+                "/World/FOUPs/STK_IO0/Shell",
+                "/World/FOUPs/STK_IO0/Door",
+                "/World/FOUPs/STK_IO0/Handle_R/Grip",
+                "/World/FOUPs/STK_IO0/Handle_R/Top",
+                "/World/FOUPs/STK_IO0/Handle_R/Bot",
+                "/World/Stocker/IO0/Stand",
+                "/World/Stocker/IO0/Plate",
+                "/World/Stocker/IO1/Stand",
+                "/World/Stocker/IO1/Plate"
+              ]
+            },
+            {
+              "pose": [
+                4.31,
+                14.02479674796748,
+                1.5457963267948966
+              ],
+              "colliders": [
+                "/World/FOUPs/STK_IO0/BasePlate",
+                "/World/FOUPs/STK_IO0/Shell",
+                "/World/FOUPs/STK_IO0/Door",
+                "/World/FOUPs/STK_IO0/Handle_R/Grip",
+                "/World/FOUPs/STK_IO0/Handle_R/Top",
+                "/World/FOUPs/STK_IO0/Handle_R/Bot",
+                "/World/Stocker/IO0/Stand",
+                "/World/Stocker/IO0/Plate",
+                "/World/Stocker/IO1/Stand",
+                "/World/Stocker/IO1/Plate"
+              ]
+            },
+            {
+              "pose": [
+                4.31,
+                14.049593495934959,
+                1.5457963267948966
+              ],
+              "colliders": [
+                "/World/FOUPs/STK_IO0/BasePlate",
+                "/World/FOUPs/STK_IO0/Shell",
+                "/World/FOUPs/STK_IO0/Door",
+                "/World/FOUPs/STK_IO0/Handle_R/Grip",
+                "/World/FOUPs/STK_IO0/Handle_R/Top",
+                "/World/FOUPs/STK_IO0/Handle_R/Bot",
+                "/World/Stocker/IO0/Stand",
+                "/World/Stocker/IO0/Plate",
+                "/World/Stocker/IO1/Stand",
+                "/World/Stocker/IO1/Plate"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "upper_right_heading_0.025",
+      "note": "yaw sensitivity \u00b10.025rad; test perturbation, not agreed localization error",
+      "checks": {
+        "0.0": {
+          "samples": 124,
+          "overlap_samples": 0,
+          "clear": true,
+          "first_overlaps": []
+        },
+        "0.1": {
+          "samples": 124,
+          "overlap_samples": 119,
+          "clear": false,
+          "first_overlaps": [
+            {
+              "pose": [
+                4.31,
+                14.1239837398374,
+                1.5957963267948965
+              ],
+              "colliders": [
+                "/World/Stocker/IO0/Plate"
+              ]
+            },
+            {
+              "pose": [
+                4.31,
+                14.148780487804878,
+                1.5957963267948965
+              ],
+              "colliders": [
+                "/World/Stocker/IO0/Plate"
+              ]
+            },
+            {
+              "pose": [
+                4.31,
+                14.173577235772358,
+                1.5957963267948965
+              ],
+              "colliders": [
+                "/World/Stocker/IO0/Plate"
+              ]
+            }
+          ]
+        },
+        "0.3": {
+          "samples": 124,
+          "overlap_samples": 124,
+          "clear": false,
+          "first_overlaps": [
+            {
+              "pose": [
+                4.31,
+                14.0,
+                1.5957963267948965
+              ],
+              "colliders": [
+                "/World/FOUPs/STK_IO0/BasePlate",
+                "/World/FOUPs/STK_IO0/Shell",
+                "/World/FOUPs/STK_IO0/Door",
+                "/World/FOUPs/STK_IO0/Handle_R/Grip",
+                "/World/FOUPs/STK_IO0/Handle_R/Top",
+                "/World/FOUPs/STK_IO0/Handle_R/Bot",
+                "/World/Stocker/IO0/Stand",
+                "/World/Stocker/IO0/Plate",
+                "/World/Stocker/IO1/Stand",
+                "/World/Stocker/IO1/Plate"
+              ]
+            },
+            {
+              "pose": [
+                4.31,
+                14.02479674796748,
+                1.5957963267948965
+              ],
+              "colliders": [
+                "/World/FOUPs/STK_IO0/BasePlate",
+                "/World/FOUPs/STK_IO0/Shell",
+                "/World/FOUPs/STK_IO0/Door",
+                "/World/FOUPs/STK_IO0/Handle_R/Grip",
+                "/World/FOUPs/STK_IO0/Handle_R/Top",
+                "/World/FOUPs/STK_IO0/Handle_R/Bot",
+                "/World/Stocker/IO0/Stand",
+                "/World/Stocker/IO0/Plate",
+                "/World/Stocker/IO1/Stand",
+                "/World/Stocker/IO1/Plate"
+              ]
+            },
+            {
+              "pose": [
+                4.31,
+                14.049593495934959,
+                1.5957963267948965
+              ],
+              "colliders": [
+                "/World/FOUPs/STK_IO0/BasePlate",
+                "/World/FOUPs/STK_IO0/Shell",
+                "/World/FOUPs/STK_IO0/Door",
+                "/World/FOUPs/STK_IO0/Handle_R/Grip",
+                "/World/FOUPs/STK_IO0/Handle_R/Top",
+                "/World/FOUPs/STK_IO0/Handle_R/Bot",
+                "/World/Stocker/IO0/Stand",
+                "/World/Stocker/IO0/Plate",
+                "/World/Stocker/IO1/Stand",
+                "/World/Stocker/IO1/Plate"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "upper_right_lateral_-0.025",
+      "note": "lateral sensitivity \u00b10.025m; test perturbation, not agreed localization error",
+      "checks": {
+        "0.0": {
+          "samples": 124,
+          "overlap_samples": 0,
+          "clear": true,
+          "first_overlaps": []
+        },
+        "0.1": {
+          "samples": 124,
+          "overlap_samples": 27,
+          "clear": false,
+          "first_overlaps": [
+            {
+              "pose": [
+                4.284999999999999,
+                16.40528455284553,
+                1.5707963267948966
+              ],
+              "colliders": [
+                "/World/Shelves/N2/Board_0",
+                "/World/Shelves/N2/Board_1"
+              ]
+            },
+            {
+              "pose": [
+                4.284999999999999,
+                16.430081300813008,
+                1.5707963267948966
+              ],
+              "colliders": [
+                "/World/Shelves/N2/Board_0",
+                "/World/Shelves/N2/Board_1"
+              ]
+            },
+            {
+              "pose": [
+                4.284999999999999,
+                16.45487804878049,
+                1.5707963267948966
+              ],
+              "colliders": [
+                "/World/Shelves/N2/Board_0",
+                "/World/Shelves/N2/Board_1"
+              ]
+            }
+          ]
+        },
+        "0.3": {
+          "samples": 124,
+          "overlap_samples": 124,
+          "clear": false,
+          "first_overlaps": [
+            {
+              "pose": [
+                4.284999999999999,
+                14.0,
+                1.5707963267948966
+              ],
+              "colliders": [
+                "/World/FOUPs/STK_IO0/BasePlate",
+                "/World/FOUPs/STK_IO0/Shell",
+                "/World/FOUPs/STK_IO0/Door",
+                "/World/FOUPs/STK_IO0/Handle_R/Grip",
+                "/World/FOUPs/STK_IO0/Handle_R/Top",
+                "/World/FOUPs/STK_IO0/Handle_R/Bot",
+                "/World/Stocker/IO0/Stand",
+                "/World/Stocker/IO0/Plate",
+                "/World/Stocker/IO1/Stand",
+                "/World/Stocker/IO1/Plate"
+              ]
+            },
+            {
+              "pose": [
+                4.284999999999999,
+                14.02479674796748,
+                1.5707963267948966
+              ],
+              "colliders": [
+                "/World/FOUPs/STK_IO0/BasePlate",
+                "/World/FOUPs/STK_IO0/Shell",
+                "/World/FOUPs/STK_IO0/Door",
+                "/World/FOUPs/STK_IO0/Handle_R/Grip",
+                "/World/FOUPs/STK_IO0/Handle_R/Top",
+                "/World/FOUPs/STK_IO0/Handle_R/Bot",
+                "/World/Stocker/IO0/Stand",
+                "/World/Stocker/IO0/Plate",
+                "/World/Stocker/IO1/Stand",
+                "/World/Stocker/IO1/Plate"
+              ]
+            },
+            {
+              "pose": [
+                4.284999999999999,
+                14.049593495934959,
+                1.5707963267948966
+              ],
+              "colliders": [
+                "/World/FOUPs/STK_IO0/BasePlate",
+                "/World/FOUPs/STK_IO0/Shell",
+                "/World/FOUPs/STK_IO0/Door",
+                "/World/FOUPs/STK_IO0/Handle_R/Grip",
+                "/World/FOUPs/STK_IO0/Handle_R/Top",
+                "/World/FOUPs/STK_IO0/Handle_R/Bot",
+                "/World/Stocker/IO0/Stand",
+                "/World/Stocker/IO0/Plate",
+                "/World/Stocker/IO1/Stand",
+                "/World/Stocker/IO1/Plate"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "upper_right_lateral_0.025",
+      "note": "lateral sensitivity \u00b10.025m; test perturbation, not agreed localization error",
+      "checks": {
+        "0.0": {
+          "samples": 124,
+          "overlap_samples": 0,
+          "clear": true,
+          "first_overlaps": []
+        },
+        "0.1": {
+          "samples": 124,
+          "overlap_samples": 106,
+          "clear": false,
+          "first_overlaps": [
+            {
+              "pose": [
+                4.335,
+                14.0,
+                1.5707963267948966
+              ],
+              "colliders": [
+                "/World/Stocker/IO0/Plate"
+              ]
+            },
+            {
+              "pose": [
+                4.335,
+                14.02479674796748,
+                1.5707963267948966
+              ],
+              "colliders": [
+                "/World/Stocker/IO0/Plate"
+              ]
+            },
+            {
+              "pose": [
+                4.335,
+                14.049593495934959,
+                1.5707963267948966
+              ],
+              "colliders": [
+                "/World/Stocker/IO0/Plate"
+              ]
+            }
+          ]
+        },
+        "0.3": {
+          "samples": 124,
+          "overlap_samples": 124,
+          "clear": false,
+          "first_overlaps": [
+            {
+              "pose": [
+                4.335,
+                14.0,
+                1.5707963267948966
+              ],
+              "colliders": [
+                "/World/FOUPs/STK_IO0/BasePlate",
+                "/World/FOUPs/STK_IO0/Shell",
+                "/World/FOUPs/STK_IO0/Door",
+                "/World/FOUPs/STK_IO0/Handle_R/Grip",
+                "/World/FOUPs/STK_IO0/Handle_R/Top",
+                "/World/FOUPs/STK_IO0/Handle_R/Bot",
+                "/World/Stocker/IO0/Stand",
+                "/World/Stocker/IO0/Plate",
+                "/World/Stocker/IO1/Stand",
+                "/World/Stocker/IO1/Plate"
+              ]
+            },
+            {
+              "pose": [
+                4.335,
+                14.02479674796748,
+                1.5707963267948966
+              ],
+              "colliders": [
+                "/World/FOUPs/STK_IO0/BasePlate",
+                "/World/FOUPs/STK_IO0/Shell",
+                "/World/FOUPs/STK_IO0/Door",
+                "/World/FOUPs/STK_IO0/Handle_R/Grip",
+                "/World/FOUPs/STK_IO0/Handle_R/Top",
+                "/World/FOUPs/STK_IO0/Handle_R/Bot",
+                "/World/Stocker/IO0/Stand",
+                "/World/Stocker/IO0/Plate",
+                "/World/Stocker/IO1/Stand",
+                "/World/Stocker/IO1/Plate"
+              ]
+            },
+            {
+              "pose": [
+                4.335,
+                14.049593495934959,
+                1.5707963267948966
+              ],
+              "colliders": [
+                "/World/FOUPs/STK_IO0/BasePlate",
+                "/World/FOUPs/STK_IO0/Shell",
+                "/World/FOUPs/STK_IO0/Door",
+                "/World/FOUPs/STK_IO0/Handle_R/Grip",
+                "/World/FOUPs/STK_IO0/Handle_R/Top",
+                "/World/FOUPs/STK_IO0/Handle_R/Bot",
+                "/World/Stocker/IO0/Stand",
+                "/World/Stocker/IO0/Plate",
+                "/World/Stocker/IO1/Stand",
+                "/World/Stocker/IO1/Plate"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "door_closed",
+      "note": "authored door Glass/Bar collision enabled; outside floor/map also not validated",
+      "checks": {
+        "0.0": {
+          "samples": 81,
+          "overlap_samples": 47,
+          "clear": false,
+          "first_overlaps": [
+            {
+              "pose": [
+                0.0,
+                -1.35,
+                -1.5707963267948966
+              ],
+              "colliders": [
+                "/World/Door/Bar"
+              ]
+            },
+            {
+              "pose": [
+                0.0,
+                -1.375,
+                -1.5707963267948966
+              ],
+              "colliders": [
+                "/World/Door/Glass",
+                "/World/Door/Bar"
+              ]
+            },
+            {
+              "pose": [
+                0.0,
+                -1.4,
+                -1.5707963267948966
+              ],
+              "colliders": [
+                "/World/Door/Glass",
+                "/World/Door/Bar"
+              ]
+            }
+          ]
+        },
+        "0.1": {
+          "samples": 81,
+          "overlap_samples": 51,
+          "clear": false,
+          "first_overlaps": [
+            {
+              "pose": [
+                0.0,
+                -1.25,
+                -1.5707963267948966
+              ],
+              "colliders": [
+                "/World/Door/Bar"
+              ]
+            },
+            {
+              "pose": [
+                0.0,
+                -1.275,
+                -1.5707963267948966
+              ],
+              "colliders": [
+                "/World/Door/Glass",
+                "/World/Door/Bar"
+              ]
+            },
+            {
+              "pose": [
+                0.0,
+                -1.3,
+                -1.5707963267948966
+              ],
+              "colliders": [
+                "/World/Door/Glass",
+                "/World/Door/Bar"
+              ]
+            }
+          ]
+        },
+        "0.3": {
+          "samples": 81,
+          "overlap_samples": 59,
+          "clear": false,
+          "first_overlaps": [
+            {
+              "pose": [
+                0.0,
+                -1.05,
+                -1.5707963267948966
+              ],
+              "colliders": [
+                "/World/Door/Bar"
+              ]
+            },
+            {
+              "pose": [
+                0.0,
+                -1.0750000000000002,
+                -1.5707963267948966
+              ],
+              "colliders": [
+                "/World/Door/Glass",
+                "/World/Door/Bar"
+              ]
+            },
+            {
+              "pose": [
+                0.0,
+                -1.1,
+                -1.5707963267948966
+              ],
+              "colliders": [
+                "/World/Door/Glass",
+                "/World/Door/Bar"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "central_spin_6.0",
+      "note": "1deg sampled in-place rotation; no continuous or dynamic proof",
+      "checks": {
+        "0.0": {
+          "samples": 361,
+          "overlap_samples": 0,
+          "clear": true,
+          "first_overlaps": []
+        },
+        "0.1": {
+          "samples": 361,
+          "overlap_samples": 0,
+          "clear": true,
+          "first_overlaps": []
+        },
+        "0.3": {
+          "samples": 361,
+          "overlap_samples": 0,
+          "clear": true,
+          "first_overlaps": []
+        }
+      }
+    },
+    {
+      "id": "central_spin_12.0",
+      "note": "1deg sampled in-place rotation; no continuous or dynamic proof",
+      "checks": {
+        "0.0": {
+          "samples": 361,
+          "overlap_samples": 0,
+          "clear": true,
+          "first_overlaps": []
+        },
+        "0.1": {
+          "samples": 361,
+          "overlap_samples": 0,
+          "clear": true,
+          "first_overlaps": []
+        },
+        "0.3": {
+          "samples": 361,
+          "overlap_samples": 0,
+          "clear": true,
+          "first_overlaps": []
+        }
+      }
+    },
+    {
+      "id": "central_spin_15.0",
+      "note": "1deg sampled in-place rotation; no continuous or dynamic proof",
+      "checks": {
+        "0.0": {
+          "samples": 361,
+          "overlap_samples": 0,
+          "clear": true,
+          "first_overlaps": []
+        },
+        "0.1": {
+          "samples": 361,
+          "overlap_samples": 0,
+          "clear": true,
+          "first_overlaps": []
+        },
+        "0.3": {
+          "samples": 361,
+          "overlap_samples": 0,
+          "clear": true,
+          "first_overlaps": []
+        }
+      }
+    }
+  ],
+  "central_pair_lateral_body_gap_m": 0.8320000000000001,
+  "central_pair_lateral_gap_with_current_padding_m": 0.2320000000000002
+}

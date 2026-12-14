@@ -1,0 +1,4024 @@
+{
+  "amr_01": [
+    {
+      "kind": "evaluation",
+      "count": 436,
+      "rejected": {},
+      "best": {
+        "total": 2.3000001907348633,
+        "score": {
+          "RotateToGoal": 0.0,
+          "Oscillation": 0.0,
+          "PreferForward": 0.0,
+          "BaseObstacle": 0.0,
+          "ObstacleFootprint": 0.0,
+          "GoalAlign": 1.0,
+          "PathAlign": 3.0,
+          "PathDist": 0.0,
+          "GoalDist": 0.0
+        },
+        "effective_scale": {
+          "RotateToGoal": 32.0,
+          "Oscillation": 1.0,
+          "PreferForward": 0.0,
+          "BaseObstacle": 0.20000000298023224,
+          "ObstacleFootprint": 0.05000000074505806,
+          "GoalAlign": 0.5,
+          "PathAlign": 0.6000000238418579,
+          "PathDist": 0.6000000238418579,
+          "GoalDist": 2.5
+        },
+        "velocity": [
+          0.20666666666666667,
+          0.0,
+          0.0
+        ],
+        "start": [
+          1.2484087944030762,
+          7.435727596282959,
+          1.5209687271022052
+        ]
+      },
+      "t": 38.04166865
+    },
+    {
+      "kind": "evaluation",
+      "count": 436,
+      "rejected": {},
+      "best": {
+        "total": 2.3000001907348633,
+        "score": {
+          "RotateToGoal": 0.0,
+          "Oscillation": 0.0,
+          "PreferForward": 0.0,
+          "BaseObstacle": 0.0,
+          "ObstacleFootprint": 0.0,
+          "GoalAlign": 1.0,
+          "PathAlign": 3.0,
+          "PathDist": 0.0,
+          "GoalDist": 0.0
+        },
+        "effective_scale": {
+          "RotateToGoal": 32.0,
+          "Oscillation": 1.0,
+          "PreferForward": 0.0,
+          "BaseObstacle": 0.20000000298023224,
+          "ObstacleFootprint": 0.05000000074505806,
+          "GoalAlign": 0.5,
+          "PathAlign": 0.6000000238418579,
+          "PathDist": 0.6000000238418579,
+          "GoalDist": 2.5
+        },
+        "velocity": [
+          0.20666666666666667,
+          0.0,
+          0.01939254724438146
+        ],
+        "start": [
+          1.2489228248596191,
+          7.446025371551514,
+          1.520972940628827
+        ]
+      },
+      "t": 38.091668653
+    },
+    {
+      "kind": "evaluation",
+      "count": 436,
+      "rejected": {},
+      "best": {
+        "total": 2.3000001907348633,
+        "score": {
+          "RotateToGoal": 0.0,
+          "Oscillation": 0.0,
+          "PreferForward": 0.0,
+          "BaseObstacle": 0.0,
+          "ObstacleFootprint": 0.0,
+          "GoalAlign": 1.0,
+          "PathAlign": 3.0,
+          "PathDist": 0.0,
+          "GoalDist": 0.0
+        },
+        "effective_scale": {
+          "RotateToGoal": 32.0,
+          "Oscillation": 1.0,
+          "PreferForward": 0.0,
+          "BaseObstacle": 0.20000000298023224,
+          "ObstacleFootprint": 0.05000000074505806,
+          "GoalAlign": 0.5,
+          "PathAlign": 0.6000000238418579,
+          "PathDist": 0.6000000238418579,
+          "GoalDist": 2.5
+        },
+        "velocity": [
+          0.20666666666666667,
+          0.0,
+          0.01939254724438146
+        ],
+        "start": [
+          1.2494367361068726,
+          7.456327438354492,
+          1.5209746257552816
+        ]
+      },
+      "t": 38.125001988
+    },
+    {
+      "kind": "evaluation",
+      "count": 436,
+      "rejected": {},
+      "best": {
+        "total": 2.3000001907348633,
+        "score": {
+          "RotateToGoal": 0.0,
+          "Oscillation": 0.0,
+          "PreferForward": 0.0,
+          "BaseObstacle": 0.0,
+          "ObstacleFootprint": 0.0,
+          "GoalAlign": 1.0,
+          "PathAlign": 3.0,
+          "PathDist": 0.0,
+          "GoalDist": 0.0
+        },
+        "effective_scale": {
+          "RotateToGoal": 32.0,
+          "Oscillation": 1.0,
+          "PreferForward": 0.0,
+          "BaseObstacle": 0.20000000298023224,
+          "ObstacleFootprint": 0.05000000074505806,
+          "GoalAlign": 0.5,
+          "PathAlign": 0.6000000238418579,
+          "PathDist": 0.6000000238418579,
+          "GoalDist": 2.5
+        },
+        "velocity": [
+          0.20666666666666667,
+          0.0,
+          0.01939254724438146
+        ],
+        "start": [
+          1.2499501705169678,
+          7.466625213623047,
+          1.520996556664777
+        ]
+      },
+      "t": 38.17500199
+    },
+    {
+      "kind": "evaluation",
+      "count": 436,
+      "rejected": {},
+      "best": {
+        "total": 6.5,
+        "score": {
+          "RotateToGoal": 0.0,
+          "Oscillation": 0.0,
+          "PreferForward": 0.0,
+          "BaseObstacle": 0.0,
+          "ObstacleFootprint": 0.0,
+          "GoalAlign": 2.0,
+          "PathAlign": 4.0,
+          "PathDist": 1.0,
+          "GoalDist": 1.0
+        },
+        "effective_scale": {
+          "RotateToGoal": 32.0,
+          "Oscillation": 1.0,
+          "PreferForward": 0.0,
+          "BaseObstacle": 0.20000000298023224,
+          "ObstacleFootprint": 0.05000000074505806,
+          "GoalAlign": 0.5,
+          "PathAlign": 0.6000000238418579,
+          "PathDist": 0.6000000238418579,
+          "GoalDist": 2.5
+        },
+        "velocity": [
+          0.20666666666666667,
+          0.0,
+          0.01939254724438146
+        ],
+        "start": [
+          1.2504621744155884,
+          7.476925849914551,
+          1.5211549867250465
+        ]
+      },
+      "t": 38.225001993
+    },
+    {
+      "kind": "evaluation",
+      "count": 436,
+      "rejected": {},
+      "best": {
+        "total": 6.5,
+        "score": {
+          "RotateToGoal": 0.0,
+          "Oscillation": 0.0,
+          "PreferForward": 0.0,
+          "BaseObstacle": 0.0,
+          "ObstacleFootprint": 0.0,
+          "GoalAlign": 2.0,
+          "PathAlign": 4.0,
+          "PathDist": 1.0,
+          "GoalDist": 1.0
+        },
+        "effective_scale": {
+          "RotateToGoal": 32.0,
+          "Oscillation": 1.0,
+          "PreferForward": 0.0,
+          "BaseObstacle": 0.20000000298023224,
+          "ObstacleFootprint": 0.05000000074505806,
+          "GoalAlign": 0.5,
+          "PathAlign": 0.6000000238418579,
+          "PathDist": 0.6000000238418579,
+          "GoalDist": 2.5
+        },
+        "velocity": [
+          0.20666666666666667,
+          0.0,
+          0.01939254724438146
+        ],
+        "start": [
+          1.250801920890808,
+          7.483791828155518,
+          1.5214107279961098
+        ]
+      },
+      "t": 38.275001996
+    },
+    {
+      "kind": "evaluation",
+      "count": 436,
+      "rejected": {},
+      "best": {
+        "total": 6.5,
+        "score": {
+          "RotateToGoal": 0.0,
+          "Oscillation": 0.0,
+          "PreferForward": 0.0,
+          "BaseObstacle": 0.0,
+          "ObstacleFootprint": 0.0,
+          "GoalAlign": 2.0,
+          "PathAlign": 4.0,
+          "PathDist": 1.0,
+          "GoalDist": 1.0
+        },
+        "effective_scale": {
+          "RotateToGoal": 32.0,
+          "Oscillation": 1.0,
+          "PreferForward": 0.0,
+          "BaseObstacle": 0.20000000298023224,
+          "ObstacleFootprint": 0.05000000074505806,
+          "GoalAlign": 0.5,
+          "PathAlign": 0.6000000238418579,
+          "PathDist": 0.6000000238418579,
+          "GoalDist": 2.5
+        },
+        "velocity": [
+          0.20666666666666667,
+          0.0,
+          0.01939254724438146
+        ],
+        "start": [
+          1.2509710788726807,
+          7.487224578857422,
+          1.52157945497987
+        ]
+      },
+      "t": 38.291668663
+    },
+    {
+      "kind": "evaluation",
+      "count": 436,
+      "rejected": {},
+      "best": {
+        "total": 6.5,
+        "score": {
+          "RotateToGoal": 0.0,
+          "Oscillation": 0.0,
+          "PreferForward": 0.0,
+          "BaseObstacle": 0.0,
+          "ObstacleFootprint": 0.0,
+          "GoalAlign": 2.0,
+          "PathAlign": 4.0,
+          "PathDist": 1.0,
+          "GoalDist": 1.0
+        },
+        "effective_scale": {
+          "RotateToGoal": 32.0,
+          "Oscillation": 1.0,
+          "PreferForward": 0.0,
+          "BaseObstacle": 0.20000000298023224,
+          "ObstacleFootprint": 0.05000000074505806,
+          "GoalAlign": 0.5,
+          "PathAlign": 0.6000000238418579,
+          "PathDist": 0.6000000238418579,
+          "GoalDist": 2.5
+        },
+        "velocity": [
+          0.20666666666666667,
+          0.0,
+          0.01939254724438146
+        ],
+        "start": [
+          1.2514728307724,
+          7.497522830963135,
+          1.5221847812988587
+        ]
+      },
+      "t": 38.341668666
+    },
+    {
+      "kind": "evaluation",
+      "count": 436,
+      "rejected": {},
+      "best": {
+        "total": 6.0,
+        "score": {
+          "RotateToGoal": 0.0,
+          "Oscillation": 0.0,
+          "PreferForward": 0.0,
+          "BaseObstacle": 0.0,
+          "ObstacleFootprint": 0.0,
+          "GoalAlign": 2.0,
+          "PathAlign": 0.0,
+          "PathDist": 0.0,
+          "GoalDist": 2.0
+        },
+        "effective_scale": {
+          "RotateToGoal": 32.0,
+          "Oscillation": 1.0,
+          "PreferForward": 0.0,
+          "BaseObstacle": 0.20000000298023224,
+          "ObstacleFootprint": 0.05000000074505806,
+          "GoalAlign": 0.5,
+          "PathAlign": 0.6000000238418579,
+          "PathDist": 0.6000000238418579,
+          "GoalDist": 2.5
+        },
+        "velocity": [
+          0.16999999999999998,
+          0.0,
+          0.0
+        ],
+        "start": [
+          1.2519679069519043,
+          7.507823467254639,
+          1.5228519934214824
+        ]
+      },
+      "t": 38.391668668
+    },
+    {
+      "kind": "evaluation",
+      "count": 436,
+      "rejected": {},
+      "best": {
+        "total": 6.0,
+        "score": {
+          "RotateToGoal": 0.0,
+          "Oscillation": 0.0,
+          "PreferForward": 0.0,
+          "BaseObstacle": 0.0,
+          "ObstacleFootprint": 0.0,
+          "GoalAlign": 2.0,
+          "PathAlign": 0.0,
+          "PathDist": 0.0,
+          "GoalDist": 2.0
+        },
+        "effective_scale": {
+          "RotateToGoal": 32.0,
+          "Oscillation": 1.0,
+          "PreferForward": 0.0,
+          "BaseObstacle": 0.20000000298023224,
+          "ObstacleFootprint": 0.05000000074505806,
+          "GoalAlign": 0.5,
+          "PathAlign": 0.6000000238418579,
+          "PathDist": 0.6000000238418579,
+          "GoalDist": 2.5
+        },
+        "velocity": [
+          0.16999999999999998,
+          0.0,
+          0.0
+        ],
+        "start": [
+          1.2522945404052734,
+          7.514686584472656,
+          1.5233105189354403
+        ]
+      },
+      "t": 38.425002004
+    },
+    {
+      "kind": "evaluation",
+      "count": 436,
+      "rejected": {},
+      "best": {
+        "total": 6.0,
+        "score": {
+          "RotateToGoal": 0.0,
+          "Oscillation": 0.0,
+          "PreferForward": 0.0,
+          "BaseObstacle": 0.0,
+          "ObstacleFootprint": 0.0,
+          "GoalAlign": 2.0,
+          "PathAlign": 0.0,
+          "PathDist": 0.0,
+          "GoalDist": 2.0
+        },
+        "effective_scale": {
+          "RotateToGoal": 32.0,
+          "Oscillation": 1.0,
+          "PreferForward": 0.0,
+          "BaseObstacle": 0.20000000298023224,
+          "ObstacleFootprint": 0.05000000074505806,
+          "GoalAlign": 0.5,
+          "PathAlign": 0.6000000238418579,
+          "PathDist": 0.6000000238418579,
+          "GoalDist": 2.5
+        },
+        "velocity": [
+          0.16999999999999998,
+          0.0,
+          0.0
+        ],
+        "start": [
+          1.2527782917022705,
+          7.524985313415527,
+          1.5240048665462822
+        ]
+      },
+      "t": 38.475002006
+    },
+    {
+      "kind": "evaluation",
+      "count": 436,
+      "rejected": {},
+      "best": {
+        "total": 6.0,
+        "score": {
+          "RotateToGoal": 0.0,
+          "Oscillation": 0.0,
+          "PreferForward": 0.0,
+          "BaseObstacle": 0.0,
+          "ObstacleFootprint": 0.0,
+          "GoalAlign": 2.0,
+          "PathAlign": 0.0,
+          "PathDist": 0.0,
+          "GoalDist": 2.0
+        },
+        "effective_scale": {
+          "RotateToGoal": 32.0,
+          "Oscillation": 1.0,
+          "PreferForward": 0.0,
+          "BaseObstacle": 0.20000000298023224,
+          "ObstacleFootprint": 0.05000000074505806,
+          "GoalAlign": 0.5,
+          "PathAlign": 0.6000000238418579,
+          "PathDist": 0.6000000238418579,
+          "GoalDist": 2.5
+        },
+        "velocity": [
+          0.16999999999999998,
+          0.0,
+          0.0
+        ],
+        "start": [
+          1.2530956268310547,
+          7.531838893890381,
+          1.5244562186261827
+        ]
+      },
+      "t": 38.508335341
+    },
+    {
+      "kind": "evaluation",
+      "count": 436,
+      "rejected": {},
+      "best": {
+        "total": 6.0,
+        "score": {
+          "RotateToGoal": 0.0,
+          "Oscillation": 0.0,
+          "PreferForward": 0.0,
+          "BaseObstacle": 0.0,
+          "ObstacleFootprint": 0.0,
+          "GoalAlign": 2.0,
+          "PathAlign": 0.0,
+          "PathDist": 0.0,
+          "GoalDist": 2.0
+        },
+        "effective_scale": {
+          "RotateToGoal": 32.0,
+          "Oscillation": 1.0,
+          "PreferForward": 0.0,
+          "BaseObstacle": 0.20000000298023224,
+          "ObstacleFootprint": 0.05000000074505806,
+          "GoalAlign": 0.5,
+          "PathAlign": 0.6000000238418579,
+          "PathDist": 0.6000000238418579,
+          "GoalDist": 2.5
+        },
+        "velocity": [
+          0.16999999999999998,
+          0.0,
+          0.0
+        ],
+        "start": [
+          1.2534090280532837,
+          7.538644790649414,
+          1.5248488753737528
+        ]
+      },
+      "t": 38.541668676
+    },
+    {
+      "kind": "evaluation",
+      "count": 436,
+      "rejected": {},
+      "best": {
+        "total": 6.0,
+        "score": {
+          "RotateToGoal": 0.0,
+          "Oscillation": 0.0,
+          "PreferForward": 0.0,
+          "BaseObstacle": 0.0,
+          "ObstacleFootprint": 0.0,
+          "GoalAlign": 2.0,
+          "PathAlign": 0.0,
+          "PathDist": 0.0,
+          "GoalDist": 2.0
+        },
+        "effective_scale": {
+          "RotateToGoal": 32.0,
+          "Oscillation": 1.0,
+          "PreferForward": 0.0,
+          "BaseObstacle": 0.20000000298023224,
+          "ObstacleFootprint": 0.05000000074505806,
+          "GoalAlign": 0.5,
+          "PathAlign": 0.6000000238418579,
+          "PathDist": 0.6000000238418579,
+          "GoalDist": 2.5
+        },
+        "velocity": [
+          0.16999999999999998,
+          0.0,
+          0.0
+        ],
+        "start": [
+          1.2538669109344482,
+          7.548669815063477,
+          1.5252346215331285
+        ]
+      },
+      "t": 38.575002011
+    },
+    {
+      "kind": "evaluation",
+      "count": 436,
+      "rejected": {},
+      "best": {
+        "total": 4.199999809265137,
+        "score": {
+          "RotateToGoal": 0.0,
+          "Oscillation": 0.0,
+          "PreferForward": 0.0,
+          "BaseObstacle": 0.0,
+          "ObstacleFootprint": 0.0,
+          "GoalAlign": 1.0,
+          "PathAlign": 1.0,
+          "PathDist": 1.0,
+          "GoalDist": 1.0
+        },
+        "effective_scale": {
+          "RotateToGoal": 32.0,
+          "Oscillation": 1.0,
+          "PreferForward": 0.0,
+          "BaseObstacle": 0.20000000298023224,
+          "ObstacleFootprint": 0.05000000074505806,
+          "GoalAlign": 0.5,
+          "PathAlign": 0.6000000238418579,
+          "PathDist": 0.6000000238418579,
+          "GoalDist": 2.5
+        },
+        "velocity": [
+          0.16999999999999998,
+          0.0,
+          0.0
+        ],
+        "start": [
+          1.2541615962982178,
+          7.555167198181152,
+          1.525363964195596
+        ]
+      },
+      "t": 38.625002014
+    },
+    {
+      "kind": "evaluation",
+      "count": 436,
+      "rejected": {},
+      "best": {
+        "total": 4.199999809265137,
+        "score": {
+          "RotateToGoal": 0.0,
+          "Oscillation": 0.0,
+          "PreferForward": 0.0,
+          "BaseObstacle": 0.0,
+          "ObstacleFootprint": 0.0,
+          "GoalAlign": 1.0,
+          "PathAlign": 1.0,
+          "PathDist": 1.0,
+          "GoalDist": 1.0
+        },
+        "effective_scale": {
+          "RotateToGoal": 32.0,
+          "Oscillation": 1.0,
+          "PreferForward": 0.0,
+          "BaseObstacle": 0.20000000298023224,
+          "ObstacleFootprint": 0.05000000074505806,
+          "GoalAlign": 0.5,
+          "PathAlign": 0.6000000238418579,
+          "PathDist": 0.6000000238418579,
+          "GoalDist": 2.5
+        },
+        "velocity": [
+          0.16999999999999998,
+          0.0,
+          0.0
+        ],
+        "start": [
+          1.2544472217559814,
+          7.561465263366699,
+          1.5254397646574955
+        ]
+      },
+      "t": 38.658335349
+    },
+    {
+      "kind": "evaluation",
+      "count": 436,
+      "rejected": {},
+      "best": {
+        "total": 4.199999809265137,
+        "score": {
+          "RotateToGoal": 0.0,
+          "Oscillation": 0.0,
+          "PreferForward": 0.0,
+          "BaseObstacle": 0.0,
+          "ObstacleFootprint": 0.0,
+          "GoalAlign": 1.0,
+          "PathAlign": 1.0,
+          "PathDist": 1.0,
+          "GoalDist": 1.0
+        },
+        "effective_scale": {
+          "RotateToGoal": 32.0,
+          "Oscillation": 1.0,
+          "PreferForward": 0.0,
+          "BaseObstacle": 0.20000000298023224,
+          "ObstacleFootprint": 0.05000000074505806,
+          "GoalAlign": 0.5,
+          "PathAlign": 0.6000000238418579,
+          "PathDist": 0.6000000238418579,
+          "GoalDist": 2.5
+        },
+        "velocity": [
+          0.16999999999999998,
+          0.0,
+          0.0
+        ],
+        "start": [
+          1.2547234296798706,
+          7.56756067276001,
+          1.5254929656277774
+        ]
+      },
+      "t": 38.675002017
+    },
+    {
+      "kind": "evaluation",
+      "count": 436,
+      "rejected": {},
+      "best": {
+        "total": 4.199999809265137,
+        "score": {
+          "RotateToGoal": 0.0,
+          "Oscillation": 0.0,
+          "PreferForward": 0.0,
+          "BaseObstacle": 0.0,
+          "ObstacleFootprint": 0.0,
+          "GoalAlign": 1.0,
+          "PathAlign": 1.0,
+          "PathDist": 1.0,
+          "GoalDist": 1.0
+        },
+        "effective_scale": {
+          "RotateToGoal": 32.0,
+          "Oscillation": 1.0,
+          "PreferForward": 0.0,
+          "BaseObstacle": 0.20000000298023224,
+          "ObstacleFootprint": 0.05000000074505806,
+          "GoalAlign": 0.5,
+          "PathAlign": 0.6000000238418579,
+          "PathDist": 0.6000000238418579,
+          "GoalDist": 2.5
+        },
+        "velocity": [
+          0.16999999999999998,
+          0.0,
+          0.0
+        ],
+        "start": [
+          1.254991888999939,
+          7.573481559753418,
+          1.52553293725408
+        ]
+      },
+      "t": 38.725002019
+    },
+    {
+      "kind": "evaluation",
+      "count": 436,
+      "rejected": {},
+      "best": {
+        "total": 4.199999809265137,
+        "score": {
+          "RotateToGoal": 0.0,
+          "Oscillation": 0.0,
+          "PreferForward": 0.0,
+          "BaseObstacle": 0.0,
+          "ObstacleFootprint": 0.0,
+          "GoalAlign": 1.0,
+          "PathAlign": 1.0,
+          "PathDist": 1.0,
+          "GoalDist": 1.0
+        },
+        "effective_scale": {
+          "RotateToGoal": 32.0,
+          "Oscillation": 1.0,
+          "PreferForward": 0.0,
+          "BaseObstacle": 0.20000000298023224,
+          "ObstacleFootprint": 0.05000000074505806,
+          "GoalAlign": 0.5,
+          "PathAlign": 0.6000000238418579,
+          "PathDist": 0.6000000238418579,
+          "GoalDist": 2.5
+        },
+        "velocity": [
+          0.16999999999999998,
+          0.0,
+          0.0
+        ],
+        "start": [
+          1.255123257637024,
+          7.576390266418457,
+          1.525545919212797
+        ]
+      },
+      "t": 38.741668687
+    },
+    {
+      "kind": "evaluation",
+      "count": 436,
+      "rejected": {},
+      "best": {
+        "total": 4.199999809265137,
+        "score": {
+          "RotateToGoal": 0.0,
+          "Oscillation": 0.0,
+          "PreferForward": 0.0,
+          "BaseObstacle": 0.0,
+          "ObstacleFootprint": 0.0,
+          "GoalAlign": 1.0,
+          "PathAlign": 1.0,
+          "PathDist": 1.0,
+          "GoalDist": 1.0
+        },
+        "effective_scale": {
+          "RotateToGoal": 32.0,
+          "Oscillation": 1.0,
+          "PreferForward": 0.0,
+          "BaseObstacle": 0.20000000298023224,
+          "ObstacleFootprint": 0.05000000074505806,
+          "GoalAlign": 0.5,
+          "PathAlign": 0.6000000238418579,
+          "PathDist": 0.6000000238418579,
+          "GoalDist": 2.5
+        },
+        "velocity": [
+          0.16999999999999998,
+          0.0,
+          0.0
+        ],
+        "start": [
+          1.2555127143859863,
+          7.584975242614746,
+          1.5255751788682554
+        ]
+      },
+      "t": 38.791668689
+    },
+    {
+      "kind": "evaluation",
+      "count": 436,
+      "rejected": {},
+      "best": {
+        "total": 4.199999809265137,
+        "score": {
+          "RotateToGoal": 0.0,
+          "Oscillation": 0.0,
+          "PreferForward": 0.0,
+          "BaseObstacle": 0.0,
+          "ObstacleFootprint": 0.0,
+          "GoalAlign": 1.0,
+          "PathAlign": 1.0,
+          "PathDist": 1.0,
+          "GoalDist": 1.0
+        },
+        "effective_scale": {
+          "RotateToGoal": 32.0,
+          "Oscillation": 1.0,
+          "PreferForward": 0.0,
+          "BaseObstacle": 0.20000000298023224,
+          "ObstacleFootprint": 0.05000000074505806,
+          "GoalAlign": 0.5,
+          "PathAlign": 0.6000000238418579,
+          "PathDist": 0.6000000238418579,
+          "GoalDist": 2.5
+        },
+        "velocity": [
+          0.16999999999999998,
+          0.0,
+          0.0
+        ],
+        "start": [
+          1.2557690143585205,
+          7.590633392333984,
+          1.5255909433424408
+        ]
+      },
+      "t": 38.825002024
+    },
+    {
+      "kind": "evaluation",
+      "count": 436,
+      "rejected": {},
+      "best": {
+        "total": 4.199999809265137,
+        "score": {
+          "RotateToGoal": 0.0,
+          "Oscillation": 0.0,
+          "PreferForward": 0.0,
+          "BaseObstacle": 0.0,
+          "ObstacleFootprint": 0.0,
+          "GoalAlign": 1.0,
+          "PathAlign": 1.0,
+          "PathDist": 1.0,
+          "GoalDist": 1.0
+        },
+        "effective_scale": {
+          "RotateToGoal": 32.0,
+          "Oscillation": 1.0,
+          "PreferForward": 0.0,
+          "BaseObstacle": 0.20000000298023224,
+          "ObstacleFootprint": 0.05000000074505806,
+          "GoalAlign": 0.5,
+          "PathAlign": 0.6000000238418579,
+          "PathDist": 0.6000000238418579,
+          "GoalDist": 2.5
+        },
+        "velocity": [
+          0.16999999999999998,
+          0.0,
+          0.0
+        ],
+        "start": [
+          1.2561531066894531,
+          7.599110126495361,
+          1.5255957489841647
+        ]
+      },
+      "t": 38.875002027
+    },
+    {
+      "kind": "evaluation",
+      "count": 436,
+      "rejected": {},
+      "best": {
+        "total": 1.2000000476837158,
+        "score": {
+          "RotateToGoal": 0.0,
+          "Oscillation": 0.0,
+          "PreferForward": 0.0,
+          "BaseObstacle": 0.0,
+          "ObstacleFootprint": 0.0,
+          "GoalAlign": 0.0,
+          "PathAlign": 2.0,
+          "PathDist": 0.0,
+          "GoalDist": 0.0
+        },
+        "effective_scale": {
+          "RotateToGoal": 32.0,
+          "Oscillation": 1.0,
+          "PreferForward": 0.0,
+          "BaseObstacle": 0.20000000298023224,
+          "ObstacleFootprint": 0.05000000074505806,
+          "GoalAlign": 0.5,
+          "PathAlign": 0.6000000238418579,
+          "PathDist": 0.6000000238418579,
+          "GoalDist": 2.5
+        },
+        "velocity": [
+          0.16999999999999998,
+          0.0,
+          0.0
+        ],
+        "start": [
+          1.25640869140625,
+          7.604756832122803,
+          1.5255965875401747
+        ]
+      },
+      "t": 38.908335362
+    },
+    {
+      "kind": "evaluation",
+      "count": 436,
+      "rejected": {},
+      "best": {
+        "total": 1.2000000476837158,
+        "score": {
+          "RotateToGoal": 0.0,
+          "Oscillation": 0.0,
+          "PreferForward": 0.0,
+          "BaseObstacle": 0.0,
+          "ObstacleFootprint": 0.0,
+          "GoalAlign": 0.0,
+          "PathAlign": 2.0,
+          "PathDist": 0.0,
+          "GoalDist": 0.0
+        },
+        "effective_scale": {
+          "RotateToGoal": 32.0,
+          "Oscillation": 1.0,
+          "PreferForward": 0.0,
+          "BaseObstacle": 0.20000000298023224,
+          "ObstacleFootprint": 0.05000000074505806,
+          "GoalAlign": 0.5,
+          "PathAlign": 0.6000000238418579,
+          "PathDist": 0.6000000238418579,
+          "GoalDist": 2.5
+        },
+        "velocity": [
+          0.16999999999999998,
+          0.0,
+          0.0
+        ],
+        "start": [
+          1.256791353225708,
+          7.613231658935547,
+          1.525597261964172
+        ]
+      },
+      "t": 38.958335365
+    },
+    {
+      "kind": "evaluation",
+      "count": 436,
+      "rejected": {},
+      "best": {
+        "total": 1.2000000476837158,
+        "score": {
+          "RotateToGoal": 0.0,
+          "Oscillation": 0.0,
+          "PreferForward": 0.0,
+          "BaseObstacle": 0.0,
+          "ObstacleFootprint": 0.0,
+          "GoalAlign": 0.0,
+          "PathAlign": 2.0,
+          "PathDist": 0.0,
+          "GoalDist": 0.0
+        },
+        "effective_scale": {
+          "RotateToGoal": 32.0,
+          "Oscillation": 1.0,
+          "PreferForward": 0.0,
+          "BaseObstacle": 0.20000000298023224,
+          "ObstacleFootprint": 0.05000000074505806,
+          "GoalAlign": 0.5,
+          "PathAlign": 0.6000000238418579,
+          "PathDist": 0.6000000238418579,
+          "GoalDist": 2.5
+        },
+        "velocity": [
+          0.16999999999999998,
+          0.0,
+          0.01939254724438146
+        ],
+        "start": [
+          1.2571746110916138,
+          7.621705055236816,
+          1.5255974344587722
+        ]
+      },
+      "t": 39.008335367
+    },
+    {
+      "kind": "evaluation",
+      "count": 436,
+      "rejected": {},
+      "best": {
+        "total": 1.2000000476837158,
+        "score": {
+          "RotateToGoal": 0.0,
+          "Oscillation": 0.0,
+          "PreferForward": 0.0,
+          "BaseObstacle": 0.0,
+          "ObstacleFootprint": 0.0,
+          "GoalAlign": 0.0,
+          "PathAlign": 2.0,
+          "PathDist": 0.0,
+          "GoalDist": 0.0
+        },
+        "effective_scale": {
+          "RotateToGoal": 32.0,
+          "Oscillation": 1.0,
+          "PreferForward": 0.0,
+          "BaseObstacle": 0.20000000298023224,
+          "ObstacleFootprint": 0.05000000074505806,
+          "GoalAlign": 0.5,
+          "PathAlign": 0.6000000238418579,
+          "PathDist": 0.6000000238418579,
+          "GoalDist": 2.5
+        },
+        "velocity": [
+          0.16999999999999998,
+          0.0,
+          0.01939254724438146
+        ],
+        "start": [
+          1.257430911064148,
+          7.627354145050049,
+          1.52559718363353
+        ]
+      },
+      "t": 39.025002035
+    },
+    {
+      "kind": "evaluation",
+      "count": 436,
+      "rejected": {},
+      "best": {
+        "total": 1.2000000476837158,
+        "score": {
+          "RotateToGoal": 0.0,
+          "Oscillation": 0.0,
+          "PreferForward": 0.0,
+          "BaseObstacle": 0.0,
+          "ObstacleFootprint": 0.0,
+          "GoalAlign": 0.0,
+          "PathAlign": 2.0,
+          "PathDist": 0.0,
+          "GoalDist": 0.0
+        },
+        "effective_scale": {
+          "RotateToGoal": 32.0,
+          "Oscillation": 1.0,
+          "PreferForward": 0.0,
+          "BaseObstacle": 0.20000000298023224,
+          "ObstacleFootprint": 0.05000000074505806,
+          "GoalAlign": 0.5,
+          "PathAlign": 0.6000000238418579,
+          "PathDist": 0.6000000238418579,
+          "GoalDist": 2.5
+        },
+        "velocity": [
+          0.16999999999999998,
+          0.0,
+          0.01939254724438146
+        ],
+        "start": [
+          1.2578130960464478,
+          7.635828971862793,
+          1.5255972699888527
+        ]
+      },
+      "t": 39.091668705
+    },
+    {
+      "kind": "evaluation",
+      "count": 436,
+      "rejected": {},
+      "best": {
+        "total": 1.2000000476837158,
+        "score": {
+          "RotateToGoal": 0.0,
+          "Oscillation": 0.0,
+          "PreferForward": 0.0,
+          "BaseObstacle": 0.0,
+          "ObstacleFootprint": 0.0,
+          "GoalAlign": 0.0,
+          "PathAlign": 2.0,
+          "PathDist": 0.0,
+          "GoalDist": 0.0
+        },
+        "effective_scale": {
+          "RotateToGoal": 32.0,
+          "Oscillation": 1.0,
+          "PreferForward": 0.0,
+          "BaseObstacle": 0.20000000298023224,
+          "ObstacleFootprint": 0.05000000074505806,
+          "GoalAlign": 0.5,
+          "PathAlign": 0.6000000238418579,
+          "PathDist": 0.6000000238418579,
+          "GoalDist": 2.5
+        },
+        "velocity": [
+          0.16999999999999998,
+          0.0,
+          0.01939254724438146
+        ],
+        "start": [
+          1.2581971883773804,
+          7.644301891326904,
+          1.5256182591472403
+        ]
+      },
+      "t": 39.12500204
+    },
+    {
+      "kind": "evaluation",
+      "count": 436,
+      "rejected": {},
+      "best": {
+        "total": 1.2000000476837158,
+        "score": {
+          "RotateToGoal": 0.0,
+          "Oscillation": 0.0,
+          "PreferForward": 0.0,
+          "BaseObstacle": 0.0,
+          "ObstacleFootprint": 0.0,
+          "GoalAlign": 0.0,
+          "PathAlign": 2.0,
+          "PathDist": 0.0,
+          "GoalDist": 0.0
+        },
+        "effective_scale": {
+          "RotateToGoal": 32.0,
+          "Oscillation": 1.0,
+          "PreferForward": 0.0,
+          "BaseObstacle": 0.20000000298023224,
+          "ObstacleFootprint": 0.05000000074505806,
+          "GoalAlign": 0.5,
+          "PathAlign": 0.6000000238418579,
+          "PathDist": 0.6000000238418579,
+          "GoalDist": 2.5
+        },
+        "velocity": [
+          0.16999999999999998,
+          0.0,
+          0.01939254724438146
+        ],
+        "start": [
+          1.258325219154358,
+          7.647124767303467,
+          1.5256441444436155
+        ]
+      },
+      "t": 39.158335375
+    },
+    {
+      "kind": "evaluation",
+      "count": 436,
+      "rejected": {},
+      "best": {
+        "total": 5.400000095367432,
+        "score": {
+          "RotateToGoal": 0.0,
+          "Oscillation": 0.0,
+          "PreferForward": 0.0,
+          "BaseObstacle": 0.0,
+          "ObstacleFootprint": 0.0,
+          "GoalAlign": 1.0,
+          "PathAlign": 3.0,
+          "PathDist": 1.0,
+          "GoalDist": 1.0
+        },
+        "effective_scale": {
+          "RotateToGoal": 32.0,
+          "Oscillation": 1.0,
+          "PreferForward": 0.0,
+          "BaseObstacle": 0.20000000298023224,
+          "ObstacleFootprint": 0.05000000074505806,
+          "GoalAlign": 0.5,
+          "PathAlign": 0.6000000238418579,
+          "PathDist": 0.6000000238418579,
+          "GoalDist": 2.5
+        },
+        "velocity": [
+          0.16999999999999998,
+          0.0,
+          0.01939254724438146
+        ],
+        "start": [
+          1.2587069272994995,
+          7.655600070953369,
+          1.5258784574844189
+        ]
+      },
+      "t": 39.208335378
+    },
+    {
+      "kind": "evaluation",
+      "count": 436,
+      "rejected": {},
+      "best": {
+        "total": 5.400000095367432,
+        "score": {
+          "RotateToGoal": 0.0,
+          "Oscillation": 0.0,
+          "PreferForward": 0.0,
+          "BaseObstacle": 0.0,
+          "ObstacleFootprint": 0.0,
+          "GoalAlign": 1.0,
+          "PathAlign": 3.0,
+          "PathDist": 1.0,
+          "GoalDist": 1.0
+        },
+        "effective_scale": {
+          "RotateToGoal": 32.0,
+          "Oscillation": 1.0,
+          "PreferForward": 0.0,
+          "BaseObstacle": 0.20000000298023224,
+          "ObstacleFootprint": 0.05000000074505806,
+          "GoalAlign": 0.5,
+          "PathAlign": 0.6000000238418579,
+          "PathDist": 0.6000000238418579,
+          "GoalDist": 2.5
+        },
+        "velocity": [
+          0.16999999999999998,
+          0.0,
+          0.01939254724438146
+        ],
+        "start": [
+          1.2589595317840576,
+          7.661248683929443,
+          1.526177694456526
+        ]
+      },
+      "t": 39.241668713
+    },
+    {
+      "kind": "evaluation",
+      "count": 436,
+      "rejected": {},
+      "best": {
+        "total": 5.400000095367432,
+        "score": {
+          "RotateToGoal": 0.0,
+          "Oscillation": 0.0,
+          "PreferForward": 0.0,
+          "BaseObstacle": 0.0,
+          "ObstacleFootprint": 0.0,
+          "GoalAlign": 1.0,
+          "PathAlign": 3.0,
+          "PathDist": 1.0,
+          "GoalDist": 1.0
+        },
+        "effective_scale": {
+          "RotateToGoal": 32.0,
+          "Oscillation": 1.0,
+          "PreferForward": 0.0,
+          "BaseObstacle": 0.20000000298023224,
+          "ObstacleFootprint": 0.05000000074505806,
+          "GoalAlign": 0.5,
+          "PathAlign": 0.6000000238418579,
+          "PathDist": 0.6000000238418579,
+          "GoalDist": 2.5
+        },
+        "velocity": [
+          0.16999999999999998,
+          0.0,
+          0.01939254724438146
+        ],
+        "start": [
+          1.2593337297439575,
+          7.669722080230713,
+          1.5267481639992728
+        ]
+      },
+      "t": 39.291668715
+    },
+    {
+      "kind": "evaluation",
+      "count": 436,
+      "rejected": {},
+      "best": {
+        "total": 5.400000095367432,
+        "score": {
+          "RotateToGoal": 0.0,
+          "Oscillation": 0.0,
+          "PreferForward": 0.0,
+          "BaseObstacle": 0.0,
+          "ObstacleFootprint": 0.0,
+          "GoalAlign": 1.0,
+          "PathAlign": 3.0,
+          "PathDist": 1.0,
+          "GoalDist": 1.0
+        },
+        "effective_scale": {
+          "RotateToGoal": 32.0,
+          "Oscillation": 1.0,
+          "PreferForward": 0.0,
+          "BaseObstacle": 0.20000000298023224,
+          "ObstacleFootprint": 0.05000000074505806,
+          "GoalAlign": 0.5,
+          "PathAlign": 0.6000000238418579,
+          "PathDist": 0.6000000238418579,
+          "GoalDist": 2.5
+        },
+        "velocity": [
+          0.16999999999999998,
+          0.0,
+          0.01939254724438146
+        ],
+        "start": [
+          1.2597028017044067,
+          7.678196907043457,
+          1.5273083483187668
+        ]
+      },
+      "t": 39.341668718
+    },
+    {
+      "kind": "evaluation",
+      "count": 436,
+      "rejected": {},
+      "best": {
+        "total": 5.400000095367432,
+        "score": {
+          "RotateToGoal": 0.0,
+          "Oscillation": 0.0,
+          "PreferForward": 0.0,
+          "BaseObstacle": 0.0,
+          "ObstacleFootprint": 0.0,
+          "GoalAlign": 1.0,
+          "PathAlign": 3.0,
+          "PathDist": 1.0,
+          "GoalDist": 1.0
+        },
+        "effective_scale": {
+          "RotateToGoal": 32.0,
+          "Oscillation": 1.0,
+          "PreferForward": 0.0,
+          "BaseObstacle": 0.20000000298023224,
+          "ObstacleFootprint": 0.05000000074505806,
+          "GoalAlign": 0.5,
+          "PathAlign": 0.6000000238418579,
+          "PathDist": 0.6000000238418579,
+          "GoalDist": 2.5
+        },
+        "velocity": [
+          0.16999999999999998,
+          0.0,
+          0.01939254724438146
+        ],
+        "start": [
+          1.259946584701538,
+          7.683847427368164,
+          1.5276822774860976
+        ]
+      },
+      "t": 39.375002053
+    },
+    {
+      "kind": "evaluation",
+      "count": 436,
+      "rejected": {},
+      "best": {
+        "total": 5.400000095367432,
+        "score": {
+          "RotateToGoal": 0.0,
+          "Oscillation": 0.0,
+          "PreferForward": 0.0,
+          "BaseObstacle": 0.0,
+          "ObstacleFootprint": 0.0,
+          "GoalAlign": 1.0,
+          "PathAlign": 3.0,
+          "PathDist": 1.0,
+          "GoalDist": 1.0
+        },
+        "effective_scale": {
+          "RotateToGoal": 32.0,
+          "Oscillation": 1.0,
+          "PreferForward": 0.0,
+          "BaseObstacle": 0.20000000298023224,
+          "ObstacleFootprint": 0.05000000074505806,
+          "GoalAlign": 0.5,
+          "PathAlign": 0.6000000238418579,
+          "PathDist": 0.6000000238418579,
+          "GoalDist": 2.5
+        },
+        "velocity": [
+          0.16999999999999998,
+          0.0,
+          0.01939254724438146
+        ],
+        "start": [
+          1.260308027267456,
+          7.692324161529541,
+          1.5282911044394147
+        ]
+      },
+      "t": 39.425002056
+    },
+    {
+      "kind": "evaluation",
+      "count": 436,
+      "rejected": {},
+      "best": {
+        "total": 5.400000095367432,
+        "score": {
+          "RotateToGoal": 0.0,
+          "Oscillation": 0.0,
+          "PreferForward": 0.0,
+          "BaseObstacle": 0.0,
+          "ObstacleFootprint": 0.0,
+          "GoalAlign": 1.0,
+          "PathAlign": 3.0,
+          "PathDist": 1.0,
+          "GoalDist": 1.0
+        },
+        "effective_scale": {
+          "RotateToGoal": 32.0,
+          "Oscillation": 1.0,
+          "PreferForward": 0.0,
+          "BaseObstacle": 0.20000000298023224,
+          "ObstacleFootprint": 0.05000000074505806,
+          "GoalAlign": 0.5,
+          "PathAlign": 0.6000000238418579,
+          "PathDist": 0.6000000238418579,
+          "GoalDist": 2.5
+        },
+        "velocity": [
+          0.16999999999999998,
+          0.0,
+          0.01939254724438146
+        ],
+        "start": [
+          1.2604269981384277,
+          7.695150375366211,
+          1.528497757165683
+        ]
+      },
+      "t": 39.458335391
+    },
+    {
+      "kind": "evaluation",
+      "count": 436,
+      "rejected": {},
+      "best": {
+        "total": 6.0,
+        "score": {
+          "RotateToGoal": 0.0,
+          "Oscillation": 0.0,
+          "PreferForward": 0.0,
+          "BaseObstacle": 0.0,
+          "ObstacleFootprint": 0.0,
+          "GoalAlign": 2.0,
+          "PathAlign": 0.0,
+          "PathDist": 0.0,
+          "GoalDist": 2.0
+        },
+        "effective_scale": {
+          "RotateToGoal": 32.0,
+          "Oscillation": 1.0,
+          "PreferForward": 0.0,
+          "BaseObstacle": 0.20000000298023224,
+          "ObstacleFootprint": 0.05000000074505806,
+          "GoalAlign": 0.5,
+          "PathAlign": 0.6000000238418579,
+          "PathDist": 0.6000000238418579,
+          "GoalDist": 2.5
+        },
+        "velocity": [
+          0.13333333333333333,
+          0.0,
+          0.0
+        ],
+        "start": [
+          1.260779857635498,
+          7.703627586364746,
+          1.5291416495034726
+        ]
+      },
+      "t": 39.508335393
+    },
+    {
+      "kind": "evaluation",
+      "count": 436,
+      "rejected": {},
+      "best": {
+        "total": 6.0,
+        "score": {
+          "RotateToGoal": 0.0,
+          "Oscillation": 0.0,
+          "PreferForward": 0.0,
+          "BaseObstacle": 0.0,
+          "ObstacleFootprint": 0.0,
+          "GoalAlign": 2.0,
+          "PathAlign": 0.0,
+          "PathDist": 0.0,
+          "GoalDist": 2.0
+        },
+        "effective_scale": {
+          "RotateToGoal": 32.0,
+          "Oscillation": 1.0,
+          "PreferForward": 0.0,
+          "BaseObstacle": 0.20000000298023224,
+          "ObstacleFootprint": 0.05000000074505806,
+          "GoalAlign": 0.5,
+          "PathAlign": 0.6000000238418579,
+          "PathDist": 0.6000000238418579,
+          "GoalDist": 2.5
+        },
+        "velocity": [
+          0.13333333333333333,
+          0.0,
+          0.0
+        ],
+        "start": [
+          1.2611289024353027,
+          7.712107181549072,
+          1.5297819985721004
+        ]
+      },
+      "t": 39.558335396
+    },
+    {
+      "kind": "evaluation",
+      "count": 436,
+      "rejected": {},
+      "best": {
+        "total": 6.0,
+        "score": {
+          "RotateToGoal": 0.0,
+          "Oscillation": 0.0,
+          "PreferForward": 0.0,
+          "BaseObstacle": 0.0,
+          "ObstacleFootprint": 0.0,
+          "GoalAlign": 2.0,
+          "PathAlign": 0.0,
+          "PathDist": 0.0,
+          "GoalDist": 2.0
+        },
+        "effective_scale": {
+          "RotateToGoal": 32.0,
+          "Oscillation": 1.0,
+          "PreferForward": 0.0,
+          "BaseObstacle": 0.20000000298023224,
+          "ObstacleFootprint": 0.05000000074505806,
+          "GoalAlign": 0.5,
+          "PathAlign": 0.6000000238418579,
+          "PathDist": 0.6000000238418579,
+          "GoalDist": 2.5
+        },
+        "velocity": [
+          0.13333333333333333,
+          0.0,
+          0.0
+        ],
+        "start": [
+          1.2614707946777344,
+          7.720573425292969,
+          1.5304223446676628
+        ]
+      },
+      "t": 39.575002063
+    },
+    {
+      "kind": "evaluation",
+      "count": 436,
+      "rejected": {},
+      "best": {
+        "total": 6.0,
+        "score": {
+          "RotateToGoal": 0.0,
+          "Oscillation": 0.0,
+          "PreferForward": 0.0,
+          "BaseObstacle": 0.0,
+          "ObstacleFootprint": 0.0,
+          "GoalAlign": 2.0,
+          "PathAlign": 0.0,
+          "PathDist": 0.0,
+          "GoalDist": 2.0
+        },
+        "effective_scale": {
+          "RotateToGoal": 32.0,
+          "Oscillation": 1.0,
+          "PreferForward": 0.0,
+          "BaseObstacle": 0.20000000298023224,
+          "ObstacleFootprint": 0.05000000074505806,
+          "GoalAlign": 0.5,
+          "PathAlign": 0.6000000238418579,
+          "PathDist": 0.6000000238418579,
+          "GoalDist": 2.5
+        },
+        "velocity": [
+          0.13333333333333333,
+          0.0,
+          0.0
+        ],
+        "start": [
+          1.2615833282470703,
+          7.723377704620361,
+          1.5306117945712667
+        ]
+      },
+      "t": 39.625002066
+    },
+    {
+      "kind": "evaluation",
+      "count": 436,
+      "rejected": {},
+      "best": {
+        "total": 6.0,
+        "score": {
+          "RotateToGoal": 0.0,
+          "Oscillation": 0.0,
+          "PreferForward": 0.0,
+          "BaseObstacle": 0.0,
+          "ObstacleFootprint": 0.0,
+          "GoalAlign": 2.0,
+          "PathAlign": 0.0,
+          "PathDist": 0.0,
+          "GoalDist": 2.0
+        },
+        "effective_scale": {
+          "RotateToGoal": 32.0,
+          "Oscillation": 1.0,
+          "PreferForward": 0.0,
+          "BaseObstacle": 0.20000000298023224,
+          "ObstacleFootprint": 0.05000000074505806,
+          "GoalAlign": 0.5,
+          "PathAlign": 0.6000000238418579,
+          "PathDist": 0.6000000238418579,
+          "GoalDist": 2.5
+        },
+        "velocity": [
+          0.13333333333333333,
+          0.0,
+          0.0
+        ],
+        "start": [
+          1.261913776397705,
+          7.7316670417785645,
+          1.5310363822128064
+        ]
+      },
+      "t": 39.658335401
+    },
+    {
+      "kind": "evaluation",
+      "count": 436,
+      "rejected": {},
+      "best": {
+        "total": 4.199999809265137,
+        "score": {
+          "RotateToGoal": 0.0,
+          "Oscillation": 0.0,
+          "PreferForward": 0.0,
+          "BaseObstacle": 0.0,
+          "ObstacleFootprint": 0.0,
+          "GoalAlign": 1.0,
+          "PathAlign": 1.0,
+          "PathDist": 1.0,
+          "GoalDist": 1.0
+        },
+        "effective_scale": {
+          "RotateToGoal": 32.0,
+          "Oscillation": 1.0,
+          "PreferForward": 0.0,
+          "BaseObstacle": 0.20000000298023224,
+          "ObstacleFootprint": 0.05000000074505806,
+          "GoalAlign": 0.5,
+          "PathAlign": 0.6000000238418579,
+          "PathDist": 0.6000000238418579,
+          "GoalDist": 2.5
+        },
+        "velocity": [
+          0.13333333333333333,
+          0.0,
+          0.0
+        ],
+        "start": [
+          1.2622302770614624,
+          7.739654541015625,
+          1.531216214483473
+        ]
+      },
+      "t": 39.708335404
+    },
+    {
+      "kind": "evaluation",
+      "count": 436,
+      "rejected": {},
+      "best": {
+        "total": 4.199999809265137,
+        "score": {
+          "RotateToGoal": 0.0,
+          "Oscillation": 0.0,
+          "PreferForward": 0.0,
+          "BaseObstacle": 0.0,
+          "ObstacleFootprint": 0.0,
+          "GoalAlign": 1.0,
+          "PathAlign": 1.0,
+          "PathDist": 1.0,
+          "GoalDist": 1.0
+        },
+        "effective_scale": {
+          "RotateToGoal": 32.0,
+          "Oscillation": 1.0,
+          "PreferForward": 0.0,
+          "BaseObstacle": 0.20000000298023224,
+          "ObstacleFootprint": 0.05000000074505806,
+          "GoalAlign": 0.5,
+          "PathAlign": 0.6000000238418579,
+          "PathDist": 0.6000000238418579,
+          "GoalDist": 2.5
+        },
+        "velocity": [
+          0.13333333333333333,
+          0.0,
+          0.0
+        ],
+        "start": [
+          1.2625281810760498,
+          7.747207164764404,
+          1.5312862775685554
+        ]
+      },
+      "t": 39.758335406
+    },
+    {
+      "kind": "evaluation",
+      "count": 436,
+      "rejected": {},
+      "best": {
+        "total": 4.199999809265137,
+        "score": {
+          "RotateToGoal": 0.0,
+          "Oscillation": 0.0,
+          "PreferForward": 0.0,
+          "BaseObstacle": 0.0,
+          "ObstacleFootprint": 0.0,
+          "GoalAlign": 1.0,
+          "PathAlign": 1.0,
+          "PathDist": 1.0,
+          "GoalDist": 1.0
+        },
+        "effective_scale": {
+          "RotateToGoal": 32.0,
+          "Oscillation": 1.0,
+          "PreferForward": 0.0,
+          "BaseObstacle": 0.20000000298023224,
+          "ObstacleFootprint": 0.05000000074505806,
+          "GoalAlign": 0.5,
+          "PathAlign": 0.6000000238418579,
+          "PathDist": 0.6000000238418579,
+          "GoalDist": 2.5
+        },
+        "velocity": [
+          0.13333333333333333,
+          0.0,
+          0.0
+        ],
+        "start": [
+          1.2627168893814087,
+          7.751996994018555,
+          1.5313086194832826
+        ]
+      },
+      "t": 39.791668741
+    },
+    {
+      "kind": "evaluation",
+      "count": 436,
+      "rejected": {},
+      "best": {
+        "total": 4.199999809265137,
+        "score": {
+          "RotateToGoal": 0.0,
+          "Oscillation": 0.0,
+          "PreferForward": 0.0,
+          "BaseObstacle": 0.0,
+          "ObstacleFootprint": 0.0,
+          "GoalAlign": 1.0,
+          "PathAlign": 1.0,
+          "PathDist": 1.0,
+          "GoalDist": 1.0
+        },
+        "effective_scale": {
+          "RotateToGoal": 32.0,
+          "Oscillation": 1.0,
+          "PreferForward": 0.0,
+          "BaseObstacle": 0.20000000298023224,
+          "ObstacleFootprint": 0.05000000074505806,
+          "GoalAlign": 0.5,
+          "PathAlign": 0.6000000238418579,
+          "PathDist": 0.6000000238418579,
+          "GoalDist": 2.5
+        },
+        "velocity": [
+          0.13333333333333333,
+          0.0,
+          0.0
+        ],
+        "start": [
+          1.2629913091659546,
+          7.7589111328125,
+          1.5313361899299744
+        ]
+      },
+      "t": 39.841668744
+    },
+    {
+      "kind": "evaluation",
+      "count": 436,
+      "rejected": {},
+      "best": {
+        "total": 4.199999809265137,
+        "score": {
+          "RotateToGoal": 0.0,
+          "Oscillation": 0.0,
+          "PreferForward": 0.0,
+          "BaseObstacle": 0.0,
+          "ObstacleFootprint": 0.0,
+          "GoalAlign": 1.0,
+          "PathAlign": 1.0,
+          "PathDist": 1.0,
+          "GoalDist": 1.0
+        },
+        "effective_scale": {
+          "RotateToGoal": 32.0,
+          "Oscillation": 1.0,
+          "PreferForward": 0.0,
+          "BaseObstacle": 0.20000000298023224,
+          "ObstacleFootprint": 0.05000000074505806,
+          "GoalAlign": 0.5,
+          "PathAlign": 0.6000000238418579,
+          "PathDist": 0.6000000238418579,
+          "GoalDist": 2.5
+        },
+        "velocity": [
+          0.13333333333333333,
+          0.0,
+          0.0
+        ],
+        "start": [
+          1.2632560729980469,
+          7.765632629394531,
+          1.531353306367974
+        ]
+      },
+      "t": 39.875002079
+    },
+    {
+      "kind": "evaluation",
+      "count": 436,
+      "rejected": {},
+      "best": {
+        "total": 4.199999809265137,
+        "score": {
+          "RotateToGoal": 0.0,
+          "Oscillation": 0.0,
+          "PreferForward": 0.0,
+          "BaseObstacle": 0.0,
+          "ObstacleFootprint": 0.0,
+          "GoalAlign": 1.0,
+          "PathAlign": 1.0,
+          "PathDist": 1.0,
+          "GoalDist": 1.0
+        },
+        "effective_scale": {
+          "RotateToGoal": 32.0,
+          "Oscillation": 1.0,
+          "PreferForward": 0.0,
+          "BaseObstacle": 0.20000000298023224,
+          "ObstacleFootprint": 0.05000000074505806,
+          "GoalAlign": 0.5,
+          "PathAlign": 0.6000000238418579,
+          "PathDist": 0.6000000238418579,
+          "GoalDist": 2.5
+        },
+        "velocity": [
+          0.13333333333333333,
+          0.0,
+          0.0
+        ],
+        "start": [
+          1.2634323835372925,
+          7.770071506500244,
+          1.531356006723051
+        ]
+      },
+      "t": 39.925002082
+    },
+    {
+      "kind": "evaluation",
+      "count": 436,
+      "rejected": {},
+      "best": {
+        "total": 4.199999809265137,
+        "score": {
+          "RotateToGoal": 0.0,
+          "Oscillation": 0.0,
+          "PreferForward": 0.0,
+          "BaseObstacle": 0.0,
+          "ObstacleFootprint": 0.0,
+          "GoalAlign": 1.0,
+          "PathAlign": 1.0,
+          "PathDist": 1.0,
+          "GoalDist": 1.0
+        },
+        "effective_scale": {
+          "RotateToGoal": 32.0,
+          "Oscillation": 1.0,
+          "PreferForward": 0.0,
+          "BaseObstacle": 0.20000000298023224,
+          "ObstacleFootprint": 0.05000000074505806,
+          "GoalAlign": 0.5,
+          "PathAlign": 0.6000000238418579,
+          "PathDist": 0.6000000238418579,
+          "GoalDist": 2.5
+        },
+        "velocity": [
+          0.13333333333333333,
+          0.0,
+          0.0
+        ],
+        "start": [
+          1.2636942863464355,
+          7.776726245880127,
+          1.5313570116754012
+        ]
+      },
+      "t": 39.958335417
+    },
+    {
+      "kind": "evaluation",
+      "count": 436,
+      "rejected": {},
+      "best": {
+        "total": 4.199999809265137,
+        "score": {
+          "RotateToGoal": 0.0,
+          "Oscillation": 0.0,
+          "PreferForward": 0.0,
+          "BaseObstacle": 0.0,
+          "ObstacleFootprint": 0.0,
+          "GoalAlign": 1.0,
+          "PathAlign": 1.0,
+          "PathDist": 1.0,
+          "GoalDist": 1.0
+        },
+        "effective_scale": {
+          "RotateToGoal": 32.0,
+          "Oscillation": 1.0,
+          "PreferForward": 0.0,
+          "BaseObstacle": 0.20000000298023224,
+          "ObstacleFootprint": 0.05000000074505806,
+          "GoalAlign": 0.5,
+          "PathAlign": 0.6000000238418579,
+          "PathDist": 0.6000000238418579,
+          "GoalDist": 2.5
+        },
+        "velocity": [
+          0.13333333333333333,
+          0.0,
+          0.0
+        ],
+        "start": [
+          1.263782024383545,
+          7.778944492340088,
+          1.5313573517950942
+        ]
+      },
+      "t": 39.991668752
+    }
+  ],
+  "amr_02": [
+    {
+      "kind": "evaluation",
+      "count": 436,
+      "rejected": {},
+      "best": {
+        "total": 2.3000001907348633,
+        "score": {
+          "RotateToGoal": 0.0,
+          "Oscillation": 0.0,
+          "PreferForward": 0.0,
+          "BaseObstacle": 0.0,
+          "ObstacleFootprint": 0.0,
+          "GoalAlign": 1.0,
+          "PathAlign": 3.0,
+          "PathDist": 0.0,
+          "GoalDist": 0.0
+        },
+        "effective_scale": {
+          "RotateToGoal": 32.0,
+          "Oscillation": 1.0,
+          "PreferForward": 0.0,
+          "BaseObstacle": 0.20000000298023224,
+          "ObstacleFootprint": 0.05000000074505806,
+          "GoalAlign": 0.5,
+          "PathAlign": 0.6000000238418579,
+          "PathDist": 0.6000000238418579,
+          "GoalDist": 2.5
+        },
+        "velocity": [
+          0.20666666666666667,
+          0.0,
+          0.0
+        ],
+        "start": [
+          -1.249179720878601,
+          7.975481986999512,
+          -1.6198655641926716
+        ]
+      },
+      "t": 38.025001983
+    },
+    {
+      "kind": "evaluation",
+      "count": 436,
+      "rejected": {},
+      "best": {
+        "total": 2.3000001907348633,
+        "score": {
+          "RotateToGoal": 0.0,
+          "Oscillation": 0.0,
+          "PreferForward": 0.0,
+          "BaseObstacle": 0.0,
+          "ObstacleFootprint": 0.0,
+          "GoalAlign": 1.0,
+          "PathAlign": 3.0,
+          "PathDist": 0.0,
+          "GoalDist": 0.0
+        },
+        "effective_scale": {
+          "RotateToGoal": 32.0,
+          "Oscillation": 1.0,
+          "PreferForward": 0.0,
+          "BaseObstacle": 0.20000000298023224,
+          "ObstacleFootprint": 0.05000000074505806,
+          "GoalAlign": 0.5,
+          "PathAlign": 0.6000000238418579,
+          "PathDist": 0.6000000238418579,
+          "GoalDist": 2.5
+        },
+        "velocity": [
+          0.20666666666666667,
+          0.0,
+          0.01939254724438146
+        ],
+        "start": [
+          -1.2495173215866089,
+          7.968594551086426,
+          -1.6198299871304351
+        ]
+      },
+      "t": 38.058335318
+    },
+    {
+      "kind": "evaluation",
+      "count": 436,
+      "rejected": {},
+      "best": {
+        "total": 2.3000001907348633,
+        "score": {
+          "RotateToGoal": 0.0,
+          "Oscillation": 0.0,
+          "PreferForward": 0.0,
+          "BaseObstacle": 0.0,
+          "ObstacleFootprint": 0.0,
+          "GoalAlign": 1.0,
+          "PathAlign": 3.0,
+          "PathDist": 0.0,
+          "GoalDist": 0.0
+        },
+        "effective_scale": {
+          "RotateToGoal": 32.0,
+          "Oscillation": 1.0,
+          "PreferForward": 0.0,
+          "BaseObstacle": 0.20000000298023224,
+          "ObstacleFootprint": 0.05000000074505806,
+          "GoalAlign": 0.5,
+          "PathAlign": 0.6000000238418579,
+          "PathDist": 0.6000000238418579,
+          "GoalDist": 2.5
+        },
+        "velocity": [
+          0.20666666666666667,
+          0.0,
+          0.01939254724438146
+        ],
+        "start": [
+          -1.250022053718567,
+          7.958301067352295,
+          -1.6197482829964909
+        ]
+      },
+      "t": 38.10833532
+    },
+    {
+      "kind": "evaluation",
+      "count": 436,
+      "rejected": {},
+      "best": {
+        "total": 2.3000001907348633,
+        "score": {
+          "RotateToGoal": 0.0,
+          "Oscillation": 0.0,
+          "PreferForward": 0.0,
+          "BaseObstacle": 0.0,
+          "ObstacleFootprint": 0.0,
+          "GoalAlign": 1.0,
+          "PathAlign": 3.0,
+          "PathDist": 0.0,
+          "GoalDist": 0.0
+        },
+        "effective_scale": {
+          "RotateToGoal": 32.0,
+          "Oscillation": 1.0,
+          "PreferForward": 0.0,
+          "BaseObstacle": 0.20000000298023224,
+          "ObstacleFootprint": 0.05000000074505806,
+          "GoalAlign": 0.5,
+          "PathAlign": 0.6000000238418579,
+          "PathDist": 0.6000000238418579,
+          "GoalDist": 2.5
+        },
+        "velocity": [
+          0.20666666666666667,
+          0.0,
+          0.01939254724438146
+        ],
+        "start": [
+          -1.2505245208740234,
+          7.94801139831543,
+          -1.6194765170866294
+        ]
+      },
+      "t": 38.158335323
+    },
+    {
+      "kind": "evaluation",
+      "count": 436,
+      "rejected": {},
+      "best": {
+        "total": 2.3000001907348633,
+        "score": {
+          "RotateToGoal": 0.0,
+          "Oscillation": 0.0,
+          "PreferForward": 0.0,
+          "BaseObstacle": 0.0,
+          "ObstacleFootprint": 0.0,
+          "GoalAlign": 1.0,
+          "PathAlign": 3.0,
+          "PathDist": 0.0,
+          "GoalDist": 0.0
+        },
+        "effective_scale": {
+          "RotateToGoal": 32.0,
+          "Oscillation": 1.0,
+          "PreferForward": 0.0,
+          "BaseObstacle": 0.20000000298023224,
+          "ObstacleFootprint": 0.05000000074505806,
+          "GoalAlign": 0.5,
+          "PathAlign": 0.6000000238418579,
+          "PathDist": 0.6000000238418579,
+          "GoalDist": 2.5
+        },
+        "velocity": [
+          0.20666666666666667,
+          0.0,
+          0.01939254724438146
+        ],
+        "start": [
+          -1.2508567571640015,
+          7.941152572631836,
+          -1.6191470050637868
+        ]
+      },
+      "t": 38.17500199
+    },
+    {
+      "kind": "evaluation",
+      "count": 436,
+      "rejected": {},
+      "best": {
+        "total": 6.5,
+        "score": {
+          "RotateToGoal": 0.0,
+          "Oscillation": 0.0,
+          "PreferForward": 0.0,
+          "BaseObstacle": 0.0,
+          "ObstacleFootprint": 0.0,
+          "GoalAlign": 2.0,
+          "PathAlign": 4.0,
+          "PathDist": 1.0,
+          "GoalDist": 1.0
+        },
+        "effective_scale": {
+          "RotateToGoal": 32.0,
+          "Oscillation": 1.0,
+          "PreferForward": 0.0,
+          "BaseObstacle": 0.20000000298023224,
+          "ObstacleFootprint": 0.05000000074505806,
+          "GoalAlign": 0.5,
+          "PathAlign": 0.6000000238418579,
+          "PathDist": 0.6000000238418579,
+          "GoalDist": 2.5
+        },
+        "velocity": [
+          0.20666666666666667,
+          0.0,
+          -0.019392547244381417
+        ],
+        "start": [
+          -1.251348853111267,
+          7.930858612060547,
+          -1.6185140265444367
+        ]
+      },
+      "t": 38.225001993
+    },
+    {
+      "kind": "evaluation",
+      "count": 436,
+      "rejected": {},
+      "best": {
+        "total": 6.5,
+        "score": {
+          "RotateToGoal": 0.0,
+          "Oscillation": 0.0,
+          "PreferForward": 0.0,
+          "BaseObstacle": 0.0,
+          "ObstacleFootprint": 0.0,
+          "GoalAlign": 2.0,
+          "PathAlign": 4.0,
+          "PathDist": 1.0,
+          "GoalDist": 1.0
+        },
+        "effective_scale": {
+          "RotateToGoal": 32.0,
+          "Oscillation": 1.0,
+          "PreferForward": 0.0,
+          "BaseObstacle": 0.20000000298023224,
+          "ObstacleFootprint": 0.05000000074505806,
+          "GoalAlign": 0.5,
+          "PathAlign": 0.6000000238418579,
+          "PathDist": 0.6000000238418579,
+          "GoalDist": 2.5
+        },
+        "velocity": [
+          0.20666666666666667,
+          0.0,
+          0.01939254724438146
+        ],
+        "start": [
+          -1.251512050628662,
+          7.927426338195801,
+          -1.6182840089139314
+        ]
+      },
+      "t": 38.258335328
+    },
+    {
+      "kind": "evaluation",
+      "count": 436,
+      "rejected": {},
+      "best": {
+        "total": 6.5,
+        "score": {
+          "RotateToGoal": 0.0,
+          "Oscillation": 0.0,
+          "PreferForward": 0.0,
+          "BaseObstacle": 0.0,
+          "ObstacleFootprint": 0.0,
+          "GoalAlign": 2.0,
+          "PathAlign": 4.0,
+          "PathDist": 1.0,
+          "GoalDist": 1.0
+        },
+        "effective_scale": {
+          "RotateToGoal": 32.0,
+          "Oscillation": 1.0,
+          "PreferForward": 0.0,
+          "BaseObstacle": 0.20000000298023224,
+          "ObstacleFootprint": 0.05000000074505806,
+          "GoalAlign": 0.5,
+          "PathAlign": 0.6000000238418579,
+          "PathDist": 0.6000000238418579,
+          "GoalDist": 2.5
+        },
+        "velocity": [
+          0.20666666666666667,
+          0.0,
+          0.01939254724438146
+        ],
+        "start": [
+          -1.2519948482513428,
+          7.917132377624512,
+          -1.6175753196404727
+        ]
+      },
+      "t": 38.308335331
+    },
+    {
+      "kind": "evaluation",
+      "count": 436,
+      "rejected": {},
+      "best": {
+        "total": 6.5,
+        "score": {
+          "RotateToGoal": 0.0,
+          "Oscillation": 0.0,
+          "PreferForward": 0.0,
+          "BaseObstacle": 0.0,
+          "ObstacleFootprint": 0.0,
+          "GoalAlign": 2.0,
+          "PathAlign": 4.0,
+          "PathDist": 1.0,
+          "GoalDist": 1.0
+        },
+        "effective_scale": {
+          "RotateToGoal": 32.0,
+          "Oscillation": 1.0,
+          "PreferForward": 0.0,
+          "BaseObstacle": 0.20000000298023224,
+          "ObstacleFootprint": 0.05000000074505806,
+          "GoalAlign": 0.5,
+          "PathAlign": 0.6000000238418579,
+          "PathDist": 0.6000000238418579,
+          "GoalDist": 2.5
+        },
+        "velocity": [
+          0.20666666666666667,
+          0.0,
+          0.01939254724438146
+        ],
+        "start": [
+          -1.2524704933166504,
+          7.90683650970459,
+          -1.616851038121586
+        ]
+      },
+      "t": 38.341668666
+    },
+    {
+      "kind": "evaluation",
+      "count": 436,
+      "rejected": {},
+      "best": {
+        "total": 6.0,
+        "score": {
+          "RotateToGoal": 0.0,
+          "Oscillation": 0.0,
+          "PreferForward": 0.0,
+          "BaseObstacle": 0.0,
+          "ObstacleFootprint": 0.0,
+          "GoalAlign": 2.0,
+          "PathAlign": 0.0,
+          "PathDist": 0.0,
+          "GoalDist": 2.0
+        },
+        "effective_scale": {
+          "RotateToGoal": 32.0,
+          "Oscillation": 1.0,
+          "PreferForward": 0.0,
+          "BaseObstacle": 0.20000000298023224,
+          "ObstacleFootprint": 0.05000000074505806,
+          "GoalAlign": 0.5,
+          "PathAlign": 0.6000000238418579,
+          "PathDist": 0.6000000238418579,
+          "GoalDist": 2.5
+        },
+        "velocity": [
+          0.16999999999999998,
+          0.0,
+          0.0
+        ],
+        "start": [
+          -1.2529387474060059,
+          7.896542549133301,
+          -1.6161218725373259
+        ]
+      },
+      "t": 38.391668668
+    },
+    {
+      "kind": "evaluation",
+      "count": 436,
+      "rejected": {},
+      "best": {
+        "total": 6.0,
+        "score": {
+          "RotateToGoal": 0.0,
+          "Oscillation": 0.0,
+          "PreferForward": 0.0,
+          "BaseObstacle": 0.0,
+          "ObstacleFootprint": 0.0,
+          "GoalAlign": 2.0,
+          "PathAlign": 0.0,
+          "PathDist": 0.0,
+          "GoalDist": 2.0
+        },
+        "effective_scale": {
+          "RotateToGoal": 32.0,
+          "Oscillation": 1.0,
+          "PreferForward": 0.0,
+          "BaseObstacle": 0.20000000298023224,
+          "ObstacleFootprint": 0.05000000074505806,
+          "GoalAlign": 0.5,
+          "PathAlign": 0.6000000238418579,
+          "PathDist": 0.6000000238418579,
+          "GoalDist": 2.5
+        },
+        "velocity": [
+          0.16999999999999998,
+          0.0,
+          0.0
+        ],
+        "start": [
+          -1.2530932426452637,
+          7.893109321594238,
+          -1.6158782862818994
+        ]
+      },
+      "t": 38.425002004
+    },
+    {
+      "kind": "evaluation",
+      "count": 436,
+      "rejected": {},
+      "best": {
+        "total": 6.0,
+        "score": {
+          "RotateToGoal": 0.0,
+          "Oscillation": 0.0,
+          "PreferForward": 0.0,
+          "BaseObstacle": 0.0,
+          "ObstacleFootprint": 0.0,
+          "GoalAlign": 2.0,
+          "PathAlign": 0.0,
+          "PathDist": 0.0,
+          "GoalDist": 2.0
+        },
+        "effective_scale": {
+          "RotateToGoal": 32.0,
+          "Oscillation": 1.0,
+          "PreferForward": 0.0,
+          "BaseObstacle": 0.20000000298023224,
+          "ObstacleFootprint": 0.05000000074505806,
+          "GoalAlign": 0.5,
+          "PathAlign": 0.6000000238418579,
+          "PathDist": 0.6000000238418579,
+          "GoalDist": 2.5
+        },
+        "velocity": [
+          0.16999999999999998,
+          0.0,
+          0.0
+        ],
+        "start": [
+          -1.2535513639450073,
+          7.882816314697266,
+          -1.6151535963779675
+        ]
+      },
+      "t": 38.475002006
+    },
+    {
+      "kind": "evaluation",
+      "count": 436,
+      "rejected": {},
+      "best": {
+        "total": 6.0,
+        "score": {
+          "RotateToGoal": 0.0,
+          "Oscillation": 0.0,
+          "PreferForward": 0.0,
+          "BaseObstacle": 0.0,
+          "ObstacleFootprint": 0.0,
+          "GoalAlign": 2.0,
+          "PathAlign": 0.0,
+          "PathDist": 0.0,
+          "GoalDist": 2.0
+        },
+        "effective_scale": {
+          "RotateToGoal": 32.0,
+          "Oscillation": 1.0,
+          "PreferForward": 0.0,
+          "BaseObstacle": 0.20000000298023224,
+          "ObstacleFootprint": 0.05000000074505806,
+          "GoalAlign": 0.5,
+          "PathAlign": 0.6000000238418579,
+          "PathDist": 0.6000000238418579,
+          "GoalDist": 2.5
+        },
+        "velocity": [
+          0.16999999999999998,
+          0.0,
+          0.0
+        ],
+        "start": [
+          -1.2539992332458496,
+          7.872585773468018,
+          -1.61451465800075
+        ]
+      },
+      "t": 38.525002009
+    },
+    {
+      "kind": "evaluation",
+      "count": 436,
+      "rejected": {},
+      "best": {
+        "total": 6.0,
+        "score": {
+          "RotateToGoal": 0.0,
+          "Oscillation": 0.0,
+          "PreferForward": 0.0,
+          "BaseObstacle": 0.0,
+          "ObstacleFootprint": 0.0,
+          "GoalAlign": 2.0,
+          "PathAlign": 0.0,
+          "PathDist": 0.0,
+          "GoalDist": 2.0
+        },
+        "effective_scale": {
+          "RotateToGoal": 32.0,
+          "Oscillation": 1.0,
+          "PreferForward": 0.0,
+          "BaseObstacle": 0.20000000298023224,
+          "ObstacleFootprint": 0.05000000074505806,
+          "GoalAlign": 0.5,
+          "PathAlign": 0.6000000238418579,
+          "PathDist": 0.6000000238418579,
+          "GoalDist": 2.5
+        },
+        "velocity": [
+          0.16999999999999998,
+          0.0,
+          0.0
+        ],
+        "start": [
+          -1.25429105758667,
+          7.865866184234619,
+          -1.6142232710153945
+        ]
+      },
+      "t": 38.558335344
+    },
+    {
+      "kind": "evaluation",
+      "count": 436,
+      "rejected": {},
+      "best": {
+        "total": 6.0,
+        "score": {
+          "RotateToGoal": 0.0,
+          "Oscillation": 0.0,
+          "PreferForward": 0.0,
+          "BaseObstacle": 0.0,
+          "ObstacleFootprint": 0.0,
+          "GoalAlign": 2.0,
+          "PathAlign": 0.0,
+          "PathDist": 0.0,
+          "GoalDist": 2.0
+        },
+        "effective_scale": {
+          "RotateToGoal": 32.0,
+          "Oscillation": 1.0,
+          "PreferForward": 0.0,
+          "BaseObstacle": 0.20000000298023224,
+          "ObstacleFootprint": 0.05000000074505806,
+          "GoalAlign": 0.5,
+          "PathAlign": 0.6000000238418579,
+          "PathDist": 0.6000000238418579,
+          "GoalDist": 2.5
+        },
+        "velocity": [
+          0.16999999999999998,
+          0.0,
+          0.0
+        ],
+        "start": [
+          -1.2545762062072754,
+          7.859280586242676,
+          -1.614050672992203
+        ]
+      },
+      "t": 38.575002011
+    },
+    {
+      "kind": "evaluation",
+      "count": 436,
+      "rejected": {},
+      "best": {
+        "total": 6.0,
+        "score": {
+          "RotateToGoal": 0.0,
+          "Oscillation": 0.0,
+          "PreferForward": 0.0,
+          "BaseObstacle": 0.0,
+          "ObstacleFootprint": 0.0,
+          "GoalAlign": 2.0,
+          "PathAlign": 0.0,
+          "PathDist": 0.0,
+          "GoalDist": 2.0
+        },
+        "effective_scale": {
+          "RotateToGoal": 32.0,
+          "Oscillation": 1.0,
+          "PreferForward": 0.0,
+          "BaseObstacle": 0.20000000298023224,
+          "ObstacleFootprint": 0.05000000074505806,
+          "GoalAlign": 0.5,
+          "PathAlign": 0.6000000238418579,
+          "PathDist": 0.6000000238418579,
+          "GoalDist": 2.5
+        },
+        "velocity": [
+          0.16999999999999998,
+          0.0,
+          0.0
+        ],
+        "start": [
+          -1.2549875974655151,
+          7.849745273590088,
+          -1.613921846437896
+        ]
+      },
+      "t": 38.625002014
+    },
+    {
+      "kind": "evaluation",
+      "count": 436,
+      "rejected": {},
+      "best": {
+        "total": 4.199999809265137,
+        "score": {
+          "RotateToGoal": 0.0,
+          "Oscillation": 0.0,
+          "PreferForward": 0.0,
+          "BaseObstacle": 0.0,
+          "ObstacleFootprint": 0.0,
+          "GoalAlign": 1.0,
+          "PathAlign": 1.0,
+          "PathDist": 1.0,
+          "GoalDist": 1.0
+        },
+        "effective_scale": {
+          "RotateToGoal": 32.0,
+          "Oscillation": 1.0,
+          "PreferForward": 0.0,
+          "BaseObstacle": 0.20000000298023224,
+          "ObstacleFootprint": 0.05000000074505806,
+          "GoalAlign": 0.5,
+          "PathAlign": 0.6000000238418579,
+          "PathDist": 0.6000000238418579,
+          "GoalDist": 2.5
+        },
+        "velocity": [
+          0.16999999999999998,
+          0.0,
+          0.0
+        ],
+        "start": [
+          -1.2552499771118164,
+          7.8436455726623535,
+          -1.6138761445887697
+        ]
+      },
+      "t": 38.675002017
+    },
+    {
+      "kind": "evaluation",
+      "count": 436,
+      "rejected": {},
+      "best": {
+        "total": 4.199999809265137,
+        "score": {
+          "RotateToGoal": 0.0,
+          "Oscillation": 0.0,
+          "PreferForward": 0.0,
+          "BaseObstacle": 0.0,
+          "ObstacleFootprint": 0.0,
+          "GoalAlign": 1.0,
+          "PathAlign": 1.0,
+          "PathDist": 1.0,
+          "GoalDist": 1.0
+        },
+        "effective_scale": {
+          "RotateToGoal": 32.0,
+          "Oscillation": 1.0,
+          "PreferForward": 0.0,
+          "BaseObstacle": 0.20000000298023224,
+          "ObstacleFootprint": 0.05000000074505806,
+          "GoalAlign": 0.5,
+          "PathAlign": 0.6000000238418579,
+          "PathDist": 0.6000000238418579,
+          "GoalDist": 2.5
+        },
+        "velocity": [
+          0.16999999999999998,
+          0.0,
+          0.0
+        ],
+        "start": [
+          -1.2555053234100342,
+          7.837714672088623,
+          -1.6138425928837996
+        ]
+      },
+      "t": 38.708335352
+    },
+    {
+      "kind": "evaluation",
+      "count": 436,
+      "rejected": {},
+      "best": {
+        "total": 4.199999809265137,
+        "score": {
+          "RotateToGoal": 0.0,
+          "Oscillation": 0.0,
+          "PreferForward": 0.0,
+          "BaseObstacle": 0.0,
+          "ObstacleFootprint": 0.0,
+          "GoalAlign": 1.0,
+          "PathAlign": 1.0,
+          "PathDist": 1.0,
+          "GoalDist": 1.0
+        },
+        "effective_scale": {
+          "RotateToGoal": 32.0,
+          "Oscillation": 1.0,
+          "PreferForward": 0.0,
+          "BaseObstacle": 0.20000000298023224,
+          "ObstacleFootprint": 0.05000000074505806,
+          "GoalAlign": 0.5,
+          "PathAlign": 0.6000000238418579,
+          "PathDist": 0.6000000238418579,
+          "GoalDist": 2.5
+        },
+        "velocity": [
+          0.16999999999999998,
+          0.0,
+          0.0
+        ],
+        "start": [
+          -1.2558778524398804,
+          7.82905912399292,
+          -1.6138120666749967
+        ]
+      },
+      "t": 38.741668687
+    },
+    {
+      "kind": "evaluation",
+      "count": 436,
+      "rejected": {},
+      "best": {
+        "total": 4.199999809265137,
+        "score": {
+          "RotateToGoal": 0.0,
+          "Oscillation": 0.0,
+          "PreferForward": 0.0,
+          "BaseObstacle": 0.0,
+          "ObstacleFootprint": 0.0,
+          "GoalAlign": 1.0,
+          "PathAlign": 1.0,
+          "PathDist": 1.0,
+          "GoalDist": 1.0
+        },
+        "effective_scale": {
+          "RotateToGoal": 32.0,
+          "Oscillation": 1.0,
+          "PreferForward": 0.0,
+          "BaseObstacle": 0.20000000298023224,
+          "ObstacleFootprint": 0.05000000074505806,
+          "GoalAlign": 0.5,
+          "PathAlign": 0.6000000238418579,
+          "PathDist": 0.6000000238418579,
+          "GoalDist": 2.5
+        },
+        "velocity": [
+          0.16999999999999998,
+          0.0,
+          0.0
+        ],
+        "start": [
+          -1.2560006380081177,
+          7.8262104988098145,
+          -1.6138023732883788
+        ]
+      },
+      "t": 38.775002022
+    },
+    {
+      "kind": "evaluation",
+      "count": 436,
+      "rejected": {},
+      "best": {
+        "total": 4.199999809265137,
+        "score": {
+          "RotateToGoal": 0.0,
+          "Oscillation": 0.0,
+          "PreferForward": 0.0,
+          "BaseObstacle": 0.0,
+          "ObstacleFootprint": 0.0,
+          "GoalAlign": 1.0,
+          "PathAlign": 1.0,
+          "PathDist": 1.0,
+          "GoalDist": 1.0
+        },
+        "effective_scale": {
+          "RotateToGoal": 32.0,
+          "Oscillation": 1.0,
+          "PreferForward": 0.0,
+          "BaseObstacle": 0.20000000298023224,
+          "ObstacleFootprint": 0.05000000074505806,
+          "GoalAlign": 0.5,
+          "PathAlign": 0.6000000238418579,
+          "PathDist": 0.6000000238418579,
+          "GoalDist": 2.5
+        },
+        "velocity": [
+          0.16999999999999998,
+          0.0,
+          0.0
+        ],
+        "start": [
+          -1.2563669681549072,
+          7.817716598510742,
+          -1.6137844140586297
+        ]
+      },
+      "t": 38.825002024
+    },
+    {
+      "kind": "evaluation",
+      "count": 436,
+      "rejected": {},
+      "best": {
+        "total": 4.199999809265137,
+        "score": {
+          "RotateToGoal": 0.0,
+          "Oscillation": 0.0,
+          "PreferForward": 0.0,
+          "BaseObstacle": 0.0,
+          "ObstacleFootprint": 0.0,
+          "GoalAlign": 1.0,
+          "PathAlign": 1.0,
+          "PathDist": 1.0,
+          "GoalDist": 1.0
+        },
+        "effective_scale": {
+          "RotateToGoal": 32.0,
+          "Oscillation": 1.0,
+          "PreferForward": 0.0,
+          "BaseObstacle": 0.20000000298023224,
+          "ObstacleFootprint": 0.05000000074505806,
+          "GoalAlign": 0.5,
+          "PathAlign": 0.6000000238418579,
+          "PathDist": 0.6000000238418579,
+          "GoalDist": 2.5
+        },
+        "velocity": [
+          0.16999999999999998,
+          0.0,
+          0.0
+        ],
+        "start": [
+          -1.256731629371643,
+          7.809238433837891,
+          -1.6137745481172436
+        ]
+      },
+      "t": 38.875002027
+    },
+    {
+      "kind": "evaluation",
+      "count": 436,
+      "rejected": {},
+      "best": {
+        "total": 4.199999809265137,
+        "score": {
+          "RotateToGoal": 0.0,
+          "Oscillation": 0.0,
+          "PreferForward": 0.0,
+          "BaseObstacle": 0.0,
+          "ObstacleFootprint": 0.0,
+          "GoalAlign": 1.0,
+          "PathAlign": 1.0,
+          "PathDist": 1.0,
+          "GoalDist": 1.0
+        },
+        "effective_scale": {
+          "RotateToGoal": 32.0,
+          "Oscillation": 1.0,
+          "PreferForward": 0.0,
+          "BaseObstacle": 0.20000000298023224,
+          "ObstacleFootprint": 0.05000000074505806,
+          "GoalAlign": 0.5,
+          "PathAlign": 0.6000000238418579,
+          "PathDist": 0.6000000238418579,
+          "GoalDist": 2.5
+        },
+        "velocity": [
+          0.16999999999999998,
+          0.0,
+          0.0
+        ],
+        "start": [
+          -1.2570974826812744,
+          7.800758361816406,
+          -1.6137660345102558
+        ]
+      },
+      "t": 38.92500203
+    },
+    {
+      "kind": "evaluation",
+      "count": 436,
+      "rejected": {},
+      "best": {
+        "total": 1.2000000476837158,
+        "score": {
+          "RotateToGoal": 0.0,
+          "Oscillation": 0.0,
+          "PreferForward": 0.0,
+          "BaseObstacle": 0.0,
+          "ObstacleFootprint": 0.0,
+          "GoalAlign": 0.0,
+          "PathAlign": 2.0,
+          "PathDist": 0.0,
+          "GoalDist": 0.0
+        },
+        "effective_scale": {
+          "RotateToGoal": 32.0,
+          "Oscillation": 1.0,
+          "PreferForward": 0.0,
+          "BaseObstacle": 0.20000000298023224,
+          "ObstacleFootprint": 0.05000000074505806,
+          "GoalAlign": 0.5,
+          "PathAlign": 0.6000000238418579,
+          "PathDist": 0.6000000238418579,
+          "GoalDist": 2.5
+        },
+        "velocity": [
+          0.16999999999999998,
+          0.0,
+          0.0
+        ],
+        "start": [
+          -1.2573401927947998,
+          7.795106410980225,
+          -1.6137597909640526
+        ]
+      },
+      "t": 38.958335365
+    },
+    {
+      "kind": "evaluation",
+      "count": 436,
+      "rejected": {},
+      "best": {
+        "total": 1.2000000476837158,
+        "score": {
+          "RotateToGoal": 0.0,
+          "Oscillation": 0.0,
+          "PreferForward": 0.0,
+          "BaseObstacle": 0.0,
+          "ObstacleFootprint": 0.0,
+          "GoalAlign": 0.0,
+          "PathAlign": 2.0,
+          "PathDist": 0.0,
+          "GoalDist": 0.0
+        },
+        "effective_scale": {
+          "RotateToGoal": 32.0,
+          "Oscillation": 1.0,
+          "PreferForward": 0.0,
+          "BaseObstacle": 0.20000000298023224,
+          "ObstacleFootprint": 0.05000000074505806,
+          "GoalAlign": 0.5,
+          "PathAlign": 0.6000000238418579,
+          "PathDist": 0.6000000238418579,
+          "GoalDist": 2.5
+        },
+        "velocity": [
+          0.16999999999999998,
+          0.0,
+          0.0
+        ],
+        "start": [
+          -1.257583737373352,
+          7.789453029632568,
+          -1.6137538102201114
+        ]
+      },
+      "t": 38.9916687
+    },
+    {
+      "kind": "evaluation",
+      "count": 436,
+      "rejected": {},
+      "best": {
+        "total": 1.2000000476837158,
+        "score": {
+          "RotateToGoal": 0.0,
+          "Oscillation": 0.0,
+          "PreferForward": 0.0,
+          "BaseObstacle": 0.0,
+          "ObstacleFootprint": 0.0,
+          "GoalAlign": 0.0,
+          "PathAlign": 2.0,
+          "PathDist": 0.0,
+          "GoalDist": 0.0
+        },
+        "effective_scale": {
+          "RotateToGoal": 32.0,
+          "Oscillation": 1.0,
+          "PreferForward": 0.0,
+          "BaseObstacle": 0.20000000298023224,
+          "ObstacleFootprint": 0.05000000074505806,
+          "GoalAlign": 0.5,
+          "PathAlign": 0.6000000238418579,
+          "PathDist": 0.6000000238418579,
+          "GoalDist": 2.5
+        },
+        "velocity": [
+          0.16999999999999998,
+          0.0,
+          0.0
+        ],
+        "start": [
+          -1.2579481601715088,
+          7.780971527099609,
+          -1.6137413300841048
+        ]
+      },
+      "t": 39.025002035
+    },
+    {
+      "kind": "evaluation",
+      "count": 436,
+      "rejected": {},
+      "best": {
+        "total": 1.2000000476837158,
+        "score": {
+          "RotateToGoal": 0.0,
+          "Oscillation": 0.0,
+          "PreferForward": 0.0,
+          "BaseObstacle": 0.0,
+          "ObstacleFootprint": 0.0,
+          "GoalAlign": 0.0,
+          "PathAlign": 2.0,
+          "PathDist": 0.0,
+          "GoalDist": 0.0
+        },
+        "effective_scale": {
+          "RotateToGoal": 32.0,
+          "Oscillation": 1.0,
+          "PreferForward": 0.0,
+          "BaseObstacle": 0.20000000298023224,
+          "ObstacleFootprint": 0.05000000074505806,
+          "GoalAlign": 0.5,
+          "PathAlign": 0.6000000238418579,
+          "PathDist": 0.6000000238418579,
+          "GoalDist": 2.5
+        },
+        "velocity": [
+          0.16999999999999998,
+          0.0,
+          0.0
+        ],
+        "start": [
+          -1.2581915855407715,
+          7.7753190994262695,
+          -1.6137353408598736
+        ]
+      },
+      "t": 39.075002037
+    },
+    {
+      "kind": "evaluation",
+      "count": 436,
+      "rejected": {},
+      "best": {
+        "total": 1.2000000476837158,
+        "score": {
+          "RotateToGoal": 0.0,
+          "Oscillation": 0.0,
+          "PreferForward": 0.0,
+          "BaseObstacle": 0.0,
+          "ObstacleFootprint": 0.0,
+          "GoalAlign": 0.0,
+          "PathAlign": 2.0,
+          "PathDist": 0.0,
+          "GoalDist": 0.0
+        },
+        "effective_scale": {
+          "RotateToGoal": 32.0,
+          "Oscillation": 1.0,
+          "PreferForward": 0.0,
+          "BaseObstacle": 0.20000000298023224,
+          "ObstacleFootprint": 0.05000000074505806,
+          "GoalAlign": 0.5,
+          "PathAlign": 0.6000000238418579,
+          "PathDist": 0.6000000238418579,
+          "GoalDist": 2.5
+        },
+        "velocity": [
+          0.16999999999999998,
+          0.0,
+          0.0
+        ],
+        "start": [
+          -1.2585557699203491,
+          7.766838073730469,
+          -1.613726070836189
+        ]
+      },
+      "t": 39.12500204
+    },
+    {
+      "kind": "evaluation",
+      "count": 436,
+      "rejected": {},
+      "best": {
+        "total": 1.2000000476837158,
+        "score": {
+          "RotateToGoal": 0.0,
+          "Oscillation": 0.0,
+          "PreferForward": 0.0,
+          "BaseObstacle": 0.0,
+          "ObstacleFootprint": 0.0,
+          "GoalAlign": 0.0,
+          "PathAlign": 2.0,
+          "PathDist": 0.0,
+          "GoalDist": 0.0
+        },
+        "effective_scale": {
+          "RotateToGoal": 32.0,
+          "Oscillation": 1.0,
+          "PreferForward": 0.0,
+          "BaseObstacle": 0.20000000298023224,
+          "ObstacleFootprint": 0.05000000074505806,
+          "GoalAlign": 0.5,
+          "PathAlign": 0.6000000238418579,
+          "PathDist": 0.6000000238418579,
+          "GoalDist": 2.5
+        },
+        "velocity": [
+          0.16999999999999998,
+          0.0,
+          0.0
+        ],
+        "start": [
+          -1.2587987184524536,
+          7.761181831359863,
+          -1.6137188158625049
+        ]
+      },
+      "t": 39.158335375
+    },
+    {
+      "kind": "evaluation",
+      "count": 436,
+      "rejected": {},
+      "best": {
+        "total": 1.2000000476837158,
+        "score": {
+          "RotateToGoal": 0.0,
+          "Oscillation": 0.0,
+          "PreferForward": 0.0,
+          "BaseObstacle": 0.0,
+          "ObstacleFootprint": 0.0,
+          "GoalAlign": 0.0,
+          "PathAlign": 2.0,
+          "PathDist": 0.0,
+          "GoalDist": 0.0
+        },
+        "effective_scale": {
+          "RotateToGoal": 32.0,
+          "Oscillation": 1.0,
+          "PreferForward": 0.0,
+          "BaseObstacle": 0.20000000298023224,
+          "ObstacleFootprint": 0.05000000074505806,
+          "GoalAlign": 0.5,
+          "PathAlign": 0.6000000238418579,
+          "PathDist": 0.6000000238418579,
+          "GoalDist": 2.5
+        },
+        "velocity": [
+          0.16999999999999998,
+          0.0,
+          0.0
+        ],
+        "start": [
+          -1.2591626644134521,
+          7.752699851989746,
+          -1.613707433415936
+        ]
+      },
+      "t": 39.19166871
+    },
+    {
+      "kind": "evaluation",
+      "count": 436,
+      "rejected": {},
+      "best": {
+        "total": 5.400000095367432,
+        "score": {
+          "RotateToGoal": 0.0,
+          "Oscillation": 0.0,
+          "PreferForward": 0.0,
+          "BaseObstacle": 0.0,
+          "ObstacleFootprint": 0.0,
+          "GoalAlign": 1.0,
+          "PathAlign": 3.0,
+          "PathDist": 1.0,
+          "GoalDist": 1.0
+        },
+        "effective_scale": {
+          "RotateToGoal": 32.0,
+          "Oscillation": 1.0,
+          "PreferForward": 0.0,
+          "BaseObstacle": 0.20000000298023224,
+          "ObstacleFootprint": 0.05000000074505806,
+          "GoalAlign": 0.5,
+          "PathAlign": 0.6000000238418579,
+          "PathDist": 0.6000000238418579,
+          "GoalDist": 2.5
+        },
+        "velocity": [
+          0.16999999999999998,
+          0.0,
+          0.01939254724438146
+        ],
+        "start": [
+          -1.2595270872116089,
+          7.744221210479736,
+          -1.6136984964630519
+        ]
+      },
+      "t": 39.241668713
+    },
+    {
+      "kind": "evaluation",
+      "count": 436,
+      "rejected": {},
+      "best": {
+        "total": 5.400000095367432,
+        "score": {
+          "RotateToGoal": 0.0,
+          "Oscillation": 0.0,
+          "PreferForward": 0.0,
+          "BaseObstacle": 0.0,
+          "ObstacleFootprint": 0.0,
+          "GoalAlign": 1.0,
+          "PathAlign": 3.0,
+          "PathDist": 1.0,
+          "GoalDist": 1.0
+        },
+        "effective_scale": {
+          "RotateToGoal": 32.0,
+          "Oscillation": 1.0,
+          "PreferForward": 0.0,
+          "BaseObstacle": 0.20000000298023224,
+          "ObstacleFootprint": 0.05000000074505806,
+          "GoalAlign": 0.5,
+          "PathAlign": 0.6000000238418579,
+          "PathDist": 0.6000000238418579,
+          "GoalDist": 2.5
+        },
+        "velocity": [
+          0.16999999999999998,
+          0.0,
+          0.01939254724438146
+        ],
+        "start": [
+          -1.2598910331726074,
+          7.7357378005981445,
+          -1.6136882107365706
+        ]
+      },
+      "t": 39.291668715
+    },
+    {
+      "kind": "evaluation",
+      "count": 436,
+      "rejected": {},
+      "best": {
+        "total": 5.400000095367432,
+        "score": {
+          "RotateToGoal": 0.0,
+          "Oscillation": 0.0,
+          "PreferForward": 0.0,
+          "BaseObstacle": 0.0,
+          "ObstacleFootprint": 0.0,
+          "GoalAlign": 1.0,
+          "PathAlign": 3.0,
+          "PathDist": 1.0,
+          "GoalDist": 1.0
+        },
+        "effective_scale": {
+          "RotateToGoal": 32.0,
+          "Oscillation": 1.0,
+          "PreferForward": 0.0,
+          "BaseObstacle": 0.20000000298023224,
+          "ObstacleFootprint": 0.05000000074505806,
+          "GoalAlign": 0.5,
+          "PathAlign": 0.6000000238418579,
+          "PathDist": 0.6000000238418579,
+          "GoalDist": 2.5
+        },
+        "velocity": [
+          0.16999999999999998,
+          0.0,
+          0.01939254724438146
+        ],
+        "start": [
+          -1.2602559328079224,
+          7.7272562980651855,
+          -1.6136488396341402
+        ]
+      },
+      "t": 39.341668718
+    },
+    {
+      "kind": "evaluation",
+      "count": 436,
+      "rejected": {},
+      "best": {
+        "total": 5.400000095367432,
+        "score": {
+          "RotateToGoal": 0.0,
+          "Oscillation": 0.0,
+          "PreferForward": 0.0,
+          "BaseObstacle": 0.0,
+          "ObstacleFootprint": 0.0,
+          "GoalAlign": 1.0,
+          "PathAlign": 3.0,
+          "PathDist": 1.0,
+          "GoalDist": 1.0
+        },
+        "effective_scale": {
+          "RotateToGoal": 32.0,
+          "Oscillation": 1.0,
+          "PreferForward": 0.0,
+          "BaseObstacle": 0.20000000298023224,
+          "ObstacleFootprint": 0.05000000074505806,
+          "GoalAlign": 0.5,
+          "PathAlign": 0.6000000238418579,
+          "PathDist": 0.6000000238418579,
+          "GoalDist": 2.5
+        },
+        "velocity": [
+          0.16999999999999998,
+          0.0,
+          0.01939254724438146
+        ],
+        "start": [
+          -1.2604979276657104,
+          7.721603870391846,
+          -1.6135427709173344
+        ]
+      },
+      "t": 39.375002053
+    },
+    {
+      "kind": "evaluation",
+      "count": 436,
+      "rejected": {},
+      "best": {
+        "total": 5.400000095367432,
+        "score": {
+          "RotateToGoal": 0.0,
+          "Oscillation": 0.0,
+          "PreferForward": 0.0,
+          "BaseObstacle": 0.0,
+          "ObstacleFootprint": 0.0,
+          "GoalAlign": 1.0,
+          "PathAlign": 3.0,
+          "PathDist": 1.0,
+          "GoalDist": 1.0
+        },
+        "effective_scale": {
+          "RotateToGoal": 32.0,
+          "Oscillation": 1.0,
+          "PreferForward": 0.0,
+          "BaseObstacle": 0.20000000298023224,
+          "ObstacleFootprint": 0.05000000074505806,
+          "GoalAlign": 0.5,
+          "PathAlign": 0.6000000238418579,
+          "PathDist": 0.6000000238418579,
+          "GoalDist": 2.5
+        },
+        "velocity": [
+          0.16999999999999998,
+          0.0,
+          0.01939254724438146
+        ],
+        "start": [
+          -1.2607388496398926,
+          7.715950012207031,
+          -1.613321364858178
+        ]
+      },
+      "t": 39.425002056
+    },
+    {
+      "kind": "evaluation",
+      "count": 436,
+      "rejected": {},
+      "best": {
+        "total": 5.400000095367432,
+        "score": {
+          "RotateToGoal": 0.0,
+          "Oscillation": 0.0,
+          "PreferForward": 0.0,
+          "BaseObstacle": 0.0,
+          "ObstacleFootprint": 0.0,
+          "GoalAlign": 1.0,
+          "PathAlign": 3.0,
+          "PathDist": 1.0,
+          "GoalDist": 1.0
+        },
+        "effective_scale": {
+          "RotateToGoal": 32.0,
+          "Oscillation": 1.0,
+          "PreferForward": 0.0,
+          "BaseObstacle": 0.20000000298023224,
+          "ObstacleFootprint": 0.05000000074505806,
+          "GoalAlign": 0.5,
+          "PathAlign": 0.6000000238418579,
+          "PathDist": 0.6000000238418579,
+          "GoalDist": 2.5
+        },
+        "velocity": [
+          0.16999999999999998,
+          0.0,
+          0.01939254724438146
+        ],
+        "start": [
+          -1.2609784603118896,
+          7.710295677185059,
+          -1.612994312921331
+        ]
+      },
+      "t": 39.458335391
+    },
+    {
+      "kind": "evaluation",
+      "count": 436,
+      "rejected": {},
+      "best": {
+        "total": 5.400000095367432,
+        "score": {
+          "RotateToGoal": 0.0,
+          "Oscillation": 0.0,
+          "PreferForward": 0.0,
+          "BaseObstacle": 0.0,
+          "ObstacleFootprint": 0.0,
+          "GoalAlign": 1.0,
+          "PathAlign": 3.0,
+          "PathDist": 1.0,
+          "GoalDist": 1.0
+        },
+        "effective_scale": {
+          "RotateToGoal": 32.0,
+          "Oscillation": 1.0,
+          "PreferForward": 0.0,
+          "BaseObstacle": 0.20000000298023224,
+          "ObstacleFootprint": 0.05000000074505806,
+          "GoalAlign": 0.5,
+          "PathAlign": 0.6000000238418579,
+          "PathDist": 0.6000000238418579,
+          "GoalDist": 2.5
+        },
+        "velocity": [
+          0.16999999999999998,
+          0.0,
+          0.01939254724438146
+        ],
+        "start": [
+          -1.2613328695297241,
+          7.701812267303467,
+          -1.6123962884066751
+        ]
+      },
+      "t": 39.508335393
+    },
+    {
+      "kind": "evaluation",
+      "count": 436,
+      "rejected": {},
+      "best": {
+        "total": 6.0,
+        "score": {
+          "RotateToGoal": 0.0,
+          "Oscillation": 0.0,
+          "PreferForward": 0.0,
+          "BaseObstacle": 0.0,
+          "ObstacleFootprint": 0.0,
+          "GoalAlign": 2.0,
+          "PathAlign": 0.0,
+          "PathDist": 0.0,
+          "GoalDist": 2.0
+        },
+        "effective_scale": {
+          "RotateToGoal": 32.0,
+          "Oscillation": 1.0,
+          "PreferForward": 0.0,
+          "BaseObstacle": 0.20000000298023224,
+          "ObstacleFootprint": 0.05000000074505806,
+          "GoalAlign": 0.5,
+          "PathAlign": 0.6000000238418579,
+          "PathDist": 0.6000000238418579,
+          "GoalDist": 2.5
+        },
+        "velocity": [
+          0.13333333333333333,
+          0.0,
+          0.0
+        ],
+        "start": [
+          -1.2616819143295288,
+          7.693325042724609,
+          -1.6117638645386476
+        ]
+      },
+      "t": 39.541668728
+    },
+    {
+      "kind": "evaluation",
+      "count": 436,
+      "rejected": {},
+      "best": {
+        "total": 6.0,
+        "score": {
+          "RotateToGoal": 0.0,
+          "Oscillation": 0.0,
+          "PreferForward": 0.0,
+          "BaseObstacle": 0.0,
+          "ObstacleFootprint": 0.0,
+          "GoalAlign": 2.0,
+          "PathAlign": 0.0,
+          "PathDist": 0.0,
+          "GoalDist": 2.0
+        },
+        "effective_scale": {
+          "RotateToGoal": 32.0,
+          "Oscillation": 1.0,
+          "PreferForward": 0.0,
+          "BaseObstacle": 0.20000000298023224,
+          "ObstacleFootprint": 0.05000000074505806,
+          "GoalAlign": 0.5,
+          "PathAlign": 0.6000000238418579,
+          "PathDist": 0.6000000238418579,
+          "GoalDist": 2.5
+        },
+        "velocity": [
+          0.13333333333333333,
+          0.0,
+          0.0
+        ],
+        "start": [
+          -1.261911392211914,
+          7.687670707702637,
+          -1.611332272538597
+        ]
+      },
+      "t": 39.575002063
+    },
+    {
+      "kind": "evaluation",
+      "count": 436,
+      "rejected": {},
+      "best": {
+        "total": 6.0,
+        "score": {
+          "RotateToGoal": 0.0,
+          "Oscillation": 0.0,
+          "PreferForward": 0.0,
+          "BaseObstacle": 0.0,
+          "ObstacleFootprint": 0.0,
+          "GoalAlign": 2.0,
+          "PathAlign": 0.0,
+          "PathDist": 0.0,
+          "GoalDist": 2.0
+        },
+        "effective_scale": {
+          "RotateToGoal": 32.0,
+          "Oscillation": 1.0,
+          "PreferForward": 0.0,
+          "BaseObstacle": 0.20000000298023224,
+          "ObstacleFootprint": 0.05000000074505806,
+          "GoalAlign": 0.5,
+          "PathAlign": 0.6000000238418579,
+          "PathDist": 0.6000000238418579,
+          "GoalDist": 2.5
+        },
+        "velocity": [
+          0.13333333333333333,
+          0.0,
+          0.0
+        ],
+        "start": [
+          -1.2622499465942383,
+          7.679189682006836,
+          -1.6106888995792439
+        ]
+      },
+      "t": 39.625002066
+    },
+    {
+      "kind": "evaluation",
+      "count": 436,
+      "rejected": {},
+      "best": {
+        "total": 6.0,
+        "score": {
+          "RotateToGoal": 0.0,
+          "Oscillation": 0.0,
+          "PreferForward": 0.0,
+          "BaseObstacle": 0.0,
+          "ObstacleFootprint": 0.0,
+          "GoalAlign": 2.0,
+          "PathAlign": 0.0,
+          "PathDist": 0.0,
+          "GoalDist": 2.0
+        },
+        "effective_scale": {
+          "RotateToGoal": 32.0,
+          "Oscillation": 1.0,
+          "PreferForward": 0.0,
+          "BaseObstacle": 0.20000000298023224,
+          "ObstacleFootprint": 0.05000000074505806,
+          "GoalAlign": 0.5,
+          "PathAlign": 0.6000000238418579,
+          "PathDist": 0.6000000238418579,
+          "GoalDist": 2.5
+        },
+        "velocity": [
+          0.13333333333333333,
+          0.0,
+          0.0
+        ],
+        "start": [
+          -1.2623615264892578,
+          7.676372528076172,
+          -1.6104934639625181
+        ]
+      },
+      "t": 39.658335401
+    },
+    {
+      "kind": "evaluation",
+      "count": 436,
+      "rejected": {},
+      "best": {
+        "total": 6.0,
+        "score": {
+          "RotateToGoal": 0.0,
+          "Oscillation": 0.0,
+          "PreferForward": 0.0,
+          "BaseObstacle": 0.0,
+          "ObstacleFootprint": 0.0,
+          "GoalAlign": 2.0,
+          "PathAlign": 0.0,
+          "PathDist": 0.0,
+          "GoalDist": 2.0
+        },
+        "effective_scale": {
+          "RotateToGoal": 32.0,
+          "Oscillation": 1.0,
+          "PreferForward": 0.0,
+          "BaseObstacle": 0.20000000298023224,
+          "ObstacleFootprint": 0.05000000074505806,
+          "GoalAlign": 0.5,
+          "PathAlign": 0.6000000238418579,
+          "PathDist": 0.6000000238418579,
+          "GoalDist": 2.5
+        },
+        "velocity": [
+          0.13333333333333333,
+          0.0,
+          0.0
+        ],
+        "start": [
+          -1.2626899480819702,
+          7.668035507202148,
+          -1.6100284083496925
+        ]
+      },
+      "t": 39.708335404
+    },
+    {
+      "kind": "evaluation",
+      "count": 436,
+      "rejected": {},
+      "best": {
+        "total": 4.199999809265137,
+        "score": {
+          "RotateToGoal": 0.0,
+          "Oscillation": 0.0,
+          "PreferForward": 0.0,
+          "BaseObstacle": 0.0,
+          "ObstacleFootprint": 0.0,
+          "GoalAlign": 1.0,
+          "PathAlign": 1.0,
+          "PathDist": 1.0,
+          "GoalDist": 1.0
+        },
+        "effective_scale": {
+          "RotateToGoal": 32.0,
+          "Oscillation": 1.0,
+          "PreferForward": 0.0,
+          "BaseObstacle": 0.20000000298023224,
+          "ObstacleFootprint": 0.05000000074505806,
+          "GoalAlign": 0.5,
+          "PathAlign": 0.6000000238418579,
+          "PathDist": 0.6000000238418579,
+          "GoalDist": 2.5
+        },
+        "velocity": [
+          0.13333333333333333,
+          0.0,
+          0.0
+        ],
+        "start": [
+          -1.2629010677337646,
+          7.662624835968018,
+          -1.6098633298109188
+        ]
+      },
+      "t": 39.741668739
+    },
+    {
+      "kind": "evaluation",
+      "count": 436,
+      "rejected": {},
+      "best": {
+        "total": 4.199999809265137,
+        "score": {
+          "RotateToGoal": 0.0,
+          "Oscillation": 0.0,
+          "PreferForward": 0.0,
+          "BaseObstacle": 0.0,
+          "ObstacleFootprint": 0.0,
+          "GoalAlign": 1.0,
+          "PathAlign": 1.0,
+          "PathDist": 1.0,
+          "GoalDist": 1.0
+        },
+        "effective_scale": {
+          "RotateToGoal": 32.0,
+          "Oscillation": 1.0,
+          "PreferForward": 0.0,
+          "BaseObstacle": 0.20000000298023224,
+          "ObstacleFootprint": 0.05000000074505806,
+          "GoalAlign": 0.5,
+          "PathAlign": 0.6000000238418579,
+          "PathDist": 0.6000000238418579,
+          "GoalDist": 2.5
+        },
+        "velocity": [
+          0.13333333333333333,
+          0.0,
+          0.0
+        ],
+        "start": [
+          -1.263204574584961,
+          7.654837131500244,
+          -1.6097555807420987
+        ]
+      },
+      "t": 39.791668741
+    },
+    {
+      "kind": "evaluation",
+      "count": 436,
+      "rejected": {},
+      "best": {
+        "total": 4.199999809265137,
+        "score": {
+          "RotateToGoal": 0.0,
+          "Oscillation": 0.0,
+          "PreferForward": 0.0,
+          "BaseObstacle": 0.0,
+          "ObstacleFootprint": 0.0,
+          "GoalAlign": 1.0,
+          "PathAlign": 1.0,
+          "PathDist": 1.0,
+          "GoalDist": 1.0
+        },
+        "effective_scale": {
+          "RotateToGoal": 32.0,
+          "Oscillation": 1.0,
+          "PreferForward": 0.0,
+          "BaseObstacle": 0.20000000298023224,
+          "ObstacleFootprint": 0.05000000074505806,
+          "GoalAlign": 0.5,
+          "PathAlign": 0.6000000238418579,
+          "PathDist": 0.6000000238418579,
+          "GoalDist": 2.5
+        },
+        "velocity": [
+          0.13333333333333333,
+          0.0,
+          0.0
+        ],
+        "start": [
+          -1.263489842414856,
+          7.647505760192871,
+          -1.6097062590076965
+        ]
+      },
+      "t": 39.825002077
+    },
+    {
+      "kind": "evaluation",
+      "count": 436,
+      "rejected": {},
+      "best": {
+        "total": 4.199999809265137,
+        "score": {
+          "RotateToGoal": 0.0,
+          "Oscillation": 0.0,
+          "PreferForward": 0.0,
+          "BaseObstacle": 0.0,
+          "ObstacleFootprint": 0.0,
+          "GoalAlign": 1.0,
+          "PathAlign": 1.0,
+          "PathDist": 1.0,
+          "GoalDist": 1.0
+        },
+        "effective_scale": {
+          "RotateToGoal": 32.0,
+          "Oscillation": 1.0,
+          "PreferForward": 0.0,
+          "BaseObstacle": 0.20000000298023224,
+          "ObstacleFootprint": 0.05000000074505806,
+          "GoalAlign": 0.5,
+          "PathAlign": 0.6000000238418579,
+          "PathDist": 0.6000000238418579,
+          "GoalDist": 2.5
+        },
+        "velocity": [
+          0.13333333333333333,
+          0.0,
+          0.0
+        ],
+        "start": [
+          -1.2636724710464478,
+          7.6428303718566895,
+          -1.6096853515461083
+        ]
+      },
+      "t": 39.875002079
+    },
+    {
+      "kind": "evaluation",
+      "count": 436,
+      "rejected": {},
+      "best": {
+        "total": 4.199999809265137,
+        "score": {
+          "RotateToGoal": 0.0,
+          "Oscillation": 0.0,
+          "PreferForward": 0.0,
+          "BaseObstacle": 0.0,
+          "ObstacleFootprint": 0.0,
+          "GoalAlign": 1.0,
+          "PathAlign": 1.0,
+          "PathDist": 1.0,
+          "GoalDist": 1.0
+        },
+        "effective_scale": {
+          "RotateToGoal": 32.0,
+          "Oscillation": 1.0,
+          "PreferForward": 0.0,
+          "BaseObstacle": 0.20000000298023224,
+          "ObstacleFootprint": 0.05000000074505806,
+          "GoalAlign": 0.5,
+          "PathAlign": 0.6000000238418579,
+          "PathDist": 0.6000000238418579,
+          "GoalDist": 2.5
+        },
+        "velocity": [
+          0.13333333333333333,
+          0.0,
+          0.0
+        ],
+        "start": [
+          -1.2639365196228027,
+          7.63602876663208,
+          -1.6096587054701121
+        ]
+      },
+      "t": 39.925002082
+    },
+    {
+      "kind": "evaluation",
+      "count": 436,
+      "rejected": {},
+      "best": {
+        "total": 4.199999809265137,
+        "score": {
+          "RotateToGoal": 0.0,
+          "Oscillation": 0.0,
+          "PreferForward": 0.0,
+          "BaseObstacle": 0.0,
+          "ObstacleFootprint": 0.0,
+          "GoalAlign": 1.0,
+          "PathAlign": 1.0,
+          "PathDist": 1.0,
+          "GoalDist": 1.0
+        },
+        "effective_scale": {
+          "RotateToGoal": 32.0,
+          "Oscillation": 1.0,
+          "PreferForward": 0.0,
+          "BaseObstacle": 0.20000000298023224,
+          "ObstacleFootprint": 0.05000000074505806,
+          "GoalAlign": 0.5,
+          "PathAlign": 0.6000000238418579,
+          "PathDist": 0.6000000238418579,
+          "GoalDist": 2.5
+        },
+        "velocity": [
+          0.13333333333333333,
+          0.0,
+          0.0
+        ],
+        "start": [
+          -1.2641103267669678,
+          7.631566047668457,
+          -1.6096479999787163
+        ]
+      },
+      "t": 39.958335417
+    },
+    {
+      "kind": "evaluation",
+      "count": 436,
+      "rejected": {},
+      "best": {
+        "total": 4.199999809265137,
+        "score": {
+          "RotateToGoal": 0.0,
+          "Oscillation": 0.0,
+          "PreferForward": 0.0,
+          "BaseObstacle": 0.0,
+          "ObstacleFootprint": 0.0,
+          "GoalAlign": 1.0,
+          "PathAlign": 1.0,
+          "PathDist": 1.0,
+          "GoalDist": 1.0
+        },
+        "effective_scale": {
+          "RotateToGoal": 32.0,
+          "Oscillation": 1.0,
+          "PreferForward": 0.0,
+          "BaseObstacle": 0.20000000298023224,
+          "ObstacleFootprint": 0.05000000074505806,
+          "GoalAlign": 0.5,
+          "PathAlign": 0.6000000238418579,
+          "PathDist": 0.6000000238418579,
+          "GoalDist": 2.5
+        },
+        "velocity": [
+          0.13333333333333333,
+          0.0,
+          0.0
+        ],
+        "start": [
+          -1.2643691301345825,
+          7.6249098777771,
+          -1.609639396794731
+        ]
+      },
+      "t": 39.991668752
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "completed_kst": "2026-12-14T14:33:28.076872+09:00",
+  "owned_groups_checked": 59,
+  "remaining_owned_processes": [],
+  "baseline_files_checked": 379,
+  "changed_existing_files": [
+    "src/navigation/tests/integration/test_right_hand_preference.py",
+    "src/navigation/tests/nav_profile/executor.py"
+  ],
+  "protected_files_unchanged": 377,
+  "git_status_outside_navigation": [],
+  "head_unchanged": true,
+  "final_executed_source_matches_worktree": true,
+  "all_three_trials_docked_both_and_observed20sim_s": true,
+  "final_unit_checks": 48,
+  "git_publication": "No commit/push/PR/merge/rebase/stash"
+}
