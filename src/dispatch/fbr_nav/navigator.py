@@ -224,6 +224,7 @@ class Navigator:
         self.t_last = t
         if self.traffic:
             self.cm.set_mask([self.robot.corners(s.pose) for n, s in self.traffic.shared.items() if n != self.name])
+        self.cm.clear_own(self.robot.corners(pose))
         self.perception.update(t)
         self._record_flow(t)
         self._check_stall(t, pose)
@@ -386,6 +387,14 @@ class Navigator:
             if self._dock_blocked(pose, along):
                 self.stats["blocked_s"] += dt
                 return self.lp._brake(v, w)
+            # 도킹은 장비에 일부러 붙는 단계라 정적 지도를 평소처럼 막힘으로 보지 않는다. 대신 조향하면서
+            # 몸이 장비·벽을 '새로' 파고드는지는 본다 (옆으로 비킨 접근점에서 꺾어 들어가다 DOX10 을 친 S5)
+            if self._dock_sweep_hits(pose, vt, wt):
+                if not self._dock_sweep_hits(pose, vt, 0.0):
+                    wt = 0.0
+                else:
+                    self.stats["blocked_s"] += dt
+                    return self.lp._brake(v, w)
             return self._ramp(v, w, vt, wt, dt)
         return self.lp._brake(v, w)
 
@@ -429,6 +438,15 @@ class Navigator:
         if self._amr_clear(C) < self.lp.amr_extra:
             return True
         return bool((self.cm.dist_at(C[..., 0], C[..., 1]) - self.lp.cr < 0.03).any())
+
+    def _dock_sweep_hits(self, pose, vt, wt, T=0.6, n=7):
+        x, y, th = pose
+        tt = np.linspace(0, T, n)
+        ths = th + wt * tt
+        P = np.stack([x + vt * tt * np.cos(th + wt * tt / 2), y + vt * tt * np.sin(th + wt * tt / 2), ths], -1)
+        C = self.lp.circles_world(P)
+        d = (self.cm.dist_at(C[..., 0], C[..., 1]) - self.lp.cr).min(axis=1)
+        return bool(d[1:].min() < 0.01 and d[1:].min() < d[0] - 0.005)
 
     def _dock_blocked(self, pose, along):
         x, y, th = pose

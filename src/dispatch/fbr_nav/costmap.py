@@ -107,6 +107,16 @@ class CostMap:
             if gone.any():
                 self.clear(*np.unravel_index(self.act[gone], self.mask.shape))
 
+    def clear_own(self, corners):
+        """내 몸 자리(+5 cm)의 동적 칸을 지운다. 몸이 있는 곳에 장애물이 있을 수 없고, 몸에 가려
+        센서가 다시 못 보는 칸이라 저절로는 안 지워진다 (사람이 몸을 스쳐 지나간 자국에 갇혀 영영 못 움직이던 문제)."""
+        if not self.act.size:
+            return
+        m = ndimage.binary_dilation(self.g.rect_mask(corners), iterations=1)
+        gone = m.ravel()[self.act]
+        if gone.any():
+            self.clear(*np.unravel_index(self.act[gone], m.shape))
+
     def insert(self, xy: np.ndarray, z: np.ndarray, source: int, t: float):
         if len(xy) == 0:
             return

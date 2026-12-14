@@ -123,8 +123,13 @@ class LocalPlanner:
             score -= self.w_head * dh
         if escape_mode:
             # 탈출: 제자리(0 속도)가 최선인 지역 최소점에서 빠져나오기. 몸 둘레 여유가 늘고 방향이 맞아지는 쪽,
-            # 후진 벌점 없음, 거의 안 움직이는 후보는 제외
-            gain = np.clip(dmin_t[:, -1], 0.0, 1.0) - np.clip(dmin_t[:, 0], 0.0, 1.0)
+            # 후진 벌점 없음, 거의 안 움직이는 후보는 제외.
+            # 이미 여유(margin) 안에 끼어 있으면 3초 궤적은 전부 '막힘'이 된다 → 앞 1초만 보고
+            # 지금보다 나빠지지 않는(그리고 닿지 않는) 후보를 허용 (테이블 다리 옆에 끼어 영원히 서 있던 문제)
+            ks = min(7, self.n)
+            short = dmin_t[:, :ks].min(1)
+            valid = valid | ((short >= np.minimum(dmin_t[:, 0], self.margin) - 0.005) & (short > 0.0))
+            gain = np.clip(dmin_t[:, ks - 1], 0.0, 1.0) - np.clip(dmin_t[:, 0], 0.0, 1.0)
             score = 2.0 * gain + 0.3 * prog
             score -= 0.15 * dh
             score = np.where(np.abs(T[:, 0]) < 0.03, -np.inf, score)
@@ -164,8 +169,15 @@ class LocalPlanner:
         d = self.cm.dist_at(C[..., 0], C[..., 1]) - self.cr
         if (d < 0.02).any():
             return True
+        C0 = self.circles_world(np.array([x, y, th]))[None]               # 그 자리에 바로 선다면
         for m in movers:
-            dd = np.hypot(C[..., 0] - (m.x + m.vx * tt[:, None]), C[..., 1] - (m.y + m.vy * tt[:, None])) - self.cr - m.r
-            if (dd < 0.02).any():
+            mx, my = m.x + m.vx * tt[:, None], m.y + m.vy * tt[:, None]
+            dd = np.hypot(C[..., 0] - mx, C[..., 1] - my) - self.cr - m.r
+            if not (dd < 0.02).any():
+                continue
+            # 서 있어도 똑같이 닿는다면(사람이 옆·뒤에서 몸으로 걸어 들어옴) 급정지는 도움이 안 되고
+            # 오히려 그 사람 길에 몸을 세워 둔다 → 그런 물체는 안전정지 사유에서 뺀다 (지역 회피가 계속 본다)
+            ds = np.hypot(C0[..., 0] - mx, C0[..., 1] - my) - self.cr - m.r
+            if dd.min() < ds.min() - 0.02:
                 return True
         return False

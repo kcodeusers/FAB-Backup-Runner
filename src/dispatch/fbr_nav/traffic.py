@@ -167,10 +167,15 @@ class TrafficManager:
         for n, p in self.pred.items():
             if n == name:
                 continue
+            still = np.repeat(np.array([self.shared[n].pose], float), len(p), axis=0)   # 지금 자세 그대로 (예측 첫 칸은 이미 돌아가 있음)
             if self.yield_to.get(n) == name:
-                out.append(np.repeat(p[:1], len(p), axis=0) if self.shared[n].v < 0.05 else p)
+                out.append(still if self.shared[n].v < 0.05 else p)
             else:
                 out.append(p)
+                # 서 있는 차는 '곧 출발한다'는 예측만 믿으면 안 된다: 실제로는 계속 서 있을 수 있음(막힘·대기)
+                # → 지금 자리에 그대로 있는 경우도 같이 본다 (예측만 보고 0.17 m 옆을 스쳐 지나가던 문제)
+                if abs(self.shared[n].v) < 0.1:
+                    out.append(still)
         return out
 
     def others_now(self, name: str) -> list[tuple]:
