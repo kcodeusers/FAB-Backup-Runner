@@ -36,6 +36,7 @@ ap = argparse.ArgumentParser()
 ap.add_argument("--arm-stations", required=True, help="json: {정차 이름: {pkl, templates: {RACK_Sx: 격자 pkl}}}")
 ap.add_argument("--workers", type=int, default=0, help="작업자 수 (fbr_nav sim/workers.py 규칙 모델: 걷기↔점검, 10 %% 부주의)")
 ap.add_argument("--worker-seed", type=int, default=1)
+ap.add_argument("--worker-block-prob", type=float, default=None, help="작업자가 정차칸 앞을 막고 머물 확률 (규칙 모델 기본 0.15)")
 ap.add_argument("--run-dir", type=Path)
 ap.add_argument("--grip-margin", type=float, default=None, help="계획 그리퍼 ~ 주변 여유 m (희범 기본 0.008). 연속 2회차 tool3 에서 그리퍼가 옆 포트 받침과 7 mm (2026-12-14)")
 ap.add_argument("--robots", required=True, help="팀이름:프림:팔이름:비전폴더, 쉼표로 여러 대")
@@ -1001,6 +1002,9 @@ class WorkerHook:
             sys.path.insert(0, str(REPO / "src/dispatch"))
             from isaac_control.isaac_nav import ObstacleSpawner, worker_movers
             self.movers = worker_movers(self.seed, self.n, clutter=False)
+            if A.worker_block_prob is not None:
+                for m in self.movers:
+                    m.block_prob = A.worker_block_prob
             self.spawner = ObstacleSpawner(world.stage, self.movers)
             self.bases = {rid: SingleXFormPrim(f"{prim}/links/base_link") for rid, prim, _a, _v in ROBOTS}
             self.log = open(A.run_dir / "workers.jsonl", "w") if A.run_dir else None
@@ -1019,7 +1023,8 @@ class WorkerHook:
         self.spawner.update(t)
         if self.log:
             self.log.write(json.dumps({"t": round(t, 3), "robots": {k: [round(v, 4) for v in p] for k, p in poses.items()},
-                                       "workers": {m.name: [round(c, 4) for c in m.origin(t)] for m in self.movers}}) + "\n")
+                                       "workers": {m.name: [round(c, 4) for c in m.origin(t)] for m in self.movers},
+                                       "modes": {m.name: (m.mode + (":block" if m.mode == "INSPECT" and m.spot_block else "")) for m in self.movers}}) + "\n")
 
 
 class MultiHook:

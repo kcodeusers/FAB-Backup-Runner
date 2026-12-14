@@ -46,6 +46,8 @@ def main():
     ap.add_argument("--tools", default="tool1,tool2,tool3,tool4")
     ap.add_argument("--minutes", type=float, default=60.0)
     ap.add_argument("--seed", type=int, default=1)
+    ap.add_argument("--pick", choices=["random", "far"], default="random",
+                    help="far: 목록 순서(통로 위치)에서 가장 먼 장비로 → 두 대가 같은 통로를 마주 보고 지나감")
     a = ap.parse_args()
     if a.cmd == "secrets":
         amrs = a.amrs.split(",")
@@ -117,7 +119,12 @@ def auto(a, sec):
                 ds = [t for t in dests if t != w["facility"]]
                 if not ds:
                     continue
-                dst = rng.choice(ds)
+                if a.pick == "far" and w["facility"] in tools:
+                    i0 = tools.index(w["facility"])
+                    far = max(abs(tools.index(t) - i0) for t in ds)
+                    dst = rng.choice([t for t in ds if abs(tools.index(t) - i0) == far])
+                else:
+                    dst = rng.choice(ds)
                 r = call(a.port, sec, "POST", "/control/fleet/trips",
                          {"device": dev, "pod": pod, "destination": dst, "port": "LP0", "rack_slot": "S4"})
                 ok = "error" not in r

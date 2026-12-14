@@ -21,6 +21,7 @@ ap = argparse.ArgumentParser()
 ap.add_argument("--run-dir", type=Path, required=True)
 ap.add_argument("--profile", type=Path, required=True)
 ap.add_argument("--amr", required=True, help="팔 · 관제 이름 (amr_1, amr_2)")
+ap.add_argument("--odom-stall-s", type=float, default=10.0, help="odom 이 이만큼(실시간 s) 끊기면 FAULT (팀 기본 1 s)")
 args = ap.parse_args()
 sys.path.insert(0, str(args.profile))
 
@@ -97,7 +98,12 @@ def main():
     try:
         while rclpy.ok() and not node.finished and time.monotonic() - node.wall_start < node.cfg.get("wall_watchdog_s", 230):
             rclpy.spin_once(node, timeout_sec=0.1)
-            if node.pose is not None and time.monotonic() - node.pose_wall > 1:
+            gap = time.monotonic() - node.pose_wall if node.pose is not None else 0.0
+            if gap > 1:
+                # 팀은 odom 1 s 끊기면 바로 FAULT. Isaac(2대+팔+비전, 실시간 0.3배)은 가끔 1 s 넘게 멈춤
+                # (연속 3회차 시뮬 439 s 에 두 대 동시 FAULT, 2026-12-14) -> 1 s 부터는 정지 명령, args.odom_stall_s 넘으면 FAULT
+                node.cmd_pub.publish(Twist())
+            if gap > args.odom_stall_s:
                 node.fail("wall_watchdog_no_odom")
                 node.tick()
         for _ in range(10):
