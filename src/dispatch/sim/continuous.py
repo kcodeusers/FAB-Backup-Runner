@@ -59,7 +59,11 @@ def run(seed=1, minutes=60.0, dt=1 / 30, mode="fusion", workers=2, clutter=True,
     trip = {}
     moving = set()
     trips, events = [], []
-    M = {"min_gap": 9.0, "gap_viol": 0, "collisions": 0, "contacts": 0, "min_person": 9.0, "aborts": 0}
+    M = {"min_gap": 9.0, "gap_viol": 0, "collisions": 0, "contacts": 0, "min_person": 9.0, "aborts": 0,
+         "min_person_moving": 9.0, "near03_moving": 0, "near05_moving": 0, "near03_still": 0,
+         "near03_amr_fault": 0, "min_person_amr_closing": 9.0, "near02_amr_fault": 0, "near01_amr_fault": 0}
+    prev_rb = {}
+    near_in = {}                 # (로봇, 사람, 기준) → 지금 그 안에 있음
     in_viol = False
     touching = {n: set() for n in names}
     T = minutes * 60.0
@@ -145,7 +149,42 @@ def run(seed=1, minutes=60.0, dt=1 / 30, mode="fusion", workers=2, clutter=True,
                         if World.overlap(rb, bx):
                             now.add(bx.name)
                         elif bx.name.startswith("worker"):
-                            M["min_person"] = min(M["min_person"], world.clearance(rb, bx))
+                            cl = world.clearance(rb, bx)
+                            M["min_person"] = min(M["min_person"], cl)
+                            # 사람 거리 지표: AMR 이 움직이는 중(|v|>0.05 또는 |w|>0.1)인지, 서 있는데 사람이 다가왔는지 구분
+                            mv = abs(v) > 0.05 or abs(w_) > 0.1
+                            # AMR 잘못: 사람은 그대로 두고 AMR 이 0.1 s 전 자리에서 지금 자리로 오며 가까워졌나
+                            pr = prev_rb.get(n)
+                            amr_closing = mv and pr is not None and cl < world.clearance(pr, bx) - 1e-4
+                            if cl < 0.3 and amr_closing:
+                                kk2 = (n, bx.name, "fault")
+                                if not near_in.get(kk2):
+                                    M["near03_amr_fault"] += 1
+                                    log(f"[사람근접-AMR] {n} ↔ {bx.name} {cl:.2f} m v={v:.2f} w={w_:.2f} 상태 {nv.state} "
+                                        f"자세 {tuple(round(q, 2) for q in pose[n])}")
+                                near_in[kk2] = True
+                            elif cl >= 0.35:
+                                near_in[(n, bx.name, "fault")] = False
+                            if amr_closing:
+                                for thr2, key2 in ((0.2, "near02_amr_fault"), (0.1, "near01_amr_fault")):
+                                    k3 = (n, bx.name, key2)
+                                    if cl < thr2 and not near_in.get(k3):
+                                        M[key2] += 1
+                                    near_in[k3] = cl < thr2 + 0.05
+                            if mv:
+                                M["min_person_amr_closing"] = min(M["min_person_amr_closing"], cl) if amr_closing else M["min_person_amr_closing"]
+                            if mv:
+                                M["min_person_moving"] = min(M["min_person_moving"], cl)
+                            for thr, key in ((0.3, "near03_moving" if mv else "near03_still"), (0.5, "near05_moving" if mv else None)):
+                                kk = (n, bx.name, thr)
+                                inside = cl < thr
+                                if inside and not near_in.get(kk) and key:
+                                    M[key] += 1
+                                    if thr == 0.3:
+                                        log(f"[사람근접] {n} ↔ {bx.name} {cl:.2f} m {'AMR 주행 중' if mv else 'AMR 정지 중(사람이 다가옴)'} "
+                                            f"v={v:.2f} w={w_:.2f} 상태 {nv.state} 자세 {tuple(round(q, 2) for q in pose[n])}")
+                                near_in[kk] = inside
+                prev_rb[n] = rb
                 new = now - touching[n]
                 for name in new:
                     M["contacts"] += 1
@@ -177,6 +216,7 @@ def run(seed=1, minutes=60.0, dt=1 / 30, mode="fusion", workers=2, clutter=True,
     for m in movers:
         for e in getattr(m, "log", []):
             pass
+    M["dock_err"] = [e for nv in fleet.navs.values() for e in nv.stats.get("dock_err", [])]
     return summarize(trips, M, events, seed, minutes, time.time() - wall), trips, events, movers
 
 
@@ -195,7 +235,17 @@ def summarize(trips, M, events, seed, minutes, wall):
            "양보s/운반": round(sum(r["yield_s"] for r in ok) / n, 1),
            "AMR최소간격": round(M["min_gap"], 2), "간격위반": M["gap_viol"],
            "충돌": M["collisions"], "접촉": M["contacts"], "사람최소거리": round(M["min_person"], 2),
+           "사람최소거리(AMR주행중)": round(M["min_person_moving"], 2),
+           "사람<0.3m(주행중)": M["near03_moving"], "사람<0.5m(주행중)": M["near05_moving"],
+           "사람<0.3m(AMR정지·사람접근)": M["near03_still"],
+           "사람<0.3m(AMR이 다가감)": M["near03_amr_fault"], "사람<0.2m(AMR이 다가감)": M["near02_amr_fault"],
+           "사람<0.1m(AMR이 다가감)": M["near01_amr_fault"], "사람최소(AMR이 다가갈 때)": round(M["min_person_amr_closing"], 2),
            "멈춤감시": sum(1 for _, e in events if e.startswith("[멈춤감시]")), "계산s": round(wall)}
+    de = np.array(M.get("dock_err") or [(0, 0, 0)], float)
+    out["시간당운반"] = round(len(ok) / (minutes / 60), 1)
+    out["도킹오차"] = {"n": len(M.get("dock_err") or []), "위치max_cm": round(100 * float(np.hypot(de[:, 0], de[:, 1]).max()), 1),
+                   "위치평균_cm": round(100 * float(np.hypot(de[:, 0], de[:, 1]).mean()), 1),
+                   "각max_deg": round(float(np.abs(de[:, 2]).max()), 2), "각평균_deg": round(float(np.abs(de[:, 2]).mean()), 2)}
     return out
 
 
@@ -250,7 +300,20 @@ def main():
                    "양보s/운반": round(np.mean([r["양보s/운반"] for r in good]), 1),
                    "AMR최소간격": min(r["AMR최소간격"] for r in good),
                    "간격위반": sum(r["간격위반"] for r in good), "충돌": sum(r["충돌"] for r in good),
-                   "접촉": sum(r["접촉"] for r in good), "멈춤감시": sum(r["멈춤감시"] for r in good)}
+                   "접촉": sum(r["접촉"] for r in good), "멈춤감시": sum(r["멈춤감시"] for r in good),
+                   "시간당운반": round(sum(r["운반"] for r in good) / (len(good) * a.minutes / 60), 1),
+                   "사람최소(주행중)": min(r["사람최소거리(AMR주행중)"] for r in good),
+                   "사람<0.3m(주행중)": sum(r["사람<0.3m(주행중)"] for r in good),
+                   "사람<0.5m(주행중)": sum(r["사람<0.5m(주행중)"] for r in good),
+                   "사람<0.3m(정지·사람접근)": sum(r["사람<0.3m(AMR정지·사람접근)"] for r in good),
+                   "사람<0.3m(AMR이 다가감)": sum(r["사람<0.3m(AMR이 다가감)"] for r in good),
+                   "사람<0.2m(AMR이 다가감)": sum(r["사람<0.2m(AMR이 다가감)"] for r in good),
+                   "사람<0.1m(AMR이 다가감)": sum(r["사람<0.1m(AMR이 다가감)"] for r in good),
+                   "사람최소(AMR이 다가갈 때)": min(r["사람최소(AMR이 다가갈 때)"] for r in good),
+                   "도킹오차": {"위치max_cm": max(r["도킹오차"]["위치max_cm"] for r in good),
+                              "위치평균_cm": round(np.mean([r["도킹오차"]["위치평균_cm"] for r in good]), 1),
+                              "각max_deg": max(r["도킹오차"]["각max_deg"] for r in good),
+                              "각평균_deg": round(np.mean([r["도킹오차"]["각평균_deg"] for r in good]), 2)}}
             print("합계", json.dumps(tot, ensure_ascii=False))
         return
     summ, trips, events, movers = run(a.seed, a.minutes, a.dt, a.mode, a.workers, not a.no_clutter, a.verbose)

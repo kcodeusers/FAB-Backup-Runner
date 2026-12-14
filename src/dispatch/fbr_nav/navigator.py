@@ -124,6 +124,7 @@ class Navigator:
         if self.cm.dist is None:
             self.cm.update(0.0)
         best, bs = None, 1e9
+        here = getattr(self, "_here", None)
         offs = [0.0, -0.3, 0.3, -0.5, 0.5, -0.8, 0.8, -1.0, 1.0, -1.2, 1.2, -1.5, 1.5]
         # 다른 AMR(격자에서는 지워 둠)이 서 있는 자리도 회전 원에 걸리면 안 됨 (home 에 선 AMR 옆에서
         # Stop00 접근점 회전이 영원히 막히던 문제)
@@ -136,9 +137,18 @@ class Navigator:
             for off in offs:
                 for d in np.arange(1.3, 6.01, 0.1):
                     sc = pen + 0.3 * d + 3.0 * abs(off) / d
-                    if sc >= bs and d > 3.0 * abs(off) ** 0.5 + 1.3:
+                    if here is not None:
+                        # 지금 자리에서 가까운 쪽 진입을 고른다: 좁은 E열에서 북쪽에서 내려왔는데 남쪽 접근점을 골라
+                        # 정차칸 옆을 지나 돌아 들어가느라 156 s 걸린 운반
+                        xa, ya = gx - sgn * d * c - off * s, gy - sgn * d * s + off * c
+                        sc += self.APPROACH_DIST_W * math.dist(here, (xa, ya))
+                    if sc >= bs and d > 3.0 * abs(off) ** 0.5 + 1.3 and here is None:
                         break
                     if sc >= bs:
+                        continue
+                    # 옆으로 비킨 만큼 도킹 직선이 길어야 ±25° 조향 제한 안에서 줄에 붙는다
+                    # (0.5 m 옆·1.3 m 길이로 후진 진입해 매번 10° 비뚤게 서던 서쪽 칸)
+                    if d < 1.3 + 3.0 * abs(off):
                         continue
                     x, y = gx - sgn * d * c - off * s, gy - sgn * d * s + off * c
                     if not self._rot_clear(x, y):
@@ -320,7 +330,12 @@ class Navigator:
         self.flow += [(t, tr.x, tr.y) for tr in self.perception.tracks if tr.moving]
 
     def movers(self):
-        return [Moving(tr.x, tr.y, tr.vx, tr.vy, tr.r + 0.05) for tr in self.perception.tracks if tr.moving]
+        # 움직이는 물체(걷는 사람) 예측 반경에 MOVER_PAD 여유 → 주행 중 사람과 0.3 m 이상
+        return [Moving(tr.x, tr.y, tr.vx, tr.vy, tr.r + self.MOVER_PAD) for tr in self.perception.tracks if tr.moving]
+
+    MOVER_PAD = 0.3
+    REDOCK = True
+    APPROACH_DIST_W = 0.15
 
     # ---- 제어 한 번 (10 Hz) ----------------------------------------------------
     def step(self, t, pose, v, w):
@@ -328,6 +343,7 @@ class Navigator:
         # 쉬었다 다시 부를 때(작업 대기 뒤 첫 명령) t - t_last 가 수십 초라 가속 창이 무한대가 되어 0→0.9 m/s 로 튀던 문제
         dt = 0.1 if self.t_last is None else min(0.2, max(1e-3, t - self.t_last))
         self.t_last = t
+        self._here = (pose[0], pose[1])
         if self.traffic:
             self.cm.set_mask([self.robot.corners(s.pose) for n, s in self.traffic.shared.items() if n != self.name])
         self.cm.clear_own(self.robot.corners(pose))
@@ -492,10 +508,13 @@ class Navigator:
             if abs(err) > math.radians(12) and not arc:
                 if abs(v) > 0.03:
                     return self._ramp(v, w, 0.0, 0.0, dt)
-                if self._sweep_hits(pose, err):
+                # 제자리 회전: 정렬(ALIGN)과 같이 사람 쓸림도 본다 (접근 중 회전으로 옆 작업자를 친 경우)
+                if self._sweep_hits(pose, err) or self._sweep_hits_people(pose, err, self.movers()):
                     self.stats["blocked_s"] += dt
+                    self.dyn_wait_t = t
                     return self.lp._brake(v, w)
-                return self._ramp(v, w, 0.0, math.copysign(min(self.robot.w_max, 1.2 * abs(err) + 0.05), err), dt)
+                wmax = self.robot.w_max if self._dyn_near(pose, 1.6) > 1.0 else 0.35
+                return self._ramp(v, w, 0.0, math.copysign(min(wmax, 1.2 * abs(err) + 0.05), err), dt)
             vt = min(0.3, math.sqrt(2 * self.robot.acc * d) + 0.02) * (-1 if back else 1)
             if arc:
                 vt *= max(0.3, math.cos(err))
@@ -537,17 +556,38 @@ class Navigator:
             c, s = math.cos(gyaw), math.sin(gyaw)
             along = (gx - x) * c + (gy - y) * s                 # 목표까지 남은 거리 (진입 방향)
             cross = -(gx - x) * s + (gy - y) * c               # 옆 오차
+            if self.REDOCK and abs(along) < 0.03 and (abs(cross) > 0.06 or abs(wrap(th - gyaw)) > math.radians(4)):
+                # 줄에서 벗어난 채 끝까지 옴(막힘·회피로 밀림) → 도착 처리하지 않고 접근점부터 다시
+                self.stats["redock"] = self.stats.get("redock", 0) + 1
+                self.failed_approaches = getattr(self, "failed_approaches", []) + [self.approach]
+                self.approach = self._approach_point(self.goal)
+                self.state = "DRIVE"
+                self.escape_until = t + 1.0
+                self.last_plan_t = -1e9
+                return self.lp._brake(v, w)
             if abs(along) < 0.03:
                 self.state = "ARRIVED"
+                self.stats.setdefault("dock_err", []).append((round(along, 4), round(cross, 4), round(math.degrees(wrap(th - gyaw)), 2)))
                 return self.lp._brake(v, w)
-            vt = math.copysign(min(0.3, math.sqrt(2 * self.robot.acc * abs(along)) + 0.02), along)
+            # 줄에 맞게 섰고(옆 5 cm, 각 5° 안) 아직 1 m 넘게 남았고 주변 1.5 m 에 감지 물체가 없으면 0.6 m/s 까지
+            # (접근점이 2–4 m 뒤라 0.3 m/s 고정이면 도킹만 운반당 7 s 넘게 걸림). 끝은 sqrt 감속으로 똑같이 들어간다.
+            # 정차점 0.5 m 앞에서는 평소 도킹 속도 0.3 m/s 가 되도록 같은 감속(acc)으로 내려온다 (위치·각 정밀도).
+            vcap = 0.3
+            if along > 0.5 and abs(cross) < 0.05 and abs(wrap(th - gyaw)) < math.radians(5) \
+                    and self._dyn_near(pose, 1.5) > 1.5:
+                vcap = min(0.6 * self.robot.v_max, math.sqrt(0.09 + 2 * self.robot.acc * (along - 0.5)))
+                vcap = max(0.3, vcap)
+            vt = math.copysign(min(vcap, math.sqrt(2 * self.robot.acc * abs(along)) + 0.02), along)
             # 목표 직선 위 앞쪽 점을 따라감(pure pursuit) → 접근점이 옆으로 비켜 있어도 부드럽게 줄에 붙는다
             look = min(0.8, max(0.3, abs(along)))
             px, py = gx - c * max(abs(along) - look, 0.0) * math.copysign(1, along), gy - s * max(abs(along) - look, 0.0) * math.copysign(1, along)
             hd = math.atan2(py - y, px - x)
             if along < 0:
                 hd = wrap(hd + math.pi)
-            wt = 1.5 * wrap(hd - th) if math.dist((x, y), (gx, gy)) > 0.25 else 1.5 * wrap(gyaw - th) + math.atan2(1.2 * cross, 0.3) * 0.8
+            # 마지막 25 cm: 각 오차를 먼저 줄이고 옆 오차는 조금만. 후진 도킹이면 옆 오차를 줄이는 조향 방향이
+            # 반대다 (예전엔 부호가 같아 후진 도킹 칸에서 각이 7–15° 틀어진 채 도착)
+            wt = 1.5 * wrap(hd - th) if math.dist((x, y), (gx, gy)) > 0.25 else \
+                1.5 * wrap(gyaw - th) + math.copysign(1, along) * math.atan2(1.2 * cross, 0.3) * 0.4
             # 도킹 중 몸을 크게 틀면 긴 차체 뒤쪽이 옆 물체로 휘둘린다 → 목표 방향 ±25° 안에서만 조향
             dev = wrap(th - gyaw)
             if abs(dev) > math.radians(25) and wt * dev > 0:
@@ -610,7 +650,7 @@ class Navigator:
             return True
         return bool((self.cm.dist_at(C[..., 0], C[..., 1]) - self.lp.cr < 0.03).any())
 
-    PERSON_MARGIN = 0.25
+    PERSON_MARGIN = 0.25    # 제자리 회전 때 사람(감지 칸·추적)과 띄울 거리. 긴 차체 끝이 회전 중 빠르게 휘두름
     GUARD_T = 0.8
 
     def _guard(self, pose, v, w, out, dt):

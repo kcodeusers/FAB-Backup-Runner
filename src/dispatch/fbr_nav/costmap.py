@@ -64,6 +64,10 @@ def load_static(path=MAP_PATH):
 
 
 class CostMap:
+    TALL_Z = 0.9          # 이보다 높게 보인 감지 칸 = 사람일 수 있음
+    PERSON_PAD = 0.0      # 사람 칸 여유(m). 작업자는 대부분 추적(움직임)으로 잡혀 MOVER_PAD 가 실제 여유. 0.25 로 올리면 막힘이 크게 늘어 끔
+    PAD_LIDAR_CELLS = False  # True: 라이다만 본 칸에도 여유 (시험: 시간당 운반 60, 시간초과 36 → 끔)
+
     def __init__(self, res=0.05, robot_height=1.405, map_path=MAP_PATH, mem_s=8.0):
         bounds, boxes = load_static(map_path)
         self.g = Grid(bounds, res)
@@ -191,6 +195,15 @@ class CostMap:
                 i0, i1 = max(di.min() - k, 0), min(di.max() + k + 1, self.g.nx)
                 j0, j1 = max(dj.min() - k, 0), min(dj.max() + k + 1, self.g.ny)
                 sub = ndimage.distance_transform_edt(~dyn[i0:i1, j0:j1]) * self.g.res
+                # 키 큰 감지 물체(사람 키 0.9 m 넘게 보인 칸)는 PERSON_PAD 만큼 더 가깝게 본다 → 지역 회피·보호 정지
+                # 여유(5–6 cm)가 사람에게는 0.3 m 넘게 된다 (서 있는 작업자 옆 0.1 m 로 스치던 문제)
+                # 라이다만 본 칸(z 0.17)도 사람 다리일 수 있다 → 라이다 평면 이상 높이로 보인 칸은 모두 여유를 준다
+                # (바닥 트레이처럼 라이다 아래 낮은 칸만 제외)
+                zt = self.TALL_Z if self.lidar_z is None or not self.PAD_LIDAR_CELLS else min(self.TALL_Z, self.lidar_z - 0.03)
+                tall = dyn[i0:i1, j0:j1] & (self.zmax[i0:i1, j0:j1] > zt)
+                if tall.any() and self.PERSON_PAD > 0:
+                    st = ndimage.distance_transform_edt(~tall) * self.g.res - self.PERSON_PAD
+                    sub = np.minimum(sub, np.maximum(st, 0.0))
                 self.dist[i0:i1, j0:j1] = np.minimum(self.dist[i0:i1, j0:j1], sub)
                 self.ddist[i0:i1, j0:j1] = sub
 

@@ -245,6 +245,39 @@ class Worker(Mover):
         return Box(x + math.cos(th) * cxl, y + math.sin(th) * cxl, th, (r.x_max - r.x_min) / 2, r.half_w, 0.0,
                    r.height, "amr", "robot")
 
+    INATTENTIVE_P = 0.1
+
+    def _amr_vel(self, poses):
+        """AMR 속도 추정 (직전 프레임 자세와 비교). {이름: (v, w)}"""
+        prev, out = getattr(self, "_amr_prev", None), {}
+        if prev is not None and self._amr_dt > 1e-3:
+            for n, p in poses.items():
+                q = prev.get(n)
+                if q is None:
+                    continue
+                d = math.hypot(p[0] - q[0], p[1] - q[1])
+                fwd = math.cos(p[2]) * (p[0] - q[0]) + math.sin(p[2]) * (p[1] - q[1])
+                out[n] = (math.copysign(d, fwd) / self._amr_dt,
+                          math.atan2(math.sin(p[2] - q[2]), math.cos(p[2] - q[2])) / self._amr_dt)
+        return out
+
+    def _steps_into_moving_amr(self, xy, poses, vel):
+        """한 걸음이 움직이는 AMR 의 1 s 안 지나갈 자리(0.5 m 여유)로 다가가면 True — 보통 사람은 멈춰 기다린다."""
+        me = Box(xy[0], xy[1], self.heading, 0.25, 0.2, 0.0, 1.75)
+        cur = Box(self.pos[0], self.pos[1], self.parts[0].yaw, 0.25, 0.2, 0.0, 1.75)
+        for n, p in poses.items():
+            v, w = vel.get(n, (0.0, 0.0))
+            if abs(v) < 0.05 and abs(w) < 0.1:
+                continue
+            for tk in (0.0, 0.5, 1.0):
+                th = p[2] + w * tk
+                q = (p[0] + v * tk * math.cos(p[2] + w * tk / 2), p[1] + v * tk * math.sin(p[2] + w * tk / 2), th)
+                rb = self._rbox(q)
+                cn, cc = World.clearance(World, me, rb), World.clearance(World, cur, rb)
+                if cn < 0.5 and cn < cc + 1e-4:
+                    return True
+        return False
+
     def _hits_amr(self, xy, poses, pad=0.3):
         """한 걸음 옮긴 자리가 AMR 에 pad 안으로 '더 가까워지면' True (이미 가까우면 멀어지는 걸음은 허용)."""
         me = Box(xy[0], xy[1], self.heading, 0.25, 0.2, 0.0, 1.75)
@@ -264,6 +297,8 @@ class Worker(Mover):
         self.spot_block = blk
         self.target = spot
         self.speed = float(self.rng.uniform(0.6, 1.2))
+        # 걷기마다 10% 는 '딴 데 보며 걷기': 움직이는 AMR 앞으로도 그냥 들어간다 (AMR 쪽 안전을 따로 확인하려고)
+        self.attentive = bool(self.rng.random() >= self.INATTENTIVE_P)
         path = astar(self.grid, tuple(self.pos), spot)
         if path is None:
             self.mode, self.until = "INSPECT", t + 5.0
@@ -288,6 +323,9 @@ class Worker(Mover):
         """poses: {이름: (x, y, θ rad)} AMR 자세."""
         dt = 0.0 if self.t_last is None else max(0.0, min(0.2, t - self.t_last))
         self.t_last = t
+        self._amr_dt = dt
+        vel = self._amr_vel(poses)
+        self._amr_prev = dict(poses)
         if self.mode == "WALK":
             if not self.wp:
                 self.mode = "INSPECT"
@@ -307,6 +345,8 @@ class Worker(Mover):
             step = min(L, self.speed * dt)
             nxt = self.pos + d / L * step
             self.heading = math.atan2(d[1], d[0])
+            if getattr(self, "attentive", True) and self._steps_into_moving_amr(nxt, poses, vel):
+                return                                  # 지나갈 때까지 잠깐 선다 (막힘 시간으로 세지 않음)
             if self._hits_amr(nxt, poses):
                 self.blocked_s += dt
                 if self.blocked_s > 2.0 and int((self.blocked_s - dt) / 2.0) != int(self.blocked_s / 2.0):
