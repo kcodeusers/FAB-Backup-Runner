@@ -1,0 +1,74 @@
+{
+  "scope": "minimal actual Physics API integration smoke only,no grasp/stability/vibration evaluation",
+  "steps": 24,
+  "sim_time_s": 0.19583334354683757,
+  "wall_s": 0.16986044397344813,
+  "finite_joints": true,
+  "robot_count": 1,
+  "dof_counts": [
+    47
+  ],
+  "last": [
+    {
+      "decision": {
+        "state": "WAIT_ARM_SAFE",
+        "clamp_command": "retain",
+        "travel_permit": false,
+        "arm_work_permit": false,
+        "reason": "arm stowed and payload supported required before release",
+        "stop_request": true
+      },
+      "suspension_q_m": [
+        9.459898137720302e-05,
+        0.00031978884362615645,
+        -0.00013962121738586575,
+        8.551146311219782e-05
+      ],
+      "spring_N": [
+        -580.6265359715326,
+        -654.7373022767715,
+        -708.6606576631311,
+        -783.3182433678303
+      ],
+      "clamp_N": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "combined_joint_force_N": [
+        -580.6265359715326,
+        -654.7373022767715,
+        -708.6606576631311,
+        -783.3182433678303
+      ],
+      "scope": "authoring candidate;not physical stability evidence",
+      "time_s": 0.1916666766628623,
+      "command_twist_SI": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "wheel_twist_estimate_SI": [
+        0.0018384350810199976,
+        -0.0010336769979447126,
+        0.0009441650452894895
+      ],
+      "odom_wheel_estimate": [
+        8.392840634737491e-05,
+        3.370898356440566e-05,
+        3.52351914319591e-05
+      ],
+      "ground_contact_force_N": [
+        772.1867065429688,
+        848.722900390625,
+        896.5745849609375,
+        974.1912841796875
+      ],
+      "feedback_source": "independent timed simulated actuator +PhysX joint/contact/root state,NOT real hardware",
+      "brake_model": "finite motor position holding,22.9Nm cap;not world anchor",
+      "travel_permit": false,
+      "arm_work_permit": false
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "source_baseline_main": "038653a",
+  "original_entry_sha256": "3d50b09c0ace11f895925351976979da1f5bbf4a3291e09377dec989f0d50de1",
+  "wheel_CAD": "/home/rokey/Codex/Cobot3/output/mecanum_commercial_wheels_20261214/derived/NM203A/NM203A-M0.4.STEP",
+  "motor_CAD": "/home/rokey/Codex/Cobot3/output/nm203a_drive_suspension_review_20261214/derived/A1860A_B.step",
+  "reused_candidate_roots": [
+    "/home/rokey/Codex/Cobot3/output/nm203a_candidate_20261214",
+    "/home/rokey/Codex/Cobot3/output/nm203a_work_hold_candidate_20261214"
+  ],
+  "colored_finger_visuals": [
+    "/FABMOVER/Manipulator/links/gripper_fixed/visual_current/fixed_metal",
+    "/FABMOVER/Manipulator/links/gripper_fixed/visual_current/_0mm_blade",
+    "/FABMOVER/Manipulator/links/gripper_fixed/visual_current/_0mm_pad",
+    "/FABMOVER/Manipulator/links/gripper_moving/visual_current/moving_metal",
+    "/FABMOVER/Manipulator/links/gripper_moving/visual_current/_0mm_blade",
+    "/FABMOVER/Manipulator/links/gripper_moving/visual_current/_0mm_pad"
+  ],
+  "mass_preload_proposal_N": {
+    "FL": 541.1627995229095,
+    "FR": 621.5630124476139,
+    "RL": 684.891885694475,
+    "RR": 765.2920986191795
+  },
+  "whole_robot_real_hardware_implemented": false,
+  "CAD_redistribution_license": "not established;manufacturer rights retained;see third_party_sources.json",
+  "upstream_startup_sensor_layers_preserved": true
+}

@@ -1,5 +1,5 @@
 {
-  "identity": "FABMOVER-inspired UR16e/custom245mm2FGP20/80mm/Gemini2-long-side/two-level4FOUP/manual-nav-layout",
+  "identity": "FABMOVER-inspired / UR16e / custom2FGP20 red80mm / NM203A4WD / passive travel + finite work clamp",
   "robot_prim": "/FABMOVER",
   "geometry_fidelity": "approximate_chassis_and_rack",
   "units": {
@@ -17,40 +17,186 @@
       0.435
     ],
     "bare_mass_assumption_kg": 190.0,
-    "drive": "differential",
-    "wheel_radius_assumption_m": 0.1,
-    "wheel_track_assumption_m": 0.48,
-    "support_model": "4 fixed low-friction support spheres with caster visuals; no swivel/rolling/suspension model",
+    "drive": "mecanum_4wd",
+    "support_model": "4 individual8-roller wheels +4 prismatic sprung carriages;no old support spheres",
     "drive_joint_names": [
-      "left_wheel_joint",
-      "right_wheel_joint"
+      "FL_wheel_joint",
+      "FR_wheel_joint",
+      "RL_wheel_joint",
+      "RR_wheel_joint"
     ],
-    "wheel_drive_damping_assumption_SI_Nms_rad": 50.0,
-    "wheel_max_torque_assumption_Nm": 20.0,
-    "cmd_vel_limits_proposal": {
-      "linear_m_s": 1.5,
-      "angular_rad_s": 0.6981317007977318,
-      "command_timeout_s": 0.5,
-      "wall_command_timeout_s": 2.0,
-      "speed_source": "KMR iisy-2 V2 Korean manual2025-11-04,page142 §5.1.3; matching values pp151/160/169",
-      "angular_limit_deg_s": 40.0,
-      "status": "authored command limits;not runtime validated"
+    "wheel_max_torque_assumption_Nm": 22.9,
+    "wheel_radius_m": 0.1016,
+    "wheelbase_m": 0.74,
+    "track_m": 0.49,
+    "runtime_status": "candidate only;legacy run_asset.py incompatible;no execution",
+    "mass_budget_empty_kg": 342.8426497578621,
+    "mecanum": {
+      "modules": [
+        {
+          "id": "FL",
+          "handed_mesh": "L",
+          "wheel_centre_m": [
+            0.37,
+            0.245,
+            0.1016
+          ],
+          "carriage_body": "/FABMOVER/links/FL_carriage",
+          "hub_body": "/FABMOVER/links/FL_hub",
+          "drive_joint": "/FABMOVER/joints/FL_wheel_joint",
+          "suspension_joint": "/FABMOVER/joints/FL_suspension",
+          "roller_joint_paths": [
+            "/FABMOVER/joints/FL_roller_0_joint",
+            "/FABMOVER/joints/FL_roller_1_joint",
+            "/FABMOVER/joints/FL_roller_2_joint",
+            "/FABMOVER/joints/FL_roller_3_joint",
+            "/FABMOVER/joints/FL_roller_4_joint",
+            "/FABMOVER/joints/FL_roller_5_joint",
+            "/FABMOVER/joints/FL_roller_6_joint",
+            "/FABMOVER/joints/FL_roller_7_joint"
+          ],
+          "belt_ratio_assumed": 1.0,
+          "pulley_plane_m": 0.145
+        },
+        {
+          "id": "FR",
+          "handed_mesh": "R",
+          "wheel_centre_m": [
+            0.37,
+            -0.245,
+            0.1016
+          ],
+          "carriage_body": "/FABMOVER/links/FR_carriage",
+          "hub_body": "/FABMOVER/links/FR_hub",
+          "drive_joint": "/FABMOVER/joints/FR_wheel_joint",
+          "suspension_joint": "/FABMOVER/joints/FR_suspension",
+          "roller_joint_paths": [
+            "/FABMOVER/joints/FR_roller_0_joint",
+            "/FABMOVER/joints/FR_roller_1_joint",
+            "/FABMOVER/joints/FR_roller_2_joint",
+            "/FABMOVER/joints/FR_roller_3_joint",
+            "/FABMOVER/joints/FR_roller_4_joint",
+            "/FABMOVER/joints/FR_roller_5_joint",
+            "/FABMOVER/joints/FR_roller_6_joint",
+            "/FABMOVER/joints/FR_roller_7_joint"
+          ],
+          "belt_ratio_assumed": 1.0,
+          "pulley_plane_m": -0.145
+        },
+        {
+          "id": "RL",
+          "handed_mesh": "R",
+          "wheel_centre_m": [
+            -0.37,
+            0.245,
+            0.1016
+          ],
+          "carriage_body": "/FABMOVER/links/RL_carriage",
+          "hub_body": "/FABMOVER/links/RL_hub",
+          "drive_joint": "/FABMOVER/joints/RL_wheel_joint",
+          "suspension_joint": "/FABMOVER/joints/RL_suspension",
+          "roller_joint_paths": [
+            "/FABMOVER/joints/RL_roller_0_joint",
+            "/FABMOVER/joints/RL_roller_1_joint",
+            "/FABMOVER/joints/RL_roller_2_joint",
+            "/FABMOVER/joints/RL_roller_3_joint",
+            "/FABMOVER/joints/RL_roller_4_joint",
+            "/FABMOVER/joints/RL_roller_5_joint",
+            "/FABMOVER/joints/RL_roller_6_joint",
+            "/FABMOVER/joints/RL_roller_7_joint"
+          ],
+          "belt_ratio_assumed": 1.0,
+          "pulley_plane_m": 0.145
+        },
+        {
+          "id": "RR",
+          "handed_mesh": "L",
+          "wheel_centre_m": [
+            -0.37,
+            -0.245,
+            0.1016
+          ],
+          "carriage_body": "/FABMOVER/links/RR_carriage",
+          "hub_body": "/FABMOVER/links/RR_hub",
+          "drive_joint": "/FABMOVER/joints/RR_wheel_joint",
+          "suspension_joint": "/FABMOVER/joints/RR_suspension",
+          "roller_joint_paths": [
+            "/FABMOVER/joints/RR_roller_0_joint",
+            "/FABMOVER/joints/RR_roller_1_joint",
+            "/FABMOVER/joints/RR_roller_2_joint",
+            "/FABMOVER/joints/RR_roller_3_joint",
+            "/FABMOVER/joints/RR_roller_4_joint",
+            "/FABMOVER/joints/RR_roller_5_joint",
+            "/FABMOVER/joints/RR_roller_6_joint",
+            "/FABMOVER/joints/RR_roller_7_joint"
+          ],
+          "belt_ratio_assumed": 1.0,
+          "pulley_plane_m": -0.145
+        }
+      ],
+      "axis": "all drive positive+Y,roller L/R geometry per CAD",
+      "roller_angle_degrees": 45.0,
+      "local_command": "vx,vy,wz",
+      "wheel_order": [
+        "FL",
+        "FR",
+        "RL",
+        "RR"
+      ]
     },
-    "command_smoothing": {
-      "control_period_s": 0.008333333333333333,
-      "linear_accel_decel_m_s2": 0.3,
-      "linear_jerk_m_s3": 0.3,
-      "angular_accel_decel_rad_s2": 0.2,
-      "angular_jerk_rad_s3": 0.4,
-      "linear_acceleration_basis": "manualp142 acceleration0.3m/s2",
-      "normal_linear_deceleration_basis": "project assumption0.3m/s2; manual safety-stop1 deceleration1.25m/s2 is separate",
-      "linear_jerk_basis": "project initial assumption; not supplied by manual or wafer-protection validation",
-      "angular_acceleration_and_jerk_basis": "project initial assumptions; not manufacturer values",
-      "policy": "normal commands only, fixed-step trapezoidal integration with anticipatory jerk unwind",
-      "fault_stop_policy": "invalid/missing/stale command -> immediate zero request, bypass comfort shaper; not certified emergency braking",
-      "lateral_acceleration_and_lateral_jerk": "not bounded by this longitudinal/yaw command filter; combined cornering still requires planning/verification",
-      "wafer_protection_verified": false,
-      "runtime_validation": "not_run_user_paused"
+    "suspension": {
+      "travel_from_nominal_mm": [
+        -5,
+        5
+      ],
+      "k_N_m_per_corner": 70000.0,
+      "c_Ns_m_per_corner": 3000.0,
+      "preload_N_per_corner": 638.5174740710445,
+      "limits": "proposal with soft end buffers then mechanical hard limits;not virtual locking",
+      "height_note": "nominal loaded ride height calibrated;finite sag/roll expected",
+      "physical_part_selected": false
+    },
+    "legacy_differential_reference": {
+      "wheel_radius_assumption_m": 0.1,
+      "wheel_track_assumption_m": 0.48,
+      "wheel_drive_damping_assumption_SI_Nms_rad": 50.0,
+      "cmd_vel_limits_proposal": {
+        "linear_m_s": 1.5,
+        "angular_rad_s": 0.6981317007977318,
+        "command_timeout_s": 0.5,
+        "wall_command_timeout_s": 2.0,
+        "speed_source": "KMR iisy-2 V2 Korean manual2025-11-04,page142 §5.1.3; matching values pp151/160/169",
+        "angular_limit_deg_s": 40.0,
+        "status": "Retained legacy reference,NOT an enabled or validated mecanum command limit"
+      },
+      "command_smoothing": {
+        "control_period_s": 0.008333333333333333,
+        "linear_accel_decel_m_s2": 0.3,
+        "linear_jerk_m_s3": 0.3,
+        "angular_accel_decel_rad_s2": 0.2,
+        "angular_jerk_rad_s3": 0.4,
+        "linear_acceleration_basis": "manualp142 acceleration0.3m/s2",
+        "normal_linear_deceleration_basis": "project assumption0.3m/s2; manual safety-stop1 deceleration1.25m/s2 is separate",
+        "linear_jerk_basis": "project initial assumption; not supplied by manual or wafer-protection validation",
+        "angular_acceleration_and_jerk_basis": "project initial assumptions; not manufacturer values",
+        "policy": "normal commands only, fixed-step trapezoidal integration with anticipatory jerk unwind",
+        "fault_stop_policy": "invalid/missing/stale command -> immediate zero request, bypass comfort shaper; not certified emergency braking",
+        "lateral_acceleration_and_lateral_jerk": "not bounded by this longitudinal/yaw command filter; combined cornering still requires planning/verification",
+        "wafer_protection_verified": false,
+        "runtime_validation": "not_run_user_paused"
+      }
+    },
+    "runtime_command_policy": {
+      "enabled": true,
+      "scope": "simulation runtime;three-axis Twist +coupled wheel saturation;work gates movement"
+    },
+    "angular_drive_units": {
+      "target_velocity": "USD degrees/second;convert SI rad/s via180/pi",
+      "damping_authored_Nm_s_per_degree": 0.17453292519943295,
+      "damping_equivalent_Nm_s_per_radian": 10,
+      "stiffness": 0,
+      "force_limit_Nm": 22.9,
+      "basis": "rated torque cap reference;damping assumed;no runtime validation"
     }
   },
   "arm": {
@@ -130,7 +276,8 @@
     "TCP_change_toolY_m": -0.02265,
     "display_pair_center_toolY_m": 0.0175,
     "centering_scope": "centred at initial gap244.2mm only;one fixed +one moving jaw centre changes with stroke",
-    "balanced_mount_overhang_at_initial_gap_m": 0.0106
+    "balanced_mount_overhang_at_initial_gap_m": 0.0106,
+    "finger_visual_color": "red"
   },
   "rack": {
     "layout": "two levels,2 side-by-side per level,total4",
@@ -292,160 +439,376 @@
   "transport_retention": "none;external fab-scene FOUP attachment not implemented",
   "retention_joints": [],
   "mass_model": {
+    "status": "active candidate mass API ledger,all assumptions except official total wheel8kg",
     "links": [
       {
         "path": "/FABMOVER/links/base_link",
-        "mass_kg": 215.51181030273438,
+        "mass_kg": 229.51181030273438,
         "CG_local_m": [
-          0.05114355310797691,
+          0.04802384600043297,
           0.0,
-          0.28707751631736755
-        ],
-        "principal_inertia_kg_m2": [
-          15.286953926086426,
-          31.006494522094727,
-          33.5582275390625
-        ],
-        "principal_axes_wxyz": [
-          1.3637210333761738e-15,
-          0.9972884058952332,
-          -1.317180702210168e-16,
-          0.07359202206134796
-        ],
-        "basis": "ASSUMED retained base mass;uniformAl tray/post/crossbar +X and mount-plate -X position deltas only. Sensor/chassis/removed-panel actual mass and CG remain unmeasured. No new part mass.",
-        "kinematic": false
+          0.28734293580055237
+        ]
       },
       {
-        "path": "/FABMOVER/links/right_wheel",
-        "mass_kg": 3.0,
+        "path": "/FABMOVER/links/FL_carriage",
+        "mass_kg": 10.600000381469727,
+        "CG_local_m": [
+          0.03430503234267235,
+          -0.09920859336853027,
+          0.15188322961330414
+        ]
+      },
+      {
+        "path": "/FABMOVER/links/FL_hub",
+        "mass_kg": 4.804040431976318,
+        "CG_local_m": [
+          -3.991114135715179e-05,
+          -0.007855257019400597,
+          4.8336268321236275e-08
+        ]
+      },
+      {
+        "path": "/FABMOVER/links/FL_roller_0",
+        "mass_kg": 0.4619949460029602,
         "CG_local_m": [
           0.0,
           0.0,
           0.0
-        ],
-        "principal_inertia_kg_m2": [
-          0.010506249964237213,
-          0.010506249964237213,
-          0.019999999552965164
-        ],
-        "principal_axes_wxyz": [
-          0.0,
-          0.0,
-          0.7071067690849304,
-          0.7071067690849304
-        ],
-        "basis": "ASSUMED drive wheel mass/inertia",
-        "kinematic": false
+        ]
       },
       {
-        "path": "/FABMOVER/links/left_wheel",
-        "mass_kg": 3.0,
+        "path": "/FABMOVER/links/FL_roller_1",
+        "mass_kg": 0.4619949460029602,
         "CG_local_m": [
           0.0,
           0.0,
           0.0
-        ],
-        "principal_inertia_kg_m2": [
-          0.010506249964237213,
-          0.010506249964237213,
-          0.019999999552965164
-        ],
-        "principal_axes_wxyz": [
-          0.0,
-          0.0,
-          0.7071067690849304,
-          0.7071067690849304
-        ],
-        "basis": "ASSUMED drive wheel mass/inertia",
-        "kinematic": false
+        ]
       },
       {
-        "path": "/FABMOVER/links/support_0",
-        "mass_kg": 1.0,
+        "path": "/FABMOVER/links/FL_roller_2",
+        "mass_kg": 0.4619949460029602,
         "CG_local_m": [
           0.0,
           0.0,
           0.0
-        ],
-        "principal_inertia_kg_m2": [
-          0.0013333333190530539,
-          0.0013333333190530539,
-          0.002400000113993883
-        ],
-        "principal_axes_wxyz": [
-          0.0,
-          0.0,
-          0.7071067690849304,
-          0.7071067690849304
-        ],
-        "basis": "ASSUMED simplified omnidirectional ground support; not a real caster/suspension",
-        "kinematic": false
+        ]
       },
       {
-        "path": "/FABMOVER/links/support_1",
-        "mass_kg": 1.0,
+        "path": "/FABMOVER/links/FL_roller_3",
+        "mass_kg": 0.4619949460029602,
         "CG_local_m": [
           0.0,
           0.0,
           0.0
-        ],
-        "principal_inertia_kg_m2": [
-          0.0013333333190530539,
-          0.0013333333190530539,
-          0.002400000113993883
-        ],
-        "principal_axes_wxyz": [
-          0.0,
-          0.0,
-          0.7071067690849304,
-          0.7071067690849304
-        ],
-        "basis": "ASSUMED simplified omnidirectional ground support; not a real caster/suspension",
-        "kinematic": false
+        ]
       },
       {
-        "path": "/FABMOVER/links/support_2",
-        "mass_kg": 1.0,
+        "path": "/FABMOVER/links/FL_roller_4",
+        "mass_kg": 0.4619949460029602,
         "CG_local_m": [
           0.0,
           0.0,
           0.0
-        ],
-        "principal_inertia_kg_m2": [
-          0.0013333333190530539,
-          0.0013333333190530539,
-          0.002400000113993883
-        ],
-        "principal_axes_wxyz": [
-          0.0,
-          0.0,
-          0.7071067690849304,
-          0.7071067690849304
-        ],
-        "basis": "ASSUMED simplified omnidirectional ground support; not a real caster/suspension",
-        "kinematic": false
+        ]
       },
       {
-        "path": "/FABMOVER/links/support_3",
-        "mass_kg": 1.0,
+        "path": "/FABMOVER/links/FL_roller_5",
+        "mass_kg": 0.4619949460029602,
         "CG_local_m": [
           0.0,
           0.0,
           0.0
-        ],
-        "principal_inertia_kg_m2": [
-          0.0013333333190530539,
-          0.0013333333190530539,
-          0.002400000113993883
-        ],
-        "principal_axes_wxyz": [
+        ]
+      },
+      {
+        "path": "/FABMOVER/links/FL_roller_6",
+        "mass_kg": 0.4619949460029602,
+        "CG_local_m": [
           0.0,
           0.0,
-          0.7071067690849304,
-          0.7071067690849304
-        ],
-        "basis": "ASSUMED simplified omnidirectional ground support; not a real caster/suspension",
-        "kinematic": false
+          0.0
+        ]
+      },
+      {
+        "path": "/FABMOVER/links/FL_roller_7",
+        "mass_kg": 0.4619949460029602,
+        "CG_local_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "path": "/FABMOVER/links/FR_carriage",
+        "mass_kg": 10.600000381469727,
+        "CG_local_m": [
+          -0.03920125961303711,
+          0.09920859336853027,
+          0.15188322961330414
+        ]
+      },
+      {
+        "path": "/FABMOVER/links/FR_hub",
+        "mass_kg": 4.804040431976318,
+        "CG_local_m": [
+          -3.991114135715179e-05,
+          0.007855257019400597,
+          4.8336268321236275e-08
+        ]
+      },
+      {
+        "path": "/FABMOVER/links/FR_roller_0",
+        "mass_kg": 0.4619949460029602,
+        "CG_local_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "path": "/FABMOVER/links/FR_roller_1",
+        "mass_kg": 0.4619949460029602,
+        "CG_local_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "path": "/FABMOVER/links/FR_roller_2",
+        "mass_kg": 0.4619949460029602,
+        "CG_local_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "path": "/FABMOVER/links/FR_roller_3",
+        "mass_kg": 0.4619949460029602,
+        "CG_local_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "path": "/FABMOVER/links/FR_roller_4",
+        "mass_kg": 0.4619949460029602,
+        "CG_local_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "path": "/FABMOVER/links/FR_roller_5",
+        "mass_kg": 0.4619949460029602,
+        "CG_local_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "path": "/FABMOVER/links/FR_roller_6",
+        "mass_kg": 0.4619949460029602,
+        "CG_local_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "path": "/FABMOVER/links/FR_roller_7",
+        "mass_kg": 0.4619949460029602,
+        "CG_local_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "path": "/FABMOVER/links/RL_carriage",
+        "mass_kg": 10.600000381469727,
+        "CG_local_m": [
+          0.03430503234267235,
+          -0.09920859336853027,
+          0.15188322961330414
+        ]
+      },
+      {
+        "path": "/FABMOVER/links/RL_hub",
+        "mass_kg": 4.804040431976318,
+        "CG_local_m": [
+          -3.991114135715179e-05,
+          -0.007756601553410292,
+          4.8336268321236275e-08
+        ]
+      },
+      {
+        "path": "/FABMOVER/links/RL_roller_0",
+        "mass_kg": 0.4619949460029602,
+        "CG_local_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "path": "/FABMOVER/links/RL_roller_1",
+        "mass_kg": 0.4619949460029602,
+        "CG_local_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "path": "/FABMOVER/links/RL_roller_2",
+        "mass_kg": 0.4619949460029602,
+        "CG_local_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "path": "/FABMOVER/links/RL_roller_3",
+        "mass_kg": 0.4619949460029602,
+        "CG_local_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "path": "/FABMOVER/links/RL_roller_4",
+        "mass_kg": 0.4619949460029602,
+        "CG_local_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "path": "/FABMOVER/links/RL_roller_5",
+        "mass_kg": 0.4619949460029602,
+        "CG_local_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "path": "/FABMOVER/links/RL_roller_6",
+        "mass_kg": 0.4619949460029602,
+        "CG_local_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "path": "/FABMOVER/links/RL_roller_7",
+        "mass_kg": 0.4619949460029602,
+        "CG_local_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "path": "/FABMOVER/links/RR_carriage",
+        "mass_kg": 10.600000381469727,
+        "CG_local_m": [
+          -0.03920125961303711,
+          0.09920859336853027,
+          0.15188322961330414
+        ]
+      },
+      {
+        "path": "/FABMOVER/links/RR_hub",
+        "mass_kg": 4.804040431976318,
+        "CG_local_m": [
+          -3.991114135715179e-05,
+          0.007756601553410292,
+          4.8336268321236275e-08
+        ]
+      },
+      {
+        "path": "/FABMOVER/links/RR_roller_0",
+        "mass_kg": 0.4619949460029602,
+        "CG_local_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "path": "/FABMOVER/links/RR_roller_1",
+        "mass_kg": 0.4619949460029602,
+        "CG_local_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "path": "/FABMOVER/links/RR_roller_2",
+        "mass_kg": 0.4619949460029602,
+        "CG_local_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "path": "/FABMOVER/links/RR_roller_3",
+        "mass_kg": 0.4619949460029602,
+        "CG_local_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "path": "/FABMOVER/links/RR_roller_4",
+        "mass_kg": 0.4619949460029602,
+        "CG_local_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "path": "/FABMOVER/links/RR_roller_5",
+        "mass_kg": 0.4619949460029602,
+        "CG_local_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "path": "/FABMOVER/links/RR_roller_6",
+        "mass_kg": 0.4619949460029602,
+        "CG_local_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "path": "/FABMOVER/links/RR_roller_7",
+        "mass_kg": 0.4619949460029602,
+        "CG_local_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
       },
       {
         "path": "/FABMOVER/Manipulator/links/arm_base_link_inertia",
@@ -454,20 +817,7 @@
           0.0,
           0.0,
           0.0
-        ],
-        "principal_inertia_kg_m2": [
-          0.006106331013143063,
-          0.006106331013143063,
-          0.011250000447034836
-        ],
-        "principal_axes_wxyz": [
-          1.0,
-          0.0,
-          0.0,
-          0.0
-        ],
-        "basis": "UR official description inertial data; not measured integrated hardware",
-        "kinematic": false
+        ]
       },
       {
         "path": "/FABMOVER/Manipulator/links/arm_shoulder_link",
@@ -476,20 +826,7 @@
           0.0,
           -0.029999999329447746,
           -0.01600000075995922
-        ],
-        "principal_inertia_kg_m2": [
-          0.01998320408165455,
-          0.03350979462265968,
-          0.03475700318813324
-        ],
-        "principal_axes_wxyz": [
-          -0.08893658965826035,
-          0.701883852481842,
-          -0.699860692024231,
-          -0.09820593893527985
-        ],
-        "basis": "UR official description inertial data; not measured integrated hardware",
-        "kinematic": false
+        ]
       },
       {
         "path": "/FABMOVER/Manipulator/links/arm_upper_arm_link",
@@ -498,20 +835,7 @@
           -0.17640000581741333,
           0.0,
           0.1599999964237213
-        ],
-        "principal_inertia_kg_m2": [
-          0.027844393625855446,
-          0.4755789041519165,
-          0.47646671533584595
-        ],
-        "principal_axes_wxyz": [
-          0.9998091459274292,
-          -0.017811667174100876,
-          -0.008026578463613987,
-          -3.1851908715907484e-05
-        ],
-        "basis": "UR official description inertial data; not measured integrated hardware",
-        "kinematic": false
+        ]
       },
       {
         "path": "/FABMOVER/Manipulator/links/arm_forearm_link",
@@ -520,20 +844,7 @@
           -0.16599999368190765,
           0.0,
           0.06499999761581421
-        ],
-        "principal_inertia_kg_m2": [
-          0.00995448138564825,
-          0.11809539049863815,
-          0.120600126683712
-        ],
-        "principal_axes_wxyz": [
-          0.7041300535202026,
-          0.7085103988647461,
-          0.03297805041074753,
-          -0.033560529351234436
-        ],
-        "basis": "UR official description inertial data; not measured integrated hardware",
-        "kinematic": false
+        ]
       },
       {
         "path": "/FABMOVER/Manipulator/links/arm_wrist_1_link",
@@ -542,20 +853,7 @@
           0.0,
           -0.010999999940395355,
           -0.008999999612569809
-        ],
-        "principal_inertia_kg_m2": [
-          0.0022550891153514385,
-          0.005984836257994175,
-          0.006090074311941862
-        ],
-        "principal_axes_wxyz": [
-          0.7041453123092651,
-          -0.07381504774093628,
-          -0.7005946636199951,
-          0.08886992186307907
-        ],
-        "basis": "UR official description inertial data; not measured integrated hardware",
-        "kinematic": false
+        ]
       },
       {
         "path": "/FABMOVER/Manipulator/links/arm_wrist_2_link",
@@ -564,20 +862,7 @@
           0.0,
           0.012000000104308128,
           -0.017999999225139618
-        ],
-        "principal_inertia_kg_m2": [
-          0.002060891129076481,
-          0.0037590002175420523,
-          0.003890108549967408
-        ],
-        "principal_axes_wxyz": [
-          -0.09129345417022705,
-          0.7030598521232605,
-          0.10550369322299957,
-          -0.6973100900650024
-        ],
-        "basis": "UR official description inertial data; not measured integrated hardware",
-        "kinematic": false
+        ]
       },
       {
         "path": "/FABMOVER/Manipulator/links/arm_wrist_3_link",
@@ -586,20 +871,7 @@
           0.0,
           0.0,
           -0.04399999976158142
-        ],
-        "principal_inertia_kg_m2": [
-          0.0008399999933317304,
-          0.0011699999449774623,
-          0.001180000021122396
-        ],
-        "principal_axes_wxyz": [
-          -0.5,
-          0.5,
-          0.5,
-          0.5
-        ],
-        "basis": "UR official description inertial data; not measured integrated hardware",
-        "kinematic": false
+        ]
       },
       {
         "path": "/FABMOVER/Manipulator/links/tool_adapter",
@@ -608,20 +880,7 @@
           0.0,
           0.0,
           0.009999999776482582
-        ],
-        "principal_inertia_kg_m2": [
-          0.00022593750327359885,
-          0.00022593750327359885,
-          0.00042187501094304025
-        ],
-        "principal_axes_wxyz": [
-          1.0,
-          0.0,
-          0.0,
-          0.0
-        ],
-        "basis": "ASSUMED adapter+quick-changer allowance mass, not confirmed compatible mounting hardware",
-        "kinematic": false
+        ]
       },
       {
         "path": "/FABMOVER/Manipulator/links/gripper_fixed",
@@ -630,20 +889,7 @@
           0.0035718127619475126,
           -0.023591334000229836,
           0.14824162423610687
-        ],
-        "principal_inertia_kg_m2": [
-          0.05975242331624031,
-          0.07400468736886978,
-          0.104493647813797
-        ],
-        "principal_axes_wxyz": [
-          -0.4909713566303253,
-          0.516366183757782,
-          0.496772825717926,
-          -0.49550971388816833
-        ],
-        "basis": "ASSUMED original4.4kg core fixed-jaw allowance;new98g camera +uniformAl Lbracket +30g cable. Fixed-jaw mass split/CG shift after centering is unknown and not derived from appearance;must measure before dynamics. Camera geometric-centre CG assumption only.",
-        "kinematic": false
+        ]
       },
       {
         "path": "/FABMOVER/Manipulator/links/gripper_moving",
@@ -652,30 +898,19 @@
           0.0,
           -0.2836500108242035,
           0.2160000056028366
-        ],
-        "principal_inertia_kg_m2": [
-          0.002295674756169319,
-          0.0032411005813628435,
-          0.004808645695447922
-        ],
-        "principal_axes_wxyz": [
-          -0.5,
-          0.5,
-          0.5,
-          0.5
-        ],
-        "basis": "ASSUMED retained0.67kg moving-jaw mass/inertia;CG translated with entire jaw geometry -22.65mm toolY. Not a measured custom finger mass.",
-        "kinematic": false
+        ]
       }
     ],
-    "sum_kg": 262.4426482319832,
-    "status": "ASSUMED empty-robot mass budget;4 external carriers excluded,not measured",
-    "total_mass_kg": 262.4426482319832
+    "remaining_uncertainties": [
+      "rotor reflected inertia not yet represented in drive",
+      "new mass/inertia assumptions and payload/arm pose sensitivity",
+      "internal guides/bearings not all independent contact geometry"
+    ]
   },
   "runtime_validation": "not_run_user_paused",
   "approved_docking_workspace": null,
   "whole_robot_ISO_class": null,
-  "suspension": "not implemented; FABMOVER exact suspension not confirmed",
+  "suspension": "Four passive prismatic spring/damper candidate modules authored;not runtime validated;stationary manipulation stabilisation absent;not an exact FABMOVER suspension replica",
   "shared_fab_configuration_changed": false,
   "geometry_LOD": {
     "housing": {
@@ -790,5 +1025,189 @@
         ]
       ]
     }
+  },
+  "test_payload": {
+    "per_carrier_kg": 5,
+    "capacity": 4,
+    "max_kg": 20,
+    "instantiated_carriers": 0
+  },
+  "work_stability_requirement": {
+    "date_KST": "2026-12-14",
+    "user_requirement": "팔의 FOUP 파지/적재 중 차체 자세를 최대한 유지",
+    "current_status": "work-hold geometry and logic candidate authored;actual restraint/lock feedback and dynamics absent",
+    "design_direction": "travel mode compliant;stationary manipulation mode needs physical suspension holding,vehicle restraint and settling gate",
+    "physical_options_for_review": [
+      "linear-guide mechanical clamps with defined holding force and stroke",
+      "wheel brake/holding and docking restraint",
+      "floor-contact support pads if wheel/roller compliance is insufficient"
+    ],
+    "not_assumed": [
+      "wheel brake alone prevents suspension sag",
+      "suspension lock removes tyre/roller compliance or floor slip",
+      "high damping prevents static sag",
+      "locking at current pose produces level or correct docking height",
+      "software world fixation is a physical stabiliser"
+    ],
+    "required_before_arm_work": [
+      "vehicle stationary",
+      "supported/settled body pose within task-derived Z/roll/pitch and velocity tolerances",
+      "physical support/lock confirmed",
+      "reaction/load capacity for arm extension and5kg carrier;support polygon checked"
+    ],
+    "numeric_acceptance_limits": "not yet set;derive from docking/grasp clearances",
+    "USD_lock_or_stabiliser_authored": false,
+    "dynamics_run": false
+  },
+  "work_hold_candidate": {
+    "status": "simulation runtime model integrated;real-hardware rail/load certification remains unconfirmed",
+    "model": "LKE3501AS1",
+    "modules": [
+      {
+        "id": "FL",
+        "clamp_prim": "/FABMOVER/links/FL_carriage/work_hold",
+        "clamp_envelope_nominal_m": [
+          [
+            0.3202,
+            0.2807,
+            0.22695
+          ],
+          [
+            0.4028,
+            0.3193,
+            0.39305
+          ]
+        ],
+        "rail_nominal_size": 35,
+        "rail_proxy_status": "dedicated profile schematic;exact rail maker/type matching unconfirmed",
+        "suspension_joint": "/FABMOVER/joints/FL_suspension",
+        "holding_force_reference_N": 1800,
+        "clamp_mass_kg": 1.8,
+        "moving_bracket_assumed_kg": 0.3,
+        "fixed_rail_mount_assumed_kg": 1.5,
+        "connected_body": "/FABMOVER/links/FL_carriage"
+      },
+      {
+        "id": "FR",
+        "clamp_prim": "/FABMOVER/links/FR_carriage/work_hold",
+        "clamp_envelope_nominal_m": [
+          [
+            0.3202,
+            -0.3193,
+            0.22695
+          ],
+          [
+            0.4028,
+            -0.2807,
+            0.39305
+          ]
+        ],
+        "rail_nominal_size": 35,
+        "rail_proxy_status": "dedicated profile schematic;exact rail maker/type matching unconfirmed",
+        "suspension_joint": "/FABMOVER/joints/FR_suspension",
+        "holding_force_reference_N": 1800,
+        "clamp_mass_kg": 1.8,
+        "moving_bracket_assumed_kg": 0.3,
+        "fixed_rail_mount_assumed_kg": 1.5,
+        "connected_body": "/FABMOVER/links/FR_carriage"
+      },
+      {
+        "id": "RL",
+        "clamp_prim": "/FABMOVER/links/RL_carriage/work_hold",
+        "clamp_envelope_nominal_m": [
+          [
+            -0.4198,
+            0.2807,
+            0.22695
+          ],
+          [
+            -0.3372,
+            0.3193,
+            0.39305
+          ]
+        ],
+        "rail_nominal_size": 35,
+        "rail_proxy_status": "dedicated profile schematic;exact rail maker/type matching unconfirmed",
+        "suspension_joint": "/FABMOVER/joints/RL_suspension",
+        "holding_force_reference_N": 1800,
+        "clamp_mass_kg": 1.8,
+        "moving_bracket_assumed_kg": 0.3,
+        "fixed_rail_mount_assumed_kg": 1.5,
+        "connected_body": "/FABMOVER/links/RL_carriage"
+      },
+      {
+        "id": "RR",
+        "clamp_prim": "/FABMOVER/links/RR_carriage/work_hold",
+        "clamp_envelope_nominal_m": [
+          [
+            -0.4198,
+            -0.3193,
+            0.22695
+          ],
+          [
+            -0.3372,
+            -0.2807,
+            0.39305
+          ]
+        ],
+        "rail_nominal_size": 35,
+        "rail_proxy_status": "dedicated profile schematic;exact rail maker/type matching unconfirmed",
+        "suspension_joint": "/FABMOVER/joints/RR_suspension",
+        "holding_force_reference_N": 1800,
+        "clamp_mass_kg": 1.8,
+        "moving_bracket_assumed_kg": 0.3,
+        "fixed_rail_mount_assumed_kg": 1.5,
+        "connected_body": "/FABMOVER/links/RR_carriage"
+      }
+    ],
+    "clamp_closed_signal_required": true,
+    "power_loss": "bistable;not automatically NC",
+    "runtime_enabled": true,
+    "finite_force_model_sensitivity": {
+      "stiffness_N_m": 2000000,
+      "damping_Ns_m": 2000,
+      "max_force_N": 1800,
+      "basis": "assumed simulation-only equivalent,not manufacturer force-deflection curve"
+    },
+    "pose_gate_initial_proposals": {
+      "body_linear_speed_m_s": 0.005,
+      "body_angular_speed_rad_s": 0.005,
+      "z_error_m": 0.0005,
+      "roll_pitch_rad": 0.0008726646,
+      "settle_s": 0.5,
+      "basis": "project initial acceptance proposals;not process-approved tolerances"
+    },
+    "capacity_engineering_approved": false,
+    "profile_rail_compatibility_approved": false,
+    "external_restraint_required_for_work": true,
+    "external_restraint_confirmed": false,
+    "floor_support_pads_modelled": false
+  },
+  "implementation_status": "integrated local asset/runtime;manufacturer whole robot andphysical stability not validated",
+  "runtime": {
+    "physics_dt_s": 0.004166666666666667,
+    "render_hz": 30,
+    "default_mode": "travel",
+    "simulation_only": true,
+    "initial_clamp_state": "open,explicit simulation initial condition",
+    "cmd_timeout_s": 0.5,
+    "wheel_max_rad_s": 20.0,
+    "drive_torque_cap_Nm": 22.9,
+    "limits": {
+      "translation_speed_m_s": 0.5,
+      "translation_accel_m_s2": 0.3,
+      "translation_jerk_m_s3": 0.3,
+      "yaw_speed_rad_s": 0.35,
+      "yaw_accel_rad_s2": 0.2,
+      "yaw_jerk_rad_s3": 0.4
+    },
+    "limit_basis": "initial project omni limits,not proven wafer-safe or manufacturer omnidirectional performance",
+    "preload_N": {
+      "FL": 541.1627995229095,
+      "FR": 621.5630124476139,
+      "RL": 684.891885694475,
+      "RR": 765.2920986191795
+    },
+    "simulation_capacity_acknowledgement": "simulation-only use of assumed geometry/mass;not actual hardware approval"
   }
 }

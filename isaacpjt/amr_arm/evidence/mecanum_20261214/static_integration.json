@@ -1,0 +1,21 @@
+{
+  "counts": {
+    "bodies": 51,
+    "joints": 50
+  },
+  "red_finger_visuals": [
+    "/FABMOVER/Manipulator/links/gripper_fixed/visual_current/fixed_metal",
+    "/FABMOVER/Manipulator/links/gripper_fixed/visual_current/_0mm_blade",
+    "/FABMOVER/Manipulator/links/gripper_fixed/visual_current/_0mm_pad",
+    "/FABMOVER/Manipulator/links/gripper_moving/visual_current/moving_metal",
+    "/FABMOVER/Manipulator/links/gripper_moving/visual_current/_0mm_blade",
+    "/FABMOVER/Manipulator/links/gripper_moving/visual_current/_0mm_pad"
+  ],
+  "unresolved": [
+    "OmniGlass.mdl",
+    "OmniPBR.mdl"
+  ],
+  "python_syntax": "pass",
+  "upstream_arm_startup_and_sensor_layers_retained": true,
+  "scope": "minimum static integration checks;no physics yet"
+}

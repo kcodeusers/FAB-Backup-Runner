@@ -1,0 +1,51 @@
+#usda 1.0
+(
+    defaultPrim = "World"
+    metersPerUnit = 1
+    subLayers = [
+        @scene.usda@
+    ]
+    upAxis = "Z"
+)
+
+over "World"
+{
+    over "fabmover_01" (
+        active = false
+    )
+    {
+    }
+
+    def Xform "mecanum_01" (
+        prepend references = @robot.usda@</FABMOVER>
+    )
+    {
+        double3 xformOp:translate = (-1.2, -1.2, 0)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def Xform "mecanum_02" (
+        prepend references = @robot.usda@</FABMOVER>
+    )
+    {
+        double3 xformOp:translate = (1.2, -1.2, 0)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def Xform "mecanum_03" (
+        prepend references = @robot.usda@</FABMOVER>
+    )
+    {
+        double3 xformOp:translate = (-1.2, 1.2, 0)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def Xform "mecanum_04" (
+        prepend references = @robot.usda@</FABMOVER>
+    )
+    {
+        double3 xformOp:translate = (1.2, 1.2, 0)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+}
+
