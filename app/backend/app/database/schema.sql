@@ -24,3 +24,12 @@ CREATE TABLE IF NOT EXISTS fleet_pods (
     pod TEXT PRIMARY KEY, facility TEXT NOT NULL, port TEXT NOT NULL,
     UNIQUE (facility, port)
 );
+
+-- 하역 결과로 재고를 확정해도 로봇이 도킹 구역을 벗어나기 전까지 설비를 다른 AMR에 배정하지 않습니다.
+CREATE TABLE IF NOT EXISTS fleet_docks (
+    facility TEXT PRIMARY KEY, device TEXT NOT NULL UNIQUE
+);
+
+CREATE TABLE IF NOT EXISTS database_mode (
+    id INTEGER PRIMARY KEY CHECK (id = 1), mode TEXT NOT NULL
+);

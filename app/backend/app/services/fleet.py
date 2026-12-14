@@ -85,14 +85,27 @@ class FleetDispatch(Dispatch):
             items = self.occupied()
             if pod in items or any(where == {"facility": facility, "port": port} for where in items.values()):
                 raise ValueError("이미 등록된 Pod 또는 점유된 칸입니다.")
-            if any(facility in (r["source_facility"], r["delivery_facility"]) for r in self.reservations()):
+            if facility in self.reserved_facilities():
                 raise ValueError("운반 중인 설비는 재고 위치를 등록할 수 없습니다.")
             self.storage.connection.execute("INSERT OR IGNORE INTO pods VALUES (?, 0, 1)", (pod,))
             self.storage.connection.execute("INSERT INTO fleet_pods VALUES (?, ?, ?)", (pod, facility, port))
         return self.state()
 
-    def reservations(self):
-        return [self.trip(job)[1]["team_route"] for job in self.storage.jobs()]
+    def docks(self):
+        return dict(self.storage.connection.execute("SELECT facility, device FROM fleet_docks").fetchall())
+
+    def reserved_facilities(self, device=None):
+        active = [self.trip(job)[1]["team_route"] for job in self.storage.jobs()]
+        occupied = {facility for facility, owner in self.docks().items() if owner != device}
+        return occupied | {route[key] for route in active for key in ("source_facility", "delivery_facility")}
+
+    def confirm_docking(self, job, route, phase):
+        facility = route["source_facility" if phase == "to_stocker" else "delivery_facility"]
+        device = job["device"]
+        # 다른 정차점에 도착한 같은 작업의 성공 응답으로만 기존 도킹 구역 이탈을 확정합니다.
+        self.storage.connection.execute(
+            "INSERT INTO fleet_docks (device, facility) VALUES (?, ?) "
+            "ON CONFLICT(device) DO UPDATE SET facility=excluded.facility", (device, facility))
 
     def request_trip(self, device, pod, destination, port, rack_slot):
         with self.storage.transaction():
@@ -114,13 +127,12 @@ class FleetDispatch(Dispatch):
                 raise ValueError("이동·적재·하역 서버가 준비된 가용 AMR을 선택하세요.")
             if any(j["device"] == device or j["pod"] == pod for j in jobs):
                 raise ValueError("AMR 또는 Pod에 이미 작업이 있습니다.")
-            if any(where == {"facility": destination, "port": port} for where in items.values()):
-                raise ValueError("도착 포트가 차 있습니다.")
             # 같은 설비 앞에서 두 AMR이 동시에 도킹하지 않도록 전체 설비를 예약합니다.
             # 통로 교행·충돌 방지는 각 AMR의 주행 제어에서 별도로 담당합니다.
-            if any({source, destination} & {r["source_facility"], r["delivery_facility"]}
-                   for r in self.reservations()):
-                raise ValueError("다른 운반이 출발 또는 도착 설비를 예약했습니다.")
+            if {source, destination} & self.reserved_facilities(device):
+                raise ValueError("다른 운반 또는 도킹 중인 AMR이 설비를 예약했습니다.")
+            if any(where["facility"] == destination for where in items.values()):
+                raise ValueError("이미 Pod가 있는 장비는 목적지로 지정할 수 없습니다.")
             if port not in self.picks(destination):
                 raise ValueError("정차표에 없는 도착 포트입니다.")
             pickup, pick = self.picks(source)[source_port]
@@ -162,11 +174,13 @@ class FleetDispatch(Dispatch):
                 pods[pod] = "needs_confirmation" if phase.endswith("failed") else name
                 slots[pod] = {"facility": pods[pod], "port": ""}
         devices = {}
+        docked = {device: facility for facility, device in self.docks().items()}
         now = monotonic()
         for name in self.devices:
             job = jobs.get(name)
             item = self.device_state(name, job, paused, name in faults, self.reports_online(name))
             item["bridge_online"] = self.recent(name, now)
+            item["docked_at"] = docked.get(name)
             devices[name] = item
         return {
             "fleet": True, "paused": paused, "running": not paused and any(d["online"] for d in devices.values()),

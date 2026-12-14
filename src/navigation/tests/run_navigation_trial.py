@@ -97,7 +97,7 @@ def main():
     inputs = ASSET.parent/'fab_scene/maps'
     if a.map_yaml:
         import yaml
-        map_yaml = a.map_yaml.resolve(strict=True)
+        map_yaml = a.map_yaml.absolute()
         map_spec = yaml.safe_load(map_yaml.read_text())
         image = (map_yaml.parent / map_spec['image']).resolve(strict=True)
         # YAML을 실행 폴더로 옮겨도 팀이 사용한 원본 PGM을 그대로 읽도록 절대 경로를 유지합니다.

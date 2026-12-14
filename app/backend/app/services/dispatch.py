@@ -48,6 +48,9 @@ class Dispatch:
     def finish_delivery(self, job, route):
         self.storage.finish(job, job["destination"], processed=False)
 
+    def confirm_docking(self, job, route, phase):
+        pass
+
     def step(self, job, report):
         phase, load = self.trip(job)
         route = load.get("team_route")
@@ -57,9 +60,12 @@ class Dispatch:
         # 전체 배정은 유지하되 Action ID는 단계마다 다르게 하여 이전 도착·적재 결과가 다음 단계를 끝내지 않게 합니다.
         if report.get("job_id") != f"{job['id']}:{phase}" or not report.get("finished"):
             return
+        if phase in {"to_stocker", "to_tool"}:
+            self.confirm_docking(job, route, phase)
         if phase == "to_stocker":
             self.storage.set_practice_phase(job["id"], "loading", json.dumps(load))
         elif phase == "loading":
+            binding = load.get("bridge_id")
             load = report.get("load_result") or {}
             loaded = load.get("loaded_pods", [])
             slots = load.get("loaded_slots", [])
@@ -67,7 +73,7 @@ class Dispatch:
                 # 팔의 loaded_pods는 관제 Pod ID가 아니라 물리 칸 이름입니다. 예약한 칸과 랙을 함께 대조합니다.
                 valid = (loaded == [route["pickup_slot"]] and slots == [route["rack_slot"]]
                          and load.get("loaded") == 1 and load.get("success") and not load.get("failed_pods"))
-                load = {**load, "team_route": route}
+                load = {**load, "team_route": route, "bridge_id": binding}
             else:
                 valid = loaded == [job["pod"]] and len(slots) == 1 and slots[0] in {"S3", "S4"} and load.get("loaded") == 1
             # 결과가 실제 적재를 확인한 경우에만 출발합니다. 실패나 불명확한 결과는 예약을 유지하고 대기합니다.
@@ -90,7 +96,18 @@ class Dispatch:
                 load["unload_result"] = outcome
                 self.storage.set_practice_phase(job["id"], "unload_failed", json.dumps(load, ensure_ascii=False))
 
-    def exchange(self, reports, isaac_online):
+    def exchange(self, reports, isaac_online, bridge_id=None):
+        if self.team_route:
+            if not bridge_id:
+                raise ValueError("팀 지도 작업에는 브리지 ID가 필요합니다.")
+            for job in self.storage.jobs():
+                _, metadata = self.trip(job)
+                if metadata.get("bridge_id") != bridge_id:
+                    # 결과를 못 받은 작업은 새 프로세스에 재전송하지 않습니다.
+                    snapshot = self.state()
+                    snapshot["devices"][AMR].update(enabled=False, bridge_conflict=True)
+                    return snapshot
+
         self.reports = reports
         self.updated_at = monotonic()
         self.isaac_online = isaac_online
@@ -110,7 +127,7 @@ class Dispatch:
                     job_id = uuid4().hex
                     self.storage.assign(AMR, job_id, pod["id"], 0, 1, max(90 / self.speed, 1))
                     self.storage.set_practice_phase(job_id, "to_stocker",
-                                                    json.dumps({"team_route": route}) if route else "{}")
+                                                    json.dumps({"team_route": route, "bridge_id": bridge_id}) if route else "{}")
         return self.state()
 
     def pods(self, job=None):
@@ -122,7 +139,7 @@ class Dispatch:
             phase, _ = self.trip(job)
             if phase in {"to_tool", "arrived_loaded", "unloading"}:
                 pods[job["pod"]] = "on_amr"
-            elif phase == "unload_failed":
+            elif phase == "unload_failed" or (phase == "load_failed" and self.trip(job)[1].get("team_route")):
                 pods[job["pod"]] = "needs_confirmation"
         return pods
 
@@ -175,7 +192,8 @@ class Dispatch:
             "online": online, "fault": fault,
             "unload_ready": report.get("unload_ready", False),
             "enabled": active and online and not paused and not fault and (not route or report.get("unload_ready", False)),
-            "job_id": step_id, "phase": phase, "load_result": load,
+            "job_id": step_id, "phase": phase,
+            "load_result": {key: value for key, value in load.items() if key not in {"team_route", "bridge_id"}},
             "load_feedback": report.get("load_feedback") if report.get("job_id") == step_id else None,
             "pod": job["pod"] if job else "", "seconds": job["seconds"] if job else 0,
             "source": (route.get("source_facility", "stocker") if route else "stocker") if job else "",

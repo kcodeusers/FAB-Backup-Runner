@@ -1,10 +1,11 @@
-from fastapi import APIRouter, HTTPException, Request
+from fastapi import APIRouter, Depends, HTTPException, Request
 
+from ..core.access import operator_access
 from ..schemas.control import FleetTrip, InventoryChange, PodRegistration, Toggle
 from ..services.dispatch import ROUTE
 from ..services.fleet import FleetDispatch
 
-api = APIRouter(prefix="/api")
+api = APIRouter(prefix="/api", dependencies=[Depends(operator_access)])
 
 
 # 대시보드가 재고, 장치, 브리지 상태를 한 요청으로 읽을 수 있도록 통합 스냅샷을 반환합니다.

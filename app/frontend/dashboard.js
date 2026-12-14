@@ -20,6 +20,8 @@ function podLabel(id) {
 }
 // 제어 요청 처리 중에 추가 입력과 상태 폴링이 화면을 덮어쓰는 것을 막습니다.
 let pending = false;
+let serverConnected = false;
+let controlRevision = 0;
 
 // 재고 카드와 장치 행을 먼저 만들고 이후 상태가 바뀔 때 기존 요소의 값만 갱신합니다.
 for (const [id, label] of Object.entries(locations)) {
@@ -75,7 +77,7 @@ function render(next) {
     : "브리지 연결 대기";
   connection.dataset.online = next.bridge_online;
   pause.textContent = next.paused ? "운전 재개" : "일시정지";
-  pause.disabled = pending || !next.bridge_online;
+  pause.disabled = pending || !serverConnected || !next.bridge_online;
   renderOperations(next);
   for (const id of Object.keys(next.devices)) {
     if (!devices.has(id)) addDevice(id);
@@ -87,8 +89,8 @@ function render(next) {
     card.list.textContent = pods.length ? pods.map(podLabel).join(" · ") : "—";
     card.list.title = pods.join(", ");
     // 도착 예약은 실제 수량에 포함되지 않지만 새로 넣을 수 있는 자리를 차지합니다.
-    card.add.disabled = pending || pods.length + info.reserved >= info.capacity;
-    card.remove.disabled = pending || info.removable === 0;
+    card.add.disabled = pending || !serverConnected || pods.length + info.reserved >= info.capacity;
+    card.remove.disabled = pending || !serverConnected || info.removable === 0;
   }
   for (const [id, row] of devices) {
     const device = next.devices[id];
@@ -104,7 +106,7 @@ function render(next) {
     row.route.textContent = [next.fleet && device.job_id && device.source + " → " + device.destination, phases[device.phase], detail, rack && "랙 " + rack].filter(Boolean).join(" · ") || "—";
     row.meter.value = Math.round(device.progress * 100);
     row.percent.textContent = device.job_id ? row.meter.value + "%" : "—";
-    row.button.disabled = pending || !next.bridge_online;
+    row.button.disabled = pending || !serverConnected || !next.bridge_online;
     row.button.textContent = device.fault ? "장애 해제" : "장애 주입";
   }
 }
@@ -153,13 +155,15 @@ function renderOperations(next) {
   setOptions(trip.elements.pod, Object.entries(next.pod_slots).filter(([pod, where]) =>
     where.port && !assigned.has(pod)).map(([id, where]) => [id, id + " · " + where.facility + "/" + where.port]));
   const here = next.pod_slots[trip.elements.pod.value];
-  setOptions(trip.elements.destination, facilities.filter(([id, f]) => f.kind === "process_tool" && id !== here?.facility).map(([id]) => [id, id]));
-  const taken = new Set(Object.values(next.pod_slots).filter(where => where.facility === trip.elements.destination.value).map(where => where.port));
-  setOptions(trip.elements.port, ports(trip.elements.destination.value).filter(p => !taken.has(p.team_port)).map(p => [p.team_port, p.team_port]));
+  // 현재 팔은 장비에서 집을 포트를 지정할 수 없어 Pod가 들어 있는 장비에는 추가 하역을 지시하지 않습니다.
+  const occupied = new Set(Object.values(next.pod_slots).map(where => where.facility));
+  setOptions(trip.elements.destination, facilities.filter(([id, f]) =>
+    f.kind === "process_tool" && id !== here?.facility && !occupied.has(id)).map(([id]) => [id, id]));
+  setOptions(trip.elements.port, ports(trip.elements.destination.value).map(p => [p.team_port, p.team_port]));
   const pick = here && ports(here.facility).find(p => p.team_port === here.port);
   setOptions(trip.elements.rack_slot, (pick?.rack_slots || []).map(slot => [slot, slot]));
-  registration.querySelector("button").disabled = pending;
-  trip.querySelector("button").disabled = pending || next.paused || !next.bridge_online ||
+  registration.querySelector("button").disabled = pending || !serverConnected;
+  trip.querySelector("button").disabled = pending || !serverConnected || next.paused || !next.bridge_online ||
     [...trip.querySelectorAll("select")].some(select => !select.value);
 }
 
@@ -188,7 +192,8 @@ function toggle(url, active) {
 }
 
 async function mutate(url, method, payload) {
-  if (pending) return;
+  if (pending || !serverConnected) return;
+  ++controlRevision;
   pending = true;
   render(state);
   try {
@@ -210,12 +215,18 @@ pause.onclick = () => toggle("/api/control/line-paused", !state.paused);
 
 // 직전 상태 조회가 끝난 뒤 다음 조회를 예약해 서버가 느릴 때 요청이 계속 쌓이지 않게 합니다.
 async function poll() {
+  const revision = controlRevision;
   try {
     if (!pending) {
       const next = await request("/api/control/overview");
-      if (!pending) render(next);
+      if (!pending && revision === controlRevision) {
+        serverConnected = true;
+        render(next);
+      }
     }
   } catch {
+    if (revision !== controlRevision) return;
+    serverConnected = false;
     connection.textContent = "서버 연결 끊김";
     connection.dataset.online = false;
     pause.disabled = true;

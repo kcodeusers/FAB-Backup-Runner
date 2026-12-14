@@ -6,6 +6,7 @@ from unittest.mock import patch
 
 from app.database.connection import LineStorage
 from app.services.fleet import FleetDispatch
+from app.services.dispatch import Dispatch
 
 
 class FleetTest(unittest.TestCase):
@@ -80,6 +81,66 @@ class FleetTest(unittest.TestCase):
             resumed = restarted.exchange({"amr_1": ready}, False, "bridge-a")
             self.assertTrue(resumed["devices"]["amr_1"]["enabled"])
             self.assertEqual(resumed["devices"]["amr_1"]["job_id"], job)
+
+
+    def test_delivered_pod_and_docked_amr_have_separate_lifetimes(self):
+        with TemporaryDirectory() as tmp:
+            storage = LineStorage(Path(tmp) / "test.sqlite3")
+            self.addCleanup(storage.close)
+            line = FleetDispatch(storage, 60, ("amr_1", "amr_2"))
+            ready = dict(online=True, unload_ready=True)
+            a = lambda **result: line.exchange({"amr_1": ready | result}, False, "bridge-a")
+            a()
+            line.exchange({"amr_2": ready}, False, "bridge-b")
+            line.register_pod("p1", "s3", "Slot_4")
+            line.register_pod("p2", "s4", "Slot_0")
+            state = line.request_trip("amr_1", "p1", "tool1", "LP0", "S4")
+            state = a(job_id=state["devices"]["amr_1"]["job_id"], finished=True)
+            device = state["devices"]["amr_1"]
+            state = a(job_id=device["job_id"], finished=True,
+                      load_result=dict(loaded=1, success=True, loaded_pods=device["load_goal"]["pods"],
+                                       loaded_slots=["S4"], failed_pods=[]))
+            state = a(job_id=state["devices"]["amr_1"]["job_id"], finished=True)
+            device = state["devices"]["amr_1"]
+            state = a(job_id=device["job_id"], finished=True,
+                      unload_result=dict(success=True, stowed=True, unloaded_slots=["S4"],
+                                         ports=device["unload_goal"]["ports"]))
+            self.assertEqual(state["pods"]["p1"], "tool1")
+            self.assertEqual(state["devices"]["amr_1"]["docked_at"], "tool1")
+            self.assertFalse(storage.jobs())
+            with self.assertRaisesRegex(ValueError, "도킹"):
+                line.request_trip("amr_2", "p2", "tool1", "LP1", "S4")
+            # 원래 AMR만 후속 이동으로 도킹 구역을 벗어날 수 있습니다.
+            state = line.request_trip("amr_1", "p2", "tool2", "LP0", "S4")
+            self.assertIn("tool1", line.docks())
+            a(job_id=state["devices"]["amr_1"]["job_id"], finished=True)
+            self.assertEqual(line.docks(), {"s4": "amr_1"})
+            line.register_pod("p3", "s5", "Slot_0")
+            with self.assertRaisesRegex(ValueError, "이미 Pod"):
+                line.request_trip("amr_2", "p3", "tool1", "LP1", "S4")
+
+    def test_team_load_failure_hides_uncertain_pod_and_rejects_new_bridge(self):
+        with TemporaryDirectory() as tmp:
+            storage = LineStorage(Path(tmp) / "test.sqlite3")
+            self.addCleanup(storage.close)
+            route = dict(pod="pod_01", pickup_stop="s3", delivery_stop="tool1",
+                         pickup_arm_station="arm", pickup_slot="slot", rack_slot="S4",
+                         delivery_arm_station="tool", delivery_port="port")
+            line = Dispatch(storage, 60, route)
+            ready = dict(online=True, unload_ready=True)
+            state = line.exchange({"amr_1": ready}, False, "original")
+            report = ready | dict(job_id=state["devices"]["amr_1"]["job_id"], finished=True)
+            state = line.exchange({"amr_1": report}, False, "original")
+            report = ready | dict(job_id=state["devices"]["amr_1"]["job_id"], finished=True,
+                                  load_result=dict(loaded=1, loaded_pods=["slot"], loaded_slots=["S4"], success=False))
+            restarted = Dispatch(storage, 60, route)
+            refused = restarted.exchange({"amr_1": report}, False, "replacement")
+            self.assertTrue(refused["devices"]["amr_1"]["bridge_conflict"])
+            self.assertEqual(refused["devices"]["amr_1"]["phase"], "loading")
+            state = restarted.exchange({"amr_1": report}, False, "original")
+            self.assertEqual(state["pods"]["pod_01"], "needs_confirmation")
+            self.assertEqual(state["devices"]["amr_1"]["phase"], "load_failed")
+            self.assertTrue(storage.jobs())
 
 
 

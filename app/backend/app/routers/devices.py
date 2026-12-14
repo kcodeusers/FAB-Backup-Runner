@@ -1,5 +1,6 @@
 from fastapi import APIRouter, HTTPException, Request
 
+from ..core.access import check_bridge_access
 from ..schemas.devices import Poll
 from ..services.fleet import FleetDispatch
 
@@ -34,9 +35,10 @@ async def robot_task(request: Request, poll: Poll):
     registered = set(line.devices)
     received = set(poll.devices)
     reports = {device: report.model_dump() for device, report in poll.devices.items()}
-    if isinstance(line, FleetDispatch):
+    if isinstance(line, FleetDispatch) or line.team_route:
         if len(received) != 1 or not received <= registered or poll.bridge_id is None:
             raise HTTPException(422, "브리지 ID와 관제에 등록된 AMR 한 대의 상태만 보내야 합니다.")
+        await check_bridge_access(request, next(iter(received)))
         try:
             return line.exchange(reports, poll.isaac_online, poll.bridge_id)
         except ValueError as error:

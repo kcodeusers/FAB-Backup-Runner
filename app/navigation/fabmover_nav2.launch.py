@@ -6,6 +6,7 @@ from launch import LaunchDescription
 from launch.actions import DeclareLaunchArgument
 from launch.substitutions import LaunchConfiguration
 from launch_ros.actions import Node
+from launch_ros.parameter_descriptions import ParameterValue
 
 
 def generate_launch_description():
@@ -18,7 +19,7 @@ def generate_launch_description():
     # map_server가 PGM과 메타데이터를 읽어 /map을 발행한다.
     servers = [
         Node(package="nav2_map_server", executable="map_server", name="map_server",
-             parameters=[sim_time, {"yaml_filename": LaunchConfiguration("map")}],
+             parameters=[sim_time, {"yaml_filename": ParameterValue(LaunchConfiguration("map"), value_type=str)}],
              output="screen"),
         Node(package="nav2_planner", executable="planner_server", name="planner_server",
              parameters=[params, sim_time], output="screen"),

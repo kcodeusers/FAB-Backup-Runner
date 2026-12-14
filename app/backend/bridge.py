@@ -193,7 +193,12 @@ class Bridge(Node):
         self.bridge_id = uuid4().hex
         self.publish_state = os.getenv("FAB_PUBLISH_STATE", "1") == "1"
         unload_type = None
-        if os.getenv("FAB_TEAM_ROUTE") or os.getenv("FAB_FLEET") == "1":
+        self.headers = {"Content-Type": "application/json"}
+        if os.getenv("FAB_TEAM_ROUTE") or fleet:
+            token = os.getenv("FAB_BRIDGE_TOKEN")
+            if not token:
+                raise ValueError("실물 운전 브리지에는 담당 AMR의 FAB_BRIDGE_TOKEN이 필요합니다.")
+            self.headers["Authorization"] = f"Bearer {token}"
             # 모사 운전은 이전 ROS 인터페이스 빌드로도 실행할 수 있습니다.
             from fab_interfaces.action import UnloadPods
             unload_type = UnloadPods
@@ -221,7 +226,7 @@ class Bridge(Node):
         }
         # 최근 장치 보고를 먼저 전송하고 같은 HTTP 응답에서 장치별 다음 작업과 실행 허가를 받습니다.
         request = Request(self.url + "/api/device-bridge/task-exchange", json.dumps(payload).encode(),
-                          {"Content-Type": "application/json"}, method="POST")
+                          self.headers, method="POST")
         try:
             with urlopen(request, timeout=0.35) as response:
                 state = json.load(response)
