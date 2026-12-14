@@ -65,6 +65,7 @@ def yaw_of(q):
 class FbrNavNode(Node):
     def __init__(self, robots, hz=10.0, sensors=True, mode="nav2"):
         super().__init__("fbr_nav", parameter_overrides=[Parameter("use_sim_time", Parameter.Type.BOOL, True)])
+        self.ever_moved = {}          # 로봇별: 한 번이라도 움직인 추적 id (사람)
         self.robots = list(robots)
         self.mode = mode
         self.cbg = ReentrantCallbackGroup()
@@ -285,6 +286,16 @@ class FbrNavNode(Node):
             occ[ok] = dyn[i[ok], j[ok]]
         for m in nav.movers():                         # 걷는 사람(추적)은 거리장에서 빠져 있으니 원으로 더한다
             occ |= np.hypot(X - m.x, Y - m.y) < m.r - nav.MOVER_PAD
+        # 사람 여유: 팀 도킹 검사는 쓸고 지나갈 차체 자리만 봄 → 도킹 줄 옆에 서 있는 작업자를 4 cm 로 지나감
+        # (연속 6회차 tool3, 2026-12-14). 한 번이라도 움직인 추적(= 사람)은 멈춰 있어도 person_pad 만큼 넓혀 도킹을 기다리게 함.
+        pad = getattr(self, "person_pad", 0.0)
+        if pad > 0:
+            seen = self.ever_moved.setdefault(n, set())
+            for tr in nav.perception.tracks:
+                if tr.moving:
+                    seen.add(tr.id)
+                if tr.id in seen:
+                    occ |= np.hypot(X - tr.x, Y - tr.y) < tr.r + pad
         for o in self.fleet.tm.others_now_all(n) if self.fleet.tm else []:
             for cx, cy in nav.lp.circles_world(np.array(o)):
                 occ |= np.hypot(X - cx, Y - cy) < nav.lp.cr
@@ -331,9 +342,12 @@ def main():
     ap.add_argument("--robots", nargs="+", default=["amr_01", "amr_02"])
     ap.add_argument("--no-sensors", action="store_true")
     ap.add_argument("--mode", choices=["nav2", "direct"], default="nav2")
+    ap.add_argument("--person-pad", type=float, default=0.2,
+                    help="costmap_raw(팀 도킹 장애물 검사용)에서 한 번이라도 움직인 물체(사람)를 이만큼 넓힘 m. 0 = 끔")
     a = ap.parse_args()
     rclpy.init()
     node = FbrNavNode(a.robots, sensors=not a.no_sensors, mode=a.mode)
+    node.person_pad = a.person_pad
     ex = SingleThreadedExecutor()
     ex.add_node(node)
     try:
