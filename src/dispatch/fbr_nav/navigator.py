@@ -19,6 +19,7 @@
 """
 from __future__ import annotations
 
+import copy
 import math
 import time
 
@@ -40,7 +41,10 @@ class Navigator:
     def __init__(self, name: str, mode: str = "fusion", robot: RobotModel | None = None,
                  traffic: TrafficManager | None = None, replan_period=1.0):
         self.name = name
-        self.robot = robot or load_robot()
+        # 로봇마다 사본: 적재 무게에 따라 가감속을 바꾸므로 (함대가 한 객체를 같이 쓰면 서로 영향)
+        self.robot = copy.copy(robot or load_robot())
+        self.base_dyn = (self.robot.v_max, self.robot.acc, self.robot.acc_w)
+        self.payload_kg = 0.0
         self.cm = CostMap(robot_height=self.robot.height)
         self.perception = Perception(self.robot, mode, self.cm)
         self.gp = GlobalPlanner(self.cm, r_hard=self.robot.half_w + 0.10)
@@ -56,8 +60,12 @@ class Navigator:
         self.corr_key = None
         self.hot = False
         self.loaded = False
+        # estops = 안전정지 '제어 주기 수'(0.1 s), estop_ev = 안전정지 '횟수'(들어간 순간만 셈)
+        # stops/stop_s = 주행 중 멈춤 횟수·시간 (0.5 s 넘게 선 경우, 제자리 회전·정렬·도킹 제외), dist = 달린 거리
         self.stats = {"replans": 0, "plan_ms": [], "step_ms": [], "estops": 0, "yield_s": 0.0, "blocked_s": 0.0,
-                      "recoveries": 0}
+                      "recoveries": 0, "estop_ev": 0, "stops": 0, "stop_s": 0.0, "dist": 0.0, "drive_s": 0.0}
+        self._estop_on = False
+        self._still_s = 0.0
         self.retreat_goal = None
         self.t_last = None
         self.info = {}
@@ -68,9 +76,25 @@ class Navigator:
         self.escape_until = -1e9       # 이 시각까지 막힘 탈출 기동
 
     # ---- 목표 -----------------------------------------------------------------
-    def set_goal(self, goal, hot=False, loaded=False):
+    LOAD_MAX_KG = 20.0             # POD 4칸 × FOUP 5 kg
+
+    def set_payload(self, kg):
+        """적재 무게(kg)에 맞춰 가감속·최고속도를 보수적으로. 사양에 적재 한계가 없어 제안값:
+        만재(20 kg)일 때 가감속·각가속 ×0.7, 최고속도 ×0.8 (웨이퍼 보호, 급정지 감속은 안전장치라 그대로)."""
+        kg = max(0.0, min(self.LOAD_MAX_KG, float(kg)))
+        self.payload_kg = kg
+        f = kg / self.LOAD_MAX_KG
+        v, a, aw = self.base_dyn
+        self.robot.v_max, self.robot.acc, self.robot.acc_w = v * (1 - 0.2 * f), a * (1 - 0.3 * f), aw * (1 - 0.3 * f)
+        self.loaded = kg > 0
+
+    def set_goal(self, goal, hot=False, loaded=False, payload_kg=None):
         self.goal = tuple(goal)
-        self.hot, self.loaded = hot, loaded
+        if payload_kg is not None:
+            self.set_payload(payload_kg)
+        elif loaded != (self.payload_kg > 0):
+            self.set_payload(10.0 if loaded else 0.0)    # 무게를 모르면 절반 적재로 가정
+        self.hot, self.loaded = hot, self.payload_kg > 0
         self.approach = self._approach_point(goal)
         self.state = "UNDOCK"
         self.undock_dir = None
@@ -228,9 +252,38 @@ class Navigator:
         self.perception.update(t)
         self._record_flow(t)
         self._check_stall(t, pose)
+        self.info = {}
         out = self._step(t, pose, v, w, dt)
+        out = self._guard(pose, v, w, out, dt)
+        self._kpi(out, v, dt)
         self.stats["step_ms"].append((time.perf_counter() - t0) * 1e3)
+        if len(self.stats["step_ms"]) > 2000:
+            del self.stats["step_ms"][:1000]
+            del self.stats["plan_ms"][:max(0, len(self.stats["plan_ms"]) - 500)]
         return out
+
+    def _kpi(self, out, v, dt):
+        st = self.stats
+        e = bool(self.info.get("estop"))
+        if e and not self._estop_on:
+            st["estop_ev"] += 1
+        self._estop_on = e
+        st["dist"] += abs(v) * dt
+        if self.state in ("UNDOCK", "DRIVE", "APPROACH", "RETREAT"):
+            st["drive_s"] += dt
+            if abs(out[0]) < 0.02 and abs(out[1]) < 0.05 and abs(v) < 0.05:
+                prev = self._still_s
+                self._still_s += dt
+                if self._still_s >= 0.5:
+                    if prev < 0.5:
+                        st["stops"] += 1
+                        st["stop_s"] += self._still_s
+                    else:
+                        st["stop_s"] += dt
+            else:
+                self._still_s = 0.0
+        else:
+            self._still_s = 0.0
 
     def _step(self, t, pose, v, w, dt):
         x, y, th = pose
@@ -350,8 +403,8 @@ class Navigator:
             if abs(err) < math.radians(3) and abs(w) < 0.05:
                 self.state = "DOCK"
                 return self.lp._brake(v, w)
-            if (not self._rot_clear(x, y, -0.05) or self._amr_clear(self.lp.circles_world(np.array(pose))) < 2.0) \
-                    and self._sweep_hits(pose, err):
+            if ((not self._rot_clear(x, y, -0.05) or self._amr_clear(self.lp.circles_world(np.array(pose))) < 2.0)
+                    and self._sweep_hits(pose, err)) or self._sweep_hits_people(pose, err, movers):
                 # 회전 자리 침범 → 잠깐 기다리고, 4초 넘게 막히면 돌면서 들어가는 도킹으로 넘어감
                 self.stats["blocked_s"] += dt
                 self.align_wait = getattr(self, "align_wait", 0.0) + dt
@@ -360,7 +413,8 @@ class Navigator:
                     self.state = "DOCK"
                 return self.lp._brake(v, w)
             self.align_wait = 0.0
-            wt = math.copysign(min(self.robot.w_max, 1.2 * abs(err) + 0.05), err)
+            wmax = self.robot.w_max if self._dyn_near(pose, 1.6) > 1.0 else 0.35    # 사람 가까이서는 천천히 돈다
+            wt = math.copysign(min(wmax, 1.2 * abs(err) + 0.05), err)
             return self._ramp(v, w, 0.0, wt, dt)
 
         if self.state == "DOCK":
@@ -438,6 +492,75 @@ class Navigator:
         if self._amr_clear(C) < self.lp.amr_extra:
             return True
         return bool((self.cm.dist_at(C[..., 0], C[..., 1]) - self.lp.cr < 0.03).any())
+
+    PERSON_MARGIN = 0.25
+    GUARD_T = 0.8
+
+    def _guard(self, pose, v, w, out, dt):
+        """마지막 안전장치 (모든 상태: 주행·회전·정렬·도킹·후진 포함).
+        명령대로 0.8 s 움직일 때 실제 외곽 사각형이 감지된 물체(사람·카트, 지도 정적 물체 제외)나 움직이는 물체
+        예측 위치에 0.05 m 안으로, 또는 다른 AMR 원과 0.31 m 안으로 '더 가까워지며' 들어가면 멈춘다.
+        (도킹·정렬은 안전정지 검사를 건너뛰어 후진 도킹·제자리 회전 중 뒤에 선 작업자를 치던 문제)"""
+        vc, wc = out
+        if abs(vc) < 0.02 and abs(wc) < 0.05:
+            return out
+        x, y, th = pose
+        n = 9
+        tt = np.linspace(0, self.GUARD_T, n)
+        ve = vc if abs(vc) > abs(v) else v                 # 가속 중이면 명령, 감속 중이면 지금 속도(보수적)
+        we = wc if abs(wc) > abs(w) else w
+        ths = th + we * tt
+        mid = th + we * tt / 2
+        P = np.stack([x + ve * tt * np.cos(mid), y + ve * tt * np.sin(mid), ths], -1)
+        R = self.lp.rect_world(P)
+        d = self._dyn_dist(R).min(axis=1)
+        for m in self.movers():
+            mx, my = m.x + m.vx * tt[:, None], m.y + m.vy * tt[:, None]
+            d = np.minimum(d, (np.hypot(R[..., 0] - mx, R[..., 1] - my) - (m.r - 0.05)).min(axis=1))
+        hit = d[1:].min() < 0.05 and d[1:].min() < d[0] - 0.005
+        if not hit and self.traffic:
+            C = self.lp.circles_world(P)
+            a = np.array([self._amr_clear(C[k:k + 1]) for k in (0, n // 2, n - 1)])
+            hit = a[1:].min() < 0.30 and a[1:].min() < a[0] - 0.005
+        if not hit:
+            return out
+        self.stats["guard"] = self.stats.get("guard", 0) + 1
+        self.info = dict(self.info, estop=abs(v) > 0.05 or abs(w) > 0.1, guard=True)
+        dv, dw = self.robot.e_stop_dec * dt, 2.0 * self.robot.acc_w * dt
+        return (v - math.copysign(min(abs(v), dv), v), w - math.copysign(min(abs(w), dw), w))
+
+    def _dyn_dist(self, pts):
+        """감지된(지도에 없는) 장애물까지 거리: 전체 거리 < 정적 거리 인 곳만, 아니면 inf."""
+        d = self.cm.dist_at(pts[..., 0], pts[..., 1])
+        i, j = self.cm.g.idx(pts[..., 0], pts[..., 1])
+        i = np.clip(i, 0, self.cm.g.nx - 1)
+        j = np.clip(j, 0, self.cm.g.ny - 1)
+        ds = self.cm.static_dist[i, j]
+        return np.where(d < ds - 1e-6, d, np.inf)
+
+    def _dyn_near(self, pose, reach):
+        R = self.lp.rect_world(np.array(pose))
+        return float(self._dyn_dist(R).min()) if np.isfinite(self._dyn_dist(R).min()) else 9.0
+
+    def _sweep_hits_people(self, pose, err, movers=()):
+        """제자리 회전이 쓸고 갈 자리에 감지된 물체(사람 등)가 PERSON_MARGIN 안에 들어오는지.
+        긴 차체 뒤끝은 회전 중 0.8 m/s 로 움직인다 → 지도 정적 물체보다 넓게 띄운다."""
+        x, y, th = pose
+        angs = th + np.linspace(0, err, 16)
+        P = np.stack([np.full(16, x), np.full(16, y), angs], -1)
+        R = self.lp.rect_world(P)
+        d = self._dyn_dist(R)
+        d0 = float(d[0].min())
+        dm = float(d.min())
+        if dm < self.PERSON_MARGIN and dm < d0 - 0.01:
+            return True
+        tr = abs(err) / 0.35 + 0.5
+        for m in movers:
+            for tk in (0.0, tr * 0.5, tr):
+                mx, my = m.x + m.vx * tk, m.y + m.vy * tk
+                if (np.hypot(R[..., 0] - mx, R[..., 1] - my) - m.r).min() < self.PERSON_MARGIN:
+                    return True
+        return False
 
     def _dock_sweep_hits(self, pose, vt, wt, T=0.6, n=7):
         x, y, th = pose

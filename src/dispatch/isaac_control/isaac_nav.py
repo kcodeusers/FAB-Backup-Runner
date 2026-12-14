@@ -32,6 +32,7 @@ class NavFleet:
         self.navs = {n: Navigator(n, mode, self.robot, self.tm) for n in names}
         self.vel = {n: (0.0, 0.0) for n in names}
         self.sensors = sensors
+        self.actors = [m for m in movers if hasattr(m, "update")]
         self.world = None
         if sensors == "raycast":
             import sys
@@ -45,9 +46,9 @@ class NavFleet:
         self.start_len = {}
 
     # ---- 목표 -----------------------------------------------------------------
-    def set_goal(self, name, x, y, yaw_deg, hot=False, loaded=False):
+    def set_goal(self, name, x, y, yaw_deg, hot=False, loaded=False, payload_kg=None):
         nav = self.navs[name]
-        nav.set_goal((x, y, math.radians(yaw_deg)), hot, loaded)
+        nav.set_goal((x, y, math.radians(yaw_deg)), hot, loaded, payload_kg)
         self.start_len[name] = None
 
     def arrived(self, name):
@@ -65,6 +66,8 @@ class NavFleet:
     def tick(self, t, poses_deg: dict, moving: set):
         """poses_deg: {name: (x, y, yaw°)}. moving: MOVE 중인 로봇. 반환 {name: (x, y, yaw°)} 새 자세."""
         poses = {n: (p[0], p[1], math.radians(p[2])) for n, p in poses_deg.items()}
+        for m in self.actors:                       # 작업자·카트 관리자 (규칙 기반, AMR 자세를 본다)
+            m.update(t, poses)
         if self.world is not None:
             self.world.static_extra = self.extra_boxes
             cam = t >= self.next_cam
@@ -114,6 +117,9 @@ class NavFleet:
         st = nav.stats
         return {"state": nav.state, "plan": plan, "yield_to": self.tm.yield_to.get(name),
                 "obstacles": len(nav.perception.tracks), "estops": st["estops"], "replans": st["replans"],
+                "estop_ev": st["estop_ev"], "stops": st["stops"], "stop_s": round(st["stop_s"], 1),
+                "yield_s": round(st["yield_s"], 1), "dist": round(st["dist"], 2), "drive_s": round(st["drive_s"], 1),
+                "payload_kg": nav.payload_kg,
                 "plan_ms": round(st["plan_ms"][-1], 1) if st["plan_ms"] else None}
 
 

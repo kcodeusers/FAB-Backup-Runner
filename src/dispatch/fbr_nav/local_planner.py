@@ -46,6 +46,11 @@ class LocalPlanner:
         # AMR 끼리는 일반 장애물보다 넓게 띄운다(외곽 원 간격 0.06+0.30 m). 판정 기준(0.3 m)보다 여유 있게.
         # 긴 차체가 돌면서 뒤쪽이 쓸고 가는 자리까지 궤적 전체로 본다.
         self.amr_extra = 0.30
+        # 실제 외곽 사각형 둘레 점 (원 6개 근사는 앞뒤 끝에서 0.25 m 부풀어 있어 정차칸 근처에서 '이미 닿음'으로 봄)
+        xs = np.linspace(robot.x_min, robot.x_max, 13)
+        ys = np.linspace(-robot.half_w, robot.half_w, 6)
+        self.rect = np.array([(x, sy * robot.half_w) for x in xs for sy in (-1, 1)]
+                             + [(ex, y) for ex in (robot.x_min, robot.x_max) for y in ys[1:-1]])
 
     def _rollout(self, state, targets):
         """state=(x,y,th,v,w), targets=(N,2) → poses (N, n, 3), vels (N, n, 2)."""
@@ -70,6 +75,12 @@ class LocalPlanner:
             P[:, k, 0], P[:, k, 1], P[:, k, 2] = xs, ys, ts
             V[:, k, 0], V[:, k, 1] = vs, ws
         return P, V
+
+    def rect_world(self, P):
+        """(..., 3) 자세 → (..., K, 2) 외곽 사각형 둘레 점."""
+        c, s = np.cos(P[..., 2:3]), np.sin(P[..., 2:3])
+        lx, ly = self.rect[:, 0], self.rect[:, 1]
+        return np.stack([P[..., 0:1] + c * lx - s * ly, P[..., 1:2] + s * lx + c * ly], axis=-1)
 
     def circles_world(self, P):
         """(..., 3) 자세 → (..., 6, 2) 원 중심."""
@@ -166,8 +177,11 @@ class LocalPlanner:
         ys = y + math.copysign(1, v) * u * np.sin(ths)
         P = np.stack([xs, ys, ths], -1)
         C = self.circles_world(P)
-        d = self.cm.dist_at(C[..., 0], C[..., 1]) - self.cr
-        if (d < 0.02).any():
+        # 지도(정적+감지 칸): 실제 외곽 사각형으로, 지금보다 '더 가까워지며' 닿을 때만 (이미 붙어 서 있는
+        # 정차칸 근처에서 0.07 m/s 로 움직일 때마다 급정지하던 문제 — 원 근사의 끝 부풀림 때문)
+        R = self.rect_world(P)
+        dr = self.cm.dist_at(R[..., 0], R[..., 1]).min(axis=1)
+        if dr.min() < 0.03 and dr.min() < dr[0] - 0.005:
             return True
         C0 = self.circles_world(np.array([x, y, th]))[None]               # 그 자리에 바로 선다면
         for m in movers:
