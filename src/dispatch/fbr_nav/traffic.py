@@ -34,8 +34,10 @@ class Shared:
     stopped_since: float | None = None
 
 
-def predict(s: Shared, n: int, dt: float, v_nom: float, acc: float) -> np.ndarray:
-    """계획 경로를 따라 가는 예측 자세 (n, 3)."""
+def predict(s: Shared, n: int, dt: float, v_nom: float, acc: float, w_max: float = 0.7) -> np.ndarray:
+    """계획 경로를 따라 가는 예측 자세 (n, 3).
+    방향은 경로 방향으로 '바로' 바뀌지 않고 최대 회전 속도로 따라간다 → 긴 차체가 돌면서 뒤쪽이 쓸고 가는
+    자리까지 예측에 들어간다 (방향을 순간이동시키던 예측 때문에 두 대가 0.3 m 안으로 붙던 문제)."""
     x, y, th = s.pose
     out = np.empty((n, 3))
     if not s.plan or len(s.plan) < 2 or s.state in ("IDLE", "ARRIVED", "YIELD", "WORK"):
@@ -60,6 +62,9 @@ def predict(s: Shared, n: int, dt: float, v_nom: float, acc: float) -> np.ndarra
             h = math.atan2(seg[i, 1], seg[i, 0])
         if k == 0 and abs(((h - th + math.pi) % (2 * math.pi)) - math.pi) > math.pi / 2 and s.v < 0:
             h = th
+        prev = th if k == 0 else out[k - 1, 2]
+        dh = (h - prev + math.pi) % (2 * math.pi) - math.pi
+        h = prev + max(-w_max * dt, min(w_max * dt, dh))
         out[k] = (px, py, h)
     return out
 
@@ -77,6 +82,8 @@ class TrafficManager:
         self.conflict_at: dict[str, tuple] = {}     # 양보 AMR → (t, x, y)
         self.retreat: dict[str, tuple] = {}
         self.events: list[tuple] = []
+        self.last_conflict: dict[str, float] = {}   # 양보 AMR → 마지막으로 충돌 예정이 보인 시각
+        self.clear_hold = 1.0                       # 이만큼 계속 안 보여야 양보 해제 (0.1 s 마다 켜졌다 꺼지며 기어가던 문제)
 
     def update_robot(self, s: Shared, t: float):
         old = self.shared.get(s.name)
@@ -106,7 +113,7 @@ class TrafficManager:
         names = sorted(self.shared)
         for n in names:
             s = self.shared[n]
-            self.pred[n] = predict(s, self.n, self.dt, self.robot.v_max, self.robot.acc)
+            self.pred[n] = predict(s, self.n, self.dt, self.robot.v_max, self.robot.acc, self.robot.w_max)
         active = set()
         for i, a in enumerate(names):
             for b in names[i + 1:]:
@@ -131,9 +138,10 @@ class TrafficManager:
                 lo, hi = pair
                 self.yield_to[lo] = hi
                 self.conflict_at[lo] = c
+                self.last_conflict[lo] = t
                 active.add(lo)
         for n in list(self.yield_to):
-            if n not in active:
+            if n not in active and t - self.last_conflict.get(n, -1e9) >= self.clear_hold:
                 self.events.append((round(t, 2), "clear", n))
                 self.yield_to.pop(n)
                 self.conflict_at.pop(n, None)
@@ -172,6 +180,10 @@ class TrafficManager:
         """서 있는(일하는·양보 중·도착한) 다른 AMR 자리. 움직이는 AMR은 충돌 예측·양보로 다룬다."""
         return [s.pose for n, s in self.shared.items()
                 if n != name and (abs(s.v) < 0.05 or s.state in ("WORK", "YIELD", "IDLE", "ARRIVED"))]
+
+    def others_now_all(self, name: str) -> list[tuple]:
+        """다른 AMR 전부의 지금 자세 (보호 필드용)."""
+        return [s.pose for n, s in self.shared.items() if n != name]
 
     def must_hold(self, name: str, my_pred: np.ndarray) -> bool:
         """다시 짠 경로로도 시간상 겹치면 그 자리에서 기다려야 함."""

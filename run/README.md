@@ -1,12 +1,12 @@
-# 직접 실행 명령 (통합 브랜치 `feat/dispatch-avoid-sim`, 폴더 `~/Desktop/FBR-integrate`)
+# 직접 실행 명령 (저장소 루트에서 실행)
 
 모든 명령은 이 폴더에서, 터미널마다 하나씩 실행합니다. 스크립트가 경로·ROS_DOMAIN_ID(151)를 알아서 맞춥니다.
 
 ## A. 장애물 회피 + AMR 2대 충돌 방지 (Isaac Sim)
 
 ```bash
-cd ~/Desktop/FBR-integrate && ./run/isaac_executor.sh          # 터미널 1: "AMR 2대 준비" 뜰 때까지 대기
-cd ~/Desktop/FBR-integrate && ./run/avoid_test.sh 1            # 터미널 2: 교차 1구간 (3 = 3구간)
+./run/isaac_executor.sh          # 터미널 1: "AMR 2대 준비" 뜰 때까지 대기
+./run/avoid_test.sh 1            # 터미널 2: 교차 1구간 (3 = 3구간)
 ```
 
 - 테스트 끝날 때까지 Isaac 창을 닫지 마세요. 창을 닫으면 실행기가 종료되어 남은 구간은 FAIL로 찍힙니다.
@@ -17,10 +17,10 @@ cd ~/Desktop/FBR-integrate && ./run/avoid_test.sh 1            # 터미널 2: �
 ## B. 통합 관제 시스템 (main 관제 + 핫 랏 AI 배차)
 
 ```bash
-cd ~/Desktop/FBR-integrate && ./run/api.sh                     # 터미널 1: 화면 http://127.0.0.1:8000
-cd ~/Desktop/FBR-integrate && ./run/mock_devices.sh            # 터미널 2: 인터페이스 빌드 + AMR 모사 장치
-cd ~/Desktop/FBR-integrate && ./run/bridge.sh                  # 터미널 3: API <-> ROS 2 브리지
-cd ~/Desktop/FBR-integrate && ./run/fabflow_scene.sh           # 터미널 4 (선택): Isaac 연습 팹 상태 표시
+./run/api.sh                     # 터미널 1: 화면 http://127.0.0.1:8000
+./run/mock_devices.sh            # 터미널 2: 인터페이스 빌드 + AMR 모사 장치
+./run/bridge.sh                  # 터미널 3: API <-> ROS 2 브리지
+./run/fabflow_scene.sh           # 터미널 4 (선택): Isaac 연습 팹 상태 표시
 ```
 
 - AI 배차(핫 랏 우선): 터미널 1을 `FAB_POLICY=ai FAB_HOT_PODS=pod_03 ./run/api.sh` 로 실행
@@ -29,3 +29,9 @@ cd ~/Desktop/FBR-integrate && ./run/fabflow_scene.sh           # 터미널 4 (�
 - A의 회피 실행기와 B의 fabflow_scene.sh는 둘 다 Isaac을 띄우므로 동시에 켜지 마세요.
 
 끄기: 각 터미널에서 Ctrl+C.
+
+## C. Isaac 없이 회피 테스트 재현 (빠른 회귀 확인)
+
+```bash
+cd src/dispatch && python3 -m sim.isaac_replay --legs 3 --t0 2 4 6 8   # avoid_test 3구간을 명령 시각별로
+```
