@@ -32,6 +32,7 @@ class Shared:
     remaining: float = 0.0
     state: str = "IDLE"
     stopped_since: float | None = None
+    leaving: bool = False        # 정차칸에서 막 떠나는 중(출발 후 3 m 안) — '나가는 차 먼저' 규칙
 
 
 def predict(s: Shared, n: int, dt: float, v_nom: float, acc: float, w_max: float = 0.7) -> np.ndarray:
@@ -107,7 +108,9 @@ class TrafficManager:
         return k * self.dt, (a[k, 0] + b[k, 0]) / 2, (a[k, 1] + b[k, 1]) / 2
 
     def _rank(self, s: Shared):
-        return (s.hot, s.loaded, -s.remaining, s.name)
+        # 나가는 차 먼저 (엘리베이터 규칙): 정차칸 앞 좁은 자리에서 떠나는 차가 비켜야 들어올 수 있다.
+        # 들어오는 차가 우선이면 떠나는 차가 정차칸 앞(들어오는 차의 접근 자리)에 갇혀 둘 다 못 움직인다.
+        return (s.hot, s.leaving, s.loaded, -s.remaining, s.name)
 
     def step(self, t: float):
         names = sorted(self.shared)

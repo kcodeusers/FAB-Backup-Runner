@@ -245,9 +245,15 @@ class Worker(Mover):
         return Box(x + math.cos(th) * cxl, y + math.sin(th) * cxl, th, (r.x_max - r.x_min) / 2, r.half_w, 0.0,
                    r.height, "amr", "robot")
 
-    def _hits_amr(self, xy, poses, pad=0.12):
+    def _hits_amr(self, xy, poses, pad=0.3):
+        """한 걸음 옮긴 자리가 AMR 에 pad 안으로 '더 가까워지면' True (이미 가까우면 멀어지는 걸음은 허용)."""
         me = Box(xy[0], xy[1], self.heading, 0.25, 0.2, 0.0, 1.75)
-        return any(World.overlap(me, self._rbox(p), pad) for p in poses.values())
+        cur = Box(self.pos[0], self.pos[1], self.heading, 0.25, 0.2, 0.0, 1.75)
+        for p in poses.values():
+            rb = self._rbox(p)
+            if World.overlap(me, rb, pad) and World.clearance(World, me, rb) < World.clearance(World, cur, rb) + 1e-4:
+                return True
+        return False
 
     def _start_walk(self, t, poses):
         spot, blk = self._pick()

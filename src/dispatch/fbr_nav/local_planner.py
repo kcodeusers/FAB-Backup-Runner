@@ -109,10 +109,13 @@ class LocalPlanner:
             oy = m.y + m.vy * tk
             dd = np.hypot(C[..., 0] - ox[None, :, None], C[..., 1] - oy[None, :, None]) - self.cr - m.r
             dmin_t = np.minimum(dmin_t, dd.min(axis=2))
-        for o in others:                                             # 다른 AMR: 원 6개 vs 원 6개
+        # 다른 AMR: 원 6개 vs 원 6개. 그 시각 속도로 '안전정지해도 더 가는 거리'만큼 더 띄운다
+        # (마지막 충돌 방지가 요구하는 간격과 맞춤 — 안 맞추면 지역 회피가 0.36 m 로 스치려다 급정지)
+        vstop = V[:, :, 0] ** 2 / (2 * self.r.e_stop_dec) + np.abs(V[:, :, 0]) * 0.1
+        for o in others:
             oc = self.circles_world(o[: self.n])                     # (n, 4, 2)
             dd = np.linalg.norm(C[:, :, :, None, :] - oc[None, :, None, :, :], axis=-1) - 2 * self.cr
-            dmin_t = np.minimum(dmin_t, dd.min(axis=(2, 3)) - self.amr_extra)
+            dmin_t = np.minimum(dmin_t, dd.min(axis=(2, 3)) - self.amr_extra - vstop)
         hit = dmin_t < self.margin
         # 끝 속도로 멈추는 데 필요한 거리까지 비어 있어야 '허용 속도'
         first_hit = np.where(hit.any(1), hit.argmax(1), self.n)

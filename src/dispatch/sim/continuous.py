@@ -205,7 +205,9 @@ def _one(job):
     cmd = [sys.executable, "-m", "sim.continuous", "--seed", str(seed), "--minutes", str(minutes), "--json"] + extra
     if outdir:
         cmd += ["--events", f"{outdir}/events_{seed}.txt", "--trips", f"{outdir}/trips_{seed}.jsonl"]
-    p = subprocess.run(cmd, cwd=Path(__file__).resolve().parents[1], capture_output=True, text=True)
+    import os
+    env = dict(os.environ, PYTHONHASHSEED="0")     # 집합 순서 고정 → 같은 시드는 같은 결과 (재현·디버그용)
+    p = subprocess.run(cmd, cwd=Path(__file__).resolve().parents[1], capture_output=True, text=True, env=env)
     line = [ln for ln in p.stdout.splitlines() if ln.startswith("{")]
     return json.loads(line[-1]) if line else {"seed": seed, "오류": p.stderr[-800:]}
 

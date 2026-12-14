@@ -112,7 +112,7 @@ class CostMap:
         센서가 다시 못 보는 칸이라 저절로는 안 지워진다 (사람이 몸을 스쳐 지나간 자국에 갇혀 영영 못 움직이던 문제)."""
         if not self.act.size:
             return
-        m = ndimage.binary_dilation(self.g.rect_mask(corners), iterations=1)
+        m = self.g.rect_mask(corners)      # 몸 바로 아래만 (팽창하면 몸에 붙어 선 사람 칸까지 지워 못 봄)
         gone = m.ravel()[self.act]
         if gone.any():
             self.clear(*np.unravel_index(self.act[gone], m.shape))
