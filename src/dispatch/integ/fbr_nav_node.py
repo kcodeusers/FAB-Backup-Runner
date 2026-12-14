@@ -177,6 +177,7 @@ class FbrNavNode(Node):
                 f"cmd ({self.cmd[n][0]:.2f},{self.cmd[n][1]:.2f})" for n in self.robots) + f" t={t:.1f}")
         tm = self.fleet.tm
         moving = {n for n in self.robots if self.job[n] and self.fleet.navs[n].state not in ("ARRIVED", "FAILED", "IDLE")}
+        self._moving = moving
         for n in self.robots:
             nav = self.fleet.navs[n]
             s = nav.shared(self.pose[n], self.cmd[n][0])
@@ -290,6 +291,13 @@ class FbrNavNode(Node):
         # 사람 여유: 팀 도킹 검사는 쓸고 지나갈 차체 자리만 봄 → 도킹 줄 옆에 서 있는 작업자를 4 cm 로 지나감
         # (연속 6회차 tool3, 2026-12-14). 한 번이라도 움직인 추적(= 사람)은 멈춰 있어도 person_pad 만큼 넓혀 도킹을 기다리게 함.
         pad = getattr(self, "person_pad", 0.0)
+        if n not in getattr(self, "_moving", ()):
+            # fbr_nav 가 주행하지 않는 동안(팀 도킹 · 정차)은 nav.step 이 안 불려 추적이 멈춰 있었음 → 떠난 사람이
+            # 옛 자리에 계속 남아 도킹 검사 · blocked_by_person 이 풀리지 않음 (12 · 14 · 19회차). 여기서 새로 고침
+            if nav.traffic:
+                nav.cm.set_mask([nav.robot.corners(s_.pose) for k, s_ in nav.traffic.shared.items() if k != nav.name])
+            nav.cm.clear_own(nav.robot.corners(self.pose[n]))
+            nav.perception.update(t)
         people = [tr for tr in nav.perception.tracks if tr.moving] + nav.standing_people(t)
         if t - self.__dict__.setdefault("_diag_t", {}).get(n, -1e9) >= 5.0 and people:
             # 진단: 사람으로 본 자리의 감지 칸 (센서 · 높이 · 마지막 본 시각) — 사람이 떠난 뒤 남는 '유령' 원인 찾기 (17회차)
