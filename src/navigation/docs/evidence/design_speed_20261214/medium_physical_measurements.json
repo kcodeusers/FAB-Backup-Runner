@@ -1,0 +1,243 @@
+{
+  "scope": "actual FAB empty robot HTTP/DDS-driven physical wheels; simulator GT; no real load",
+  "states": {
+    "IDLE": 37,
+    "NAVIGATING": 1733,
+    "DOCKING": 915,
+    "DOCKED": 405
+  },
+  "events": [
+    {
+      "event": "move_accepted",
+      "stamp": 5.725000298,
+      "run_id": "run",
+      "command_id": "16cefbc7ccac43cb8013361a06d538a7:to_stocker",
+      "leg": 0,
+      "job_id": "16cefbc7ccac43cb8013361a06d538a7:to_stocker"
+    },
+    {
+      "event": "normal_obstacle_stop_requested",
+      "stamp": 31.00833495,
+      "run_id": "run",
+      "command_id": "16cefbc7ccac43cb8013361a06d538a7:to_stocker",
+      "leg": 0,
+      "job_id": "16cefbc7ccac43cb8013361a06d538a7:to_stocker"
+    },
+    {
+      "event": "normal_obstacle_measured_stop",
+      "stamp": 32.558335031,
+      "run_id": "run",
+      "command_id": "16cefbc7ccac43cb8013361a06d538a7:to_stocker",
+      "leg": 0,
+      "job_id": "16cefbc7ccac43cb8013361a06d538a7:to_stocker"
+    },
+    {
+      "event": "normal_obstacle_fresh_plan_resume",
+      "stamp": 33.10833506,
+      "run_id": "run",
+      "command_id": "16cefbc7ccac43cb8013361a06d538a7:to_stocker",
+      "leg": 0,
+      "job_id": "16cefbc7ccac43cb8013361a06d538a7:to_stocker"
+    },
+    {
+      "event": "approach_arrived",
+      "stamp": 92.825004841,
+      "run_id": "run",
+      "command_id": "16cefbc7ccac43cb8013361a06d538a7:to_stocker",
+      "leg": 0,
+      "job_id": "16cefbc7ccac43cb8013361a06d538a7:to_stocker"
+    },
+    {
+      "event": "approach_pose_refined_stopped",
+      "stamp": 120.408339613,
+      "run_id": "run",
+      "command_id": "16cefbc7ccac43cb8013361a06d538a7:to_stocker",
+      "leg": 0,
+      "job_id": "16cefbc7ccac43cb8013361a06d538a7:to_stocker"
+    },
+    {
+      "event": "amr_arrived_docked",
+      "stamp": 138.608340562,
+      "run_id": "run",
+      "command_id": "16cefbc7ccac43cb8013361a06d538a7:to_stocker",
+      "leg": 0,
+      "job_id": "16cefbc7ccac43cb8013361a06d538a7:to_stocker"
+    }
+  ],
+  "physics_samples": 19058,
+  "path_length_m": 16.92584598697716,
+  "max_actual_speed_mps": 0.5998296361693845,
+  "docks": [
+    {
+      "job_id": "16cefbc7ccac43cb8013361a06d538a7:to_stocker",
+      "station": "s1_Slot_4",
+      "event_sim_s": 138.608340562,
+      "last_1s_physics": {
+        "samples": 119,
+        "max_position_error_m": 0.011374742133658779,
+        "max_yaw_error_rad": 0.0025455772672422494,
+        "max_actual_speed_mps": 0.0005867248640318227,
+        "max_actual_yaw_rate_rps": 0.00031614984618499875,
+        "independent_15mm_025rad_005mps_01rps_pass": true
+      },
+      "docked_observation": {
+        "samples": 2424,
+        "max_position_error_m": 0.011375679343464727,
+        "max_yaw_error_rad": 0.0025484391227645897,
+        "max_actual_speed_mps": 0.0007816094395142436,
+        "max_actual_yaw_rate_rps": 0.0003331969492137432,
+        "duration_sim_s": 20.200001052999994,
+        "max_displacement_from_dock_event_m": 3.881173275971343e-06
+      }
+    }
+  ],
+  "approach_refinement": [
+    {
+      "event_sim_s": 120.408339613,
+      "station": "s1_Slot_4",
+      "samples": 119,
+      "max_position_error_m": 0.01054120188254079,
+      "max_yaw_error_rad": 0.003353833324859279,
+      "max_speed_mps": 0.0006203860864269187,
+      "max_yaw_rate_rps": 0.000324649503454566
+    }
+  ],
+  "contacts": {
+    "floor": 114324
+  },
+  "native_scan_rates": {
+    "front": {
+      "count": 3156,
+      "unique_stamps": 3156,
+      "mean_sim_hz": 19.999998956957263,
+      "max_sim_gap_s": 0.050000003000008064
+    },
+    "rear": {
+      "count": 3156,
+      "unique_stamps": 3156,
+      "mean_sim_hz": 19.999998956957263,
+      "max_sim_gap_s": 0.050000003000008064
+    }
+  },
+  "docked_parking": {
+    "samples": 2422,
+    "active_samples": 2422
+  },
+  "last_state": {
+    "stamp": 158.808341615,
+    "run_id": "run",
+    "frame_id": "map",
+    "robot_id": "amr_01",
+    "job_id": "16cefbc7ccac43cb8013361a06d538a7:to_stocker",
+    "command_id": "16cefbc7ccac43cb8013361a06d538a7:to_stocker",
+    "station_id": "s1_Slot_4",
+    "carrier_id": "pod_01",
+    "state": "DOCKED",
+    "pose": [
+      -1.7988747358322144,
+      15.788683891296387,
+      -1.5682558019747705
+    ],
+    "actual_speed": [
+      0.0004873252046243447,
+      0.0002692561538424343
+    ],
+    "position_valid": true,
+    "position_source": "simulator_ground_truth",
+    "occupied_segment": "smoke_lane",
+    "occupancy_clearance": "not_inferred_from_timeout",
+    "dock_error_m": 0.011371918731652577,
+    "failure": null,
+    "timing": {
+      "travel_s": 87.100004542,
+      "wait_s": 0.0,
+      "dock_s": 45.800002389
+    },
+    "final_command": [
+      0.0,
+      0.0
+    ],
+    "arm_integration": "external_not_implemented",
+    "arm_reply": null,
+    "fleet_integration": "DeviceJob",
+    "move_allowed": false,
+    "body_forward_mps": -0.0004785248677199027,
+    "nav_feedback": {
+      "distance_remaining_m": 0.11180287599563599,
+      "estimated_time_remaining_s": 6.530567113,
+      "received_sim_s": 92.758338171,
+      "pose_scope": "Nav2 feedback; not final stopped pose"
+    },
+    "cancel": {
+      "action_terminal_status": 4,
+      "nav_error_code": 0,
+      "nav_error_msg": ""
+    },
+    "obstacle_wait": null,
+    "current_target": {
+      "station_id": "s1_Slot_4",
+      "facility_id": "s1",
+      "facility_type": "stocker",
+      "port_id": "Slot_4",
+      "fixture_prim": "/World/Shelves/N0",
+      "reference_prim": "/World/Shelves/N0/Slot_4",
+      "frame_id": "map",
+      "approach": [
+        -1.8,
+        15.35,
+        -1.5707963267948966
+      ],
+      "dock": [
+        -1.8,
+        15.8,
+        -1.5707963267948966
+      ],
+      "dock_direction": -1,
+      "require_scene_empty": true,
+      "front_docking_required": true
+    },
+    "pose_stamp": 158.791674948,
+    "navigation_control": {
+      "phase": "AVOIDING",
+      "design_maximum_mps": 1.5,
+      "design_maximum_rps": 0.6981317007977318,
+      "stage_mps": 0.6,
+      "context_mps": 0.2,
+      "obstacle_corridor_distance_m": 1.6225000028000016,
+      "context_lookahead_m": 1.6225000028000016,
+      "approach_distance_m": 0.1486354589672445,
+      "relevant_corridor_obstacle": false,
+      "plan_stamp": 92.791671506,
+      "plan_points": 2,
+      "measured_stop_sim_s": 32.558335031,
+      "braking_check": {
+        "blocked": false,
+        "map_stamp": 92.725004835,
+        "delay_s": 0.6416666713333361,
+        "sweep_steps": 631,
+        "latency_basis": "LiDAR handoff 0.5s design assumption, commissioning margin only; observed live map age added; not a measured complete delay"
+      },
+      "requested": [
+        0.0,
+        0.0
+      ],
+      "output": [
+        0.0,
+        0.0
+      ],
+      "computation_wall_s": 0.017560588021297008
+    },
+    "dock_phase": null
+  },
+  "publisher_maxima": {
+    "/clock": 1,
+    "/amr_01/cmd_vel": 1,
+    "/fabflow/amr_1/run_job/_action/status": 1,
+    "/fabflow/amr_1/load/_action/status": 1
+  },
+  "camera_topics_found": false,
+  "move_accepted_events": 1,
+  "egress_complete_events": 0,
+  "assigned_dock_hold_pass": true,
+  "only_floor_or_self_contact": true
+}

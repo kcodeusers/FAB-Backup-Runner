@@ -1,0 +1,181 @@
+schema_version: 1
+source_commit: e2d4eab8934b5384a804f99883d5cfac364d1f10
+scene: isaacpjt/fab_scene/fab_practice_fabmover.usda
+referenced_environment: isaacpjt/fab_scene/fab_practice_sector.usd
+frame_id: map
+units: m
+status: 기하 측정·정적 감도 평가; 경로·관제 운영 규칙 확정 아님
+robot_authored_bounds_base_m:
+- - -1.1910380002924321
+  - -0.383569993317514
+  - -1.4901161116652462e-09
+- - 0.618365132824496
+  - 0.383569993317514
+  - 1.4173735069030247
+navigation_whole_footprint_m:
+- - 0.619
+  - 0.384
+- - 0.619
+  - -0.384
+- - -1.192
+  - -0.384
+- - -1.192
+  - 0.384
+navigation_padding_current_m: 0.3
+padding_comparison_only_m: 0.1
+robot_width_physical_m: 0.768
+planned_width_current_m: 1.368
+planned_width_comparison_m: 0.968
+two_robot_body_width_sum_m: 1.536
+two_robot_planned_width_sum_current_m: 2.736
+rotation_sufficient_circle_diameter_m: 2.5046516723887975
+notes:
+- 팔·센서·랙 포함 현재 접힌 빈 로봇 외곽, 적재/팔 동작 외곽 검증 아님
+- 통로폭은 장비·스토커 전체 외곽의 축 방향 간격. 충돌/가시 형상 AABB의 합집합으로 경로를 2.5cm 간격 검사
+- 비충돌 바닥 표시 StartPad/Stop00 등 5mm 표시판은 장애물 계산에서 제외
+- 1.7m inflation 반경은 전체가 금지 구역인 반경이 아니라 거리 비용 범위
+- 실제 두 대 LiDAR 동적 교행·병목 해소 시험 아님
+- '각1.5m/s인 두 대 정면 접근은 별도 검증 필요: 이번 한 대 정지 거리 약4.08m를 양쪽 단순 합산하면 약8.16m이고 추가 감지지연/외곽
+  여유가 필요하다. 현재7m 장애물 marking 설정을 두 대 고속 정면 접근의 충분조건으로 확정하지 않음.'
+passages:
+- id: tool1_central
+  between:
+  - tool1
+  - tool5
+  measurement_axis: map_x
+  clear_width_m: 8.800000011920929
+  geometry_assessment: '중앙 통로: 단독 및 두 대 나란한 직진 외곽 배치 가능; 실제 동적 교행은 미시험'
+  operational_lane_approved: false
+- id: tool2_central
+  between:
+  - tool2
+  - s4
+  measurement_axis: map_x
+  clear_width_m: 9.305000041670029
+  geometry_assessment: '중앙 통로: 단독 및 두 대 나란한 직진 외곽 배치 가능; 실제 동적 교행은 미시험'
+  operational_lane_approved: false
+- id: tool3_central
+  between:
+  - tool3
+  - s6
+  measurement_axis: map_x
+  clear_width_m: 9.905000041670029
+  geometry_assessment: '중앙 통로: 단독 및 두 대 나란한 직진 외곽 배치 가능; 실제 동적 교행은 미시험'
+  operational_lane_approved: false
+- id: tool4_central
+  between:
+  - tool4
+  - s8
+  measurement_axis: map_x
+  clear_width_m: 8.10500004167003
+  geometry_assessment: '중앙 통로: 단독 및 두 대 나란한 직진 외곽 배치 가능; 실제 동적 교행은 미시험'
+  operational_lane_approved: false
+- id: tool1_tool2_gap
+  between:
+  - tool1
+  - tool2
+  measurement_axis: map_y
+  clear_width_m: 1.3914285814591807
+  geometry_assessment: 단독 수평 직진·후퇴는 기하상 가능; 두 대 교행 불가; 제자리 회전 불가; 막다른 장비 사이 틈이며 관통
+    통로 지정 아님
+  operational_lane_approved: false
+- id: tool2_tool3_gap
+  between:
+  - tool2
+  - tool3
+  measurement_axis: map_y
+  clear_width_m: 1.3907856322228902
+  geometry_assessment: 단독 수평 직진·후퇴는 기하상 가능; 두 대 교행 불가; 제자리 회전 불가; 막다른 장비 사이 틈이며 관통
+    통로 지정 아님
+  operational_lane_approved: false
+- id: tool3_tool4_gap
+  between:
+  - tool3
+  - tool4
+  measurement_axis: map_y
+  clear_width_m: 1.3946641975607186
+  geometry_assessment: 단독 수평 직진·후퇴는 기하상 가능; 두 대 교행 불가; 제자리 회전 불가; 막다른 장비 사이 틈이며 관통
+    통로 지정 아님
+  operational_lane_approved: false
+- id: tool5_s4_gap
+  between:
+  - tool5
+  - s4
+  measurement_axis: map_y
+  clear_width_m: 1.6800003337505736
+  geometry_assessment: 단독 수평 진입 가능 폭; 두 대 여유 포함 교행 불가; 벽 쪽 막다른 공간, 실제 주행 미시험
+  operational_lane_approved: false
+- id: s3_tool5_staggered_corner
+  between:
+  - s3
+  - tool5
+  measurement_axis: map_x
+  clear_width_m: 0.9800000064074998
+  longitudinal_offset_m: 1.3050004929304126
+  geometry_assessment: '엇갈린 배치의 조건부 단독 통과: x4.31,y14→17.05,+Y 정렬에서는 10cm padding까지
+    이상적 경로 통과. ±2.5cm 또는 ±0.025rad 감도 비교에서 10cm padding은 충돌 범위 겹침. 현재30cm padding의
+    검사한 +Y 직선 경로는 겹침 발생. 실제 주행 가능으로 확정 금지.'
+  operational_lane_approved: false
+- id: s1_s2_gap
+  between:
+  - s1
+  - s2
+  measurement_axis: map_x
+  clear_width_m: 0.4600000247359275
+  geometry_assessment: '로봇 외곽 폭보다 좁음: 통과 공간으로 사용 불가'
+  operational_lane_approved: false
+- id: s2_s3_gap
+  between:
+  - s2
+  - s3
+  measurement_axis: map_x
+  clear_width_m: 0.4600000247359277
+  geometry_assessment: '로봇 외곽 폭보다 좁음: 통과 공간으로 사용 불가'
+  operational_lane_approved: false
+- id: s4_s5_gap
+  between:
+  - s4
+  - s5
+  measurement_axis: map_y
+  clear_width_m: 0.4599994203344462
+  geometry_assessment: '로봇 외곽 폭보다 좁음: 통과 공간으로 사용 불가'
+  operational_lane_approved: false
+- id: s5_s6_gap
+  between:
+  - s5
+  - s6
+  measurement_axis: map_y
+  clear_width_m: 0.4600003740087617
+  geometry_assessment: '로봇 외곽 폭보다 좁음: 통과 공간으로 사용 불가'
+  operational_lane_approved: false
+- id: s6_s7_gap
+  between:
+  - s6
+  - s7
+  measurement_axis: map_y
+  clear_width_m: 0.4599998971716044
+  geometry_assessment: '로봇 외곽 폭보다 좁음: 통과 공간으로 사용 불가'
+  operational_lane_approved: false
+- id: s7_s8_gap
+  between:
+  - s7
+  - s8
+  measurement_axis: map_y
+  clear_width_m: 0.45999989717160217
+  geometry_assessment: '로봇 외곽 폭보다 좁음: 통과 공간으로 사용 불가'
+  operational_lane_approved: false
+- id: south_door
+  measurement_axis: map_x
+  nominal_frame_width_m: 2.0
+  floor_band_clear_width_m: 1.979999999
+  geometry_assessment: 'Glass/Bar 콜라이더가 활성화된 닫힌 문: 현재 통과 불가. 외부 바닥/지도와 문 개방은 별도 검증
+    필요'
+  blocking_prims:
+  - /World/Door/Glass
+  - /World/Door/Bar
+  operational_lane_approved: false
+single_robot_stopping_observation:
+  initial_actual_mps: 1.4998807134483243
+  path_to_first_low_speed_m: 4.078414076608887
+  scope: one empty robot, current physics candidate, simulation time; not two-robot
+    stopping or hardware specification

@@ -1,0 +1,11 @@
+{
+  "clock_sim": 44.80833567,
+  "bbox": [
+    66,
+    69,
+    1166,
+    919
+  ],
+  "window": "0x4000106",
+  "scope": "Actual RViz view replaying recorded native physical trial; cmd_vel topics not played; not live screen proof"
+}

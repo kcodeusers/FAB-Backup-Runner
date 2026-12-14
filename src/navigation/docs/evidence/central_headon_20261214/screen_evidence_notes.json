@@ -1,0 +1,13 @@
+{
+  "passed_isaac_viewport_crop.png": {
+    "source": "passed_rviz.png",
+    "crop_xyxy": [
+      100,
+      80,
+      1053,
+      659
+    ],
+    "scope": "Actual Isaac viewport at recordedsim40.3; old screen file suffix rviz was wrong because windows moved. Crop removes unrelated desktop content. No camera sensor image."
+  },
+  "original_screen_files": "Desktop windows moved during capture; original suffixes are not reliable application identification. Raw files retained, never use as standalone RViz proof."
+}

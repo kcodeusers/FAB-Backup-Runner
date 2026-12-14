@@ -1,0 +1,44 @@
+{
+  "amr_01": {
+    "nav_samples": 1841,
+    "phases": {
+      "CRUISE": 60,
+      "STOPPING": 82,
+      "WAIT_REPLAN": 1,
+      "AVOIDING": 1698
+    },
+    "crossing_window_sim_s": [
+      42,
+      46
+    ],
+    "crossing_context_caps": {
+      "0.2": 80
+    },
+    "crossing_mean_nav_request_mps": 0.14979166666666663,
+    "crossing_requested_w_abs_max": 0.03878509448876287,
+    "crossing_lookahead_min_m": 5.700000000500004,
+    "crossing_corridor_min_m": 6.952865754683394,
+    "crossing_goal_min_m": 6.952865754683394
+  },
+  "amr_02": {
+    "nav_samples": 1762,
+    "phases": {
+      "CRUISE": 60,
+      "STOPPING": 82,
+      "WAIT_REPLAN": 2,
+      "AVOIDING": 1618
+    },
+    "crossing_window_sim_s": [
+      42,
+      46
+    ],
+    "crossing_context_caps": {
+      "0.2": 80
+    },
+    "crossing_mean_nav_request_mps": 0.1664583333333333,
+    "crossing_requested_w_abs_max": 0.023271056693257717,
+    "crossing_lookahead_min_m": 5.725000002499992,
+    "crossing_corridor_min_m": 2.826456284101516,
+    "crossing_goal_min_m": 6.701294868381282
+  }
+}

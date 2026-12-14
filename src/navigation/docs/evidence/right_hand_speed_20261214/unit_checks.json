@@ -1,0 +1,9 @@
+{
+  "speed_guard": 13,
+  "right_hand": 17,
+  "navigation_boundaries": 22,
+  "docking_gate": 1,
+  "total": 53,
+  "failed_first_docking_test": "sandbox denied DDS sockets; rerun with sockets in domain178 passed",
+  "legacy_behavior": "no avoidance_cruise_mps field -> existing .2mps detour cap"
+}

@@ -1,0 +1,408 @@
+{
+  "robots": {
+    "amr_01": {
+      "decision_stamp": 10.458333878,
+      "initial_decision": {
+        "anchor": [
+          0.006579324137419462,
+          2.7392611503601074,
+          1.5670457243009381
+        ],
+        "forward_xy": [
+          0.003750593700665201,
+          0.9999929664987112
+        ],
+        "right_xy": [
+          0.9999929664987112,
+          -0.003750593700665201
+        ],
+        "right_offset_m": 1.2500000186264515,
+        "entry_forward_m": 3.622,
+        "exit_forward_m": 5.433,
+        "map_stamp": 10.375000541,
+        "original_approach": [
+          0.0,
+          14.6,
+          1.5707963267948966
+        ],
+        "candidate_sides": {
+          "right": {
+            "clear": true,
+            "collision_free": true,
+            "visible_samples": 10,
+            "required_samples": 10,
+            "waypoints": [
+              [
+                1.2701552012709383,
+                6.356547432822747,
+                1.5670457243009381
+              ],
+              [
+                1.276947526462843,
+                8.167534695151913,
+                1.5670457243009381
+              ]
+            ]
+          },
+          "left": {
+            "clear": true,
+            "collision_free": true,
+            "visible_samples": 10,
+            "required_samples": 10,
+            "waypoints": [
+              [
+                -1.2298272522284808,
+                6.365923917214131,
+                1.5670457243009381
+              ],
+              [
+                -1.2230349270365761,
+                8.176911179543298,
+                1.5670457243009381
+              ]
+            ]
+          }
+        },
+        "scan_proof": {
+          "front": {
+            "stamp": 10.375000543,
+            "frame": "amr_01/lidar_front_frame"
+          },
+          "rear": {
+            "stamp": 10.375000543,
+            "frame": "amr_01/lidar_rear_frame"
+          }
+        },
+        "decision": "right",
+        "phase": "CANCEL_ORIGINAL_THEN_ENTRY",
+        "active": true,
+        "pending": {
+          "pose": [
+            1.2701552012709383,
+            6.356547432822747,
+            1.5670457243009381
+          ],
+          "purpose": "RIGHT"
+        },
+        "nav_goal_purpose": "ORIGINAL"
+      },
+      "minimum_robot_relative_right_offset_after_selection_m": -2.4182583050939524e-08,
+      "max_robot_relative_right_offset_m": 1.3246180310202358,
+      "events": [
+        {
+          "event": "move_accepted",
+          "stamp": 3.2083335,
+          "run_id": "run",
+          "command_id": "smoke_0",
+          "leg": 0
+        },
+        {
+          "event": "normal_obstacle_stop_requested",
+          "stamp": 6.208333657,
+          "run_id": "run",
+          "command_id": "smoke_0",
+          "leg": 0
+        },
+        {
+          "event": "normal_obstacle_measured_stop",
+          "stamp": 10.258333868,
+          "run_id": "run",
+          "command_id": "smoke_0",
+          "leg": 0
+        },
+        {
+          "event": "right_preference_selected",
+          "stamp": 10.458333878,
+          "run_id": "run",
+          "command_id": "smoke_0",
+          "leg": 0
+        },
+        {
+          "event": "nav_cancel_response",
+          "stamp": 10.458333878,
+          "run_id": "run",
+          "command_id": "smoke_0",
+          "leg": 0
+        },
+        {
+          "event": "right_preference_old_action_terminal",
+          "stamp": 10.475000546,
+          "run_id": "run",
+          "command_id": "smoke_0",
+          "leg": 0
+        },
+        {
+          "event": "right_preference_redirect_after_terminal_and_measured_stop",
+          "stamp": 11.108333912,
+          "run_id": "run",
+          "command_id": "smoke_0",
+          "leg": 0
+        },
+        {
+          "event": "right_preference_waypoint_reached",
+          "stamp": 36.275001891,
+          "run_id": "run",
+          "command_id": "smoke_0",
+          "leg": 0
+        },
+        {
+          "event": "right_preference_waypoint_reached",
+          "stamp": 51.108335998,
+          "run_id": "run",
+          "command_id": "smoke_0",
+          "leg": 0
+        }
+      ],
+      "right_waypoints_reached": 2,
+      "fallback_events": [],
+      "job_acceptance_events": 1,
+      "pose_source": "simulator_ground_truth",
+      "original_station": [
+        {
+          "station_id": "central_north_test",
+          "frame_id": "map",
+          "approach": [
+            0.0,
+            14.6,
+            1.5707963267948966
+          ],
+          "dock": [
+            0.0,
+            14.8,
+            1.5707963267948966
+          ]
+        }
+      ],
+      "scan_confirmation_at_selection": {
+        "front": {
+          "stamp": 10.375000543,
+          "frame": "amr_01/lidar_front_frame"
+        },
+        "rear": {
+          "stamp": 10.375000543,
+          "frame": "amr_01/lidar_rear_frame"
+        }
+      },
+      "before_original_approach_no_arm_or_dock_events": true,
+      "initial_motion_minimum_right_offset_first8sim_s_m": -2.4182583050939524e-08,
+      "first_restored_original_target_sim_s": 51.158336001,
+      "original_station_preserved_in_all_rows": true,
+      "maximum_driver_input_age_invalid_samples_during_nav": 1,
+      "minimum_signed_right_offset_before_crossing_m": -2.4182583050939524e-08
+    },
+    "amr_02": {
+      "decision_stamp": 10.158333863,
+      "initial_decision": {
+        "anchor": [
+          -0.008347689174115658,
+          12.438962936401367,
+          -1.5742503035450397
+        ],
+        "forward_xy": [
+          -0.00345396988251575,
+          -0.9999940350282349
+        ],
+        "right_xy": [
+          -0.9999940350282349,
+          0.00345396988251575
+        ],
+        "right_offset_m": 1.2500000186264515,
+        "entry_forward_m": 3.622,
+        "exit_forward_m": 5.433,
+        "map_stamp": 10.125000528,
+        "original_approach": [
+          1.0,
+          1.0,
+          -1.5707963267948966
+        ],
+        "candidate_sides": {
+          "right": {
+            "clear": true,
+            "collision_free": true,
+            "visible_samples": 10,
+            "required_samples": 10,
+            "waypoints": [
+              [
+                -1.2708505305002216,
+                8.821302003946581,
+                -1.5742503035450397
+              ],
+              [
+                -1.2771056699574577,
+                7.010312806510447,
+                -1.5742503035450397
+              ]
+            ]
+          },
+          "left": {
+            "clear": true,
+            "collision_free": true,
+            "visible_samples": 10,
+            "required_samples": 10,
+            "waypoints": [
+              [
+                1.2291345943230463,
+                8.81266707911162,
+                -1.5742503035450397
+              ],
+              [
+                1.2228794548658102,
+                7.001677881675487,
+                -1.5742503035450397
+              ]
+            ]
+          }
+        },
+        "scan_proof": {
+          "front": {
+            "stamp": 10.075000528,
+            "frame": "amr_02/lidar_front_frame"
+          },
+          "rear": {
+            "stamp": 10.075000528,
+            "frame": "amr_02/lidar_rear_frame"
+          }
+        },
+        "decision": "right",
+        "phase": "CANCEL_ORIGINAL_THEN_ENTRY",
+        "active": true,
+        "pending": {
+          "pose": [
+            -1.2708505305002216,
+            8.821302003946581,
+            -1.5742503035450397
+          ],
+          "purpose": "RIGHT"
+        },
+        "nav_goal_purpose": "ORIGINAL"
+      },
+      "minimum_robot_relative_right_offset_after_selection_m": -2.1139379760046062e-07,
+      "max_robot_relative_right_offset_m": 1.2657655819057176,
+      "events": [
+        {
+          "event": "move_accepted",
+          "stamp": 3.258333503,
+          "run_id": "run",
+          "command_id": "smoke_0",
+          "leg": 0
+        },
+        {
+          "event": "normal_obstacle_stop_requested",
+          "stamp": 6.158333654,
+          "run_id": "run",
+          "command_id": "smoke_0",
+          "leg": 0
+        },
+        {
+          "event": "normal_obstacle_measured_stop",
+          "stamp": 10.058333857,
+          "run_id": "run",
+          "command_id": "smoke_0",
+          "leg": 0
+        },
+        {
+          "event": "right_preference_selected",
+          "stamp": 10.158333863,
+          "run_id": "run",
+          "command_id": "smoke_0",
+          "leg": 0
+        },
+        {
+          "event": "nav_cancel_response",
+          "stamp": 10.158333863,
+          "run_id": "run",
+          "command_id": "smoke_0",
+          "leg": 0
+        },
+        {
+          "event": "right_preference_old_action_terminal",
+          "stamp": 10.17500053,
+          "run_id": "run",
+          "command_id": "smoke_0",
+          "leg": 0
+        },
+        {
+          "event": "right_preference_redirect_after_terminal_and_measured_stop",
+          "stamp": 10.808333897,
+          "run_id": "run",
+          "command_id": "smoke_0",
+          "leg": 0
+        },
+        {
+          "event": "right_preference_waypoint_reached",
+          "stamp": 35.125001831,
+          "run_id": "run",
+          "command_id": "smoke_0",
+          "leg": 0
+        },
+        {
+          "event": "right_preference_waypoint_reached",
+          "stamp": 52.775002752,
+          "run_id": "run",
+          "command_id": "smoke_0",
+          "leg": 0
+        }
+      ],
+      "right_waypoints_reached": 2,
+      "fallback_events": [],
+      "job_acceptance_events": 1,
+      "pose_source": "simulator_ground_truth",
+      "original_station": [
+        {
+          "station_id": "central_south_test_clear_endpoint",
+          "frame_id": "map",
+          "approach": [
+            1.0,
+            1.0,
+            -1.5707963267948966
+          ],
+          "dock": [
+            1.0,
+            0.8,
+            -1.5707963267948966
+          ]
+        }
+      ],
+      "scan_confirmation_at_selection": {
+        "front": {
+          "stamp": 10.075000528,
+          "frame": "amr_02/lidar_front_frame"
+        },
+        "rear": {
+          "stamp": 10.075000528,
+          "frame": "amr_02/lidar_rear_frame"
+        }
+      },
+      "before_original_approach_no_arm_or_dock_events": true,
+      "initial_motion_minimum_right_offset_first8sim_s_m": -2.1139379760046062e-07,
+      "first_restored_original_target_sim_s": 52.808336087,
+      "original_station_preserved_in_all_rows": true,
+      "maximum_driver_input_age_invalid_samples_during_nav": 0,
+      "minimum_signed_right_offset_before_crossing_m": -2.1139379760046062e-07
+    }
+  },
+  "scope": "GT own/peer measurements are offline evaluation only; actual native scans and Nav2 obstacle layers drove the trial. Test workpoints, empty robots, no physical arm/camera/backend.",
+  "actual_crossing": {
+    "sim_s": 44.99166901316494,
+    "robots": {
+      "amr_01": {
+        "robot_relative_right_offset_m": 1.314743176561279,
+        "actual_planar_speed_mps": 0.09945162174738559,
+        "position": [
+          1.3397891521453857,
+          7.660421848297119,
+          5.543231964111328e-06
+        ]
+      },
+      "amr_02": {
+        "robot_relative_right_offset_m": 1.2548409189571714,
+        "actual_planar_speed_mps": 0.1328282371281725,
+        "position": [
+          -1.2796980142593384,
+          7.661323547363281,
+          4.0531158447265625e-06
+        ]
+      }
+    }
+  }
+}

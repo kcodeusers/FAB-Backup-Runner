@@ -1,0 +1,24 @@
+{
+  "completed_kst": "2026-12-14T14:50:44.407974+09:00",
+  "baseline_files_checked": 251,
+  "changed_existing_files": [
+    "src/navigation/tests/integration/test_navigation_speed_guard.py",
+    "src/navigation/tests/nav_profile/navigation_speed_guard.py"
+  ],
+  "protected_files_unchanged": 249,
+  "remaining_owned_processes": [],
+  "owned_process_groups_checked": 49,
+  "git_status_outside_navigation": [],
+  "head_unchanged": true,
+  "final_executed_guard_matches_worktree": true,
+  "packaged_profile_matches_executed_input": true,
+  "both_completed_and_docked": true,
+  "independent_120Hz_dock_checks_passed": true,
+  "actual_peer_marked_on_all_four_active_costmaps": true,
+  "post_completion_marker": {
+    "start_sim": 95.47500497940928,
+    "end_sim": 115.47500602249056
+  },
+  "tests_passed": 53,
+  "git_publication": "No commit/push/PR/merge/rebase/stash"
+}

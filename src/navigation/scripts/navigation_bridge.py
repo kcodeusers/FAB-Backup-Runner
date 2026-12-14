@@ -9,10 +9,11 @@ class AmrBridge:
     """Reused ROS I/O. Callbacks cache input; the main loop applies actions."""
     def __init__(self, cfg, out):
         self.ns = cfg['robot_id']
+        self.parking_enabled = bool(cfg.get('parking_hold',{}).get('enabled',False))
         self.node = rclpy.create_node('isaac_fabmover_base', namespace=self.ns)
         self.odom_pub = self.node.create_publisher(Odometry, 'odom', 10)
-        self.heartbeat_pub = self.node.create_publisher(Empty, '/fabflow/isaac/heartbeat', 10) if cfg.get('backend') else None
-        self.clock_pub = self.node.create_publisher(Clock, '/clock', 10)
+        self.heartbeat_pub = self.node.create_publisher(Empty, '/fabflow/isaac/heartbeat', 10) if cfg.get('backend') and cfg.get('publish_clock',True) else None
+        self.clock_pub = self.node.create_publisher(Clock, '/clock', 10) if cfg.get('publish_clock',True) else None
         self.tf_pub = self.node.create_publisher(TFMessage, '/tf', 10)
         self.node.create_subscription(Twist, 'cmd_vel', self.command, 10)
         self.node.create_subscription(Bool, 'smoke_finished', self.finish, 10)
@@ -31,6 +32,18 @@ class AmrBridge:
         if not self.reset_inhibit:
             self.finished = msg.data
 
+    def parking_permitted(self):
+        # Ordinary explicit stop only; stale moving commands, faults and reset
+        # retain the previous immediate zero request. COMPLETE is latched locally
+        # after its terminal signal so the motor can hold without a second sender.
+        if not self.parking_enabled or self.reset_inhibit:
+            return False
+        mode = getattr(self, 'external_mode', 'STARTING')
+        if mode == 'COMPLETE':
+            return self.finished
+        return (not self.finished and mode in ('DOCKING', 'DOCKED', 'ARM_HOLD', 'WAIT_DEPARTURE')
+                and 0 <= time.monotonic() - self.latest[2] <= .3)
+
     def invalidate(self, event):
         self.latest = [0.0, 0.0, -100.0]
         self.finished = False
@@ -44,7 +57,7 @@ class AmrBridge:
     def publish(self, t, o, command, frame):
         stamp = Clock().clock
         stamp.sec, stamp.nanosec = int(t), int((t-int(t))*1e9)
-        self.clock_pub.publish(Clock(clock=stamp))
+        if self.clock_pub:self.clock_pub.publish(Clock(clock=stamp))
         if self.heartbeat_pub and frame % 24 == 0:
             self.heartbeat_pub.publish(Empty())
         pos,q,vel,ang = (o[k] for k in ('position','orientation','linear_velocity','angular_velocity'))

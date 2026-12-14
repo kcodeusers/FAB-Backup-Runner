@@ -1,0 +1,11 @@
+[INFO] [1797220021.742983962] [read_only_speed_limit_probe]:
+	read_only_speed_limit_probe lifecycle node launched.
+	Waiting on external lifecycle transitions to activate
+	See https://design.ros2.org/articles/node_lifecycle.html for more information.
+{"case":"absolute_low","max_x":0.2,"max_theta":0.0930842}
+{"case":"absolute_equal_design_does_not_restore","max_x":0.2,"max_theta":0.0930842}
+{"case":"percentage100_restores","max_x":1.5,"max_theta":0.698132}
+{"case":"percentage_low","max_x":0.2,"max_theta":0.0930842}
+{"case":"percentage100_restores_again","max_x":1.5,"max_theta":0.698132}
+{"case":"minimum_motion_filter","rejects_pure_00155":1,"allows_pure_00543":1}
+[INFO] [1797220021.743158402] [read_only_speed_limit_probe]: Destroying

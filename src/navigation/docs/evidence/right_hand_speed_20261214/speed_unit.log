@@ -1,0 +1,18 @@
+test_approach_deceleration_and_new_command_reset (test_navigation_speed_guard.SpeedControl.test_approach_deceleration_and_new_command_reset) ... ok
+test_avoidance_ceiling_requires_finite_value_within_existing_caps (test_navigation_speed_guard.SpeedControl.test_avoidance_ceiling_requires_finite_value_within_existing_caps) ... ok
+test_avoidance_ceiling_survives_internal_goal_generation (test_navigation_speed_guard.SpeedControl.test_avoidance_ceiling_survives_internal_goal_generation) ... ok
+test_braking_collision_blocks_even_after_detour_started (test_navigation_speed_guard.SpeedControl.test_braking_collision_blocks_even_after_detour_started) ... ok
+test_clear_detour_uses_its_ceiling_and_stopping_distance (test_navigation_speed_guard.SpeedControl.test_clear_detour_uses_its_ceiling_and_stopping_distance) ... ok
+test_commissioning_profiles_share_caps_and_preserve_actual_station (test_navigation_speed_guard.SpeedControl.test_commissioning_profiles_share_caps_and_preserve_actual_station) ... ok
+test_faster_detour_still_stops_on_braking_collision_or_missing_map (test_navigation_speed_guard.SpeedControl.test_faster_detour_still_stops_on_braking_collision_or_missing_map) ... ok
+test_invalid_caps_rejected (test_navigation_speed_guard.SpeedControl.test_invalid_caps_rejected) ... ok
+test_near_obstacle_turn_and_goal_keep_original_slow_caps (test_navigation_speed_guard.SpeedControl.test_near_obstacle_turn_and_goal_keep_original_slow_caps) ... ok
+test_physical_stop_and_new_plan_are_both_required (test_navigation_speed_guard.SpeedControl.test_physical_stop_and_new_plan_are_both_required) ... ok
+test_reduced_limit_can_restore_configured_ceiling_on_jazzy (test_navigation_speed_guard.SpeedControl.test_reduced_limit_can_restore_configured_ceiling_on_jazzy) ... ok
+test_speed_limit_zero_is_never_used_to_request_stop (test_navigation_speed_guard.SpeedControl.test_speed_limit_zero_is_never_used_to_request_stop) ... ok
+test_startup_map_wait_is_not_a_permanent_detour (test_navigation_speed_guard.SpeedControl.test_startup_map_wait_is_not_a_permanent_detour) ... ok
+
+----------------------------------------------------------------------
+Ran 13 tests in 0.019s
+
+OK

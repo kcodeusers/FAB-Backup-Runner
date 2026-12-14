@@ -1,0 +1,11 @@
+{
+  "clock_sim": 39.808335409,
+  "window": "0x3800013",
+  "bbox": [
+    582,
+    380,
+    1302,
+    1136
+  ],
+  "scope": "Actual RViz window replaying recorded physical trial; no new live robot test. Native actual bag only."
+}

@@ -5,6 +5,7 @@ normal-obstacle waiting, not a safety certified stop or sensor fault detector.
 Latency margin must be provided with its provenance; no fabricated default.
 """
 import math
+from bisect import bisect_left,bisect_right
 import sys
 from pathlib import Path
 
@@ -52,8 +53,9 @@ class Grid:
         jmin = math.floor((min(ys)-margin-oy)/r); jmax = math.floor((max(ys)+margin-oy)/r)
         if imin<0 or jmin<0 or imax>=self.width or jmax>=self.height: return True
         for j in range(jmin,jmax+1):
-            for i in self.blocked[j]:
-                if imin<=i<=imax and polygon_hits_box(polygon,
+            columns=self.blocked[j]
+            for i in columns[bisect_left(columns,imin):bisect_right(columns,imax)]:
+                if polygon_hits_box(polygon,
                     (ox+i*r-margin,oy+j*r-margin), (ox+(i+1)*r+margin,oy+(j+1)*r+margin)):
                     return True
         return False
@@ -112,7 +114,8 @@ class DockObstacleGuard:
                         polygon = [[x+co*px-si*py,y+si*px+co*py] for px,py in self.footprint]
                         continuous_margin = (abs(axes[0].velocity)+radius*abs(axes[1].velocity))*self.period
                         if self.grid.collides(polygon,continuous_margin):
-                            return dict(blocked=True,reason='occupied_braking_sweep',map_stamp=self.grid.stamp,delay_s=delay)
+                            return dict(blocked=True,reason='occupied_braking_sweep',map_stamp=self.grid.stamp,delay_s=delay,
+                                predicted_collision_pose=[x,y,yaw],sweep_elapsed_s=t,initial_motion=[v,w],initial_acceleration_signs=[av,aw])
                         targets = requested if t<delay else (0.,0.)
                         nv,nw = [axis.step(target) for axis,target in zip(axes,targets)]
                         x += nv*math.cos(yaw+nw*self.period/2)*self.period

@@ -1,0 +1,20 @@
+<root BTCPP_format="4" main_tree_to_execute="MainTree">
+  <!-- Optional ordinary-obstacle patience only. Installed Jazzy NO_VALID_PATH=208.
+       TF/sensor errors and controller failures do not enter this branch.
+       No reverse, spin, costmap clear, yield point, priority or occupancy policy. -->
+  <BehaviorTree ID="MainTree">
+    <RecoveryNode number_of_retries="20" name="NormalNoPathPatience">
+      <PipelineSequence name="AllowedMapNavigation">
+        <RateController hz="1.0">
+          <ComputePathToPose goal="{goal}" path="{path}" planner_id="GridBased"
+                             error_code_id="{compute_path_error_code}"/>
+        </RateController>
+        <FollowPath path="{path}" controller_id="FollowPath" goal_checker_id="general_goal_checker"/>
+      </PipelineSequence>
+      <Sequence>
+        <ScriptCondition code="compute_path_error_code == 208"/>
+        <Wait wait_duration="1.0"/>
+      </Sequence>
+    </RecoveryNode>
+  </BehaviorTree>
+</root>

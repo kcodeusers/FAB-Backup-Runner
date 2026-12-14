@@ -1,0 +1,17 @@
+[
+  {
+    "path": "/navigation/controller/sim_time",
+    "before": 5.0,
+    "after": 2.0
+  },
+  {
+    "path": "/navigation_speed_control/avoidance_cruise_mps",
+    "before": null,
+    "after": 0.5
+  },
+  {
+    "path": "/navigation_speed_control/avoidance_speed_status",
+    "before": null,
+    "after": "candidate: clear straight detour ceiling only; original .2 near-obstacle and turn caps, footprint and braking sweep retained"
+  }
+]

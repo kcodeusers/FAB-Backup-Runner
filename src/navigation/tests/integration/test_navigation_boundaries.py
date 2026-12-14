@@ -186,6 +186,18 @@ class InputsAndGeometry(unittest.TestCase):
         guard.grid=Grid(msg)
         self.assertTrue(guard.check((0.,0.),1.)['blocked'])
 
+    def test_spatial_cell_selection_matches_dense_rectangle_intersections(self):
+        import random,math
+        rng=random.Random(12614);width,height=20,16;res=.1
+        costs=[rng.choice([0]*97+[253,254,255])for _ in range(width*height)]
+        msg=NS(header=NS(frame_id='amr_01/odom',stamp=NS(sec=1,nanosec=0)),metadata=NS(resolution=res,size_x=width,size_y=height,origin=NS(position=NS(x=0.,y=0.),orientation=NS(x=0.,y=0.,z=0.,w=1.))),data=costs)
+        grid=Grid(msg)
+        for _ in range(300):
+            x,y=rng.uniform(-.1,1.9),rng.uniform(-.1,1.5);w,h=rng.uniform(.02,.3),rng.uniform(.02,.3);margin=rng.choice([0.,.02,.04])
+            expected=(x-margin<0 or y-margin<0 or x+w+margin>=width*res or y+h+margin>=height*res)
+            if not expected:
+                expected=any(costs[j*width+i]in(254,255) and x+w>=i*res-margin and x<=(i+1)*res+margin and y+h>=j*res-margin and y<=(j+1)*res+margin for j in range(height)for i in range(width))
+            self.assertEqual(grid.collides([[x,y],[x+w,y],[x+w,y+h],[x,y+h]],margin),expected)
     def test_grid_uses_actual_lethal_unknown_not_inflation(self):
         msg=NS(header=NS(frame_id='amr_01/odom',stamp=NS(sec=1,nanosec=0)),
             metadata=NS(resolution=1.,size_x=4,size_y=4,origin=NS(position=NS(x=0.,y=0.),orientation=NS(x=0.,y=0.,z=0.,w=1.))),data=[0]*16)

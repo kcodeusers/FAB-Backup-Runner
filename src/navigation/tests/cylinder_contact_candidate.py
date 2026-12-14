@@ -6,7 +6,7 @@ unchanged; use native cylinder / static mesh contacts and SI wheel damping 500.
 import math
 
 
-def apply(stage, robot_path='/World/FABMOVER_01'):
+def apply(stage, robot_path='/World/FABMOVER_01', floor_override=True):
     from pxr import UsdGeom, UsdPhysics, UsdShade, Gf
     for side in ['left', 'right']:
         path=f'{robot_path}/links/{side}_wheel/collision/'
@@ -24,6 +24,7 @@ def apply(stage, robot_path='/World/FABMOVER_01'):
         shape.GetPrim().CreateRelationship('material:binding:physics').SetTargets(material)
         joint=stage.GetPrimAtPath(f'{robot_path}/joints/{side}_wheel_joint')
         UsdPhysics.DriveAPI(joint,'angular').GetDampingAttr().Set(500*math.pi/180)
+    if not floor_override:return
     floor=stage.GetPrimAtPath('/World/Floor/Slab')
     assert floor.IsA(UsdGeom.Cube), 'Trial expects the supplied unmodified cube floor'
     half=UsdGeom.Cube(floor).GetSizeAttr().Get()/2

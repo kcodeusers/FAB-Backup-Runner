@@ -1,0 +1,58 @@
+{
+  "runtime_sources": [
+    {
+      "file": "src/navigation/tests/navigation_base.py",
+      "same_as_physically_tested": true
+    },
+    {
+      "file": "src/navigation/scripts/navigation_bridge.py",
+      "same_as_physically_tested": true
+    },
+    {
+      "file": "src/navigation/scripts/motion_limiter.py",
+      "same_as_physically_tested": true
+    },
+    {
+      "file": "src/navigation/scripts/wheel_angle_hold.py",
+      "same_as_physically_tested": true
+    },
+    {
+      "file": "src/navigation/scripts/native_lidar.py",
+      "same_as_physically_tested": true
+    },
+    {
+      "file": "src/navigation/scripts/native_scan_adapter.py",
+      "same_as_physically_tested": true
+    },
+    {
+      "file": "src/navigation/tests/peer_robot_io.py",
+      "same_as_physically_tested": true
+    },
+    {
+      "file": "src/navigation/tests/nav_profile/executor.py",
+      "same_as_physically_tested": true
+    },
+    {
+      "file": "src/navigation/tests/nav_profile/navigation.launch.py",
+      "same_as_physically_tested": true
+    },
+    {
+      "file": "src/navigation/tests/nav_profile/navigation_speed_guard.py",
+      "same_as_physically_tested": true
+    },
+    {
+      "file": "src/navigation/tests/nav_profile/right_hand_preference.py",
+      "same_as_physically_tested": true
+    },
+    {
+      "file": "src/navigation/tests/nav_profile/dock_obstacle_guard.py",
+      "same_as_physically_tested": true
+    },
+    {
+      "file": "src/navigation/tests/nav_profile/safety.py",
+      "same_as_physically_tested": true
+    }
+  ],
+  "main_asset_differences": [],
+  "note": "No new physics run claimed after main synchronization; tested motion/sensor/assets are byte-identical. Retained custom-map setup tested without process launch."
+}

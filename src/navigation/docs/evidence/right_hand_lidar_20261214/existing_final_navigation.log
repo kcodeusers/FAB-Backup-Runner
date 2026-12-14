@@ -1,0 +1,35 @@
+test_approach_success_is_not_docking_success (test_navigation_boundaries.ActionBoundaries.test_approach_success_is_not_docking_success) ... ok
+test_async_exception_uses_existing_fault (test_navigation_boundaries.ActionBoundaries.test_async_exception_uses_existing_fault) ... ok
+test_cancel_ack_is_not_physical_stop (test_navigation_boundaries.ActionBoundaries.test_cancel_ack_is_not_physical_stop) ... ok
+test_feedback_is_actual_remaining_path_field (test_navigation_boundaries.ActionBoundaries.test_feedback_is_actual_remaining_path_field) ... ok
+test_late_goal_acceptance_is_canceled (test_navigation_boundaries.ActionBoundaries.test_late_goal_acceptance_is_canceled) ... ok
+test_odometry_preserves_signed_forward_speed_and_stop_norm (test_navigation_boundaries.ActionBoundaries.test_odometry_preserves_signed_forward_speed_and_stop_norm) ... ok
+test_old_goal_result_cannot_finish_current_goal (test_navigation_boundaries.ActionBoundaries.test_old_goal_result_cannot_finish_current_goal) ... ok
+test_success_status_with_nav_error_is_failure (test_navigation_boundaries.ActionBoundaries.test_success_status_with_nav_error_is_failure) ... ok
+test_fault_does_not_claim_stop_from_stale_zero_odometry (test_navigation_boundaries.BackendStopBoundary.test_fault_does_not_claim_stop_from_stale_zero_odometry) ... ok
+test_pending_cancel_is_applied_before_control_tick (test_navigation_boundaries.BackendStopBoundary.test_pending_cancel_is_applied_before_control_tick) ... ok
+test_no_samples (test_navigation_boundaries.FailureAudit.test_no_samples) ... ok
+test_one_invalid_command (test_navigation_boundaries.FailureAudit.test_one_invalid_command) ... ok
+test_single_valid_command (test_navigation_boundaries.FailureAudit.test_single_valid_command) ... ok
+test_truncated_log_keeps_original_failure (test_navigation_boundaries.FailureAudit.test_truncated_log_keeps_original_failure) ... ok
+test_braking_sweep_uses_limiter_and_detects_obstacle (test_navigation_boundaries.InputsAndGeometry.test_braking_sweep_uses_limiter_and_detects_obstacle) ... ok
+test_grid_uses_actual_lethal_unknown_not_inflation (test_navigation_boundaries.InputsAndGeometry.test_grid_uses_actual_lethal_unknown_not_inflation) ... ok
+test_nonfinite_pose_and_conflicting_duplicate_rejected (test_navigation_boundaries.InputsAndGeometry.test_nonfinite_pose_and_conflicting_duplicate_rejected) ... ok
+test_reverse_coasting_uses_signed_measured_velocity (test_navigation_boundaries.InputsAndGeometry.test_reverse_coasting_uses_signed_measured_velocity) ... ok
+test_spatial_cell_selection_matches_dense_rectangle_intersections (test_navigation_boundaries.InputsAndGeometry.test_spatial_cell_selection_matches_dense_rectangle_intersections) ... ok
+test_unconfirmed_backend_ports_are_explicit (test_navigation_boundaries.InputsAndGeometry.test_unconfirmed_backend_ports_are_explicit) ... ok
+test_unconfirmed_ports_stop_before_isaac_or_output_creation (test_navigation_boundaries.InputsAndGeometry.test_unconfirmed_ports_stop_before_isaac_or_output_creation) ... ok
+test_whole_polygon_cell_edges_and_touches (test_navigation_boundaries.InputsAndGeometry.test_whole_polygon_cell_edges_and_touches) ... ok
+test_approach_deceleration_and_new_command_reset (test_navigation_speed_guard.SpeedControl.test_approach_deceleration_and_new_command_reset) ... ok
+test_braking_collision_blocks_even_after_detour_started (test_navigation_speed_guard.SpeedControl.test_braking_collision_blocks_even_after_detour_started) ... ok
+test_commissioning_profiles_share_caps_and_preserve_actual_station (test_navigation_speed_guard.SpeedControl.test_commissioning_profiles_share_caps_and_preserve_actual_station) ... ok
+test_invalid_caps_rejected (test_navigation_speed_guard.SpeedControl.test_invalid_caps_rejected) ... ok
+test_physical_stop_and_new_plan_are_both_required (test_navigation_speed_guard.SpeedControl.test_physical_stop_and_new_plan_are_both_required) ... ok
+test_reduced_limit_can_restore_configured_ceiling_on_jazzy (test_navigation_speed_guard.SpeedControl.test_reduced_limit_can_restore_configured_ceiling_on_jazzy) ... ok
+test_speed_limit_zero_is_never_used_to_request_stop (test_navigation_speed_guard.SpeedControl.test_speed_limit_zero_is_never_used_to_request_stop) ... ok
+test_startup_map_wait_is_not_a_permanent_detour (test_navigation_speed_guard.SpeedControl.test_startup_map_wait_is_not_a_permanent_detour) ... ok
+
+----------------------------------------------------------------------
+Ran 30 tests in 0.057s
+
+OK

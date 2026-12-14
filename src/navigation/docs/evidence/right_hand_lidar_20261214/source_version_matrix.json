@@ -1,0 +1,25 @@
+{
+  "runs": {
+    "right_local_headless": {
+      "executor.py": "1f54938e061a0f4971144c7a525abf5c25f5702f1086dcc99d95a877ac1ad2ff",
+      "right_hand_preference.py": "57991c2e929bdd5470022dd05cda87b0cc64131cf8732844c4096f71110f70c2",
+      "navigation_speed_guard.py": "a75e6efdb6c4bc81ff8f25accf0558f878006d268ba1f3028fd51696b84f06ea"
+    },
+    "right_blocked_headless": {
+      "executor.py": "1f54938e061a0f4971144c7a525abf5c25f5702f1086dcc99d95a877ac1ad2ff",
+      "right_hand_preference.py": "57991c2e929bdd5470022dd05cda87b0cc64131cf8732844c4096f71110f70c2",
+      "navigation_speed_guard.py": "a75e6efdb6c4bc81ff8f25accf0558f878006d268ba1f3028fd51696b84f06ea"
+    },
+    "right_final_headless": {
+      "executor.py": "e6cff2a69ff4840e4285771d0cbcf6f160070e5257be3c469f7437e7fddbada1",
+      "right_hand_preference.py": "57991c2e929bdd5470022dd05cda87b0cc64131cf8732844c4096f71110f70c2",
+      "navigation_speed_guard.py": "a75e6efdb6c4bc81ff8f25accf0558f878006d268ba1f3028fd51696b84f06ea"
+    }
+  },
+  "final_worktree": {
+    "executor.py": "e6cff2a69ff4840e4285771d0cbcf6f160070e5257be3c469f7437e7fddbada1",
+    "right_hand_preference.py": "57991c2e929bdd5470022dd05cda87b0cc64131cf8732844c4096f71110f70c2",
+    "navigation_speed_guard.py": "a75e6efdb6c4bc81ff8f25accf0558f878006d268ba1f3028fd51696b84f06ea"
+  },
+  "final_exact_match": true
+}

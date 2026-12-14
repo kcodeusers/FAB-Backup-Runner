@@ -1,0 +1,15 @@
+{
+  "scope": "20Hz actual full visible+collision part convex XY projection versus true authored test-box boundary; no GT obstacle input",
+  "robots": {
+    "amr_01": {
+      "minimum_projection_gap_m": 0.45320698212868005,
+      "sim_s": 29.091668183915317,
+      "actual_speed_mps": 0.19972404837608337
+    },
+    "amr_02": {
+      "minimum_projection_gap_m": 1.1705838953392103,
+      "sim_s": 63.99167000409216,
+      "actual_speed_mps": 0.19863379001617432
+    }
+  }
+}

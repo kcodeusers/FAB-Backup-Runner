@@ -1,0 +1,280 @@
+{
+  "status": "explicit_empty_robot_HTTP_DDS_real_FAB_s1_to_tool3_test_only",
+  "stations": [
+    {
+      "station_id": "s1_Slot_4",
+      "facility_id": "s1",
+      "facility_type": "stocker",
+      "port_id": "Slot_4",
+      "fixture_prim": "/World/Shelves/N0",
+      "reference_prim": "/World/Shelves/N0/Slot_4",
+      "frame_id": "map",
+      "approach": [
+        -1.8,
+        15.35,
+        -1.5707963267948966
+      ],
+      "dock": [
+        -1.8,
+        15.8,
+        -1.5707963267948966
+      ],
+      "dock_direction": -1,
+      "require_scene_empty": true,
+      "front_docking_required": true
+    },
+    {
+      "station_id": "tool3_LP0",
+      "facility_id": "tool3",
+      "facility_type": "process_tool",
+      "port_id": "LP0",
+      "fixture_prim": "/World/Tools/LST10",
+      "reference_prim": "/World/Tools/LST10/LP0",
+      "frame_id": "map",
+      "approach": [
+        -2.1,
+        5.98,
+        0.0
+      ],
+      "dock": [
+        -2.45,
+        5.98,
+        0.0
+      ],
+      "dock_direction": -1,
+      "front_docking_required": true
+    }
+  ],
+  "timeout_sim_s": 800.0,
+  "reservation": {
+    "center_bounds_m": [
+      -5.8,
+      6.8,
+      -0.6,
+      16.0
+    ],
+    "valid_until_sim_s": 900.0
+  },
+  "physics_candidate": "cylinder_mesh_d500",
+  "isaac_command_profile": {
+    "status": "user_confirmed_design_speed_ceilings; acceleration_jerk_existing_empty_robot_tuning_not_verified_hardware",
+    "cmd_vel_limits": {
+      "linear_m_s": 1.5,
+      "angular_rad_s": 0.6981317007977318
+    },
+    "command_smoothing": {
+      "linear_accel_decel_m_s2": 0.3,
+      "linear_jerk_m_s3": 1.2,
+      "angular_accel_decel_rad_s2": 0.8,
+      "angular_jerk_rad_s3": 3.2
+    },
+    "ramp_time_s": 0.25
+  },
+  "navigation": {
+    "controller": {
+      "max_vel_x": 1.5,
+      "max_speed_xy": 1.5,
+      "max_vel_theta": 0.6981317007977318,
+      "acc_lim_x": 0.3,
+      "decel_lim_x": -0.3,
+      "acc_lim_theta": 0.8,
+      "decel_lim_theta": -0.8,
+      "vtheta_samples": 25,
+      "sim_time": 5.0,
+      "RotateToGoal.lookahead_time": 0.5,
+      "BaseObstacle.scale": 0.2,
+      "ObstacleFootprint.scale": 1.0,
+      "min_vel_x": -0.05,
+      "GoalDist.scale": 100.0,
+      "critics": [
+        "RotateToGoal",
+        "Oscillation",
+        "PreferForward",
+        "BaseObstacle",
+        "ObstacleFootprint",
+        "GoalAlign",
+        "PathAlign",
+        "PathDist",
+        "GoalDist"
+      ],
+      "PreferForward.scale": 0.0,
+      "PreferForward.penalty": 1.0,
+      "PreferForward.strafe_x": 0.0,
+      "PreferForward.strafe_theta": 0.0,
+      "PreferForward.theta_scale": 0.0,
+      "min_speed_xy": 0.01,
+      "min_speed_theta": 0.05,
+      "GoalAlign.scale": 20.0,
+      "PathAlign.forward_point_distance": 0.1,
+      "GoalAlign.forward_point_distance": 0.1,
+      "short_circuit_trajectory_evaluation": false,
+      "plugin": "nav2_rotation_shim_controller::RotationShimController",
+      "primary_controller": "dwb_core::DWBLocalPlanner",
+      "angular_dist_threshold": 0.25,
+      "angular_disengage_threshold": 0.1,
+      "forward_sampling_distance": 2.0,
+      "rotate_to_heading_angular_vel": 0.2,
+      "max_angular_accel": 0.8,
+      "simulate_ahead_time": 2.0,
+      "rotate_to_goal_heading": false,
+      "rotate_to_heading_once": false,
+      "closed_loop": false,
+      "use_path_orientations": false,
+      "forward_prune_distance": 8.0,
+      "xy_goal_tolerance": 0.08
+    },
+    "full_footprint": true,
+    "local_costmap": {
+      "rolling_window": true,
+      "width": 20,
+      "height": 20,
+      "resolution": 0.05,
+      "footprint_padding": 0.3,
+      "inflation_layer": {
+        "inflation_radius": 1.7,
+        "cost_scaling_factor": 1.0
+      }
+    },
+    "approach_goal_checker": {
+      "yaw_goal_tolerance": 3.141592653589793,
+      "xy_goal_tolerance": 0.15
+    },
+    "bt_navigator": {
+      "default_server_timeout": 2000,
+      "bt_loop_duration": 50
+    },
+    "global_costmap": {
+      "footprint_padding": 0.3,
+      "inflation_layer": {
+        "inflation_radius": 1.7,
+        "cost_scaling_factor": 1.0
+      }
+    },
+    "rotation_once_status": "restored original realignment on replanned path; 2m sample distance versus current1.811m whole footprint length to reduce short0.75m sample jitter at high speed",
+    "minimum_speed_status": "simulation-only comparison: pure0.0155rad/s produced near-zero actual rotation and no progress; min_xy0.01 plus min_theta0.05 makes DWB reject near-zero pure rotation; exact goal stop remains existing external docking gate, hardware minimum not claimed"
+  },
+  "dock_control": {
+    "max_linear_mps": 0.04,
+    "min_angular_rps": 0.1,
+    "align_before_translation": true,
+    "refine_approach_pose": true
+  },
+  "dock_entry": {
+    "position_m": 0.012,
+    "yaw_rad": 0.025,
+    "linear_mps": 0.003,
+    "angular_rps": 0.005,
+    "hold_s": 2.0
+  },
+  "approach_orientation_policy": "position buffer arrival only; final full pose verified by docking controller",
+  "station_catalog": "practice_station_catalog.json",
+  "egress_to_approach": true,
+  "docking_scope": "front direction and actual USD port centerline; tool3 original clearance kept, s1 0.10 m closer; no approved grasp TCP",
+  "lidar": {
+    "enabled": true,
+    "design_per_sensor_hz": 20,
+    "straight_design_mps": 1.5,
+    "obstacle_range_m": {
+      "value": 7.0,
+      "status": "comparison_proposal_not_validated"
+    },
+    "synchronized_step": false,
+    "disable_async_rendering": true,
+    "derive_valid_azimuth_from_emitters": false,
+    "restore_world_timing_after_attach": true,
+    "block_on_render": true,
+    "gmo_audit": true,
+    "scan_backend": "gmo_completed_scan",
+    "flat_reference": false,
+    "motion_bvh": false,
+    "cpu_lidar_buffer": false,
+    "hold_one_native_cycle": false,
+    "after_render_snapshot": false,
+    "synchronize_cuda_readback": true
+  },
+  "footprint_m": [
+    [
+      0.619,
+      0.384
+    ],
+    [
+      0.619,
+      -0.384
+    ],
+    [
+      -1.192,
+      -0.384
+    ],
+    [
+      -1.192,
+      0.384
+    ]
+  ],
+  "footprint_status": "current authored whole visible + collision bound, rounded outward; dynamic travel-posture contract pending",
+  "dock_entry_status": "comparison margin for sampled stop gate; evaluate physical 120Hz last1s against prior .005mps/.01rps; not arm-approved",
+  "measure_runtime_envelope": true,
+  "physics_log_stride": 1,
+  "rviz": true,
+  "record_bag": true,
+  "test_fixtures": [
+    {
+      "id": "normal_box",
+      "position": [
+        -1.5244299674267103,
+        13.0,
+        0.5
+      ],
+      "size": [
+        0.5,
+        0.5,
+        1.0
+      ],
+      "activate_when_speed_mps": 1.4,
+      "speed_hold_s": 1.0,
+      "activate_before_y_m": 5.5
+    }
+  ],
+  "fixture_contacts_only": false,
+  "robot_pair_contacts_only": false,
+  "contact_scope": "all robot rigid body reports; offline exclude floor/self to inspect environment contact; no new stop policy",
+  "initial_pose": [
+    0.0,
+    0.0,
+    1.687527071001764
+  ],
+  "start_scope": "pre-Play initial staging only at map[-1.8,0,pi/2]; no pose writes during motion",
+  "approach_goal_checker_status": "original coarse Nav2 handoff retained; existing low-speed docking controller refines full approach pose in buffer, then final dock using unchanged final gate; not arm contract",
+  "parking_hold": {
+    "enabled": true,
+    "gain_s_inv": 4.0,
+    "max_linear_mps": 0.002,
+    "max_angular_rps": 0.004,
+    "status": "simulator joint-angle feedback during explicit zero-command docking dwell and ARM_HOLD/WAIT/COMPLETE; same velocity drives/gains/torque/limits; no chassis pose writes"
+  },
+  "normal_planner_wait": {
+    "enabled": true,
+    "status": "optional test: native Nav2 Wait1s, max20 only for NO_VALID_PATH208; no fleet/exception recovery policy"
+  },
+  "trace_candidates": true,
+  "wall_watchdog_s": 1200.0,
+  "post_completion_observe_sim_s": 0,
+  "test_scope": "one empty FABMOVER; real isolated HTTP dispatch and bridge; first assigned s1 port; native LiDAR; GT localization; existing anonymous cylinder_mesh_d500 candidate",
+  "dock_obstacle_guard": {
+    "enabled": true,
+    "additional_latency_s": 0.5,
+    "latency_basis": "LiDAR handoff 0.5s design assumption, commissioning margin only; observed live map age added; not a measured complete delay",
+    "limiter_period_s": 0.008333333333333333
+  },
+  "navigation_speed_control": {
+    "enabled": true,
+    "stage_cruise_mps": 1.5,
+    "near_obstacle_mps": 0.2,
+    "turn_linear_mps": 0.2,
+    "turn_angular_rps": 0.4,
+    "turn_threshold_rps": 0.1,
+    "clearance_margin_m": 0.3,
+    "status": "commissioning context proposal, caps authorized; full physical acceleration/mass/torque not manufacturer validated",
+    "turn_threshold_status": "commissioning comparison for gentle correction; design ceilings unchanged"
+  },
+  "fixture_runway_scope": "test box y13, only activate while base y<=5.5 after actual/shaped>=1.4mps held1s; derive actual projected gap offline; late activation disabled, no obstacle verdict if trigger absent"
+}

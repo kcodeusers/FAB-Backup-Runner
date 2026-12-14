@@ -1,0 +1,59 @@
+{
+  "robots": {
+    "amr_01": {
+      "first_qualified_native_peer_stamp": 5.32500028,
+      "first_native_peer_range_m": 11.961139678955078,
+      "first_published_peer_lethal_stamps": {
+        "local": 5.475000285,
+        "global": 5.37500028
+      },
+      "scan_to_published_local_observation_sim_s": 0.15000000499999988,
+      "scan_to_normal_stop_request_sim_s": 0.1833333399999999,
+      "normal_stop_request_sim_s": 5.50833362,
+      "actual_speed_at_first_physics_sample_after_request_mps": 0.7398024818145935,
+      "request_to_first_low_actual_speed_distance_m": 1.3908864066203028,
+      "first_low_actual_speed_sim_s": 8.650000451132655,
+      "held_physical_stop_event_sim_s": 9.258333816,
+      "native_fixture_proof": {
+        "front": {
+          "scans_with_native_fixture_returns": 385,
+          "first_stamp": 1.075000058,
+          "max_points": 212
+        },
+        "rear": {
+          "scans_with_native_fixture_returns": 2520,
+          "first_stamp": 13.175000689,
+          "max_points": 460
+        }
+      }
+    },
+    "amr_02": {
+      "first_qualified_native_peer_stamp": 5.32500028,
+      "first_native_peer_range_m": 11.953309059143066,
+      "first_published_peer_lethal_stamps": {
+        "local": 5.391666947,
+        "global": 5.475000285
+      },
+      "scan_to_published_local_observation_sim_s": 0.06666666699999979,
+      "scan_to_normal_stop_request_sim_s": 0.08333333499999984,
+      "normal_stop_request_sim_s": 5.408333615,
+      "actual_speed_at_first_physics_sample_after_request_mps": 0.8622592963410258,
+      "request_to_first_low_actual_speed_distance_m": 1.8086970883594844,
+      "first_low_actual_speed_sim_s": 8.975000468082726,
+      "held_physical_stop_event_sim_s": 9.608333834,
+      "native_fixture_proof": {
+        "front": {
+          "scans_with_native_fixture_returns": 1854,
+          "first_stamp": 2.225000118,
+          "max_points": 239
+        },
+        "rear": {
+          "scans_with_native_fixture_returns": 1405,
+          "first_stamp": 72.025003759,
+          "max_points": 132
+        }
+      }
+    }
+  },
+  "scope": "real native returns/map publication/physical samples; peer GT only offline classification. Published map observation is not exact internal update time."
+}

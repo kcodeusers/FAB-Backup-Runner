@@ -1,0 +1,321 @@
+{
+  "scope": "empty actual FABMOVER, previous opt-in contact candidate; camera OFF; simulator GT navigation; native LiDAR obstacle input; no new fleet policies",
+  "robots": {
+    "amr_01": {
+      "status": "COMPLETE",
+      "failure": null,
+      "nav_approach_arrived": true,
+      "docked": true,
+      "final_pose": [
+        0.0005679419846273959,
+        14.788599967956543,
+        1.5759320425548786
+      ],
+      "final_dock_error_m": 0.011414170521319796,
+      "mock_arm_drift_m": 1.2398494600550646e-05,
+      "timing": {
+        "travel_s": 69.050003601,
+        "wait_s": 1.0000000520000092,
+        "dock_s": 20.050001046000006
+      },
+      "actual_path_length_m": 15.30072565158195,
+      "max_actual_planar_speed_mps": 0.9919520406124962,
+      "scans_stable_window_7_to_11_sim_s": {
+        "front": {
+          "count": 80,
+          "fresh_unique_stamps": 80,
+          "simulation_hz": 19.999998956962084,
+          "wall_hz": 7.258008258468054,
+          "largest_sim_period_s": 0.05000000300000096
+        },
+        "rear": {
+          "count": 80,
+          "fresh_unique_stamps": 80,
+          "simulation_hz": 19.999998956962084,
+          "wall_hz": 7.258235302715309,
+          "largest_sim_period_s": 0.05000000300000096
+        }
+      },
+      "actual_peer_return_evidence": {
+        "front": {
+          "scans_with_real_peer_returns": 909,
+          "peak_points": 375,
+          "first_observed_stamp": 2.325000123
+        },
+        "rear": {
+          "scans_with_real_peer_returns": 1521,
+          "peak_points": 239,
+          "first_observed_stamp": 41.325002157
+        },
+        "within_proposed_7m": {
+          "scans_with_qualified_native_peer_returns": 750,
+          "peak_qualified_points": 375,
+          "first_qualified_scan_stamp": 25.025001307
+        }
+      },
+      "runtime_publisher_proof": {
+        "/clock": {
+          "max_simultaneous_publishers": 1,
+          "identities": [
+            {
+              "node": "isaac_fabmover_base",
+              "namespace": "/amr_01",
+              "type": "rosgraph_msgs/msg/Clock"
+            }
+          ]
+        },
+        "/amr_01/cmd_vel": {
+          "max_simultaneous_publishers": 1,
+          "identities": [
+            {
+              "node": "amr_smoke_executor",
+              "namespace": "/amr_01",
+              "type": "geometry_msgs/msg/Twist"
+            }
+          ]
+        },
+        "/amr_01/cmd_vel_nav": {
+          "max_simultaneous_publishers": 2,
+          "identities": [
+            {
+              "node": "controller_server",
+              "namespace": "/amr_01",
+              "type": "geometry_msgs/msg/Twist"
+            },
+            {
+              "node": "behavior_server",
+              "namespace": "/amr_01",
+              "type": "geometry_msgs/msg/Twist"
+            }
+          ]
+        },
+        "/amr_01/joint_states": {
+          "max_simultaneous_publishers": 1,
+          "identities": [
+            {
+              "node": "isaac_fabmover_base",
+              "namespace": "/amr_01",
+              "type": "sensor_msgs/msg/JointState"
+            }
+          ]
+        }
+      },
+      "last_second_before_dock_event": {
+        "event_sim_s": 92.958338181,
+        "samples": 119,
+        "max_position_error_m": 0.011413220516614028,
+        "max_yaw_error_rad": 0.005155829814587287,
+        "max_actual_planar_speed_mps": 0.0005657980895111053,
+        "max_actual_yaw_rate_rps": 0.00041186317685060203,
+        "scope": "independent120Hz physics in last1s, not Nav2 feedback; compare prior15mm/.025rad/.005mps/.01rps test proposal"
+      },
+      "independent_hold_against_prior_proposal": true,
+      "move_accepted_sim_s": 3.858333534,
+      "last_observed_state": "COMPLETE",
+      "has_terminal_result": true,
+      "normal_obstacle_stop": {
+        "start_sim_s": 10.391667208634317,
+        "stop_sim_s": 11.000000573694706,
+        "from_actual_speed_mps": 0.18177099571436625,
+        "sampled_path_distance_m": 0.05569111322662219,
+        "duration_sim_s": 0.608333365060389,
+        "scope": "observed normal avoidance/turning to full low-speed stop for .3s; not straight-line emergency braking"
+      },
+      "measured_low_speed_stop_during_nav_s": 14.208334074355662,
+      "local_reverse_measurement": {
+        "minimum_actual_body_v_mps": -0.024574622958269628,
+        "backward_nav_seconds": 0.0,
+        "backward_nav_sampled_distance_m": 0.0,
+        "negative_nav_command_samples": 0,
+        "scope": "observed local DWB command/physics, not operational retreat/yield policy"
+      },
+      "measured_nav_stop_scope": "120Hz lowv<.01/w<.025 while NAVIGATING; includes DWB and Wait stops; subset of travel_s phase, do not add again",
+      "standard_wait_action_starts": 15,
+      "standard_wait_action_successes": 15,
+      "publish_call_to_receipt_wall_s": {
+        "samples": 4604,
+        "minimum": 0.00015515898121520877,
+        "median": 0.0004235314845573157,
+        "p95": 0.0008869959623552856,
+        "maximum": 0.00173719204030931
+      }
+    },
+    "amr_02": {
+      "status": "COMPLETE",
+      "failure": null,
+      "nav_approach_arrived": true,
+      "docked": true,
+      "final_pose": [
+        0.9991494417190552,
+        0.8111534714698792,
+        -1.5648528147167629
+      ],
+      "final_dock_error_m": 0.011185856034237657,
+      "mock_arm_drift_m": 7.251217997429632e-07,
+      "timing": {
+        "travel_s": 60.550003157999996,
+        "wait_s": 0.6333333659999951,
+        "dock_s": 23.650001234
+      },
+      "actual_path_length_m": 14.697137334018505,
+      "max_actual_planar_speed_mps": 0.5018036843418011,
+      "scans_stable_window_7_to_11_sim_s": {
+        "front": {
+          "count": 80,
+          "fresh_unique_stamps": 80,
+          "simulation_hz": 19.999998956962084,
+          "wall_hz": 7.257247485983952,
+          "largest_sim_period_s": 0.05000000300000096
+        },
+        "rear": {
+          "count": 80,
+          "fresh_unique_stamps": 80,
+          "simulation_hz": 19.999998956962084,
+          "wall_hz": 7.257374260581768,
+          "largest_sim_period_s": 0.05000000300000096
+        }
+      },
+      "actual_peer_return_evidence": {
+        "front": {
+          "scans_with_real_peer_returns": 952,
+          "peak_points": 394,
+          "first_observed_stamp": 2.525000134
+        },
+        "rear": {
+          "scans_with_real_peer_returns": 1474,
+          "peak_points": 158,
+          "first_observed_stamp": 43.67500228
+        },
+        "within_proposed_7m": {
+          "scans_with_qualified_native_peer_returns": 752,
+          "peak_qualified_points": 394,
+          "first_qualified_scan_stamp": 25.025001307
+        }
+      },
+      "runtime_publisher_proof": {
+        "/clock": {
+          "max_simultaneous_publishers": 1,
+          "identities": [
+            {
+              "node": "isaac_fabmover_base",
+              "namespace": "/amr_01",
+              "type": "rosgraph_msgs/msg/Clock"
+            }
+          ]
+        },
+        "/amr_02/cmd_vel": {
+          "max_simultaneous_publishers": 1,
+          "identities": [
+            {
+              "node": "amr_smoke_executor",
+              "namespace": "/amr_02",
+              "type": "geometry_msgs/msg/Twist"
+            }
+          ]
+        },
+        "/amr_02/cmd_vel_nav": {
+          "max_simultaneous_publishers": 2,
+          "identities": [
+            {
+              "node": "controller_server",
+              "namespace": "/amr_02",
+              "type": "geometry_msgs/msg/Twist"
+            },
+            {
+              "node": "behavior_server",
+              "namespace": "/amr_02",
+              "type": "geometry_msgs/msg/Twist"
+            }
+          ]
+        },
+        "/amr_02/joint_states": {
+          "max_simultaneous_publishers": 1,
+          "identities": [
+            {
+              "node": "isaac_fabmover_base",
+              "namespace": "/amr_02",
+              "type": "sensor_msgs/msg/JointState"
+            }
+          ]
+        }
+      },
+      "last_second_before_dock_event": {
+        "event_sim_s": 87.658337905,
+        "samples": 119,
+        "max_position_error_m": 0.011186184927390585,
+        "max_yaw_error_rad": 0.0059433445915586525,
+        "max_actual_planar_speed_mps": 0.0006049227075352738,
+        "max_actual_yaw_rate_rps": 0.00025442600599490106,
+        "scope": "independent120Hz physics in last1s, not Nav2 feedback; compare prior15mm/.025rad/.005mps/.01rps test proposal"
+      },
+      "independent_hold_against_prior_proposal": true,
+      "move_accepted_sim_s": 3.458333513,
+      "last_observed_state": "COMPLETE",
+      "has_terminal_result": true,
+      "normal_obstacle_stop": {
+        "start_sim_s": 7.141667039133608,
+        "stop_sim_s": 8.400000438094139,
+        "from_actual_speed_mps": 0.18110219541355305,
+        "sampled_path_distance_m": 0.05499490637391424,
+        "duration_sim_s": 1.2583333989605308,
+        "scope": "observed normal avoidance/turning to full low-speed stop for .3s; not straight-line emergency braking"
+      },
+      "measured_low_speed_stop_during_nav_s": 2.1416667783632874,
+      "local_reverse_measurement": {
+        "minimum_actual_body_v_mps": -0.02452212484934538,
+        "backward_nav_seconds": 0.0,
+        "backward_nav_sampled_distance_m": 0.0,
+        "negative_nav_command_samples": 0,
+        "scope": "observed local DWB command/physics, not operational retreat/yield policy"
+      },
+      "measured_nav_stop_scope": "120Hz lowv<.01/w<.025 while NAVIGATING; includes DWB and Wait stops; subset of travel_s phase, do not add again",
+      "standard_wait_action_starts": 0,
+      "standard_wait_action_successes": 0,
+      "publish_call_to_receipt_wall_s": {
+        "samples": 4594,
+        "minimum": 0.00013718701666221023,
+        "median": 0.00045260752085596323,
+        "p95": 0.0009007984626805408,
+        "maximum": 0.09394870296819136
+      }
+    }
+  },
+  "pair": {
+    "static_whole_stowed_rectangle": {
+      "minimum_signed_gap_m": 1.2350913017026148,
+      "sim_s": 40.97500213701278,
+      "actual_speed_A_mps": 0.49933042079235296,
+      "actual_speed_B_mps": 0.31656469442345925,
+      "relative_heading_deg": 163.9416354475234,
+      "scope": "120Hz sampled authored full bounding rectangle transformed by measured GT, not continuous exact 3-D distance"
+    },
+    "runtime_whole_geometry_projection": {
+      "minimum_signed_gap_m": 1.3750509188002566,
+      "sim_s": 40.39166877325624,
+      "actual_speed_A_mps": 0.48246508836746216,
+      "actual_speed_B_mps": 0.4746335446834564,
+      "relative_heading_deg": 166.49310886090433,
+      "max_usd_base_physics_position_difference_m": 4.7662942619580224e-07,
+      "max_usd_physics_yaw_difference_rad": 1.172574843177898e-05,
+      "mean_geometry_evaluation_cpu_wall_s": 0.024603300846134216,
+      "scope": "20Hz runtime active USD visible and hidden collision component bounding boxes -> horizontal convex bound; positive gap is conservative projection separation; overlap is not proof of physical mesh contact"
+    },
+    "contact_reports": {
+      "counts": {
+        "all": 166212,
+        "floor": 166212,
+        "self": 0,
+        "peer": 0,
+        "other_nonfloor": 0
+      },
+      "unexpected_pairs": {},
+      "nonfloor_nonself_negative_separation_rows": 0,
+      "scope": "all robot rigid-body reports; floor/self separated; maintained contact rows are not distinct collision counts"
+    },
+    "contact_report_events": 0,
+    "events_with_negative_geometric_separation": 0,
+    "both_nav_goals_arrived": true,
+    "both_docked": true,
+    "both_completed": true
+  }
+}
