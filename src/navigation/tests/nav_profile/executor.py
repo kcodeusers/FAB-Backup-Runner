@@ -16,6 +16,11 @@ from nav2_msgs.action import NavigateToPose, ComputePathToPose, FollowPath
 from std_msgs.msg import String, Bool
 from action_msgs.msg import GoalStatus
 from lifecycle_msgs.srv import GetState
+import sys
+from pathlib import Path
+_helpers=Path(__file__).resolve().parents[2]/'scripts'
+if _helpers.is_dir():sys.path.insert(0,str(_helpers))
+from drive_contract import twist3,pack_twist
 from safety import angle, fresh, dock_ok, departure_ok, within, CommandLedger, DockHold, sample_at_clock
 
 
@@ -24,6 +29,9 @@ class Executor(Node):
         self.cfg = json.loads((config_path or Path(__file__).parent/'config/smoke.json').read_text())
         super().__init__('amr_smoke_executor', namespace=self.cfg['robot_id'],
             parameter_overrides=[Parameter('use_sim_time', value=True)])
+        self.holonomic=self.cfg.get('drive_model')=='mecanum_4wd'
+        self.drive_status=None
+        if self.holonomic:self.create_subscription(String,'drive_status',self.runtime_status,10)
         self.out = out
         self.log = (out/'state.jsonl').open('w')
         self.cmd_pub = self.create_publisher(Twist, 'cmd_vel', 10)
@@ -39,7 +47,7 @@ class Executor(Node):
         self.pose_stamp = -100.0
         self.pose_wall = -100.0
         self.odom_buffer = deque(maxlen=32)
-        self.v = self.w = self.forward_v = 0.0
+        self.v = self.w = self.forward_v = self.lateral_v = 0.0
         self.nav_cmd = (0.0,0.0)
         self.nav_stamp = -100.0
         self.state = 'STARTING'
@@ -53,6 +61,7 @@ class Executor(Node):
         self.dock_approach_refined=False
         self.egress_completed_leg=-1
         self.arm_started = None
+        self.departure_advance_pending=False
         self.arm_reply = dict(done=False,travel_posture=True,load_valid=True)
         self.hold_anchor = None
         self.max_arm_drift = 0.0
@@ -107,10 +116,23 @@ class Executor(Node):
         pose = [p.x,p.y,math.atan2(2*(q.w*q.z+q.x*q.y),1-2*(q.y*q.y+q.z*q.z))]
         stamp = msg.header.stamp.sec+msg.header.stamp.nanosec/1e9
         self.pose_wall = time.monotonic()
-        self.odom_buffer.append((stamp,pose,math.hypot(msg.twist.twist.linear.x,msg.twist.twist.linear.y),msg.twist.twist.angular.z,msg.twist.twist.linear.x))
+        self.odom_buffer.append((stamp,pose,math.hypot(msg.twist.twist.linear.x,msg.twist.twist.linear.y),msg.twist.twist.angular.z,msg.twist.twist.linear.x,msg.twist.twist.linear.y))
+
+    def runtime_status(self,msg):
+        try:
+            status=json.loads(msg.data)
+            if status.get('robot_id')!=self.cfg['robot_id'] or not math.isfinite(status['stamp']):return
+            if type(status.get('travel_permit')) is not bool or type(status.get('arm_work_permit')) is not bool:return
+            self.drive_status=status
+        except (ValueError,TypeError,KeyError):return
+    def runtime_permit(self,key,now):
+        if not getattr(self,'holonomic',False):return True
+        status=self.drive_status
+        return bool(status and fresh(status['stamp'],now,self.cfg['max_pose_age_s']) and status.get(key) is True)
 
     def nav_command(self,msg):
-        self.nav_cmd = (msg.linear.x,msg.angular.z)
+        try:self.nav_cmd=pack_twist((msg.linear.x,msg.linear.y,msg.angular.z),getattr(self,'holonomic',False))
+        except (ValueError,TypeError):self.fail('invalid_nav_velocity');return
         self.nav_stamp = self.now_s()
 
     def event(self, name):
@@ -131,6 +153,9 @@ class Executor(Node):
         self.request_nav_cancel()
 
     def send_goal(self):
+        if getattr(self,'holonomic',False) and not self.runtime_permit('travel_permit',self.now_s()):
+            self.state='WAIT_TRAVEL_PERMIT';self.departure_advance_pending=False
+            return
         previous=self.leg-1
         if self.cfg.get('egress_to_approach',False) and previous>=0 and previous!=self.egress_completed_leg:
             self.leg=previous
@@ -319,10 +344,11 @@ class Executor(Node):
         if sample:
             self.pose_stamp,self.pose,self.v,self.w=sample[:4]
             self.forward_v=sample[4]
+            self.lateral_v=sample[5] if len(sample)>5 else 0.
         if self.backend: self.backend.check_cancel()
         if self.state in ('NAVIGATING','UNDOCKING'): self.timing['travel_s'] += dt
         elif self.state=='DOCKING': self.timing['dock_s'] += dt
-        elif self.state in ('STARTING','WAIT_DEPARTURE'): self.timing['wait_s'] += dt
+        elif self.state in ('STARTING','WAIT_DEPARTURE','WAIT_WORK_PERMIT','WAIT_TRAVEL_PERMIT'): self.timing['wait_s'] += dt
         valid = self.pose is not None and fresh(self.pose_stamp,now,self.cfg['max_pose_age_s'])
         reservation = now <= self.cfg['reservation']['valid_until_sim_s']
         if self.state not in ('STARTING','IDLE') and (not valid or not reservation):
@@ -336,7 +362,7 @@ class Executor(Node):
         if self.state in ('STARTING','IDLE') and not self.nav_active and not self.query_pending and self.nav_lifecycle.service_is_ready():
             self.query_pending=True
             self.nav_lifecycle.call_async(GetState.Request()).add_done_callback(self.lifecycle_reply)
-        if self.state=='STARTING' and valid and self.nav_active and self.nav.server_is_ready(): self.send_goal()
+        if self.state=='STARTING' and valid and self.nav_active and self.nav.server_is_ready() and self.runtime_permit('travel_permit',now): self.send_goal()
         if self.state=='NAVIGATING' and valid and reservation:
             right=self.right_preference
             if right and right.pending:self.continue_navigation_redirect(now)
@@ -370,7 +396,7 @@ class Executor(Node):
                 output=(output[0],math.copysign(max(control.get('min_angular_rps',0.),abs(output[1])),output[1]))
             clear = True
             if self.obstacle_guard:
-                self.obstacle_wait = self.obstacle_guard.check(output,now)
+                self.obstacle_wait = self.obstacle_guard.check(pack_twist(output,getattr(self,'holonomic',False)),now)
                 clear = not self.obstacle_wait['blocked']
                 if not clear: output=(0.,0.)
             if self.hold.update(clear and dock_ok(self.pose,dock_target,self.v,self.w,reservation,entry),now,entry['hold_s']):
@@ -382,13 +408,29 @@ class Executor(Node):
                     self.hold=DockHold()
                     self.event('approach_pose_refined_stopped')
                 else:
-                    self.state='DOCKED' if self.backend else 'ARM_HOLD'
-                    self.arm_started=now
-                    self.arm_reply = dict(done=False,travel_posture=False,load_valid=True)
-                    self.hold_anchor=self.pose[:]
-                    self.event('amr_arrived_docked')
-                    if not self.backend: self.event('mock_arm_started')
+                    if getattr(self,'holonomic',False):
+                        self.state='WAIT_WORK_PERMIT'
+                        self.event('dock_pose_stopped_waiting_work_permit')
+                    else:
+                        self.state='DOCKED' if self.backend else 'ARM_HOLD'
+                        self.arm_started=now
+                        self.arm_reply = dict(done=False,travel_posture=False,load_valid=True)
+                        self.hold_anchor=self.pose[:]
+                        self.event('amr_arrived_docked')
+                        if not self.backend: self.event('mock_arm_started')
                 output=(0.0,0.0)
+        elif self.state=='WAIT_WORK_PERMIT':
+            if not dock_ok(self.pose,target,self.v,self.w,reservation,self.cfg.get('dock_entry',self.cfg['dock'])):
+                self.fail('stop_lost_waiting_work_permit')
+            elif self.runtime_permit('arm_work_permit',now):
+                self.state='DOCKED' if self.backend else 'ARM_HOLD';self.arm_started=now
+                self.arm_reply=dict(done=False,travel_posture=False,load_valid=True);self.hold_anchor=self.pose[:]
+                self.event('amr_arrived_docked')
+                if not self.backend:self.event('mock_arm_started')
+        elif self.state=='WAIT_TRAVEL_PERMIT':
+            if self.runtime_permit('travel_permit',now):
+                if self.departure_advance_pending:self.leg+=1
+                self.departure_advance_pending=False;self.hold=DockHold();self.send_goal()
         elif self.state=='UNDOCKING' and valid and reservation:
             # Departure permission was consumed before entering this AMR-only phase.
             # No Nav2 goal is active until the robot has left the close work area.
@@ -409,7 +451,7 @@ class Executor(Node):
                 output=(output[0],math.copysign(max(control.get('min_angular_rps',0.),abs(output[1])),output[1]))
             clear = True
             if self.obstacle_guard:
-                self.obstacle_wait = self.obstacle_guard.check(output,now)
+                self.obstacle_wait = self.obstacle_guard.check(pack_twist(output,getattr(self,'holonomic',False)),now)
                 clear = not self.obstacle_wait['blocked']
                 if not clear: output=(0.,0.)
             if self.hold.update(clear and dock_ok(self.pose,exit_target,self.v,self.w,reservation,entry),now,entry['hold_s']):
@@ -447,17 +489,24 @@ class Executor(Node):
             elif departure_ok(self.arm_reply['done'],self.arm_reply['travel_posture'],
                               self.arm_reply['load_valid'],reservation and now>=self.departure_time):
                 self.event('mock_fleet_departure_permitted')
-                self.leg+=1
+                if getattr(self,'holonomic',False) and self.leg+1<len(self.cfg['stations']):
+                    self.state='WAIT_TRAVEL_PERMIT';self.departure_advance_pending=True
+                else:self.leg+=1
                 if self.leg==len(self.cfg['stations']):
                     self.state='COMPLETE'
                     self.event('amr_smoke_complete')
-                else:
+                elif self.state!='WAIT_TRAVEL_PERMIT':
                     self.hold=DockHold()
                     self.send_goal()
+        if self.state in ('DOCKED','ARM_HOLD','WAIT_DEPARTURE') and not self.runtime_permit('arm_work_permit',now):
+            self.fail('work_permit_lost')
         if self.state not in ('DOCKING','UNDOCKING'): self.obstacle_wait = None
         if self.state in ('FAULT','COMPLETE'): output=(0.0,0.0)
+        holo=getattr(self,'holonomic',False)
+        if holo and self.state in ('NAVIGATING','DOCKING','UNDOCKING') and not self.runtime_permit('travel_permit',now):output=(0.,0.,0.)
+        output=pack_twist(output,holo)
         msg=Twist()
-        msg.linear.x,msg.angular.z=output
+        msg.linear.x,msg.linear.y,msg.angular.z=twist3(output)
         self.cmd_pub.publish(msg)
         station=self.cfg['stations'][min(self.leg,len(self.cfg['stations'])-1)]
         target=station['dock']
@@ -468,7 +517,7 @@ class Executor(Node):
             occupancy_clearance='not_inferred_from_timeout',dock_error_m=None if not self.pose else math.hypot(target[0]-self.pose[0],target[1]-self.pose[1]),
             failure=self.failure,timing=self.timing.copy(),final_command=output,
             arm_integration='mock',arm_reply=self.arm_reply.copy(),fleet_integration='mock',move_allowed=self.state=='NAVIGATING')
-        row.update(body_forward_mps=self.forward_v,nav_feedback=self.nav_feedback, cancel=self.cancel_info.copy(), obstacle_wait=self.obstacle_wait,
+        row.update(body_forward_mps=self.forward_v,body_lateral_mps=getattr(self,'lateral_v',0.),drive_status=getattr(self,'drive_status',None),nav_feedback=self.nav_feedback, cancel=self.cancel_info.copy(), obstacle_wait=self.obstacle_wait,
             current_target=station, pose_stamp=self.pose_stamp,
             navigation_control=self.navigation_speed_guard.details if self.navigation_speed_guard else None,
             right_preference=dict(self.right_preference.details,active=self.right_preference.active,pending=self.right_preference.pending,nav_goal_purpose=self.nav_goal_purpose) if self.right_preference else None,

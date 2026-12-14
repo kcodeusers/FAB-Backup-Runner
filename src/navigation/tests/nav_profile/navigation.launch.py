@@ -43,6 +43,13 @@ def generate_launch_description():
            'RotateToGoal.slowing_factor':5.0, 'RotateToGoal.lookahead_time':-1.0})
     c['general_goal_checker'].update(navigation.get('approach_goal_checker',{}))
     c['FollowPath'].update(navigation.get('controller',{}))
+    if cfg.get('drive_model')=='mecanum_4wd':
+        # Jazzy's stock y threshold (0.5m/s) would erase this robot's entire vy range.
+        # Reuse the existing x deadband, not a new commissioned tolerance.
+        c['min_y_velocity_threshold']=c.get('min_x_velocity_threshold',0.)
+        lateral=c['FollowPath']
+        if not (lateral['min_vel_y']<0<lateral['max_vel_y'] and lateral['acc_lim_y']>0>lateral['decel_lim_y'] and lateral['vy_samples']>1):
+            raise ValueError('Mecanum DWB must sample both lateral directions with acceleration limits')
     if navigation.get('full_footprint',False):
         if 'ObstacleFootprint' not in c['FollowPath']['critics']:c['FollowPath']['critics'].insert(3,'ObstacleFootprint')
         c['FollowPath'].setdefault('ObstacleFootprint.scale',0.02)

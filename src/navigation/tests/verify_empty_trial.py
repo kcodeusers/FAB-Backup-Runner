@@ -15,9 +15,30 @@ def rows(path, errors):
  return result
 def maximum(values): return max(values, default=None)
 def angle(a):return math.atan2(math.sin(a),math.cos(a))
+def command_envelope(commands, profile, holonomic=False):
+ """Audit every commanded axis; a zero request is not a measured stop."""
+ count=3 if holonomic else 2
+ metrics=dict(max_normal_command_acceleration=[None]*count,max_normal_command_jerk=[None]*count)
+ if not commands or not profile:return metrics,False
+ if any(len(r.get('shaped',[]))!=count or not all(math.isfinite(v) for v in r['shaped']) for r in commands):return metrics,False
+ pairs=[(a,b) for a,b in zip(commands,commands[1:]) if a['valid'] and b['valid'] and b['t']>a['t']]
+ triples=[(a,b,c) for a,b,c in zip(commands,commands[1:],commands[2:]) if a['valid'] and b['valid'] and c['valid'] and a['t']<b['t']<c['t']]
+ metrics['max_normal_command_acceleration']=[maximum(abs(b['shaped'][j]-a['shaped'][j])/(b['t']-a['t']) for a,b in pairs) for j in range(count)]
+ metrics['max_normal_command_jerk']=[maximum(abs((c['shaped'][j]-b['shaped'][j])/(c['t']-b['t'])-(b['shaped'][j]-a['shaped'][j])/(b['t']-a['t']))/((c['t']-a['t'])/2) for a,b,c in triples) for j in range(count)]
+ shape=profile['command_smoothing'];cap=profile['cmd_vel_limits']
+ limits=[cap['linear_m_s']];accelerations=[shape['linear_accel_decel_m_s2']];jerks=[shape['linear_jerk_m_s3']]
+ if holonomic:
+  limits.append(cap['lateral_m_s']);accelerations.append(shape['lateral_accel_decel_m_s2']);jerks.append(shape['lateral_jerk_m_s3'])
+ limits.append(cap['angular_rad_s']);accelerations.append(shape['angular_accel_decel_rad_s2']);jerks.append(shape['angular_jerk_rad_s3'])
+ valid=[r for r in commands if r['valid']]
+ ok=bool(pairs and triples) and all(max(abs(r['shaped'][j]) for r in valid)<=limits[j]+1e-4 and metrics['max_normal_command_acceleration'][j]<=accelerations[j]+1e-4 and metrics['max_normal_command_jerk'][j]<=jerks[j]+1e-4 for j in range(count))
+ if holonomic:ok=ok and all(math.hypot(*r['shaped'][:2])<=cap['translation_m_s']+1e-4 for r in valid)
+ return metrics,ok
+
 def verify(root):
  read_errors=[]
  r=root/'run';cfg=json.loads((root/'profile/config/smoke.json').read_text());result=json.loads((r/'result.json').read_text()) if (r/'result.json').exists() else dict(status='NO_RESULT',failure='missing_executor_result',events=[])
+ holonomic=cfg.get('drive_model')=='mecanum_4wd'
  state=[s for s in rows(r/'state.jsonl',read_errors) if 'state' in s]
  physics=[s for s in rows(r/'asset_physics.jsonl',read_errors) if 'yaw' in s]
  summary={'status':result['status'],'failure':result['failure'],'conditions':{'empty_robot':True,'arm':'mock_unchanged','fleet':'mock_unchanged','position_source':'simulator_ground_truth','dock_workspace':cfg['dock'],'dock_entry':cfg.get('dock_entry',cfg['dock'])},'stations':[],'checks':{}}
@@ -40,6 +61,11 @@ def verify(root):
     d['hold_pose_delta_max_angular_rps']=maximum(abs(angle(b['yaw']-a['yaw']))/(b['t']-a['t']) for a,b in zip(ps,ps[1:]) if b['t']>a['t'])
     d['hold_max_drift_m']=max(math.dist(ps[0]['position'][:2],s['position'][:2]) for s in ps)
   summary['stations'].append(d)
+ fixtures=[s['drive_status']['work_pose_hold'] for s in state if s.get('drive_status',{}).get('work_pose_hold',{}).get('active')]
+ summary['conditions'].update(ideal_simulation_work_fixture_used=bool(fixtures),physical_docking_precision_validated=False if fixtures else None)
+ if fixtures:
+  summary['work_pose_fixture_evidence']=fixtures
+  summary['measurement_scope']='observed poses include explicit ideal fixture alignment;not physical docking/levelling/load stability evidence'
  checks=summary['checks']
  delivered=json.loads((r/'observed.json').read_text()) if (r/'observed.json').exists() else {}
  summary['telemetry_delivery']=delivered
@@ -59,7 +85,7 @@ def verify(root):
   checks['egress_before_next_navigation']=all(s['ordered_departure_egress_next_goal'] for s in summary['egress'])
  checks['all_legs_docked']=all('amr_arrived_docked' in s['events'] for s in summary['stations'])
  checks['continuous_hold_within_workspace']=all(s.get('hold_samples',0)>0 and s['hold_max_position_error_m']<=cfg['dock']['position_m'] and s['hold_max_yaw_error_rad']<=cfg['dock']['yaw_rad'] and s['hold_max_sdk_linear_mps']<=cfg['dock']['linear_mps'] and s['hold_max_sdk_angular_rps']<=cfg['dock']['angular_rps'] and (s.get('hold_pose_delta_max_linear_mps') if s.get('hold_pose_delta_max_linear_mps') is not None else math.inf)<=cfg['dock']['linear_mps'] and (s.get('hold_pose_delta_max_angular_rps') if s.get('hold_pose_delta_max_angular_rps') is not None else math.inf)<=cfg['dock']['angular_rps'] for s in summary['stations'])
- checks['zero_command_during_hold']=bool(state) and any(s['state'] in ['ARM_HOLD','WAIT_DEPARTURE'] for s in state) and all(s['final_command']==[0.,0.] for s in state if s['state'] in ['ARM_HOLD','WAIT_DEPARTURE'])
+ checks['zero_command_during_hold']=bool(state) and any(s['state'] in ['ARM_HOLD','WAIT_DEPARTURE'] for s in state) and all(s['final_command']==([0.,0.,0.] if holonomic else [0.,0.]) for s in state if s['state'] in ['ARM_HOLD','WAIT_DEPARTURE'])
  bounds=cfg['reservation']['center_bounds_m']
  checks['within_test_region']=bool(state) and any(s['pose'] for s in state) and all(bounds[0]<=s['pose'][0]<=bounds[1] and bounds[2]<=s['pose'][1]<=bounds[3] for s in state if s['pose'])
  plans=[s for s in rows(r/'nav_trace.jsonl',read_errors) if s.get('kind')=='path']
@@ -70,16 +96,9 @@ def verify(root):
  summary['physical_track_distance_m']=None if len(physics)<2 else sum(math.dist(a['position'][:2],b['position'][:2]) for a,b in zip(physics,physics[1:]))
  commands=rows(r/'commands.jsonl',read_errors)
  if commands:
-  pairs=[(a,b) for a,b in zip(commands,commands[1:]) if a['valid'] and b['valid'] and b['t']>a['t']]
-  summary['max_normal_command_acceleration']=[maximum(abs(b['shaped'][j]-a['shaped'][j])/(b['t']-a['t']) for a,b in pairs) for j in [0,1]]
-  triples=[(a,b,c) for a,b,c in zip(commands,commands[1:],commands[2:]) if a['valid'] and b['valid'] and c['valid'] and a['t']<b['t']<c['t']]
-  summary['max_normal_command_jerk']=[maximum(abs((c['shaped'][j]-b['shaped'][j])/(c['t']-b['t'])-(b['shaped'][j]-a['shaped'][j])/(b['t']-a['t']))/((c['t']-a['t'])/2) for a,b,c in triples) for j in [0,1]]
-  profile=cfg.get('isaac_command_profile',{})
-  if profile:
-   shape=profile['command_smoothing'];cap=profile['cmd_vel_limits'];limits=[cap['linear_m_s'],cap['angular_rad_s']]
-   accelerations=[shape['linear_accel_decel_m_s2'],shape['angular_accel_decel_rad_s2']]
-   jerks=[shape['linear_jerk_m_s3'],shape['angular_jerk_rad_s3']]
-   checks['normal_command_limits']=bool(pairs and triples) and all(max(abs(r['shaped'][j]) for r in commands if r['valid'])<=limits[j]+1e-4 and summary['max_normal_command_acceleration'][j]<=accelerations[j]+1e-4 and summary['max_normal_command_jerk'][j]<=jerks[j]+1e-4 for j in [0,1])
+  metrics,within_limits=command_envelope(commands,cfg.get('isaac_command_profile',{}),holonomic)
+  summary.update(metrics)
+  checks['normal_command_limits']=within_limits
 
  contacts=rows(r/'contacts.jsonl',read_errors)
  if contacts:

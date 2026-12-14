@@ -13,7 +13,7 @@ def controller(enabled=True):
     tree=ast.parse((NAV/'tests/navigation_base.py').read_text());node=next(x for x in tree.body if isinstance(x,ast.ClassDef) and x.name=='PracticeController')
     class Base:
         def __init__(self,name):pass
-    ns=dict(BaseController=Base,MotionLimiter=MotionLimiter,WheelAngleHold=WheelAngleHold,np=np,ArticulationAction=lambda **kw:SimpleNamespace(**kw),cfg=dict(base=copy.deepcopy(BASE)),trial_profile=dict(parking_hold=OPTIONS if enabled else {}))
+    ns=dict(MECANUM=False,BaseController=Base,MotionLimiter=MotionLimiter,WheelAngleHold=WheelAngleHold,np=np,ArticulationAction=lambda **kw:SimpleNamespace(**kw),cfg=dict(base=copy.deepcopy(BASE)),trial_profile=dict(parking_hold=OPTIONS if enabled else {}))
     exec(compile(ast.Module(body=[node],type_ignores=[]),'<actual PracticeController>','exec'),ns)
     return ns['PracticeController'](np.array([1,0]))
 class WheelHoldTests(unittest.TestCase):

@@ -37,8 +37,8 @@ def describe(cfg):
         if backend['station_bindings'].get(name) not in cfg['station_definitions']]
     return dict(stations=list(cfg['station_definitions'].values()), robot_id=cfg['robot_id'],
         nav2_action=f"/{cfg['robot_id']}/navigate_to_pose", final_velocity=f"/{cfg['robot_id']}/cmd_vel",
-        frame='map', position_source=cfg['position_source'],
-        command_limits=cfg.get('isaac_command_profile'), planner='existing NavFn A* + DWB',
+        frame='map', position_source=cfg['position_source'],scene=cfg.get('scene'),work_references=cfg.get('work_references',{}),
+        command_limits=cfg.get('isaac_command_profile'),drive_model=cfg.get('drive_model'),asset_runtime=cfg.get('asset_runtime'), planner='existing NavFn A* + DWB',
         backend=backend, unconfirmed_backend_ports=missing,
         runtime_ready=False, scope='offline config only; no USD/TF/physics validation')
 

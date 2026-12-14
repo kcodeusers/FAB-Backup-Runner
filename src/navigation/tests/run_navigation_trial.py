@@ -36,6 +36,7 @@ def main():
     p.add_argument('--domain-id', type=int, default=157)
     p.add_argument('--team-root', type=Path, default=ASSET.parents[1])
     p.add_argument('--gui', action='store_true')
+    p.add_argument('--runtime-candidate',type=Path,help='Explicit local unmerged asset runtime root; never auto-select PR33')
     p.add_argument('--trial-profile',type=Path)
     p.add_argument('--contacts',action='store_true')
     p.add_argument('--physics-candidate', choices=['cylinder_mesh_d500'])
@@ -43,12 +44,27 @@ def main():
     a = p.parse_args()
     sys.path.insert(0,str(NAV/'scripts'))
     from stations import load_profile, describe
-    if a.list or a.dry_run or a.backend_bindings:
-        checked=load_profile(a.trial_profile or NAV/'tests/config/empty_robot_ports.json',a.backend_bindings)
-        view=describe(checked)
+    from drive_contract import effective_configuration
+    from scene_contract import resolve_scene
+    checked=load_profile(a.trial_profile or NAV/'tests/config/empty_robot_ports.json',a.backend_bindings)
+    original_view=describe(checked)
+    if original_view['unconfirmed_backend_ports']:
         if a.list or a.dry_run:
-            print(json.dumps(view,indent=2));return 2 if view['unconfirmed_backend_ports'] else 0
-        if view['unconfirmed_backend_ports']:p.error('Unconfirmed backend ports: '+', '.join(view['unconfirmed_backend_ports']))
+            print(json.dumps(original_view,indent=2));return 2
+        p.error('Unconfirmed backend ports: '+', '.join(original_view['unconfirmed_backend_ports']))
+    try:
+        checked['scene']=resolve_scene(a.team_root,checked)
+        if a.map_yaml:checked['scene']['map_yaml']=str(a.map_yaml.resolve(strict=True))
+        _,effective=effective_configuration(ASSET,checked,a.runtime_candidate)
+    except (ValueError,KeyError,TypeError) as error:p.error(str(error))
+    if a.list or a.dry_run:
+        print(json.dumps(describe(effective),indent=2));return 0
+    if effective.get('drive_model')=='mecanum_4wd':
+        from drive_contract import load_runtime
+        try:load_runtime(effective['asset_runtime']['root'])
+        except (ValueError,ImportError) as error:p.error(str(error))
+        if a.low_speed_minimum:p.error('Historical differential minimum profile is unavailable for mecanum')
+    if effective.get('test_mode')=='startup_only':p.error('Startup-only scene profile has no reviewed work stations; use the bounded navigation_base startup check')
     if not a.output:p.error('--output is required for execution')
     if a.trial_profile and a.low_speed_minimum: p.error('Select one trial profile')
     supplied=json.loads(a.trial_profile.read_text()) if a.trial_profile else {}
@@ -75,6 +91,7 @@ def main():
         (out/'low_speed_comparison.json').write_text(json.dumps(dict(status='two_forward_workpoints_only_not_round_trip',max_linear_mps=.1,max_angular_rps=.1,actual_profile_sha256=hashlib.sha256(path.read_bytes()).hexdigest()),indent=2))
     shutil.copyfile(NAV/'scripts/navigation_bridge.py',profile/'bridge.py')
     shutil.copyfile(NAV/'scripts/motion_limiter.py',profile/'motion_limiter.py')
+    shutil.copyfile(NAV/'scripts/drive_contract.py',profile/'drive_contract.py')
     cfg = json.loads((ROOT/'config/smoke.json').read_text())
     cfg.update(status='actual_FABMOVER_practice_trial_not_team_contract',
         base='actual_FABMOVER_empty_pod_authored_candidate_pose',
@@ -85,7 +102,16 @@ def main():
                            dock=[0., y+.35, math.pi/2]) for i,y in [(1,1.2),(2,3.6),(1,1.2)]]
     if a.low_speed_minimum: cfg['stations']=cfg['stations'][:2]
     cfg['reservation'].update(center_bounds_m=[-.6,.6,-.6,4.5], valid_until_sim_s=240.)
-    cfg.update(supplied)
+    cfg.update(supplied);cfg['scene']=resolve_scene(a.team_root,cfg)
+    if a.map_yaml:cfg['scene']['map_yaml']=str(a.map_yaml.resolve(strict=True))
+    asset_cfg,cfg=effective_configuration(ASSET,cfg,a.runtime_candidate)
+    if cfg.get('drive_model')=='mecanum_4wd':
+        root=Path(cfg['asset_runtime']['root']);frozen=out/'runtime_source_snapshot';(frozen/'runtime').mkdir(parents=True);(frozen/'config').mkdir()
+        for file in (root/'runtime').glob('*.py'):shutil.copyfile(file,frozen/'runtime'/file.name)
+        shutil.copyfile(root/'config/robot.json',frozen/'config/robot.json')
+        runtime_hashes={str(f.relative_to(frozen)):hashlib.sha256(f.read_bytes()).hexdigest() for f in frozen.rglob('*') if f.is_file()}
+        (out/'runtime_source_hashes.json').write_text(json.dumps(runtime_hashes,indent=2))
+        cfg['asset_runtime']['upstream_root']=str(root);cfg['asset_runtime']['root']=str(frozen);cfg['asset_runtime']['source_snapshot']=True
     # Validate the actual merged profile before creating runtime processes.
     validation=out/'validated_input.json';validation.write_text(json.dumps(cfg))
     load_profile(validation)
@@ -103,9 +129,9 @@ def main():
         (profile/'control.json').write_text(json.dumps(cfg['isaac_command_profile'],indent=2))
     (profile/'config/smoke.json').write_text(json.dumps(cfg, indent=2))
     inputs = ASSET.parent/'fab_scene/maps'
-    if a.map_yaml:
+    if a.map_yaml or Path(cfg['scene']['map_yaml']).resolve()!=(inputs/'fabmover_map.yaml').resolve():
         import yaml
-        map_yaml = a.map_yaml.absolute()
+        map_yaml = (a.map_yaml or Path(cfg['scene']['map_yaml'])).absolute()
         map_spec = yaml.safe_load(map_yaml.read_text())
         image = (map_yaml.parent / map_spec['image']).resolve(strict=True)
         # YAML을 실행 폴더로 옮겨도 팀이 사용한 원본 PGM을 그대로 읽도록 절대 경로를 유지합니다.
@@ -132,7 +158,7 @@ def main():
                 shutil.copyfile(run/'fabmover_map.pgm',prun/'fabmover_map.pgm')
             peer_trials.append(dict(robot_id=ns,cfg=pcfg,profile=ppr,run=prun))
         (profile/'config/smoke.json').write_text(json.dumps(cfg,indent=2))
-    sources=['tests/navigation_base.py','scripts/navigation_bridge.py','scripts/motion_limiter.py','scripts/wheel_angle_hold.py','tests/cylinder_contact_candidate.py','config/robot.json','tests/station_catalog.py','tests/docking_pose_check.py','scripts/native_lidar.py','scripts/native_scan_adapter.py','tests/lidar_probe.py','tests/run_navigation_trial.py','config/sensors.json','config/lidar_integration.rviz','tests/peer_robot_io.py','tests/trace_navigation.py','tests/runtime_envelope.py','tests/wait_for_nav2.py','scripts/stations.py']
+    sources=['tests/navigation_base.py','scripts/navigation_bridge.py','scripts/motion_limiter.py','scripts/wheel_angle_hold.py','scripts/drive_contract.py','scripts/mecanum_runtime_adapter.py','scripts/scene_contract.py','tests/cylinder_contact_candidate.py','config/robot.json','tests/station_catalog.py','tests/docking_pose_check.py','scripts/native_lidar.py','scripts/native_scan_adapter.py','tests/lidar_probe.py','tests/run_navigation_trial.py','config/sensors.json','config/lidar_integration.rviz','tests/peer_robot_io.py','tests/trace_navigation.py','tests/runtime_envelope.py','tests/wait_for_nav2.py','scripts/stations.py']
     hashes.update({name:hashlib.sha256(((ASSET if name in ['config/robot.json','config/sensors.json'] else NAV)/name).read_bytes()).hexdigest() for name in sources})
     for name in sources:
         source=(ASSET if name in ['config/robot.json','config/sensors.json'] else NAV)/name
@@ -251,7 +277,7 @@ def main():
         summary = dict(output=str(out),executor_exit=exe.poll(),isaac_exit=sim.poll(),nav2_exit=nav.poll(),peer_results={str(p):x.poll() for x,p in executors[1:]},termination_reason=termination_reason)
         (out/'process_result.json').write_text(json.dumps(summary,indent=2))
         print(json.dumps(summary,indent=2))
-        return 0 if all(x.poll()==0 for x,_ in executors) and not post_incomplete else 1
+        return 0 if all(x.poll()==0 for x,_ in executors) and not post_incomplete and sim.poll()==0 and nav.poll() in (None,0) and all(peer['nav'].poll() in (None,0) for peer in peer_trials) else 1
     except (Exception,KeyboardInterrupt) as exc:
         (out/'test_interruption.json').write_text(json.dumps(dict(status='test_run_incomplete',error_type=type(exc).__name__,reason=str(exc),sensor_fault_classified=False),indent=2))
         raise

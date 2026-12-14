@@ -1,6 +1,6 @@
 """Inactive-by-default adapter for a future authorised Isaac5.1 physics runner.
 No SimulationApp,timeline play,world reset/step,callback registration,ROS or PLC calls.
-Uses the installed SingleArticulation effort API;not exercised on actual PhysX yet.
+Uses the SingleArticulation effort API; previous basic PhysX smoke is not stability validation.
 On activation only four suspension drives switch to explicit force control in memory.
 K/C spring and finite clamp contributions are each evaluated once;not double-driven.
 """
@@ -14,7 +14,15 @@ class IsaacWorkHoldAdapter:
     def __init__(self,articulation,timeline,stage,robot_path,feedback_provider,outputs,cfg):
         self.robot=articulation;self.timeline=timeline;self.stage=stage;self.root=robot_path
         self.feedback_provider=feedback_provider;self.outputs=outputs;self.cfg=cfg
-        self.mode=WorkMode();self.clamp=FiniteClampForce();self.active=False;self.gains_changed=False
+        settings=cfg['work_hold_candidate'];pose=settings['pose_gate_initial_proposals']
+        self.mode=WorkMode(work_support_model=cfg.get('work_pose_hold',{}).get('work_support_model','physical_clamps'),require_work_pose=cfg.get('work_pose_hold',{}).get('enabled',False),hold_travel=cfg.get('base',{}).get('ride_height_policy',{}).get('travel_suspension_clamps_closed_required',False),
+                           settle_s=pose['settle_s'],linear_speed_limit=pose['body_linear_speed_m_s'],
+                           angular_speed_limit=pose['body_angular_speed_rad_s'],z_limit=pose['z_error_m'],roll_pitch_limit=pose['roll_pitch_rad'])
+        force=settings['finite_force_model_sensitivity']
+        self.clamp=FiniteClampForce(k=force['stiffness_N_m'],c=force['damping_Ns_m'],cap=force['max_force_N'])
+        if self.clamp.cap>min(float(m['holding_force_reference_N']) for m in settings['modules']):
+            raise ValueError('simulation clamp cap exceeds declared product reference')
+        self.active=False;self.gains_changed=False
         self.i=None;self.saved=None;self.physics_calls=0
     def activate(self,*,physics_authorised=False):
         if not physics_authorised:raise RuntimeError('Physics is paused/not authorised;adapter remains inactive')
@@ -67,7 +75,8 @@ class IsaacWorkHoldAdapter:
         ks,cs,rest,caps=self.spring.T;spring=np.clip(ks*(rest-q)-cs*dq,-caps,caps);effort=spring+np.array(cl['joint_effort_N'])
         if not np.all(np.isfinite(effort)):raise RuntimeError('nonfinite combined force')
         self.robot.set_joint_efforts(effort,joint_indices=self.i);self.physics_calls+=1;self._gate(decision)
-        return {'decision':asdict(decision),'suspension_q_m':q.tolist(),'spring_N':spring.tolist(),'clamp_N':cl['joint_effort_N'],'combined_joint_force_N':effort.tolist(),'scope':'authoring candidate;not physical stability evidence'}
+        return {'decision':asdict(decision),'work_support_model':self.mode.work_support_model,
+                'physical_clamp_closed_required':self.mode.work_support_model=='physical_clamps','suspension_q_m':q.tolist(),'spring_N':spring.tolist(),'clamp_N':cl['joint_effort_N'],'combined_joint_force_N':effort.tolist(),'scope':'authoring candidate;not physical stability evidence'}
     def deactivate(self):
         self.outputs.set_travel_permit(False);self.outputs.set_arm_work_permit(False);self.outputs.retain_clamps()
         if self.timeline.is_playing() and any(self.clamp.closed):raise RuntimeError('mechanical closure still observed;do not remove holding model before confirmed release')

@@ -35,6 +35,7 @@ class LoadExecutor(E.Executor):
         super().__init__(out)
         self.load = ActionClient(self, LoadPods, "/fabflow/amr_1/load")
         self._arm_for = None
+        self._pending_arm_result=None
         self.loads = []
         self._phase = ""
         # 하역: 팀 UnloadPods Action (2026-12-14 추가). 인터페이스가 옛 빌드라 없으면 예전처럼 팔 실행기 JSON 토픽으로 바로
@@ -44,6 +45,7 @@ class LoadExecutor(E.Executor):
         self.unload = None
 
     def tick(self):
+        self.finish_pending_arm_result()
         if self.state == "ARM_HOLD" and self.arm_started != self._arm_for:
             self._arm_for = self.arm_started
             st = self.cfg["stations"][self.leg]
@@ -145,8 +147,23 @@ class LoadExecutor(E.Executor):
                            loaded_slots=list(r.loaded_slots), failed_pods=list(r.failed_pods), reasons=list(r.reasons)))
 
     def arm_done(self, info):
-        if self.state != "ARM_HOLD":
-            return
+        if self.state!='ARM_HOLD':return
+        if self.holonomic:
+            if info.get('op')!='none' and (info.get('success') is not True or info.get('stowed') is False):
+                self.fail('external_arm_work_or_stow_failed');return
+            self._pending_arm_result=info
+            self.finish_pending_arm_result()
+        else:self.record_arm_done(info)
+
+    def finish_pending_arm_result(self):
+        info=getattr(self,'_pending_arm_result',None)
+        if info is None or self.state!='ARM_HOLD':return
+        status=self.drive_status or {}
+        completed=info.get('op')=='none' or (status.get('work_cycle_active') is False and status.get('work_phase')=='cycle_complete')
+        if completed and self.runtime_permit('arm_work_permit',self.now_s()):
+            self._pending_arm_result=None;self.record_arm_done(info)
+
+    def record_arm_done(self,info):
         self.loads.append(dict(leg=self.leg, station=self.cfg["stations"][self.leg]["station_id"], **info))
         (self.out / "arm_results.json").write_text(json.dumps(self.loads, ensure_ascii=False, indent=2))
         self.arm_reply = dict(done=True, travel_posture=True, load_valid=True)

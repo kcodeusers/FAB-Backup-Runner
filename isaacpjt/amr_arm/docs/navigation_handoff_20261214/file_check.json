@@ -1,0 +1,66 @@
+{
+  "scope": "USD file composition and settings only; no Physics stepping",
+  "rigid_count": 51,
+  "joint_count": 50,
+  "missing_config_joint_prims": [],
+  "units_m": 1.0,
+  "up_axis": "Z",
+  "drive": [
+    {
+      "name": "FL_wheel_joint",
+      "axis": "Y",
+      "body0": [
+        "/FABMOVER/links/FL_carriage"
+      ],
+      "body1": [
+        "/FABMOVER/links/FL_hub"
+      ]
+    },
+    {
+      "name": "FR_wheel_joint",
+      "axis": "Y",
+      "body0": [
+        "/FABMOVER/links/FR_carriage"
+      ],
+      "body1": [
+        "/FABMOVER/links/FR_hub"
+      ]
+    },
+    {
+      "name": "RL_wheel_joint",
+      "axis": "Y",
+      "body0": [
+        "/FABMOVER/links/RL_carriage"
+      ],
+      "body1": [
+        "/FABMOVER/links/RL_hub"
+      ]
+    },
+    {
+      "name": "RR_wheel_joint",
+      "axis": "Y",
+      "body0": [
+        "/FABMOVER/links/RR_carriage"
+      ],
+      "body1": [
+        "/FABMOVER/links/RR_hub"
+      ]
+    }
+  ],
+  "practice_robot_path": "/World/FABMOVER_01",
+  "practice_floor_collider": "/World/Floor/Slab",
+  "practice_floor_collision_api": true,
+  "practice_floor_bounds_m": [
+    [
+      -7.0,
+      -2.0,
+      -0.10000000074505806
+    ],
+    [
+      7.0,
+      18.0,
+      7.450580569168253e-10
+    ]
+  ],
+  "current_geometry_changes": false
+}

@@ -97,9 +97,18 @@ def load_robot() -> RobotModel:
     m = RobotModel()
     cfg = _load("config/robot.json")
     if cfg:
-        lim = cfg["base"]["cmd_vel_limits_proposal"]
-        m.w_max = float(lim["angular_rad_s"])
-        m.acc = float(cfg["base"]["command_smoothing"]["linear_accel_decel_m_s2"])
+        if cfg['base'].get('drive')=='mecanum_4wd':
+            # Parameter I/O only; dispatch/planning policy is unchanged.
+            lim=cfg['runtime']['limits']
+            m.v_max=min(m.v_max,float(lim['translation_speed_m_s']))
+            m.v_rev=min(m.v_rev,m.v_max)
+            m.w_max=float(lim['yaw_speed_rad_s'])
+            m.acc=float(lim['translation_accel_m_s2'])
+            m.acc_w=float(lim['yaw_accel_rad_s2'])
+        else:
+            lim = cfg["base"]["cmd_vel_limits_proposal"]
+            m.w_max = float(lim["angular_rad_s"])
+            m.acc = float(cfg["base"]["command_smoothing"]["linear_accel_decel_m_s2"])
     chk = _load("evidence/file_checks.json")
     if chk:
         (x0, y0, _), (x1, y1, z1) = chk["visual_bounds_m"]
