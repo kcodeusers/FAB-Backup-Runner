@@ -1,0 +1,64 @@
+# 2차 통합: AMR 2대 — 팀 주행 실행기 + fbr_nav + 팔·비전 + 관제
+
+브랜치 `integrate/2amr-final` (기준 `038653a`, 메카넘 없음). 로컬 커밋만, push 안 함.
+
+## 구성
+
+| 부분 | 누가 | 이번에 바꾼 것 |
+|---|---|---|
+| 바퀴 물리 · RTX 라이다 · motion_limiter · 주차 유지 | 팀 `src/navigation/tests/navigation_base.py` | 없음 |
+| 실행기 상태 (접근 → DOCKING → ARM_HOLD/DOCKED → 출발 허가 → UNDOCKING), safety, 도킹 장애물 검사, DeviceJob | 팀 `tests/nav_profile/executor.py` | 없음 (관제 모드 출발 허가만 상속으로 채움) |
+| 경로 · 회피 · 2대 교통 (Nav2 자리) | fbr_nav `src/dispatch/integ/fbr_nav_node.py` | 새로 |
+| 팔 · 카메라 · 비전 집기/하역 | 희범 1차 `integration_1st` | 2대용 복사본 `src/dispatch/integ/isaac/integrated_main_2amr.py` |
+| LoadPods / UnloadPods | `src/manipulation/load_server.py` | 없음 (로봇마다 하나 띄움) |
+| 관제 · bridge | `app/backend` (FAB_FLEET=1) | 없음 (bridge 2개) |
+
+Nav2 는 어디서도 돌지 않는다. fbr_nav 노드가 팀 실행기에 Nav2 처럼 보인다:
+
+- `/<ns>/navigate_to_pose` (NavigateToPose): 팀 approach 자세까지 경로 · 회피 · 2대 교통. 그 방향으로 1 cm 안에 서면 성공 (`Navigator(approach_only=True)`)
+- `/<ns>/cmd_vel_nav`: 팀 실행기가 안전 검사 뒤 `cmd_vel` 로 냄 (실행기가 유일한 cmd_vel 발행자 → motion_limiter → 바퀴)
+- `/<ns>/{bt_navigator,map_server,planner_server,controller_server,behavior_server}/get_state`: 항상 active
+- `/<ns>/local_costmap/costmap_raw`: fbr_nav 감지 장애물 · 사람 · 다른 AMR (5 Hz) → 팀 dock_obstacle_guard 가 그대로 씀
+- 꺼 둔 팀 선택 기능: right_hand_preference, navigation_speed_control (Nav2 ComputePathToPose/FollowPath · plan 토픽 필요). 우측 통행 · 근접 감속은 fbr_nav 교통 관리가 함
+
+이름: 팀 런타임 `amr_01`/`amr_02` (형식 `amr_[0-9]{2}`) ↔ 관제 · 팔 `amr_1`/`amr_2`. 정차: 관제 `station_table.json` 36곳을 팀 실행기 정차로 그대로 (`station_id` 같음).
+
+관제 모드 출발 허가 (`integ/executor_backend_2amr.py`): 팀 DeviceJobServer 는 DOCKED 에서 새 이동을 거부함(팔 계약 미정). 이 정차에서 팔 명령이 나갔으면 팔 접기(stow) 성공을 받은 뒤에만, 팔 명령이 없었으면 바로 출발.
+
+## 실행
+
+```bash
+cd src/dispatch
+python3 integ/tools/fleet_demo.py secrets ~/fbr_runs/X/secrets.json          # 시험용 암호·토큰 (저장소 밖)
+python3 integ/tools/fleet_demo.py api ~/fbr_runs/X/secrets.json ~/fbr_runs/X/fleet.sqlite3 --port 8010
+python3 integ/run_fbr_trial.py --output ~/fbr_runs/X/run1 --trial-profile integ/config/fbr_two_smoke.json \
+  --domain-id 171 --gui --contacts --fleet --integrated --workers 1 \
+  --arm-stops s1_shelf_N0_C0,s7_shelf_E1_C0,tool1_tool_EPR10,tool2_tool_EOX10,tool3_tool_LST10,tool4_tool_DOX10 \
+  --bridges http://127.0.0.1:8010 --bridge-tokens ~/fbr_runs/X/bridge_tokens.json
+python3 integ/tools/fleet_demo.py auto ~/fbr_runs/X/secrets.json --pod P1:s1:Slot_4 --pod P2:s7:Slot_4
+python3 integ/tools/run_kpi.py ~/fbr_runs/X/run1
+```
+
+필요: `install/` (colcon build fab_interfaces), `src/vision/pod_vision/.venv_vision` (ENV.md). 둘 다 git 에 넣지 않음.
+
+## 결과 (Isaac, 실제 물리 · RTX 라이다 · 실제 팔 · 비전)
+
+| 시험 | 결과 |
+|---|---|
+| 2대 주행 스모크 (팔 없음) | 도킹 4곳, 오차 10.6–11.3 mm, 접촉 0, 최소 간격 0.64 m |
+| 관제 2대 동시 (팔 모사) | 둘 다 스토커 적재 → 장비 하역, 도킹 10.8–11.8 mm |
+| 관제 2대 동시 (실제 팔 + 비전), s7→tool1 · s1→tool4 엇갈림 | 비전 1.7 / 2.5 mm, 랙 놓기 0.9 / 2.8 mm, 하역 1.0 / 3.0 mm, 최소 간격 0.95 m, 팔·차체 접촉 0 |
+| 연속 1회차 (작업자 1명, 시뮬 684 s) | 운반 8, 도킹 13, 접촉 0, AMR 간격 0.72 m, 사람 0.22 m (겹침 0). 9번째 적재 실패 → 아래 수정 |
+| 연속 2회차 (작업자 1명, 시뮬 1200 s 목표) | (아래에 채움) |
+
+Isaac 은 2대 + 카메라 2 + YOLO 2 + 팔 계획으로 실시간의 약 0.3배.
+
+## 고친 것 · 남은 것
+
+- 비전 결과 JSON 을 Isaac 파이썬(기본 ascii)이 못 읽음 → UTF-8 (우리 복사본 + 런처 `PYTHONUTF8=1`)
+- 장비 포트에 Pod 가 미리 있어 관제 상태와 다름 → 장비 포트는 비운 채 시작
+- **희범 1차 코드에 올릴 수정 제안**: 랙 칸 찬 상태(`LoadExecutorController.rack`)가 정차별로 남아, 같은 정차에서 두 번째 적재가 "랙 빈 칸 없음". 우리 복사본은 로봇별 `slot_of` 로 맞춤 (`integrated_main_2amr.py` `start()`). 원본은 고치지 않음
+- 하역한 포트를 다음에 집을 수 있게 자리 이름 → 실제 Pod 프림 공유 (`SHARED_FOUPS`)
+- 팔 없이 돌리면 둘째 로봇 팔이 팀 처음 자세라 선반 후진 도킹 때 그리퍼가 Pod 에 닿음 (팔 모드는 주행 자세 125° 로 0)
+- 팀 최종 도킹(0.04 m/s, 1.2 m 후진)이 정차마다 약 36 s — 팀 코드, 속도는 승묵님과 결정할 일
+- 팔 작업 중 차체 고정은 희범 코드의 브레이크(매 프레임 자세 되돌림) 그대로. 주행 중 자세 덮어쓰기는 없음

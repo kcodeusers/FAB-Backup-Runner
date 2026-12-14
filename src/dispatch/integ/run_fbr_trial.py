@@ -171,6 +171,7 @@ def main():
         if catalog.name!=str(catalog): raise ValueError('Catalog must be a config basename')
         shutil.copyfile(NAV/'tests/config'/catalog,profile/'config'/catalog)
     if supplied: cfg['wall_watchdog_s']=float(supplied.get('wall_watchdog_s',cfg['timeout_sim_s']*2+60))
+    if a.fleet: cfg['wall_watchdog_s']=1e7      # 관제 모드는 끝이 없음 (2026-12-14 연속 2회차가 설정 파일의 3000 s 에 걸려 시뮬 861 s 에서 꺼짐)
     for station in cfg['stations']:
         if station.get('dock_direction',1) not in [-1,1]: raise ValueError('dock_direction must be -1 or 1')
         for key in ['approach','dock']:
