@@ -1,0 +1,17 @@
+# 비전 서버(tools/pod_bench/vision_server.py)용. 확인한 판: Python 3.12.3, CUDA 12.8 (RTX 5080 Laptop, 드라이버 580.196.07)
+# torch 는 CUDA 판에 맞춰 먼저 설치: pip install torch==2.11.0 torchvision==0.26.0 --index-url https://download.pytorch.org/whl/cu128
+torch==2.11.0
+torchvision==0.26.0
+ultralytics==8.4.234
+opencv-python==5.1.0.95
+numpy==2.5.4
+scipy==1.18.1
+pillow==13.0.0
+# 아래는 방식 비교(bench.py) · 속도 비교(speed.py)를 돌릴 때만
+# pycocotools
+# rfdetr==1.13.1
+# transformers==5.27.1
+# matplotlib==3.11.2
+# onnx==1.21.0
+# onnxruntime-gpu==1.30.0
+# tensorrt_cu12==11.5.0.63
