@@ -3,6 +3,13 @@
 바뀐 곳만: NAV 경로(src/navigation), nav2 launch → integ.fbr_nav_node (로봇 전부 한 프로세스).
 Isaac 바퀴 물리 런타임 · 팀 실행기 · 관측 · TF/Nav2 준비 확인은 팀 것 그대로.
 예) python3 integ/run_fbr_trial.py --output ~/fbr_runs/smoke1 --trial-profile integ/config/fbr_two_smoke.json --domain-id 171 --gui --contacts
+
+2차 통합 추가 (팀 런처에 없는 것):
+  --fleet        관제 모드: 로봇마다 integ/executor_backend_2amr.py (팀 실행기 --backend + 팔 접기 뒤 출발 허가),
+                 정차 = 관제 station_table.json 36곳 전부, DeviceJob /fabflow/amr_N/run_job (amr_01 ↔ amr_1, amr_02 ↔ amr_2)
+  --integrated   Isaac = integ/isaac/integrated_main_2amr.py (로봇마다 팔 · 카메라), 로봇마다 비전 서버 · load_server(LoadPods/UnloadPods)
+  --arm-stops    팔 계획 입력을 읽을 정차 (관제 station_id 또는 팀 이름 s1 · tool1, 쉼표) — 36곳 전부 읽으면 Isaac 시작이 느림
+  --bridges URL  로봇마다 관제 bridge (FAB_FLEET=1). 토큰은 --bridge-tokens 파일(JSON {amr_1: …})에서 — 저장소 밖 파일
 """
 import argparse
 import ast
@@ -19,6 +26,52 @@ import sys
 
 NAV = Path(__file__).resolve().parents[2]/'navigation'
 DISPATCH = Path(__file__).resolve().parents[1]
+REPO = DISPATCH.parents[1]
+INTEG = Path(__file__).resolve().parent
+IFACE = REPO/'install'                       # colcon build (fab_interfaces: DeviceJob · LoadPods · UnloadPods)
+VISION = REPO/'src/vision/pod_vision'
+
+
+def arm_name(robot_id):
+    """팀 실행기 이름 amr_01 ↔ 관제 · 팔 이름 amr_1 (팀은 amr_[0-9]{2}, 관제는 amr_[1-9][0-9]* 만 받음)"""
+    return 'amr_'+str(int(robot_id.split('_')[1]))
+
+
+def fleet_stations():
+    table=json.loads((REPO/'app/backend/app/services/station_table.json').read_text())
+    return [dict(station_id=s['station_id'],frame_id='map',approach=s['approach'],dock=s['dock'],dock_direction=s['dock_direction'])
+            for team in table.values() for s in team['stops']], table
+
+
+def backend_cfg(robot_id, stations):
+    ids=[s['station_id'] for s in stations]
+    return dict(action_name=f'/fabflow/{arm_name(robot_id)}/run_job',required_destinations=ids,station_bindings={i:i for i in ids},
+                status='fbr_nav 2nd integration: identity binding to 관제 station_table stops',empty_robot_trial=False,
+                load_action_owner='src/manipulation/load_server.py per robot',
+                departure_contract_status='integ/executor_backend_2amr.py: depart after arm stow ok (or no arm work at this dock)')
+
+
+def arm_stations_json(table, stops):
+    """integrated_main 이 읽는 팔 정차 표 {arm_station: {pkl, templates}} — 1차 run_integrated_trial.py 규칙 그대로, 경로만 저장소"""
+    SEMI=REPO/'src/manipulation/arm_planner'
+    want=set()
+    for name in stops:
+        for team,v in table.items():
+            for s in v['stops']:
+                if name in (team,s['station_id'],s['arm_station']):want.add(s['arm_station'])
+    stations={}
+    for st in sorted(want):
+        tp={}
+        tb=(SEMI/f'runs/stations/{st}_tb_grid.pkl').exists() and (SEMI/f'runs/stations/{st}_S3s4_tb_grid.pkl').exists()
+        for d,sufs in (('RACK_S4',('_tb',) if tb else ('',)),('RACK_S3',('_S3s4_tb',) if tb else ('_S3s4','_S3'))):
+            f=next((f'runs/stations/{st}{x}_grid.pkl' for x in sufs if (SEMI/f'runs/stations/{st}{x}_grid.pkl').exists()),None)
+            if f:tp[d]=f
+        for d,x in (('RACK_S2','_S2s43_tb'),('RACK_S1','_S1s432_tb')):
+            if tb and (SEMI/f'runs/stations/{st}{x}_grid.pkl').exists():tp[d]=f'runs/stations/{st}{x}_grid.pkl'
+        pkl=f"runs/stations/{st}{'_tb' if tb else ''}.pkl"
+        if not (SEMI/pkl).exists():raise FileNotFoundError(f'팔 계획 입력 없음: {SEMI/pkl}')
+        stations[st]={'pkl':pkl,'templates':tp}
+    return stations
 ASSET = NAV.parents[1]/'isaacpjt/amr_arm'
 ROOT = NAV/'tests/nav_profile'
 
@@ -43,6 +96,14 @@ def main():
     p.add_argument('--contacts',action='store_true')
     p.add_argument('--physics-candidate', choices=['cylinder_mesh_d500'])
     p.add_argument('--low-speed-minimum', action='store_true')
+    p.add_argument('--fleet', action='store_true')
+    p.add_argument('--integrated', action='store_true')
+    p.add_argument('--arm-stops', default='s1,s2,s3,tool1,tool2,tool3,tool4')
+    p.add_argument('--method', default='H2G:yolo11s_pose')
+    p.add_argument('--vision-python', type=Path, default=VISION/'.venv_vision/bin/python')
+    p.add_argument('--mock-arm', type=float, default=0.0, help='팔 없이 load_server --mock (Pod 하나 s). 관제 흐름만 시험')
+    p.add_argument('--bridges', default='', help='관제 주소 (예: http://127.0.0.1:8000). 비우면 bridge 안 띄움')
+    p.add_argument('--bridge-tokens', type=Path, help='JSON {amr_1: 토큰, amr_2: 토큰} (저장소 밖)')
     a = p.parse_args()
     sys.path.insert(0,str(NAV/'scripts'))
     from stations import load_profile, describe
@@ -89,6 +150,14 @@ def main():
     if a.low_speed_minimum: cfg['stations']=cfg['stations'][:2]
     cfg['reservation'].update(center_bounds_m=[-.6,.6,-.6,4.5], valid_until_sim_s=240.)
     cfg.update(supplied)
+    if a.fleet:
+        stations,table=fleet_stations()
+        cfg['stations']=stations
+        cfg['backend']=backend_cfg(cfg['robot_id'],stations)
+        cfg['timeout_sim_s']=1e7;cfg['wall_watchdog_s']=1e7
+        cfg['reservation']=dict(center_bounds_m=[-5.8,6.8,-0.6,16.6],valid_until_sim_s=1e7)
+        for spec in cfg.get('test_robot_peers',[]):
+            spec['stations']=stations;spec['backend']=backend_cfg(spec['robot_id'],stations)
     # Validate the actual merged profile before creating runtime processes.
     validation=out/'validated_input.json';validation.write_text(json.dumps(cfg))
     load_profile(validation)
@@ -104,6 +173,9 @@ def main():
             station[key]=[float(v) for v in station[key]]  # ROS geometry_msgs requires Python float scalars.
     if cfg.get('isaac_command_profile'):
         (profile/'control.json').write_text(json.dumps(cfg['isaac_command_profile'],indent=2))
+    if a.integrated:
+        _,table=fleet_stations()
+        (profile/'arm_stations.json').write_text(json.dumps(arm_stations_json(table,[x for x in a.arm_stops.split(',') if x]),indent=2))
     (profile/'config/smoke.json').write_text(json.dumps(cfg, indent=2))
     inputs = ASSET.parent/'fab_scene/maps'
     if a.map_yaml:
@@ -162,8 +234,27 @@ def main():
         raise KeyboardInterrupt(f'launcher signal {signum}')
     signal.signal(signal.SIGTERM, requested_shutdown)
     try:
-        sim_args=['/home/rokey/isaacsim/python.sh', '-B', str(NAV/'tests/navigation_base.py'),
-                  '--ros','--team-root',str(a.team_root.resolve()),'--run-dir',str(run)]
+        ids=[cfg['robot_id']]+[p['robot_id'] for p in peer_trials]
+        prims={cfg['robot_id']:'/World/FABMOVER_01',**{p['robot_id']:p['cfg']['robot_prim'] for p in peer_trials}}
+        rosx=f'source /opt/ros/jazzy/setup.bash\nsource {IFACE}/setup.bash\n'
+        if a.integrated:
+            vdirs={}
+            for n in ids:                                     # 로봇마다 비전 서버 (요청 폴더 따로)
+                vd=run/f'vision_{n}';vd.mkdir();vdirs[n]=vd
+                start(f'vision_{n}',['bash','-c','cd "$1"\nexec "$2" tools/pod_bench/vision_server.py --weights runs/bench_v2 --dir "$3" --warm "$4"',
+                                     'x',str(VISION),str(a.vision_python),str(vd),a.method],env)
+            for n in ids:                                     # 로봇마다 팔 Action 서버 (LoadPods · UnloadPods)
+                start(f'load_server_{n}',['bash','-c',rosx+'exec python3 -B "$1" --amr "$2"','x',str(REPO/'src/manipulation/load_server.py'),arm_name(n)],env)
+            sim_args=['/home/rokey/isaacsim/python.sh','-B',str(INTEG/'isaac/integrated_main_2amr.py'),
+                      '--ros','--team-root',str(a.team_root.resolve()),'--run-dir',str(run),
+                      '--robots',','.join(f'{n}:{prims[n]}:{arm_name(n)}:{vdirs[n]}' for n in ids),
+                      '--arm-stations',str(profile/'arm_stations.json'),'--arm-log',str(run/'arm.log'),'--method',a.method]
+        else:
+            if a.mock_arm>0:
+                for n in ids:
+                    start(f'load_server_{n}',['bash','-c',rosx+'exec python3 -B "$1" --amr "$2" --mock "$3"','x',str(REPO/'src/manipulation/load_server.py'),arm_name(n),str(a.mock_arm)],env)
+            sim_args=['/home/rokey/isaacsim/python.sh', '-B', str(NAV/'tests/navigation_base.py'),
+                      '--ros','--team-root',str(a.team_root.resolve()),'--run-dir',str(run)]
         if a.gui:
             sim_args += ['--gui']
             if cfg.get('test_mode')!='sensor_view':sim_args += ['--follow-camera']
@@ -171,7 +262,7 @@ def main():
         if cfg.get('isaac_command_profile'): sim_args += ['--control-profile',str(profile/'control.json')]
         if a.physics_candidate: sim_args += ['--physics-candidate',a.physics_candidate]
         sim = start('isaac', sim_args, simenv)
-        ready_deadline=time.monotonic()+60
+        ready_deadline=time.monotonic()+(300 if a.integrated else 60)   # 팔 계획 입력 읽기가 오래 걸림
         observed=run/'asset_physics.jsonl'
         while time.monotonic()<ready_deadline:
             if sim.poll() is not None: raise RuntimeError('Isaac exited before first observation')
@@ -222,11 +313,24 @@ def main():
         ready=start('nav2_readiness',['bash','-c','source /opt/ros/jazzy/setup.bash\nexec python3 -B "$1" "${@:2}"',
                     'practice',str(NAV/'tests/wait_for_nav2.py')]+(['--with-wait'] if cfg.get('normal_planner_wait',{}).get('enabled',False) else [])+[cfg['robot_id']]+[p['robot_id'] for p in peer_trials],env)
         if ready.wait(timeout=30)!=0:raise RuntimeError('Nav2 servers not active before trial goals; inspect lifecycle/DDS logs')
-        exe = start('executor',executor_command(profile,run,bool(a.backend_bindings)),env)
+        def fleet_exe(prof,rn,rid):
+            return ['bash','-c',rosx+'exec python3 -B "$1" --run-dir "$2" --profile "$3" --amr "$4"','x',
+                    str(INTEG/'executor_backend_2amr.py'),str(rn),str(prof),arm_name(rid)]
+        if a.fleet:
+            exe = start('executor',fleet_exe(profile,run,cfg['robot_id']),env)
+        else:
+            exe = start('executor',executor_command(profile,run,bool(a.backend_bindings)),env)
         executors=[(exe,run)]
         for peer in peer_trials:
             if peer['cfg'].get('test_role')=='stationary':continue
-            px=start(peer['robot_id']+'_executor',executor_command(peer['profile'],peer['run']),peer['env']);executors.append((px,peer['run']))
+            cmd=fleet_exe(peer['profile'],peer['run'],peer['robot_id']) if a.fleet else executor_command(peer['profile'],peer['run'])
+            px=start(peer['robot_id']+'_executor',cmd,peer['env']);executors.append((px,peer['run']))
+        if a.bridges:                                         # 로봇마다 관제 bridge (1:1)
+            tokens=json.loads(a.bridge_tokens.read_text()) if a.bridge_tokens else {}
+            for i,n in enumerate(ids):
+                benv=env.copy();benv.update(FAB_FLEET='1',FAB_BRIDGE_AMRS=arm_name(n),FAB_AMRS=','.join(arm_name(x) for x in ids),
+                                            FAB_URL=a.bridges,FAB_PUBLISH_STATE='1' if i==0 else '0',FAB_BRIDGE_TOKEN=tokens.get(arm_name(n),''))
+                start(f'bridge_{arm_name(n)}',['bash','-c',rosx+'cd "$1"\nexec python3 -B bridge.py','x',str(REPO/'app/backend')],benv)
         deadline = time.monotonic()+cfg.get('wall_watchdog_s',300)
         startup_deadline=time.monotonic()+30
         goal_started=set()
@@ -240,7 +344,7 @@ def main():
                 if childrun not in goal_started and child.poll() is None:
                     state_log=childrun/'state.jsonl'
                     if state_log.exists() and 'move_accepted' in state_log.read_text():goal_started.add(childrun)
-                    if not a.backend_bindings and childrun not in goal_started and time.monotonic()>startup_deadline:raise RuntimeError('Nav2 activation timeout before movement; inspect lifecycle/DDS logs')
+                    if not a.backend_bindings and not a.fleet and childrun not in goal_started and time.monotonic()>startup_deadline:raise RuntimeError('Nav2 activation timeout before movement; inspect lifecycle/DDS logs')
             time.sleep(.5)
         if a.backend_bindings:
             summary=dict(output=str(out),termination_reason='backend_trial_completed' if backend_verdict else 'backend_trial_incomplete',backend_verdict=backend_verdict,executor_exit=exe.poll(),isaac_exit=sim.poll())
