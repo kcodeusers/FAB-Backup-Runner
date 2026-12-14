@@ -39,3 +39,8 @@ progress{width:90px;height:8px;vertical-align:middle;accent-color:var(--accent);
 .fleet-form{display:flex;flex-wrap:wrap;align-items:end;gap:12px;margin:14px 0}
 .fleet-form label{display:grid;gap:5px;color:var(--muted);font-size:.82rem}
 .fleet-form input,.fleet-form select{font:inherit;color:inherit;background:#17252d;border:1px solid var(--line);border-radius:5px;padding:8px;min-width:106px}
+
+.facility-status{margin:7px 0;color:var(--accent);font-size:.81rem}
+
+.flow[hidden]{display:none}
+#facility-catalog + #legacy-help{margin-top:16px}

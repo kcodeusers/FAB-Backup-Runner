@@ -11,10 +11,10 @@ api = APIRouter(prefix="/api")
 @api.get("/equipment/status", tags=["장비"])
 async def equipment_status(request: Request):
     state = request.app.state.line.state()
-    return {name: {"ports": [p["team_port"] for stop in facility["stops"] for p in stop["picks"]],
-                   "pods": {pod: item["port"] for pod, item in state.get("pod_slots", {}).items()
-                            if item["facility"] == name}}
-            for name, facility in state.get("facilities", {}).items() if facility["kind"] == "process_tool"}
+    # 공개 조회에는 기존 포트·확정 Pod 목록만 노출합니다. 예약·도킹 상세는 인증된 overview에서 조회합니다.
+    return {name: {"ports": status["ports"], "pods": status["pods"]}
+            for name, status in state.get("facility_status", {}).items()
+            if status["kind"] == "process_tool"}
 
 
 # AMR의 작업과 상태만 반환합니다. 진행률은 브리지가 보고한 현재 작업 기준입니다.

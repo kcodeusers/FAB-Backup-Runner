@@ -4,6 +4,9 @@ import os
 from pathlib import Path
 
 
+FACILITIES = json.loads(Path(__file__).with_name("station_table.json").read_text(encoding="utf-8"))
+
+
 REQUIRED = {
     "pod", "pickup_stop", "pickup_arm_station", "pickup_slot", "rack_slot",
     "delivery_stop", "delivery_arm_station", "delivery_port",
