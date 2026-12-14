@@ -661,10 +661,12 @@ class ArmHook:
                 self.survey_save()
         elif st == "shoot":                                     # 찍을 자세(다시 찍으면 손목 4° 씩)에서 몇 프레임 렌더 기다림
             q = j["q_shot"].copy()
-            q[3] += np.radians(4.0 * j["shot"])
+            # 다시 찍기: 손목 +4° 다음 -4° (1차는 +4°, +8°). s1 N0_L1_0 에서 +4/+8° 가 둘 다 AI-ICP 10.5 mm 4.8° 로
+            # 실패 (연속 5·7회차, 2026-12-14). 순간 이동한 뒤 RTX 노이즈 제거가 이전 프레임을 끌고 와 번지므로 20 프레임 기다림
+            q[3] += np.radians((0.0, 4.0, -4.0, 8.0, -8.0)[min(j["shot"], 4)])
             self.apply(q, G.Q_INSERT)
             j["wait"] += 1
-            if j["wait"] >= 8:
+            if j["wait"] >= (8 if j["shot"] == 0 else 20):
                 self.request_vision()
         elif st == "wait_vision":
             self.poll_vision()
@@ -852,6 +854,7 @@ class ArmHook:
             if str(r["note"]).startswith("다시 찍기") and j["shot"] < A.shots:
                 j["stage"], j["wait"] = "shoot", 0
                 return
+            self.apply(j["q_shot"], G.Q_INSERT)                # 손목 기울인 자세는 선반에 붙어 접기 계획이 '끝 자세가 닿음' (연속 5·7회차) -> 찍기 자세로
             return self.finish(ok=False, reason=f"자세 없음 ({r['note']}, {j['shot']}번 찍음)")
         T_w = j["Tc"] @ D_CV @ np.asarray(r["T"])
         Tn = j["Dl"] @ T_w                                       # 명목 좌표의 Pod 추정
