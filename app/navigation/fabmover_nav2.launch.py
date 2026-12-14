@@ -3,7 +3,10 @@
 from pathlib import Path
 
 from launch import LaunchDescription
+from launch.actions import DeclareLaunchArgument
+from launch.substitutions import LaunchConfiguration
 from launch_ros.actions import Node
+from launch_ros.parameter_descriptions import ParameterValue
 
 
 def generate_launch_description():
@@ -11,10 +14,12 @@ def generate_launch_description():
     params = str(folder / "config" / "fabmover_nav2.yaml")
     sim_time = {"use_sim_time": True}
 
+    # 팀 지도 YAML의 image 경로는 해당 YAML을 기준으로 해석되므로 PGM을 따로 복사하지 않습니다.
+    map_arg = DeclareLaunchArgument("map", default_value=str(folder / "maps" / "fabmover_map_named.yaml"))
     # map_server가 PGM과 메타데이터를 읽어 /map을 발행한다.
     servers = [
         Node(package="nav2_map_server", executable="map_server", name="map_server",
-             parameters=[sim_time, {"yaml_filename": str(folder / "maps" / "fabmover_map_named.yaml")}],
+             parameters=[sim_time, {"yaml_filename": ParameterValue(LaunchConfiguration("map"), value_type=str)}],
              output="screen"),
         Node(package="nav2_planner", executable="planner_server", name="planner_server",
              parameters=[params, sim_time], output="screen"),
@@ -43,4 +48,4 @@ def generate_launch_description():
     rviz = Node(package="rviz2", executable="rviz2", name="rviz2",
                 arguments=["-d", str(folder / "config" / "fabmover_navigation.rviz")],
                 parameters=[sim_time], output="screen")
-    return LaunchDescription([*servers, *managers, rviz])
+    return LaunchDescription([map_arg, *servers, *managers, rviz])

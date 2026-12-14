@@ -23,6 +23,24 @@ class LineStorage:
             self.close()
             raise
 
+    def bind_mode(self, mode):
+        with self.transaction():
+            saved = self.connection.execute("SELECT mode FROM database_mode WHERE id = 1").fetchone()
+            if saved:
+                if saved["mode"] != mode:
+                    raise ValueError("FAB_DB의 기존 운전 모드가 다릅니다. 모드별 전용 DB를 사용하세요.")
+                return
+            if mode != "simulation" and any(self.connection.execute(f"SELECT 1 FROM {table} LIMIT 1").fetchone()
+                                             for table in ("jobs", "practice_trip", "fleet_pods")):
+                # 기존 실물 운반 기록에는 도킹 점유와 브리지 신원이 없을 수 있어 자동 인계하지 않습니다.
+                raise ValueError("미분류 DB에 기존 운반 기록이 있습니다. 현장 대조 후 전용 DB를 구성하세요.")
+            if mode == "simulation" and (self.connection.execute("SELECT 1 FROM fleet_pods LIMIT 1").fetchone()
+                    or self.connection.execute(
+                        "SELECT 1 FROM practice_trip WHERE json_extract(load_result, '$.team_route') IS NOT NULL LIMIT 1"
+                    ).fetchone()):
+                raise ValueError("실물 운반 기록이 남은 DB를 모사 모드에서 사용할 수 없습니다.")
+            self.connection.execute("INSERT INTO database_mode VALUES (1, ?)", (mode,))
+
     def close(self):
         self.connection.close()
 

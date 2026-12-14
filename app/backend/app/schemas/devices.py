@@ -11,6 +11,14 @@ class LoadResult(BaseModel):
     reasons: list[str]
 
 
+class UnloadResult(BaseModel):
+    success: bool
+    unloaded_slots: list[str]
+    ports: list[str]
+    reasons: list[str]
+    stowed: bool
+
+
 class LoadFeedback(BaseModel):
     loaded: int = Field(ge=0)
     current_pod: str
@@ -26,9 +34,12 @@ class Report(BaseModel):
     finished: bool = False
     load_result: LoadResult | None = None
     load_feedback: LoadFeedback | None = None
+    unload_ready: bool = False
+    unload_result: UnloadResult | None = None
 
 
 # 한 번의 폴링에 장치별 상태를 담습니다. Isaac 연결 여부는 선택형 시각화 상태 표시에도 들어갑니다.
 class Poll(BaseModel):
+    bridge_id: str | None = Field(default=None, pattern=r"^[a-f0-9]{32}$")
     devices: dict[str, Report]
     isaac_online: bool = False

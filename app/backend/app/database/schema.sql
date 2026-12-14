@@ -18,3 +18,18 @@ CREATE TABLE IF NOT EXISTS line (
 CREATE TABLE IF NOT EXISTS practice_trip (
     job_id TEXT PRIMARY KEY, phase TEXT NOT NULL, load_result TEXT NOT NULL DEFAULT '{}'
 );
+
+-- 팀 배치의 재고는 설비와 물리 칸으로 관리합니다. 같은 칸에 두 Pod를 등록할 수 없습니다.
+CREATE TABLE IF NOT EXISTS fleet_pods (
+    pod TEXT PRIMARY KEY, facility TEXT NOT NULL, port TEXT NOT NULL,
+    UNIQUE (facility, port)
+);
+
+-- 하역 결과로 재고를 확정해도 로봇이 도킹 구역을 벗어나기 전까지 설비를 다른 AMR에 배정하지 않습니다.
+CREATE TABLE IF NOT EXISTS fleet_docks (
+    facility TEXT PRIMARY KEY, device TEXT NOT NULL UNIQUE
+);
+
+CREATE TABLE IF NOT EXISTS database_mode (
+    id INTEGER PRIMARY KEY CHECK (id = 1), mode TEXT NOT NULL
+);

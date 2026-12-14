@@ -32,3 +32,10 @@ td{font-size:.88rem}
 tr:last-child td{border-bottom:0}
 td[data-fault="true"],#message{color:#ffb49c}
 progress{width:90px;height:8px;vertical-align:middle;accent-color:var(--accent);margin-right:8px}
+
+/* 설비 배치도는 원본 비율을 유지하고 좁은 화면에서는 본문 폭에 맞춥니다. */
+.facility-map{display:block;width:min(100%,36rem);height:auto;border-radius:8px}
+
+.fleet-form{display:flex;flex-wrap:wrap;align-items:end;gap:12px;margin:14px 0}
+.fleet-form label{display:grid;gap:5px;color:var(--muted);font-size:.82rem}
+.fleet-form input,.fleet-form select{font:inherit;color:inherit;background:#17252d;border:1px solid var(--line);border-radius:5px;padding:8px;min-width:106px}

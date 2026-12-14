@@ -1,9 +1,11 @@
-from fastapi import APIRouter, HTTPException, Request
+from fastapi import APIRouter, Depends, HTTPException, Request
 
-from ..schemas.control import InventoryChange, Toggle
-from ..services.dispatch import DEVICES, ROUTE
+from ..core.access import operator_access
+from ..schemas.control import FleetTrip, InventoryChange, PodRegistration, Toggle
+from ..services.dispatch import ROUTE
+from ..services.fleet import FleetDispatch
 
-api = APIRouter(prefix="/api")
+api = APIRouter(prefix="/api", dependencies=[Depends(operator_access)])
 
 
 # 대시보드가 재고, 장치, 브리지 상태를 한 요청으로 읽을 수 있도록 통합 스냅샷을 반환합니다.
@@ -40,6 +42,27 @@ async def paused(request: Request, toggle: Toggle):
 @api.put("/control/devices/{device}/test-fault", tags=["관제"])
 async def fault(request: Request, device: str, toggle: Toggle):
     # 관제에 등록된 장치만 시험 장애 대상으로 허용합니다. 조회용 응답과 같은 스냅샷으로 적용 결과를 돌려줍니다.
-    if device not in DEVICES:
+    if device not in request.app.state.line.devices:
         raise HTTPException(404, "장치를 찾을 수 없습니다.")
     return request.app.state.line.set_fault(device, toggle.active)
+
+@api.post("/control/fleet/pods", tags=["관제"])
+async def register_pod(request: Request, body: PodRegistration):
+    line = request.app.state.line
+    if not isinstance(line, FleetDispatch):
+        raise HTTPException(409, "다중 AMR 모드를 켜야 합니다.")
+    try:
+        return line.register_pod(**body.model_dump())
+    except ValueError as error:
+        raise HTTPException(409, str(error)) from error
+
+
+@api.post("/control/fleet/trips", tags=["관제"])
+async def create_trip(request: Request, body: FleetTrip):
+    line = request.app.state.line
+    if not isinstance(line, FleetDispatch):
+        raise HTTPException(409, "다중 AMR 모드를 켜야 합니다.")
+    try:
+        return line.request_trip(**body.model_dump())
+    except ValueError as error:
+        raise HTTPException(409, str(error)) from error

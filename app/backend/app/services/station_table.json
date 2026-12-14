@@ -1,0 +1,1334 @@
+{
+ "tool1": {
+  "kind": "process_tool",
+  "usd": "EPR10",
+  "stops": [
+   {
+    "station_id": "tool1_tool_EPR10",
+    "arm_station": "tool_EPR10",
+    "approach": [
+     -1.775,
+     13.25,
+     0.0
+    ],
+    "dock": [
+     -2.987,
+     13.25,
+     0.0
+    ],
+    "dock_direction": -1,
+    "picks": [
+     {
+      "pick": "EPR10_LP0",
+      "team_port": "LP0",
+      "rack_slots": [
+       "S4",
+       "S3",
+       "S2",
+       "S1"
+      ]
+     },
+     {
+      "pick": "EPR10_LP1",
+      "team_port": "LP1",
+      "rack_slots": [
+       "S4",
+       "S3",
+       "S2",
+       "S1"
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "tool2": {
+  "kind": "process_tool",
+  "usd": "EOX10",
+  "stops": [
+   {
+    "station_id": "tool2_tool_EOX10",
+    "arm_station": "tool_EOX10",
+    "approach": [
+     -0.975,
+     9.85,
+     0.0
+    ],
+    "dock": [
+     -2.187,
+     9.85,
+     0.0
+    ],
+    "dock_direction": -1,
+    "picks": [
+     {
+      "pick": "EOX10_LP0",
+      "team_port": "LP0",
+      "rack_slots": [
+       "S4",
+       "S3",
+       "S2",
+       "S1"
+      ]
+     },
+     {
+      "pick": "EOX10_LP1",
+      "team_port": "LP1",
+      "rack_slots": [
+       "S4",
+       "S3",
+       "S2",
+       "S1"
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "tool3": {
+  "kind": "process_tool",
+  "usd": "LST10",
+  "stops": [
+   {
+    "station_id": "tool3_tool_LST10",
+    "arm_station": "tool_LST10",
+    "approach": [
+     -1.575,
+     6.3,
+     0.0
+    ],
+    "dock": [
+     -2.787,
+     6.3,
+     0.0
+    ],
+    "dock_direction": -1,
+    "picks": [
+     {
+      "pick": "LST10_LP0",
+      "team_port": "LP0",
+      "rack_slots": [
+       "S4",
+       "S3",
+       "S2",
+       "S1"
+      ]
+     },
+     {
+      "pick": "LST10_LP1",
+      "team_port": "LP1",
+      "rack_slots": [
+       "S4",
+       "S3",
+       "S2",
+       "S1"
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "tool4": {
+  "kind": "process_tool",
+  "usd": "DOX10",
+  "stops": [
+   {
+    "station_id": "tool4_tool_DOX10",
+    "arm_station": "tool_DOX10",
+    "approach": [
+     0.225,
+     3.25,
+     0.0
+    ],
+    "dock": [
+     -0.987,
+     3.25,
+     0.0
+    ],
+    "dock_direction": -1,
+    "picks": [
+     {
+      "pick": "DOX10_LP0",
+      "team_port": "LP0",
+      "rack_slots": [
+       "S4",
+       "S3",
+       "S2",
+       "S1"
+      ]
+     },
+     {
+      "pick": "DOX10_LP1",
+      "team_port": "LP1",
+      "rack_slots": [
+       "S4",
+       "S3",
+       "S2",
+       "S1"
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "tool5": {
+  "kind": "process_tool",
+  "usd": "stocker",
+  "stops": [
+   {
+    "station_id": "tool5_stocker",
+    "arm_station": "stocker",
+    "approach": [
+     2.575,
+     14.6,
+     3.141592653589793
+    ],
+    "dock": [
+     3.787,
+     14.6,
+     3.141592653589793
+    ],
+    "dock_direction": -1,
+    "picks": [
+     {
+      "pick": "STK_IO0",
+      "team_port": "IO0",
+      "rack_slots": [
+       "S4",
+       "S3",
+       "S2",
+       "S1"
+      ]
+     },
+     {
+      "pick": "STK_IO1",
+      "team_port": "IO1",
+      "rack_slots": [
+       "S4",
+       "S3",
+       "S2",
+       "S1"
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "s1": {
+  "kind": "stocker",
+  "usd": "N0",
+  "stops": [
+   {
+    "station_id": "s1_shelf_N0_C0",
+    "arm_station": "shelf_N0_C0",
+    "approach": [
+     -1.6,
+     14.865,
+     -1.5707963267948966
+    ],
+    "dock": [
+     -1.6,
+     16.077,
+     -1.5707963267948966
+    ],
+    "dock_direction": -1,
+    "picks": [
+     {
+      "pick": "N0_L1_0",
+      "team_port": "Slot_4",
+      "rack_slots": [
+       "S4",
+       "S3",
+       "S2",
+       "S1"
+      ]
+     },
+     {
+      "pick": "N0_L0_0",
+      "team_port": "Slot_0",
+      "rack_slots": [
+       "S4",
+       "S3",
+       "S2",
+       "S1"
+      ]
+     }
+    ]
+   },
+   {
+    "station_id": "s1_shelf_N0_C1",
+    "arm_station": "shelf_N0_C1",
+    "approach": [
+     -1.2,
+     14.865,
+     -1.5707963267948966
+    ],
+    "dock": [
+     -1.2,
+     16.077,
+     -1.5707963267948966
+    ],
+    "dock_direction": -1,
+    "picks": [
+     {
+      "pick": "N0_L1_1",
+      "team_port": "Slot_5",
+      "rack_slots": [
+       "S4",
+       "S3",
+       "S2",
+       "S1"
+      ]
+     },
+     {
+      "pick": "N0_L0_1",
+      "team_port": "Slot_1",
+      "rack_slots": [
+       "S4",
+       "S3",
+       "S2",
+       "S1"
+      ]
+     }
+    ]
+   },
+   {
+    "station_id": "s1_shelf_N0_C2",
+    "arm_station": "shelf_N0_C2",
+    "approach": [
+     -0.8,
+     14.865,
+     -1.5707963267948966
+    ],
+    "dock": [
+     -0.8,
+     16.077,
+     -1.5707963267948966
+    ],
+    "dock_direction": -1,
+    "picks": [
+     {
+      "pick": "N0_L1_2",
+      "team_port": "Slot_6",
+      "rack_slots": [
+       "S4",
+       "S3",
+       "S2",
+       "S1"
+      ]
+     },
+     {
+      "pick": "N0_L0_2",
+      "team_port": "Slot_2",
+      "rack_slots": [
+       "S4",
+       "S3",
+       "S2",
+       "S1"
+      ]
+     }
+    ]
+   },
+   {
+    "station_id": "s1_shelf_N0_C3",
+    "arm_station": "shelf_N0_C3",
+    "approach": [
+     -0.4,
+     14.865,
+     -1.5707963267948966
+    ],
+    "dock": [
+     -0.4,
+     16.077,
+     -1.5707963267948966
+    ],
+    "dock_direction": -1,
+    "picks": [
+     {
+      "pick": "N0_L1_3",
+      "team_port": "Slot_7",
+      "rack_slots": [
+       "S4",
+       "S3",
+       "S2",
+       "S1"
+      ]
+     },
+     {
+      "pick": "N0_L0_3",
+      "team_port": "Slot_3",
+      "rack_slots": [
+       "S4",
+       "S3",
+       "S2",
+       "S1"
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "s2": {
+  "kind": "stocker",
+  "usd": "N1",
+  "stops": [
+   {
+    "station_id": "s2_shelf_N1_C0",
+    "arm_station": "shelf_N1_C0",
+    "approach": [
+     0.5,
+     14.865,
+     -1.5707963267948966
+    ],
+    "dock": [
+     0.5,
+     16.077,
+     -1.5707963267948966
+    ],
+    "dock_direction": -1,
+    "picks": [
+     {
+      "pick": "N1_L1_0",
+      "team_port": "Slot_4",
+      "rack_slots": [
+       "S4",
+       "S3",
+       "S2",
+       "S1"
+      ]
+     },
+     {
+      "pick": "N1_L0_0",
+      "team_port": "Slot_0",
+      "rack_slots": [
+       "S4",
+       "S3",
+       "S2",
+       "S1"
+      ]
+     }
+    ]
+   },
+   {
+    "station_id": "s2_shelf_N1_C1",
+    "arm_station": "shelf_N1_C1",
+    "approach": [
+     0.9,
+     14.865,
+     -1.5707963267948966
+    ],
+    "dock": [
+     0.9,
+     16.077,
+     -1.5707963267948966
+    ],
+    "dock_direction": -1,
+    "picks": [
+     {
+      "pick": "N1_L1_1",
+      "team_port": "Slot_5",
+      "rack_slots": [
+       "S4",
+       "S3",
+       "S2",
+       "S1"
+      ]
+     },
+     {
+      "pick": "N1_L0_1",
+      "team_port": "Slot_1",
+      "rack_slots": [
+       "S4",
+       "S3",
+       "S2",
+       "S1"
+      ]
+     }
+    ]
+   },
+   {
+    "station_id": "s2_shelf_N1_C2",
+    "arm_station": "shelf_N1_C2",
+    "approach": [
+     1.3,
+     14.865,
+     -1.5707963267948966
+    ],
+    "dock": [
+     1.3,
+     16.077,
+     -1.5707963267948966
+    ],
+    "dock_direction": -1,
+    "picks": [
+     {
+      "pick": "N1_L1_2",
+      "team_port": "Slot_6",
+      "rack_slots": [
+       "S4",
+       "S3",
+       "S2",
+       "S1"
+      ]
+     },
+     {
+      "pick": "N1_L0_2",
+      "team_port": "Slot_2",
+      "rack_slots": [
+       "S4",
+       "S3",
+       "S2",
+       "S1"
+      ]
+     }
+    ]
+   },
+   {
+    "station_id": "s2_shelf_N1_C3",
+    "arm_station": "shelf_N1_C3",
+    "approach": [
+     1.7,
+     14.865,
+     -1.5707963267948966
+    ],
+    "dock": [
+     1.7,
+     16.077,
+     -1.5707963267948966
+    ],
+    "dock_direction": -1,
+    "picks": [
+     {
+      "pick": "N1_L1_3",
+      "team_port": "Slot_7",
+      "rack_slots": [
+       "S4",
+       "S3",
+       "S2",
+       "S1"
+      ]
+     },
+     {
+      "pick": "N1_L0_3",
+      "team_port": "Slot_3",
+      "rack_slots": [
+       "S4",
+       "S3",
+       "S2",
+       "S1"
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "s3": {
+  "kind": "stocker",
+  "usd": "N2",
+  "stops": [
+   {
+    "station_id": "s3_shelf_N2_C0",
+    "arm_station": "shelf_N2_C0",
+    "approach": [
+     2.6,
+     14.865,
+     -1.5707963267948966
+    ],
+    "dock": [
+     2.6,
+     16.077,
+     -1.5707963267948966
+    ],
+    "dock_direction": -1,
+    "picks": [
+     {
+      "pick": "N2_L1_0",
+      "team_port": "Slot_4",
+      "rack_slots": [
+       "S4",
+       "S3",
+       "S2",
+       "S1"
+      ]
+     },
+     {
+      "pick": "N2_L0_0",
+      "team_port": "Slot_0",
+      "rack_slots": [
+       "S4",
+       "S3",
+       "S2",
+       "S1"
+      ]
+     }
+    ]
+   },
+   {
+    "station_id": "s3_shelf_N2_C1",
+    "arm_station": "shelf_N2_C1",
+    "approach": [
+     3.0,
+     14.865,
+     -1.5707963267948966
+    ],
+    "dock": [
+     3.0,
+     16.077,
+     -1.5707963267948966
+    ],
+    "dock_direction": -1,
+    "picks": [
+     {
+      "pick": "N2_L1_1",
+      "team_port": "Slot_5",
+      "rack_slots": [
+       "S4",
+       "S3",
+       "S2",
+       "S1"
+      ]
+     },
+     {
+      "pick": "N2_L0_1",
+      "team_port": "Slot_1",
+      "rack_slots": [
+       "S4",
+       "S3",
+       "S2",
+       "S1"
+      ]
+     }
+    ]
+   },
+   {
+    "station_id": "s3_shelf_N2_C2",
+    "arm_station": "shelf_N2_C2",
+    "approach": [
+     3.4,
+     14.865,
+     -1.5707963267948966
+    ],
+    "dock": [
+     3.4,
+     16.077,
+     -1.5707963267948966
+    ],
+    "dock_direction": -1,
+    "picks": [
+     {
+      "pick": "N2_L1_2",
+      "team_port": "Slot_6",
+      "rack_slots": [
+       "S4",
+       "S3",
+       "S2",
+       "S1"
+      ]
+     },
+     {
+      "pick": "N2_L0_2",
+      "team_port": "Slot_2",
+      "rack_slots": [
+       "S4",
+       "S3",
+       "S2",
+       "S1"
+      ]
+     }
+    ]
+   },
+   {
+    "station_id": "s3_shelf_N2_C3",
+    "arm_station": "shelf_N2_C3",
+    "approach": [
+     3.8,
+     14.865,
+     -1.5707963267948966
+    ],
+    "dock": [
+     3.8,
+     16.077,
+     -1.5707963267948966
+    ],
+    "dock_direction": -1,
+    "picks": [
+     {
+      "pick": "N2_L1_3",
+      "team_port": "Slot_7",
+      "rack_slots": [
+       "S4",
+       "S3",
+       "S2",
+       "S1"
+      ]
+     },
+     {
+      "pick": "N2_L0_3",
+      "team_port": "Slot_3",
+      "rack_slots": [
+       "S4",
+       "S3",
+       "S2",
+       "S1"
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "s4": {
+  "kind": "stocker",
+  "usd": "E4",
+  "stops": [
+   {
+    "station_id": "s4_shelf_E4_C0",
+    "arm_station": "shelf_E4_C0",
+    "approach": [
+     3.865,
+     11.3,
+     -3.141592653589793
+    ],
+    "dock": [
+     5.077,
+     11.3,
+     -3.141592653589793
+    ],
+    "dock_direction": -1,
+    "picks": [
+     {
+      "pick": "E4_L1_0",
+      "team_port": "Slot_4",
+      "rack_slots": [
+       "S4",
+       "S3",
+       "S2",
+       "S1"
+      ]
+     },
+     {
+      "pick": "E4_L0_0",
+      "team_port": "Slot_0",
+      "rack_slots": [
+       "S4"
+      ]
+     }
+    ]
+   },
+   {
+    "station_id": "s4_shelf_E4_C1",
+    "arm_station": "shelf_E4_C1",
+    "approach": [
+     3.865,
+     10.9,
+     -3.141592653589793
+    ],
+    "dock": [
+     5.077,
+     10.9,
+     -3.141592653589793
+    ],
+    "dock_direction": -1,
+    "picks": [
+     {
+      "pick": "E4_L1_1",
+      "team_port": "Slot_5",
+      "rack_slots": [
+       "S4",
+       "S3",
+       "S2",
+       "S1"
+      ]
+     },
+     {
+      "pick": "E4_L0_1",
+      "team_port": "Slot_1",
+      "rack_slots": [
+       "S4"
+      ]
+     }
+    ]
+   },
+   {
+    "station_id": "s4_shelf_E4_C2",
+    "arm_station": "shelf_E4_C2",
+    "approach": [
+     3.865,
+     10.5,
+     -3.141592653589793
+    ],
+    "dock": [
+     5.077,
+     10.5,
+     -3.141592653589793
+    ],
+    "dock_direction": -1,
+    "picks": [
+     {
+      "pick": "E4_L1_2",
+      "team_port": "Slot_6",
+      "rack_slots": [
+       "S4",
+       "S3",
+       "S2",
+       "S1"
+      ]
+     },
+     {
+      "pick": "E4_L0_2",
+      "team_port": "Slot_2",
+      "rack_slots": [
+       "S4"
+      ]
+     }
+    ]
+   },
+   {
+    "station_id": "s4_shelf_E4_C3",
+    "arm_station": "shelf_E4_C3",
+    "approach": [
+     3.865,
+     10.1,
+     -3.141592653589793
+    ],
+    "dock": [
+     5.077,
+     10.1,
+     -3.141592653589793
+    ],
+    "dock_direction": -1,
+    "picks": [
+     {
+      "pick": "E4_L1_3",
+      "team_port": "Slot_7",
+      "rack_slots": [
+       "S4",
+       "S3",
+       "S2",
+       "S1"
+      ]
+     },
+     {
+      "pick": "E4_L0_3",
+      "team_port": "Slot_3",
+      "rack_slots": [
+       "S4"
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "s5": {
+  "kind": "stocker",
+  "usd": "E3",
+  "stops": [
+   {
+    "station_id": "s5_shelf_E3_C0",
+    "arm_station": "shelf_E3_C0",
+    "approach": [
+     3.85,
+     9.2,
+     3.141592653589793
+    ],
+    "dock": [
+     5.062,
+     9.2,
+     3.141592653589793
+    ],
+    "dock_direction": -1,
+    "picks": [
+     {
+      "pick": "E3_L0_0",
+      "team_port": "Slot_0",
+      "rack_slots": [
+       "S4",
+       "S3",
+       "S2",
+       "S1"
+      ]
+     }
+    ]
+   },
+   {
+    "station_id": "s5_shelf_E3_C1",
+    "arm_station": "shelf_E3_C1",
+    "approach": [
+     3.85,
+     8.8,
+     3.141592653589793
+    ],
+    "dock": [
+     5.062,
+     8.8,
+     3.141592653589793
+    ],
+    "dock_direction": -1,
+    "picks": [
+     {
+      "pick": "E3_L0_1",
+      "team_port": "Slot_1",
+      "rack_slots": [
+       "S4",
+       "S3",
+       "S2",
+       "S1"
+      ]
+     }
+    ]
+   },
+   {
+    "station_id": "s5_shelf_E3_C2",
+    "arm_station": "shelf_E3_C2",
+    "approach": [
+     3.85,
+     8.4,
+     3.141592653589793
+    ],
+    "dock": [
+     5.062,
+     8.4,
+     3.141592653589793
+    ],
+    "dock_direction": -1,
+    "picks": [
+     {
+      "pick": "E3_L0_2",
+      "team_port": "Slot_2",
+      "rack_slots": [
+       "S4",
+       "S3",
+       "S2",
+       "S1"
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "s6": {
+  "kind": "stocker",
+  "usd": "E2",
+  "stops": [
+   {
+    "station_id": "s6_shelf_E2_C0",
+    "arm_station": "shelf_E2_C0",
+    "approach": [
+     3.865,
+     7.1,
+     -3.141592653589793
+    ],
+    "dock": [
+     5.077,
+     7.1,
+     -3.141592653589793
+    ],
+    "dock_direction": -1,
+    "picks": [
+     {
+      "pick": "E2_L1_0",
+      "team_port": "Slot_4",
+      "rack_slots": [
+       "S4",
+       "S3",
+       "S2",
+       "S1"
+      ]
+     },
+     {
+      "pick": "E2_L0_0",
+      "team_port": "Slot_0",
+      "rack_slots": [
+       "S4"
+      ]
+     }
+    ]
+   },
+   {
+    "station_id": "s6_shelf_E2_C1",
+    "arm_station": "shelf_E2_C1",
+    "approach": [
+     3.865,
+     6.7,
+     -3.141592653589793
+    ],
+    "dock": [
+     5.077,
+     6.7,
+     -3.141592653589793
+    ],
+    "dock_direction": -1,
+    "picks": [
+     {
+      "pick": "E2_L1_1",
+      "team_port": "Slot_5",
+      "rack_slots": [
+       "S4",
+       "S3",
+       "S2",
+       "S1"
+      ]
+     },
+     {
+      "pick": "E2_L0_1",
+      "team_port": "Slot_1",
+      "rack_slots": [
+       "S4"
+      ]
+     }
+    ]
+   },
+   {
+    "station_id": "s6_shelf_E2_C2",
+    "arm_station": "shelf_E2_C2",
+    "approach": [
+     3.865,
+     6.3,
+     -3.141592653589793
+    ],
+    "dock": [
+     5.077,
+     6.3,
+     -3.141592653589793
+    ],
+    "dock_direction": -1,
+    "picks": [
+     {
+      "pick": "E2_L1_2",
+      "team_port": "Slot_6",
+      "rack_slots": [
+       "S4",
+       "S3",
+       "S2",
+       "S1"
+      ]
+     },
+     {
+      "pick": "E2_L0_2",
+      "team_port": "Slot_2",
+      "rack_slots": [
+       "S4"
+      ]
+     }
+    ]
+   },
+   {
+    "station_id": "s6_shelf_E2_C3",
+    "arm_station": "shelf_E2_C3",
+    "approach": [
+     3.865,
+     5.9,
+     -3.141592653589793
+    ],
+    "dock": [
+     5.077,
+     5.9,
+     -3.141592653589793
+    ],
+    "dock_direction": -1,
+    "picks": [
+     {
+      "pick": "E2_L1_3",
+      "team_port": "Slot_7",
+      "rack_slots": [
+       "S4",
+       "S3",
+       "S2",
+       "S1"
+      ]
+     },
+     {
+      "pick": "E2_L0_3",
+      "team_port": "Slot_3",
+      "rack_slots": [
+       "S4"
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "s7": {
+  "kind": "stocker",
+  "usd": "E1",
+  "stops": [
+   {
+    "station_id": "s7_shelf_E1_C0",
+    "arm_station": "shelf_E1_C0",
+    "approach": [
+     3.865,
+     5.0,
+     -3.141592653589793
+    ],
+    "dock": [
+     5.077,
+     5.0,
+     -3.141592653589793
+    ],
+    "dock_direction": -1,
+    "picks": [
+     {
+      "pick": "E1_L1_0",
+      "team_port": "Slot_4",
+      "rack_slots": [
+       "S4",
+       "S3",
+       "S2",
+       "S1"
+      ]
+     },
+     {
+      "pick": "E1_L0_0",
+      "team_port": "Slot_0",
+      "rack_slots": [
+       "S4"
+      ]
+     }
+    ]
+   },
+   {
+    "station_id": "s7_shelf_E1_C1",
+    "arm_station": "shelf_E1_C1",
+    "approach": [
+     3.865,
+     4.6,
+     -3.141592653589793
+    ],
+    "dock": [
+     5.077,
+     4.6,
+     -3.141592653589793
+    ],
+    "dock_direction": -1,
+    "picks": [
+     {
+      "pick": "E1_L1_1",
+      "team_port": "Slot_5",
+      "rack_slots": [
+       "S4",
+       "S3",
+       "S2",
+       "S1"
+      ]
+     },
+     {
+      "pick": "E1_L0_1",
+      "team_port": "Slot_1",
+      "rack_slots": [
+       "S4"
+      ]
+     }
+    ]
+   },
+   {
+    "station_id": "s7_shelf_E1_C2",
+    "arm_station": "shelf_E1_C2",
+    "approach": [
+     3.865,
+     4.2,
+     -3.141592653589793
+    ],
+    "dock": [
+     5.077,
+     4.2,
+     -3.141592653589793
+    ],
+    "dock_direction": -1,
+    "picks": [
+     {
+      "pick": "E1_L1_2",
+      "team_port": "Slot_6",
+      "rack_slots": [
+       "S4",
+       "S3",
+       "S2",
+       "S1"
+      ]
+     },
+     {
+      "pick": "E1_L0_2",
+      "team_port": "Slot_2",
+      "rack_slots": [
+       "S4"
+      ]
+     }
+    ]
+   },
+   {
+    "station_id": "s7_shelf_E1_C3",
+    "arm_station": "shelf_E1_C3",
+    "approach": [
+     3.865,
+     3.8,
+     -3.141592653589793
+    ],
+    "dock": [
+     5.077,
+     3.8,
+     -3.141592653589793
+    ],
+    "dock_direction": -1,
+    "picks": [
+     {
+      "pick": "E1_L1_3",
+      "team_port": "Slot_7",
+      "rack_slots": [
+       "S4",
+       "S3",
+       "S2",
+       "S1"
+      ]
+     },
+     {
+      "pick": "E1_L0_3",
+      "team_port": "Slot_3",
+      "rack_slots": [
+       "S4"
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "s8": {
+  "kind": "stocker",
+  "usd": "E0",
+  "stops": [
+   {
+    "station_id": "s8_shelf_E0_C0",
+    "arm_station": "shelf_E0_C0",
+    "approach": [
+     3.865,
+     2.9,
+     -3.141592653589793
+    ],
+    "dock": [
+     5.077,
+     2.9,
+     -3.141592653589793
+    ],
+    "dock_direction": -1,
+    "picks": [
+     {
+      "pick": "E0_L1_0",
+      "team_port": "Slot_4",
+      "rack_slots": [
+       "S4",
+       "S3",
+       "S2",
+       "S1"
+      ]
+     },
+     {
+      "pick": "E0_L0_0",
+      "team_port": "Slot_0",
+      "rack_slots": [
+       "S4"
+      ]
+     }
+    ]
+   },
+   {
+    "station_id": "s8_shelf_E0_C1",
+    "arm_station": "shelf_E0_C1",
+    "approach": [
+     3.865,
+     2.5,
+     -3.141592653589793
+    ],
+    "dock": [
+     5.077,
+     2.5,
+     -3.141592653589793
+    ],
+    "dock_direction": -1,
+    "picks": [
+     {
+      "pick": "E0_L1_1",
+      "team_port": "Slot_5",
+      "rack_slots": [
+       "S4",
+       "S3",
+       "S2",
+       "S1"
+      ]
+     },
+     {
+      "pick": "E0_L0_1",
+      "team_port": "Slot_1",
+      "rack_slots": [
+       "S4"
+      ]
+     }
+    ]
+   },
+   {
+    "station_id": "s8_shelf_E0_C2",
+    "arm_station": "shelf_E0_C2",
+    "approach": [
+     3.865,
+     2.1,
+     -3.141592653589793
+    ],
+    "dock": [
+     5.077,
+     2.1,
+     -3.141592653589793
+    ],
+    "dock_direction": -1,
+    "picks": [
+     {
+      "pick": "E0_L1_2",
+      "team_port": "Slot_6",
+      "rack_slots": [
+       "S4",
+       "S3",
+       "S2",
+       "S1"
+      ]
+     },
+     {
+      "pick": "E0_L0_2",
+      "team_port": "Slot_2",
+      "rack_slots": [
+       "S4"
+      ]
+     }
+    ]
+   },
+   {
+    "station_id": "s8_shelf_E0_C3",
+    "arm_station": "shelf_E0_C3",
+    "approach": [
+     3.865,
+     1.7,
+     -3.141592653589793
+    ],
+    "dock": [
+     5.077,
+     1.7,
+     -3.141592653589793
+    ],
+    "dock_direction": -1,
+    "picks": [
+     {
+      "pick": "E0_L1_3",
+      "team_port": "Slot_7",
+      "rack_slots": [
+       "S4",
+       "S3",
+       "S2",
+       "S1"
+      ]
+     },
+     {
+      "pick": "E0_L0_3",
+      "team_port": "Slot_3",
+      "rack_slots": [
+       "S4"
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}
