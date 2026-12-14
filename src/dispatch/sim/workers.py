@@ -351,6 +351,12 @@ class Worker(Mover):
                 self.blocked_s += dt
                 if self.blocked_s > 2.0 and int((self.blocked_s - dt) / 2.0) != int(self.blocked_s / 2.0):
                     self._replan_around(poses)
+                if self.blocked_s > 10.0:
+                    # 10 s 넘게 막히면 다른 곳으로 감 (현장 작업자처럼 비켜 줌). 전엔 AMR 옆에서 계속 기다려,
+                    # 사람을 보고 도킹을 기다리는 AMR 과 서로 기다림 (Isaac 2차 통합 연속 10회차 tool3, 2026-12-15)
+                    self.log.append((round(t, 1), "AMR 에 막혀 다른 곳으로"))
+                    self._start_walk(t, poses)
+                    self._replan_around(poses)
                 return
             self.blocked_s = 0.0
             self.pos = nxt
