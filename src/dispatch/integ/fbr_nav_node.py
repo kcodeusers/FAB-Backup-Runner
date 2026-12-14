@@ -90,6 +90,8 @@ class FbrNavNode(Node):
             else:
                 self._nav2_iface(n)
             self.pub_status[n] = self.create_publisher(String, f"/{n}/fbr_nav/status", 10)
+            self.pub_people = getattr(self, "pub_people", {})
+            self.pub_people[n] = self.create_publisher(String, f"/{n}/fbr_nav/people", 10)   # 실행기의 blocked_by_person 판단용
         self.sens = RosSensorBridge(self, self.fleet, self.sim_t) if sensors else None
         self.dt = 1.0 / hz
         self.last_t = None
@@ -288,8 +290,10 @@ class FbrNavNode(Node):
         # 사람 여유: 팀 도킹 검사는 쓸고 지나갈 차체 자리만 봄 → 도킹 줄 옆에 서 있는 작업자를 4 cm 로 지나감
         # (연속 6회차 tool3, 2026-12-14). 한 번이라도 움직인 추적(= 사람)은 멈춰 있어도 person_pad 만큼 넓혀 도킹을 기다리게 함.
         pad = getattr(self, "person_pad", 0.0)
+        people = [tr for tr in nav.perception.tracks if tr.moving] + nav.standing_people()
+        self.pub_people[n].publish(String(data=json.dumps([[round(tr.x, 3), round(tr.y, 3), round(tr.r, 3)] for tr in people])))
         if pad > 0:                                    # 사람 = 움직이는 추적 + 움직이던 자리에 멈춘 추적 (Navigator.standing_people)
-            for tr in [tr for tr in nav.perception.tracks if tr.moving] + nav.standing_people():
+            for tr in people:
                 occ |= np.hypot(X - tr.x, Y - tr.y) < tr.r + pad
         for o in self.fleet.tm.others_now_all(n) if self.fleet.tm else []:
             for cx, cy in nav.lp.circles_world(np.array(o)):

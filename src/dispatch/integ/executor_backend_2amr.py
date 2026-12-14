@@ -40,6 +40,10 @@ class BackendExecutor(E.Executor):
         self._dock_seen = None
         self.create_subscription(String, f"/fabflow/{args.amr}/arm/cmd", self._arm_cmd, 10)
         self.create_subscription(String, f"/fabflow/{args.amr}/arm/status", self._arm_status, 10)
+        # 사람 때문에 오래 막힘 → 관제 · 운영자에게 알림 (여유는 줄이지 않고 계속 안전하게 기다림)
+        self.people, self.block_since, self.alert, self.alert_t = [], None, None, -1e9
+        self.create_subscription(String, "fbr_nav/people", self._people, 10)
+        self.alert_pub = self.create_publisher(String, f"/fabflow/{args.amr}/alert", 10)
         orig = self.backend.accept
 
         def accept(goal):
@@ -81,7 +85,42 @@ class BackendExecutor(E.Executor):
             else:
                 self.event("arm_stow_failed_departure_held")
 
+    def _people(self, msg):
+        try:
+            self.people = json.loads(msg.data)
+        except ValueError:
+            self.people = []
+
+    BLOCKED_BY_PERSON_S = 30.0
+
+    def _check_person_block(self):
+        w = self.obstacle_wait if isinstance(self.obstacle_wait, dict) else None
+        now = self.now_s()
+        near = None
+        if w and w.get("blocked") and self.pose is not None:
+            pc = w.get("predicted_collision_pose") or list(self.pose[:2])
+            for x, y, r in self.people:
+                if ((x - pc[0]) ** 2 + (y - pc[1]) ** 2) ** 0.5 < 1.6 + r:      # 차체 길이 1.8 m 안팎에 사람
+                    near = [x, y]
+                    break
+        if near is None:
+            if self.alert:
+                self.event(f"blocked_by_person_cleared after={now - self.block_since:.0f}s")
+                self.alert_pub.publish(String(data=json.dumps({"status": "clear", "amr": args.amr})))
+            self.block_since, self.alert = None, None
+            return
+        if self.block_since is None:
+            self.block_since = now
+        if now - self.block_since >= self.BLOCKED_BY_PERSON_S and now - self.alert_t >= 30.0:
+            self.alert_t = now
+            self.alert = dict(status="blocked_by_person", amr=args.amr, robot_state=self.state,
+                              station=getattr(self, "station_id", None), since_s=round(now - self.block_since, 1),
+                              person=[round(v, 2) for v in near])
+            self.event(f"blocked_by_person waiting={now - self.block_since:.0f}s person={self.alert['person']}")
+            self.alert_pub.publish(String(data=json.dumps(self.alert, ensure_ascii=False)))
+
     def tick(self):
+        self._check_person_block()
         if self.state != "DOCKED":
             self._dock_seen = None
         elif self._dock_seen is None:
@@ -89,7 +128,7 @@ class BackendExecutor(E.Executor):
         super().tick()
 
     def state_fields_extra(self):
-        return dict(arm_busy=self.arm_busy, need_stow=self.need_stow)
+        return dict(arm_busy=self.arm_busy, need_stow=self.need_stow, alert=self.alert)
 
 
 def main():

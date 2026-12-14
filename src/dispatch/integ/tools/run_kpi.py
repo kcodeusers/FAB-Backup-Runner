@@ -109,6 +109,15 @@ def main(out):
         rep[f"{n}_docks"] = docks
         rep[f"{n}_sim_s"] = round(L[-1]["stamp"] - L[0]["stamp"], 1) if L else 0
         rep[f"{n}_faults"] = sorted({r["failure"] for r in L if r.get("failure")})
+        # 가장 오래 같은 이동 상태에 머문 시간 (멈춤 감시: 연속 10회차 도킹 1065 s)
+        lng, cur, t0 = (0.0, None), None, None
+        for r in L:
+            k = (r["state"], r.get("station_id"))
+            if k != cur:
+                cur, t0 = k, r["stamp"]
+            elif r["state"] not in ("IDLE", "DOCKED", "ARM_HOLD") and r["stamp"] - t0 > lng[0]:
+                lng = (r["stamp"] - t0, f"{k[0]} {k[1]} @ {t0:.0f}")
+        rep[f"{n}_longest_state_s"] = [round(lng[0], 1), lng[1]]
     wf = run / "workers.jsonl"
     if wf.exists():
         mind, hits, t_hit = 99.0, 0, []
