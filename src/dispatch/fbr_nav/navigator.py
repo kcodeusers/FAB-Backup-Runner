@@ -405,7 +405,7 @@ class Navigator:
                 else:
                     mem.append([t, tr.x, tr.y])
         mem[:] = [m for m in mem if t - m[0] < self.PEOPLE_MEM_S and m[0] <= t + 1.0]
-        return [tr for tr in self.perception.tracks if not tr.moving and
+        return [tr for tr in self.perception.tracks if not tr.moving and tr.r <= 0.35 and     # 사람 크기만 (큰 덩어리 = 물체)
                 any(math.hypot(m[1] - tr.x, m[2] - tr.y) < self.PEOPLE_JOIN_M for m in mem)]
 
     # 기본 0: 주행 계획에 멈춘 사람 여유를 넣으면 사람 옆에서 빠져나가지 못하고 갇히는 경우가 생김 (test_isaac_fleet_glue,
