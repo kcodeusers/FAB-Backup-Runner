@@ -21,6 +21,7 @@
 | `tools/run_integrated_trial.py` | 시험 한 번 실행 |
 | `tools/fab_watch.sh` | 팔 명령 · 상태 토픽을 한 줄씩 보여 주는 창 |
 | `isaac/tasks/`, `isaac/common/`, `isaac/fab_data/`, `isaac/assets/` | 장면 구성에 필요한 것 |
+| `assets/foup/foup_custom.usda` | 시험에 쓰는 Pod 모델 (손잡이 치수를 바꾼 사본). **비전 모델이 이 모양으로 학습됨** → 없으면 팀 `foup_200.usda` 로 떠서 인식이 안 됨 |
 
 ## 설비 이름 (팀 명칭 그림과 같음)
 
