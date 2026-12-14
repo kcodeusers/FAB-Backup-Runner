@@ -106,6 +106,7 @@ def main():
     p.add_argument('--workers', type=int, default=0, help='--integrated: 작업자 수 (Isaac 장면에 움직이는 사람)')
     p.add_argument('--worker-seed', type=int, default=1)
     p.add_argument('--grip-margin', type=float, default=None)
+    p.add_argument('--shots', type=int, default=None, help='비전 다시 찍기 포함 최대 장수 (integrated_main 기본 3)')
     p.add_argument('--worker-block-prob', type=float, default=None)
     p.add_argument('--vision-python', type=Path, default=VISION/'.venv_vision/bin/python')
     p.add_argument('--mock-arm', type=float, default=0.0, help='팔 없이 load_server --mock (Pod 하나 s). 관제 흐름만 시험')
@@ -257,7 +258,7 @@ def main():
                       '--ros','--team-root',str(a.team_root.resolve()),'--run-dir',str(run),
                       '--robots',','.join(f'{n}:{prims[n]}:{arm_name(n)}:{vdirs[n]}' for n in ids),
                       '--arm-stations',str(profile/'arm_stations.json'),'--arm-log',str(run/'arm.log'),'--method',a.method,
-                      '--workers',str(a.workers),'--worker-seed',str(a.worker_seed)]+(['--grip-margin',str(a.grip_margin)] if a.grip_margin is not None else [])+(['--worker-block-prob',str(a.worker_block_prob)] if a.worker_block_prob is not None else [])
+                      '--workers',str(a.workers),'--worker-seed',str(a.worker_seed)]+(['--grip-margin',str(a.grip_margin)] if a.grip_margin is not None else [])+(['--worker-block-prob',str(a.worker_block_prob)] if a.worker_block_prob is not None else [])+(['--shots',str(a.shots)] if a.shots is not None else [])
         else:
             if a.mock_arm>0:
                 for n in ids:
