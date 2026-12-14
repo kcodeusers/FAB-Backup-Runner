@@ -120,20 +120,17 @@ class TrafficManager:
                 c = self._first_conflict(self.pred[a], self.pred[b])
                 if c is None:
                     continue
-                pair = None
+                # 서 있는 차(일하는 중·도착)는 그냥 정적 장애물이다. 양보(대기)로 다루면 상대가 떠날 때까지
+                # 영원히 기다린다 → 양보 관계를 만들지 않고, 움직이는 쪽이 전역 비용(others_now)·지역 회피로 돌아간다.
+                if any(self.shared[n].state in ("WORK", "ARRIVED", "IDLE") for n in (a, b)):
+                    continue
                 if self.yield_to.get(a) == b:
                     pair = (a, b)
                 elif self.yield_to.get(b) == a:
                     pair = (b, a)
                 else:
                     sa, sb = self.shared[a], self.shared[b]
-                    # 이미 일하는 중(WORK)이거나 도착한 차는 비킬 수 없음 → 움직이는 쪽이 양보
-                    if sa.state in ("WORK", "ARRIVED", "IDLE"):
-                        pair = (b, a)
-                    elif sb.state in ("WORK", "ARRIVED", "IDLE"):
-                        pair = (a, b)
-                    else:
-                        pair = (a, b) if self._rank(sa) < self._rank(sb) else (b, a)
+                    pair = (a, b) if self._rank(sa) < self._rank(sb) else (b, a)
                     self.events.append((round(t, 2), "conflict", pair[0], "yields to", pair[1], round(c[0], 2)))
                 lo, hi = pair
                 self.yield_to[lo] = hi

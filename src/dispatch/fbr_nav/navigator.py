@@ -349,7 +349,8 @@ class Navigator:
             if abs(err) < math.radians(3) and abs(w) < 0.05:
                 self.state = "DOCK"
                 return self.lp._brake(v, w)
-            if not self._rot_clear(x, y, -0.05) and self._sweep_hits(pose, err):
+            if (not self._rot_clear(x, y, -0.05) or self._amr_clear(self.lp.circles_world(np.array(pose))) < 2.0) \
+                    and self._sweep_hits(pose, err):
                 # 회전 자리 침범 → 잠깐 기다리고, 4초 넘게 막히면 돌면서 들어가는 도킹으로 넘어감
                 self.stats["blocked_s"] += dt
                 self.align_wait = getattr(self, "align_wait", 0.0) + dt
@@ -408,11 +409,25 @@ class Navigator:
                     break
         return best
 
+    def _amr_clear(self, C):
+        """내 원들(…, 6, 2) 과 다른 AMR 지금 몸 사이 최소 간격. 격자에서는 다른 AMR을 지워 두므로(set_mask)
+        제자리 회전·도킹처럼 격자만 보는 동작은 이걸 따로 봐야 한다 (정렬 회전하다 옆 AMR을 친 S5 접촉)."""
+        if not self.traffic:
+            return 9.0
+        others = self.traffic.others_now_all(self.name)
+        if not others:
+            return 9.0
+        oc = np.concatenate([self.lp.circles_world(np.array(o)) for o in others])   # (k, 2)
+        cc = C.reshape(-1, 2)
+        return float(np.linalg.norm(cc[:, None] - oc[None], axis=-1).min() - 2 * self.lp.cr)
+
     def _sweep_hits(self, pose, err):
         x, y, th = pose
         angs = th + np.linspace(0, err, 12)
         P = np.stack([np.full(12, x), np.full(12, y), angs], -1)
         C = self.lp.circles_world(P)
+        if self._amr_clear(C) < self.lp.amr_extra:
+            return True
         return bool((self.cm.dist_at(C[..., 0], C[..., 1]) - self.lp.cr < 0.03).any())
 
     def _dock_blocked(self, pose, along):
@@ -420,6 +435,10 @@ class Navigator:
         u = np.linspace(0, min(abs(along), 0.8), 8) * math.copysign(1, along)
         P = np.stack([x + u * math.cos(th), y + u * math.sin(th), np.full(8, th)], -1)
         C = self.lp.circles_world(P)
+        # 다른 AMR: 지금보다 가까워지면서 여유(amr_extra) 안으로 들어가면 막힘
+        a0, a1 = self._amr_clear(C[:1]), self._amr_clear(C[1:])
+        if a1 < self.lp.amr_extra and a1 < a0 - 0.005:
+            return True
         d = self.cm.dist_at(C[..., 0], C[..., 1]) - self.lp.cr
         # 정적 지도만 보면 장비 바로 앞이라 가깝다 → 동적 장애물만 본다
         dyn = self.cm.dyn if hasattr(self.cm, "dyn") else None

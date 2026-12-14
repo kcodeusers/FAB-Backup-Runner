@@ -6,6 +6,9 @@ Isaac 프레임 대신 고정 dt 로 시간을 진행한다. 데모 장애물(�
 
     cd src/dispatch
     python3 -m sim.isaac_replay --legs 3 --t0 2 4 6 8 10
+    python3 -m sim.isaac_replay --sweep            # 명령 시각 8개 × 로봇 처리 순서(해시 시드) 3개 = 24회 병렬
+
+로봇을 도는 순서(set 순서)가 PYTHONHASHSEED 에 따라 바뀌고 결과도 달라진다 → --sweep 은 시드를 바꿔 따로 돌린다.
 """
 from __future__ import annotations
 
@@ -62,6 +65,42 @@ def run(t0=2.0, legs=3, timeout=150.0, dt=1 / 30, mode="fusion", log=None):
     return rows
 
 
+def sweep(t0s, seeds, legs, jobs):
+    import os
+    import subprocess
+    import time
+    procs, out = [], []
+    todo = [(h, t0) for h in seeds for t0 in t0s]
+    while todo or procs:
+        while todo and len(procs) < jobs:
+            h, t0 = todo.pop(0)
+            env = dict(os.environ, PYTHONHASHSEED=str(h))
+            p = subprocess.Popen([sys.executable, "-m", "sim.isaac_replay", "--legs", str(legs), "--t0", str(t0)],
+                                 cwd=Path(__file__).resolve().parents[1], env=env, stdout=subprocess.PIPE, text=True)
+            procs.append((h, t0, p))
+        time.sleep(0.5)
+        for item in list(procs):
+            h, t0, p = item
+            if p.poll() is not None:
+                procs.remove(item)
+                line = p.stdout.readline()
+                out.append((h, t0, json.loads(line) if line.startswith("{") else None))
+    ok, gaps, times = 0, [], []
+    for h, t0, d in sorted(out):
+        if d is None:
+            print(f"seed{h} t0={t0} 오류")
+            continue
+        ok += d["ok"]
+        for r in d["legs"]:
+            gaps.append(r["gap"])
+            times += [v["s"] for k, v in r.items() if k.startswith("fab") and v["s"]]
+            if not r["ok"]:
+                print(f"seed{h} t0={t0} 구간{r['구간']} gap={r['gap']}",
+                      {k[-2:]: (v["s"], v["estop"], v["state"]) for k, v in r.items() if k.startswith("fab")})
+    print(f"PASS {ok}/{len(out)}  AMR 최소 간격 {min(gaps)} m  평균 도착 {sum(times) / max(len(times), 1):.1f} s  "
+          f"최장 {max(times, default=0):.1f} s")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--legs", type=int, default=3)
@@ -69,7 +108,14 @@ def main():
     ap.add_argument("--timeout", type=float, default=150.0)
     ap.add_argument("--dt", type=float, default=1 / 30)
     ap.add_argument("--log", help="첫 t0 의 0.1 s 궤적을 JSONL 로 저장")
+    ap.add_argument("--sweep", action="store_true", help="명령 시각 × 해시 시드 병렬 실행 요약")
+    ap.add_argument("--seeds", type=int, nargs="+", default=[1, 2, 3])
+    ap.add_argument("--jobs", type=int, default=24)
     a = ap.parse_args()
+    if a.sweep:
+        t0s = a.t0 if a.t0 != [2.0, 4.0, 6.0, 8.0, 10.0] else [2, 4, 6, 8, 10, 12, 14, 16]
+        sweep(t0s, a.seeds, a.legs, a.jobs)
+        return
     fails = 0
     for k, t0 in enumerate(a.t0):
         log = [] if (a.log and k == 0) else None
