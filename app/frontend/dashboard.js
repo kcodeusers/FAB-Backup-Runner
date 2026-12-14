@@ -2,10 +2,10 @@
 
 // 서버 위치 ID를 한국어 표시 이름으로 바꿉니다. API 응답의 ID 자체는 그대로 유지합니다.
 const locations = {stocker: "스토커 s3", tool_1: "장비 tool1"};
-const names = {amr_1: "FABMOVER 1"};
 const phases = {
   to_stocker: "스토커 이동", loading: "적재", to_tool: "장비 이동",
   arrived_loaded: "장비 도착 · 랙 적재 유지", load_failed: "적재 실패 · 확인 필요",
+  unloading: "하역", unload_failed: "하역 실패 · 확인 필요",
   blocked: "이전 작업 · 확인 필요",
 };
 const connection = document.querySelector("#connection");
@@ -47,7 +47,8 @@ for (const [id, label] of Object.entries(locations)) {
   flow.set(id, {summary, list, add, remove});
 }
 
-for (const [id, name] of Object.entries(names)) {
+function addDevice(id) {
+  const name = "FABMOVER " + id.replace(/^amr_/, "");
   const row = document.querySelector("#devices").insertRow();
   row.insertCell().textContent = name;
   const status = row.insertCell();
@@ -75,7 +76,11 @@ function render(next) {
   connection.dataset.online = next.bridge_online;
   pause.textContent = next.paused ? "운전 재개" : "일시정지";
   pause.disabled = pending || !next.bridge_online;
-  for (const [id, card] of flow) {
+  renderOperations(next);
+  for (const id of Object.keys(next.devices)) {
+    if (!devices.has(id)) addDevice(id);
+  }
+  for (const [id, card] of next.fleet ? [] : flow) {
     const pods = Object.keys(next.pods).filter(pod => next.pods[pod] === id);
     const info = next.inventory[id];
     card.summary.textContent = pods.length + " / " + info.capacity;
@@ -87,20 +92,83 @@ function render(next) {
   }
   for (const [id, row] of devices) {
     const device = next.devices[id];
+    if (!device) continue;
     // 시험 장애, 연결 대기, 실행 허가, 작업 배정 순으로 확인해 장치 상태를 표시합니다.
     row.status.textContent = device.fault ? "시험 장애" : !device.online ? "연결 대기"
       : device.enabled ? "실행 중" : device.job_id ? "보류 중" : "대기";
     row.status.dataset.fault = device.fault;
     row.pod.textContent = device.pod ? podLabel(device.pod) : "—";
     // 진행 중인 적재 단계와 결과를 함께 표시해 실패 원인을 확인할 수 있습니다.
-    const detail = device.load_feedback?.phase || device.load_result?.reasons?.join(", ") || "";
+    const detail = device.load_feedback?.phase || device.load_result?.unload_result?.reasons?.join(", ") || device.load_result?.reasons?.join(", ") || "";
     const rack = device.load_result?.loaded_slots?.join(", ");
-    row.route.textContent = [phases[device.phase], detail, rack && "랙 " + rack].filter(Boolean).join(" · ") || "—";
+    row.route.textContent = [next.fleet && device.job_id && device.source + " → " + device.destination, phases[device.phase], detail, rack && "랙 " + rack].filter(Boolean).join(" · ") || "—";
     row.meter.value = Math.round(device.progress * 100);
     row.percent.textContent = device.job_id ? row.meter.value + "%" : "—";
     row.button.disabled = pending || !next.bridge_online;
     row.button.textContent = device.fault ? "장애 해제" : "장애 주입";
   }
+}
+
+const registration = document.querySelector("#pod-register");
+const trip = document.querySelector("#fleet-trip");
+const facilityCards = new Map();
+
+function setOptions(select, choices) {
+  const previous = select.value;
+  const signature = JSON.stringify(choices);
+  if (select.dataset.options === signature) return;
+  select.dataset.options = signature;
+  select.replaceChildren(...choices.map(([value, label]) => new Option(label, value)));
+  if (choices.some(([value]) => value === previous)) select.value = previous;
+}
+
+function renderOperations(next) {
+  if (!next.fleet) return;
+  document.querySelector("#mode").textContent = "ROS 2 · 다중 AMR 관제";
+  document.querySelector("#legacy-help").hidden = true;
+  document.querySelector("#fleet-operations").hidden = false;
+  const facilities = Object.entries(next.facilities);
+  if (!facilityCards.size) {
+    document.querySelector("#flow").replaceChildren();
+    for (const [id, item] of facilities) {
+      const card = document.createElement("article");
+      const heading = document.createElement("h3");
+      const label = item.kind === "stocker" ? "스토커 " : "장비 ";
+      heading.textContent = label + id;
+      const contents = document.createElement("span");
+      card.append(heading, contents);
+      document.querySelector("#flow").append(card);
+      facilityCards.set(id, contents);
+    }
+  }
+  for (const [id, contents] of facilityCards) {
+    const slots = Object.entries(next.pod_slots).filter(([, where]) => where.facility === id);
+    contents.textContent = slots.map(([pod, where]) => pod + " · " + where.port).join(" / ") || "등록된 Pod 없음";
+  }
+  const ports = id => (next.facilities[id]?.stops || []).flatMap(stop => stop.picks);
+  setOptions(registration.elements.facility, facilities.map(([id]) => [id, id]));
+  setOptions(registration.elements.port, ports(registration.elements.facility.value).map(x => [x.team_port, x.team_port]));
+  setOptions(trip.elements.device, Object.entries(next.devices).filter(([, d]) => d.online && d.unload_ready && !d.fault && !d.job_id).map(([id]) => [id, id]));
+  const assigned = new Set(Object.values(next.devices).filter(d => d.job_id).map(d => d.pod));
+  setOptions(trip.elements.pod, Object.entries(next.pod_slots).filter(([pod, where]) =>
+    where.port && !assigned.has(pod)).map(([id, where]) => [id, id + " · " + where.facility + "/" + where.port]));
+  const here = next.pod_slots[trip.elements.pod.value];
+  setOptions(trip.elements.destination, facilities.filter(([id, f]) => f.kind === "process_tool" && id !== here?.facility).map(([id]) => [id, id]));
+  const taken = new Set(Object.values(next.pod_slots).filter(where => where.facility === trip.elements.destination.value).map(where => where.port));
+  setOptions(trip.elements.port, ports(trip.elements.destination.value).filter(p => !taken.has(p.team_port)).map(p => [p.team_port, p.team_port]));
+  const pick = here && ports(here.facility).find(p => p.team_port === here.port);
+  setOptions(trip.elements.rack_slot, (pick?.rack_slots || []).map(slot => [slot, slot]));
+  registration.querySelector("button").disabled = pending;
+  trip.querySelector("button").disabled = pending || next.paused || !next.bridge_online ||
+    [...trip.querySelectorAll("select")].some(select => !select.value);
+}
+
+for (const [form, path] of [[registration, "pods"], [trip, "trips"]]) {
+  form.addEventListener("change", () => { if (state) renderOperations(state); });
+  form.addEventListener("submit", async event => {
+    event.preventDefault();
+    await mutate("/api/control/fleet/" + path, "POST", Object.fromEntries(new FormData(form)));
+  });
 }
 
 // 서버가 응답하지 않을 때 화면 갱신이 무한히 기다리지 않도록 개별 요청 시간을 제한합니다.
@@ -152,6 +220,8 @@ async function poll() {
     connection.dataset.online = false;
     pause.disabled = true;
     for (const row of devices.values()) row.button.disabled = true;
+    trip.querySelector("button").disabled = true;
+    registration.querySelector("button").disabled = true;
     for (const card of flow.values()) card.add.disabled = card.remove.disabled = true;
   } finally {
     setTimeout(poll, 750);

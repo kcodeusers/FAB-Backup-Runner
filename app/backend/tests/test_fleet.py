@@ -1,0 +1,87 @@
+"""여러 AMR의 Action 결과가 서로의 재고와 설비 예약을 바꾸지 않는지 검증합니다."""
+from pathlib import Path
+from tempfile import TemporaryDirectory
+import unittest
+from unittest.mock import patch
+
+from app.database.connection import LineStorage
+from app.services.fleet import FleetDispatch
+
+
+class FleetTest(unittest.TestCase):
+    def test_two_trips_and_facility_conflict(self):
+        with TemporaryDirectory() as tmp:
+            storage = LineStorage(Path(tmp) / "test.sqlite3")
+            self.addCleanup(storage.close)
+            amrs = ("amr_1", "amr_2")
+            line = FleetDispatch(storage, 60, amrs)
+            ready = dict(online=True, unload_ready=True)
+            reports = {amr: dict(ready) for amr in amrs}
+            self.assertEqual(len(line.state()["facilities"]), 13)
+            self.assertEqual(sum(len(f["stops"]) for f in line.state()["facilities"].values()), 36)
+            def exchange():
+                for amr, report in reports.items():
+                    snapshot = line.exchange({amr: report}, False, "bridge-" + amr)
+                return snapshot
+            exchange()
+            line.register_pod("p1", "s3", "Slot_4")
+            line.register_pod("p2", "s4", "Slot_0")
+            line.request_trip("amr_1", "p1", "tool1", "LP0", "S4")
+            with self.assertRaisesRegex(ValueError, "예약"):
+                line.request_trip("amr_2", "p2", "tool1", "LP0", "S4")
+            with self.assertRaisesRegex(ValueError, "랙"):
+                line.request_trip("amr_2", "p2", "tool2", "LP0", "S3")
+            line.request_trip("amr_2", "p2", "tool2", "LP0", "S4")
+            for phase in ("to_stocker", "loading", "to_tool", "unloading"):
+                snapshot = exchange()
+                for amr, device in snapshot["devices"].items():
+                    self.assertEqual(device["phase"], phase)
+                    report = dict(ready, job_id=device["job_id"], finished=True)
+                    if phase == "loading":
+                        g = device["load_goal"]
+                        report["load_result"] = dict(loaded=1, success=True, loaded_pods=g["pods"],
+                                                     loaded_slots=g["rack_slots"], failed_pods=[])
+                    if phase == "unloading":
+                        g = device["unload_goal"]
+                        report["unload_result"] = dict(success=True, stowed=True, unloaded_slots=g["rack_slots"],
+                                                       ports=g["ports"] if amr == "amr_1" else ["wrong"])
+                    reports[amr] = report
+            final = exchange()
+            self.assertEqual(final["pods"], {"p1": "tool1", "p2": "needs_confirmation"})
+            self.assertEqual(final["pod_slots"]["p1"]["port"], "LP0")
+            self.assertEqual(final["devices"]["amr_2"]["phase"], "unload_failed")
+
+    def test_partial_reports_do_not_expire_other_amrs_or_override_active_owner(self):
+        with TemporaryDirectory() as tmp, patch("app.services.fleet.monotonic") as clock:
+            storage = LineStorage(Path(tmp) / "test.sqlite3")
+            self.addCleanup(storage.close)
+            line = FleetDispatch(storage, 60, ("amr_1", "amr_2"))
+            ready = dict(online=True, unload_ready=True)
+            clock.return_value = 0
+            line.exchange({"amr_1": ready}, False, "bridge-a")
+            line.exchange({"amr_2": ready}, False, "bridge-b")
+            line.register_pod("p1", "s3", "Slot_4")
+            assigned = line.request_trip("amr_1", "p1", "tool1", "LP0", "S4")
+            job = assigned["devices"]["amr_1"]["job_id"]
+            clock.return_value = 4
+            status = line.exchange({"amr_2": ready}, False, "bridge-b")
+            self.assertFalse(status["devices"]["amr_1"]["online"])
+            self.assertTrue(status["devices"]["amr_2"]["online"])
+            with self.assertRaisesRegex(ValueError, "다른 AMR"):
+                line.exchange({"amr_1": ready}, False, "bridge-b")
+            rejected = line.exchange({"amr_1": dict(ready, job_id=job, finished=True)}, False, "bridge-other")
+            self.assertFalse(rejected["devices"]["amr_1"]["enabled"])
+            self.assertTrue(rejected["devices"]["amr_1"]["bridge_conflict"])
+            self.assertEqual(rejected["devices"]["amr_1"]["phase"], "to_stocker")
+            # API가 재시작돼도 DB에 저장된 작업의 원래 브리지 ID를 사용합니다.
+            restarted = FleetDispatch(storage, 60, ("amr_1", "amr_2"))
+            rejected = restarted.exchange({"amr_1": ready}, False, "bridge-new")
+            self.assertFalse(rejected["devices"]["amr_1"]["enabled"])
+            resumed = restarted.exchange({"amr_1": ready}, False, "bridge-a")
+            self.assertTrue(resumed["devices"]["amr_1"]["enabled"])
+            self.assertEqual(resumed["devices"]["amr_1"]["job_id"], job)
+
+
+
+if __name__ == "__main__":
+    unittest.main()

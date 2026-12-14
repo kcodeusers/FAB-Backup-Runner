@@ -1,7 +1,7 @@
 from fastapi import APIRouter, HTTPException, Request
 
 from ..schemas.devices import Poll
-from ..services.dispatch import DEVICES
+from ..services.fleet import FleetDispatch
 
 api = APIRouter(prefix="/api")
 
@@ -9,8 +9,11 @@ api = APIRouter(prefix="/api")
 # 같은 관제 스냅샷에서 공정 장비만 골라 반환합니다. 장비 번호는 배차 서비스의 정의를 따릅니다.
 @api.get("/equipment/status", tags=["장비"])
 async def equipment_status(request: Request):
-    devices = request.app.state.line.state()["devices"]
-    return {}
+    state = request.app.state.line.state()
+    return {name: {"ports": [p["team_port"] for stop in facility["stops"] for p in stop["picks"]],
+                   "pods": {pod: item["port"] for pod, item in state.get("pod_slots", {}).items()
+                            if item["facility"] == name}}
+            for name, facility in state.get("facilities", {}).items() if facility["kind"] == "process_tool"}
 
 
 # AMR의 작업과 상태만 반환합니다. 진행률은 브리지가 보고한 현재 작업 기준입니다.
@@ -27,9 +30,17 @@ async def oht_status(request: Request):
 
 @api.post("/device-bridge/task-exchange", tags=["장치 브리지"])
 async def robot_task(request: Request, poll: Poll):
-    # 매 폴링은 장치 전체 상태를 교체합니다. 장치가 빠진 요청을 수락하면 기존 연결 정보를 잃을 수 있어 먼저 확인합니다.
-    if set(poll.devices) != set(DEVICES):
-        raise HTTPException(422, f"장치 상태 {len(DEVICES)}개를 모두 보내야 합니다.")
-    # 완료 보고를 먼저 반영한 뒤 배차 서비스가 결정한 작업과 실행 허가를 같은 HTTP 응답에 담습니다.
+    line = request.app.state.line
+    registered = set(line.devices)
+    received = set(poll.devices)
     reports = {device: report.model_dump() for device, report in poll.devices.items()}
-    return request.app.state.line.exchange(reports, poll.isaac_online)
+    if isinstance(line, FleetDispatch):
+        if len(received) != 1 or not received <= registered or poll.bridge_id is None:
+            raise HTTPException(422, "브리지 ID와 관제에 등록된 AMR 한 대의 상태만 보내야 합니다.")
+        try:
+            return line.exchange(reports, poll.isaac_online, poll.bridge_id)
+        except ValueError as error:
+            raise HTTPException(409, str(error)) from error
+    if received != registered:
+        raise HTTPException(422, f"장치 상태 {len(registered)}개를 모두 보내야 합니다.")
+    return line.exchange(reports, poll.isaac_online)

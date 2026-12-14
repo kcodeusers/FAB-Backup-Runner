@@ -18,3 +18,9 @@ CREATE TABLE IF NOT EXISTS line (
 CREATE TABLE IF NOT EXISTS practice_trip (
     job_id TEXT PRIMARY KEY, phase TEXT NOT NULL, load_result TEXT NOT NULL DEFAULT '{}'
 );
+
+-- 팀 배치의 재고는 설비와 물리 칸으로 관리합니다. 같은 칸에 두 Pod를 등록할 수 없습니다.
+CREATE TABLE IF NOT EXISTS fleet_pods (
+    pod TEXT PRIMARY KEY, facility TEXT NOT NULL, port TEXT NOT NULL,
+    UNIQUE (facility, port)
+);

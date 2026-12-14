@@ -25,6 +25,7 @@ def main():
     p.add_argument('--output', type=Path)
     p.add_argument('--list', action='store_true')
     p.add_argument('--dry-run', action='store_true')
+    p.add_argument('--map-yaml', type=Path, help='Use the team Nav2 map YAML and its referenced image')
     p.add_argument('--backend-bindings', type=Path)
     p.add_argument('--domain-id', type=int, default=157)
     p.add_argument('--team-root', type=Path, default=ASSET.parents[1])
@@ -94,8 +95,17 @@ def main():
         (profile/'control.json').write_text(json.dumps(cfg['isaac_command_profile'],indent=2))
     (profile/'config/smoke.json').write_text(json.dumps(cfg, indent=2))
     inputs = ASSET.parent/'fab_scene/maps'
-    shutil.copyfile(inputs/'fabmover_map.pgm', run/'fabmover_map.pgm')
-    shutil.copyfile(inputs/'fabmover_map.yaml', run/'map.yaml')
+    if a.map_yaml:
+        import yaml
+        map_yaml = a.map_yaml.resolve(strict=True)
+        map_spec = yaml.safe_load(map_yaml.read_text())
+        image = (map_yaml.parent / map_spec['image']).resolve(strict=True)
+        # YAML을 실행 폴더로 옮겨도 팀이 사용한 원본 PGM을 그대로 읽도록 절대 경로를 유지합니다.
+        map_spec['image'] = str(image)
+        (run/'map.yaml').write_text(yaml.safe_dump(map_spec))
+    else:
+        shutil.copyfile(inputs/'fabmover_map.pgm', run/'fabmover_map.pgm')
+        shutil.copyfile(inputs/'fabmover_map.yaml', run/'map.yaml')
     sources=['tests/navigation_base.py','scripts/navigation_bridge.py','scripts/motion_limiter.py','tests/cylinder_contact_candidate.py','config/robot.json','tests/station_catalog.py','tests/docking_pose_check.py']
     hashes.update({name:hashlib.sha256(((ASSET if name=='config/robot.json' else NAV)/name).read_bytes()).hexdigest() for name in sources})
     (out/'external_source_hashes.json').write_text(json.dumps(hashes, indent=2))
