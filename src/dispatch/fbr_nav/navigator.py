@@ -342,22 +342,62 @@ class Navigator:
             if tr.moving:
                 out.append(Moving(tr.x, tr.y, tr.vx, tr.vy, tr.r + self.MOVER_PAD))
         if self.STAND_PAD > 0:
+            pose = getattr(self, "_pose_now", None)
             for tr in self.standing_people():
-                out.append(Moving(tr.x, tr.y, 0.0, 0.0, tr.r + self.STAND_PAD))
+                pad = self.STAND_PAD
+                if pose is not None:
+                    # 이미 여유 안에 들어와 있으면 그만큼만 (여유를 다 주면 빠져나가는 움직임까지 막혀 제자리에 갇힘)
+                    pad = min(pad, max(0.0, self._foot_dist(pose, tr.x, tr.y) - tr.r - 0.05))
+                out.append(Moving(tr.x, tr.y, 0.0, 0.0, tr.r + pad))
         return out
 
     # 사람 기억: 움직이던 추적의 마지막 자리 (모든 로봇이 같이 씀: fbr_nav 노드 한 프로세스에 로봇 여럿).
     # 추적 id 는 멈추거나 가려지면 바뀌므로 id 대신 자리로 이어 붙임. 다른 AMR 이 본 걷는 사람도 사람으로 침
     # (Isaac 연속 10회차: 작업자가 걸어와 선 것을 이 로봇은 못 봐 그냥 물체로 보고 도킹 줄 옆 3 cm 로 지나감)
-    PEOPLE_MEM = []               # [t, x, y]
     PEOPLE_MEM_S = 600.0
     PEOPLE_JOIN_M = 0.5
 
-    def standing_people(self):
-        t = self.t_last or 0.0
-        mem = Navigator.PEOPLE_MEM
+    PEOPLE_MIN_TRAVEL_M = 1.0
+
+    def _foot_dist(self, pose, x, y):
+        """점(x, y) 에서 차체 외곽 사각형까지 거리 (안이면 0)."""
+        c = np.asarray(self.robot.corners(pose), float)
+        p = np.array([x, y], float)
+        best = 9.0
+        inside = True
+        for k in range(len(c)):
+            a, b = c[k], c[(k + 1) % len(c)]
+            ab = b - a
+            u = float(np.clip(np.dot(p - a, ab) / max(float(np.dot(ab, ab)), 1e-12), 0.0, 1.0))
+            best = min(best, float(np.linalg.norm(a + u * ab - p)))
+            if ab[0] * (p - a)[1] - ab[1] * (p - a)[0] < 0:
+                inside = False
+        return 0.0 if inside else best
+
+    def standing_people(self, t=None):
+        t = (self.t_last or 0.0) if t is None else t                 # fbr_nav_node 는 도킹 중(주행 안 함)에도 시각을 넘김
+        owner = self.traffic if self.traffic is not None else self        # 같은 함대(교통 관리자)의 로봇끼리만 공유
+        mem = owner.__dict__.setdefault("_people_mem", [])
+        start = self.__dict__.setdefault("_track_start", {})
+        live = {tr.id for tr in self.perception.tracks}
+        for k in [k for k in start if k not in live]:
+            del start[k]
+        dt = max(0.0, t - self.__dict__.get("_people_t", t))
+        self._people_t = t
         for tr in self.perception.tracks:
-            if tr.moving:
+            st = start.setdefault(tr.id, [tr.x, tr.y, 0.0, tr.x, tr.y])     # 처음 자리, 꾸준히 움직인 시간, 직전 자리
+            jump = math.hypot(tr.x - st[3], tr.y - st[4]) > max(0.3, 2.0 * dt)   # 추적 번호가 다른 물체로 건너뜀
+            st[3], st[4] = tr.x, tr.y
+            if jump or not tr.moving:
+                st[0], st[1], st[2] = tr.x, tr.y, 0.0 if jump else st[2]
+                if jump:
+                    continue
+            else:
+                st[2] += dt
+            # 꾸준히 걸어간 것(1.5 s 넘게 움직이며 처음 자리에서 1 m 넘게)만 사람: 정지 물체도 로봇이 움직이며
+            # 보는 면이 바뀌면 추적 중심이 흔들리거나 추적 번호가 옆 물체로 건너뛰어 '움직임'으로 잡힘
+            # → 카트 · 탁자 다리를 사람으로 넓혀 길이 막힘 (test_isaac_fleet_glue, 해시 시드에 따라)
+            if tr.moving and st[2] >= 1.5 and math.hypot(tr.x - st[0], tr.y - st[1]) > self.PEOPLE_MIN_TRAVEL_M:
                 for m in mem:
                     if math.hypot(m[1] - tr.x, m[2] - tr.y) < self.PEOPLE_JOIN_M:
                         m[:] = [t, tr.x, tr.y]
@@ -368,7 +408,9 @@ class Navigator:
         return [tr for tr in self.perception.tracks if not tr.moving and
                 any(math.hypot(m[1] - tr.x, m[2] - tr.y) < self.PEOPLE_JOIN_M for m in mem)]
 
-    STAND_PAD = float(os.environ.get("FBR_STAND_PAD", "0.2"))      # 비교 시험용 환경 변수
+    # 기본 0: 주행 계획에 멈춘 사람 여유를 넣으면 사람 옆에서 빠져나가지 못하고 갇히는 경우가 생김 (test_isaac_fleet_glue,
+    # 해시 시드에 따라). 멈춘 사람 여유는 팀 도킹 검사용 costmap_raw(fbr_nav_node --person-pad)에만 씀
+    STAND_PAD = float(os.environ.get("FBR_STAND_PAD", "0.0"))
 
     MOVER_PAD = 0.3
     REDOCK = True
@@ -382,6 +424,7 @@ class Navigator:
         dt = 0.1 if self.t_last is None else min(0.2, max(1e-3, t - self.t_last))
         self.t_last = t
         self._here = (pose[0], pose[1])
+        self._pose_now = tuple(pose)
         if self.traffic:
             self.cm.set_mask([self.robot.corners(s.pose) for n, s in self.traffic.shared.items() if n != self.name])
         self.cm.clear_own(self.robot.corners(pose))
