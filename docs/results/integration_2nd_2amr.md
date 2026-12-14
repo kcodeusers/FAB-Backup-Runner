@@ -73,5 +73,9 @@ Isaac 은 2대 + 카메라 2 + YOLO 2 + 팔 계획으로 실시간의 약 0.3배
 - 팀 실행기 odom 감시 1 s: 실제 로봇 기준이라 Isaac 2대 통합(실시간 0.3배)에선 가끔 걸림. 우리 관제 모드 실행기만 10 s (`--odom-stall-s`), 끊긴 동안 정지 명령
 - **희범 코드 수정 제안 2**: 비전 다시 찍기가 손목을 충돌 검사 없이 4° 씩 순간 이동 → 선반에 파고들 수 있음. 각도를 바꿔 찍으려면 계획기로 옮겨야 함. 우리 복사본은 같은 자세에서 다시 찍음
 - **팀 제안**: 도킹 장애물 검사(dock_obstacle_guard)는 쓸고 갈 차체 자리만 봐서 옆에 선 사람을 몇 cm 로 지나감. 사람 옆 여유가 필요 (우리는 costmap_raw 에서 사람을 0.2 m 넓혀 대신함)
-- **작업자 비켜 주기는 시뮬 가정**: 작업자 모델은 AMR 에 10 s 넘게 막히면 다른 곳으로 감. 실제 사람은 안 비킬 수 있음 → AMR 쪽: 사람 때문에 30 s 넘게 막히면 실행기가 `blocked_by_person` 사건을 남기고 `/fabflow/<amr>/alert` 로 알림 (사람 여유는 줄이지 않고 계속 기다림). 관제 Report 형식에는 알림 칸이 없어 아직 화면까지는 안 감 → 관제 쪽에 `alert` 칸 추가 제안
+- **작업자 비켜 주기는 시뮬 가정**: 작업자 모델은 AMR 에 10 s 넘게 막히면 다른 곳으로 감. 실제 사람은 안 비킬 수 있음 → AMR 쪽: 사람 때문에 30 s 넘게 막히면 실행기가 `blocked_by_person` 사건을 남기고 `/fabflow/<amr>/alert` 로 알림 (사람 여유는 줄이지 않고 계속 기다림). 관제 Report 형식에는 알림 칸이 없어 아직 화면까지는 안 감 (관제 코드는 손대지 않음)
+- **관제 제안 (이승재님께)**: 장치 알림 칸
+  - `app/backend/app/schemas/devices.py` `Report` 에 `alert: dict | None = None` (예: `{"status": "blocked_by_person", "since_s": 42.0, "station": "tool3_tool_LST10", "person": [x, y]}`, 풀리면 `{"status": "clear"}`)
+  - `app/backend/bridge.py`: 장치마다 `/fabflow/<amr>/alert` (std_msgs/String JSON) 구독 → `report()` 에 `alert` 로 넣음
+  - 관제: 받은 `alert` 를 장치 상태 · 화면에 띄워 운영자가 대응 (사람에게 비켜 달라고 하기, 작업 다시 배정 등). AMR 은 계속 안전하게 기다림
 - 팔 작업 중 차체 고정은 희범 코드의 브레이크(매 프레임 자세 되돌림) 그대로. 주행 중 자세 덮어쓰기는 없음
