@@ -71,6 +71,9 @@ def arm_stations_json(table, stops):
         pkl=f"runs/stations/{st}{'_tb' if tb else ''}.pkl"
         if not (SEMI/pkl).exists():raise FileNotFoundError(f'팔 계획 입력 없음: {SEMI/pkl}')
         stations[st]={'pkl':pkl,'templates':tp}
+        kind=next(v['kind'] for v in table.values() for s in v['stops'] if s['arm_station']==st)
+        if kind=='process_tool':          # 관제는 장비 포트를 빈 채로 시작 (Pod 는 관제에 등록한 스토커 칸에만) → Isaac 도 비움
+            stations[st]['empty']=[p['pick'] for v in table.values() for s in v['stops'] if s['arm_station']==st for p in s['picks']]
     return stations
 ASSET = NAV.parents[1]/'isaacpjt/amr_arm'
 ROOT = NAV/'tests/nav_profile'
@@ -222,7 +225,7 @@ def main():
     simenv = env.copy()
     for key in ['AMENT_PREFIX_PATH','CMAKE_PREFIX_PATH','COLCON_PREFIX_PATH','PYTHONPATH','LD_LIBRARY_PATH']:
         simenv.pop(key,None)
-    simenv.update(ROS_DISTRO='jazzy', LD_LIBRARY_PATH='/home/rokey/isaacsim/exts/isaacsim.ros2.bridge/jazzy/lib')
+    simenv.update(ROS_DISTRO='jazzy', LD_LIBRARY_PATH='/home/rokey/isaacsim/exts/isaacsim.ros2.bridge/jazzy/lib', PYTHONUTF8='1')   # 비전 결과 JSON 한글 (Isaac 기본 ascii)
     processes = []; handles = []
     def start(name, command, childenv):
         h = (run/f'{name}.log').open('w'); handles.append(h)

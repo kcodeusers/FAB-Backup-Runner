@@ -79,7 +79,7 @@ GEM_SUB = "Manipulator/links/gripper_fixed/gemini2_mount/Gemini2/Orbbec_Gemini2/
 W_IMG, H_IMG = 960, 536
 K = [[W_IMG * 2.97 / 5.539, 0, W_IMG / 2], [0, W_IMG * 2.97 / 5.539, H_IMG / 2], [0, 0, 1]]
 RC.MARGIN_SELF = 0.010
-STATIONS = json.loads(Path(A.arm_stations).read_text())
+STATIONS = json.loads(Path(A.arm_stations).read_text(encoding="utf-8"))
 Path(A.arm_log).parent.mkdir(parents=True, exist_ok=True)
 LOGF = open(A.arm_log, "a")
 
@@ -703,7 +703,7 @@ class ArmHook:
             if time.time() - j["t_req"] > 60:
                 j.update(slot=dict(state="확인 못 함", why="비전 서버 응답 없음"), back=True, q_goal=self.q_drive.copy(), stage="plan_move")
             return
-        r = json.loads(f.read_text())
+        r = json.loads(f.read_text(encoding="utf-8"))   # Isaac 파이썬 기본 인코딩이 ascii 라 비전 결과(한글 이유)에서 깨짐 (2026-12-14)
         f.unlink()
         t = j["prior"][:3, 3]
         uv = (np.asarray(K) @ t)[:2] / max(float(t[2]), 1e-6)            # 놓일 자리 가운데가 사진에서 보일 곳
@@ -807,7 +807,7 @@ class ArmHook:
             if time.time() - j["t_req"] > 60:
                 self.finish(ok=False, reason="비전 서버 응답 없음")
             return
-        r = json.loads(f.read_text())
+        r = json.loads(f.read_text(encoding="utf-8"))   # Isaac 파이썬 기본 인코딩이 ascii 라 비전 결과(한글 이유)에서 깨짐 (2026-12-14)
         f.unlink()
         try:                                                                  # 진단용: 정답(초록) · 추정(빨강) 키포인트 겹친 사진
             import cv2
