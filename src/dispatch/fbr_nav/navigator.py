@@ -21,6 +21,7 @@ from __future__ import annotations
 
 import copy
 import math
+import os
 import time
 
 import numpy as np
@@ -334,7 +335,19 @@ class Navigator:
 
     def movers(self):
         # 움직이는 물체(걷는 사람) 예측 반경에 MOVER_PAD 여유 → 주행 중 사람과 0.3 m 이상
-        return [Moving(tr.x, tr.y, tr.vx, tr.vy, tr.r + self.MOVER_PAD) for tr in self.perception.tracks if tr.moving]
+        # 멈춰 선 사람(한 번이라도 움직인 추적)도 STAND_PAD 만큼 둠: 전엔 정지 물체로만 봐 안전정지 0.05 m 까지 다가감
+        # (Isaac 2차 통합 연속 8회차: 장비 접근점에 선 작업자 옆에서 제자리 회전, 사람 원 0.25 m 와 2 cm 겹침, 2026-12-15)
+        out = []
+        ever = self.__dict__.setdefault("_ever_moved", set())
+        for tr in self.perception.tracks:
+            if tr.moving:
+                ever.add(tr.id)
+                out.append(Moving(tr.x, tr.y, tr.vx, tr.vy, tr.r + self.MOVER_PAD))
+            elif self.STAND_PAD > 0 and tr.id in ever:
+                out.append(Moving(tr.x, tr.y, 0.0, 0.0, tr.r + self.STAND_PAD))
+        return out
+
+    STAND_PAD = float(os.environ.get("FBR_STAND_PAD", "0.2"))      # 비교 시험용 환경 변수
 
     MOVER_PAD = 0.3
     REDOCK = True
