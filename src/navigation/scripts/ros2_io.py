@@ -15,6 +15,7 @@ from tf2_ros import TransformBroadcaster,StaticTransformBroadcaster
 from pxr import UsdGeom
 class ROS2IO:
     def __init__(self,namespace,config,sensors):
+        if config['base'].get('drive')=='mecanum_4wd':raise RuntimeError('Legacy two-axis ROS2IO cannot control mecanum; use the existing navigation Bridge with 3-axis runtime')
         rclpy.init();self.ns=namespace.strip('/');self.config=config;self.sensors=sensors
         self.node=rclpy.create_node(self.ns+'_asset_io');self.pub={};self.v=0.;self.w=0.;self.last_wall=-1.;self.sim_time=0.;self.last_command_sim=-1.;self.last_command_valid=False
         self.node.create_subscription(Twist,'/'+self.ns+'/cmd_vel',self.cmd,10)

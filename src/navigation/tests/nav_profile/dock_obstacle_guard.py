@@ -5,6 +5,7 @@ normal-obstacle waiting, not a safety certified stop or sensor fault detector.
 Latency margin must be provided with its provenance; no fabricated default.
 """
 import math
+import itertools
 from bisect import bisect_left,bisect_right
 import sys
 from pathlib import Path
@@ -14,6 +15,7 @@ if 'motion_limiter' not in sys.modules:
     for root in [Path(__file__).resolve().parents[2]/'scripts']:
         if root.is_dir(): sys.path.insert(0, str(root))
 from motion_limiter import AxisLimits, JerkLimitedAxis
+from drive_contract import twist3
 
 
 def polygon_hits_box(polygon, lo, hi):
@@ -72,7 +74,8 @@ class DockObstacleGuard:
             raise ValueError('Explicit latency margin and provenance required')
         self.base = node.cfg['isaac_command_profile']
         self.period = self.settings['limiter_period_s']
-        if self.period != 1/120: raise ValueError('Guard period must match the current Isaac 120 Hz controller')
+        expected=self.base['command_smoothing'].get('control_period_s',1/120)
+        if not math.isclose(self.period,expected,abs_tol=1e-12): raise ValueError('Guard period must match selected Isaac runtime')
         self.footprint = node.cfg['footprint_m']
         qos = QoSProfile(depth=1,reliability=ReliabilityPolicy.RELIABLE,durability=DurabilityPolicy.TRANSIENT_LOCAL)
         self.subscription = node.create_subscription(Costmap, 'local_costmap/costmap_raw', self.receive, qos)
@@ -92,36 +95,33 @@ class DockObstacleGuard:
         # Actual stamp age + executor period + commissioned extra delay. No new stale-sensor watchdog.
         delay = now-self.grid.stamp+.05+self.period+self.settings['additional_latency_s']
         cap = self.base['cmd_vel_limits']; shape = self.base['command_smoothing']
-        limits = [AxisLimits(cap['linear_m_s'],shape['linear_accel_decel_m_s2'],shape['linear_jerk_m_s3']),
-                  AxisLimits(cap['angular_rad_s'],shape['angular_accel_decel_rad_s2'],shape['angular_jerk_rad_s3'])]
-        radius = max(math.hypot(x,y) for x,y in self.footprint)
-        # Include measured and requested directions, and both acceleration signs.
-        starts = {(node.forward_v,node.w), tuple(requested)}
-        steps = 0
-        for v,w in starts:
-            for av in (-1,1):
-                for aw in (-1,1):
-                    axes = [JerkLimitedAxis(l,self.period) for l in limits]
-                    axes[0].velocity=v; axes[1].velocity=w
-                    axes[0].acceleration=av*limits[0].acceleration
-                    axes[1].acceleration=aw*limits[1].acceleration
-                    x,y,yaw = node.pose
-                    t = 0.
-                    # Analytic conservative upper budget; exceeding it blocks rather than truncates a sweep.
-                    horizon = delay+sum(4*l.speed/l.acceleration+4*l.acceleration/l.jerk for l in limits)
-                    while t<=horizon:
-                        co,si = math.cos(yaw),math.sin(yaw)
-                        polygon = [[x+co*px-si*py,y+si*px+co*py] for px,py in self.footprint]
-                        continuous_margin = (abs(axes[0].velocity)+radius*abs(axes[1].velocity))*self.period
-                        if self.grid.collides(polygon,continuous_margin):
-                            return dict(blocked=True,reason='occupied_braking_sweep',map_stamp=self.grid.stamp,delay_s=delay,
-                                predicted_collision_pose=[x,y,yaw],sweep_elapsed_s=t,initial_motion=[v,w],initial_acceleration_signs=[av,aw])
-                        targets = requested if t<delay else (0.,0.)
-                        nv,nw = [axis.step(target) for axis,target in zip(axes,targets)]
-                        x += nv*math.cos(yaw+nw*self.period/2)*self.period
-                        y += nv*math.sin(yaw+nw*self.period/2)*self.period
-                        yaw += nw*self.period; t+=self.period; steps+=1
-                        if t>=delay and all(abs(a.velocity)<1e-8 and abs(a.acceleration)<1e-8 for a in axes): break
-                    else: return dict(blocked=True,reason='braking_sweep_not_settled')
-        return dict(blocked=False,map_stamp=self.grid.stamp,delay_s=delay,sweep_steps=steps,
-                    latency_basis=self.settings['latency_basis'])
+        try:
+            requested3=twist3(requested)
+            measured=twist3((node.forward_v,getattr(node,'lateral_v',0.),node.w))
+        except (ValueError,TypeError):return dict(blocked=True,reason='invalid_motion_command_or_observation')
+        holo=node.cfg.get('drive_model')=='mecanum_4wd'
+        if not holo and abs(requested3[1])>1e-12:return dict(blocked=True,reason='unsupported_lateral_command')
+        limits=[AxisLimits(cap['linear_m_s'],shape['linear_accel_decel_m_s2'],shape['linear_jerk_m_s3']),
+                AxisLimits(cap.get('lateral_m_s',cap['linear_m_s']),shape.get('lateral_accel_decel_m_s2',shape['linear_accel_decel_m_s2']),shape.get('lateral_jerk_m_s3',shape['linear_jerk_m_s3'])),
+                AxisLimits(cap['angular_rad_s'],shape['angular_accel_decel_rad_s2'],shape['angular_jerk_rad_s3'])]
+        radius=max(math.hypot(x,y) for x,y in self.footprint);steps=0
+        starts={measured,requested3}
+        for initial in starts:
+            for signs in itertools.product((-1,1),(-1,1) if holo else (0,),(-1,1)):
+                axes=[JerkLimitedAxis(l,self.period) for l in limits]
+                for axis,v,sign in zip(axes,initial,signs):axis.velocity=v;axis.acceleration=sign*axis.limits.acceleration
+                x,y,yaw=node.pose;t=0.
+                horizon=delay+sum(4*l.speed/l.acceleration+4*l.acceleration/l.jerk for l in limits)
+                while t<=horizon:
+                    co,si=math.cos(yaw),math.sin(yaw)
+                    polygon=[[x+co*px-si*py,y+si*px+co*py] for px,py in self.footprint]
+                    margin=(math.hypot(axes[0].velocity,axes[1].velocity)+radius*abs(axes[2].velocity))*self.period
+                    if self.grid.collides(polygon,margin):
+                        return dict(blocked=True,reason='occupied_braking_sweep',map_stamp=self.grid.stamp,delay_s=delay,predicted_collision_pose=[x,y,yaw],sweep_elapsed_s=t,initial_motion=list(initial),initial_acceleration_signs=list(signs))
+                    target=requested3 if t<delay else (0.,0.,0.)
+                    vx,vy,w=[axis.step(v) for axis,v in zip(axes,target)]
+                    mid=yaw+w*self.period/2;c,z=math.cos(mid),math.sin(mid)
+                    x+=(vx*c-vy*z)*self.period;y+=(vx*z+vy*c)*self.period;yaw+=w*self.period;t+=self.period;steps+=1
+                    if t>=delay and all(abs(a.velocity)<1e-8 and abs(a.acceleration)<1e-8 for a in axes):break
+                else:return dict(blocked=True,reason='braking_sweep_not_settled')
+        return dict(blocked=False,map_stamp=self.grid.stamp,delay_s=delay,sweep_steps=steps,latency_basis=self.settings['latency_basis'])

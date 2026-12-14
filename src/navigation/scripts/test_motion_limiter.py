@@ -6,7 +6,9 @@ sys.dont_write_bytecode=True
 from motion_limiter import AxisLimits,JerkLimitedAxis,MotionLimiter
 
 ROOT=Path(__file__).resolve().parents[1]
-BASE=json.loads((ROOT.parents[1]/'isaacpjt/amr_arm/config/robot.json').read_text())['base']
+ASSET_BASE=json.loads((ROOT.parents[1]/'isaacpjt/amr_arm/config/robot.json').read_text())['base']
+# Regression of the preserved two-axis limiter only; never enabled mecanum limits.
+BASE=ASSET_BASE.get('legacy_differential_reference',ASSET_BASE)
 
 
 class CommandChecks(unittest.TestCase):

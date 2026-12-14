@@ -1,6 +1,6 @@
 """메인(통합): 팀 바퀴 물리 주행 런타임 + 내 팔 실행기 (한 Isaac 프로세스)
 
-  팀 FAB-Backup-Runner/src/navigation/tests/navigation_base.py 의 run(step_hook=...) 을 그대로 씀 (팀 파일은 안 고침)
+  기존 navigation_base.py의 단일 L6 루프를 사용. v5에서는 I/O·guarded 작업·postphysics 동기화를 분리
     - 팀: 장면(fab_practice_fabmover.usda), 바퀴 물리, ROS Bridge(/clock · odom · TF · cmd_vel) — 바퀴만 명령
     - 나(ArmHook): 매 물리 프레임 한 번 불림. 팔 관절 · 그리퍼 · 카메라 · Pod 붙이기 · 랙 Pod 운반
   팔 명령은 std_msgs/String(JSON):  /fabflow/{amr}/arm/cmd -> /fabflow/{amr}/arm/status  (load_server.py 가 LoadPods 로 감쌈)
@@ -41,6 +41,9 @@ sys.path.insert(0, str(A.team_root / "src/navigation/tests"))
 import navigation_base as NB  # noqa: E402  (여기서 SimulationApp 생성 · 팀 인자 해석)
 
 sys.path.insert(0, str(SEMI / "isaac"))
+# Reuse the team modules moved to src/; no copied arm/CV implementation.
+sys.path.insert(0,str(A.team_root / "src/manipulation/arm_planner/isaac"))
+sys.path.insert(0,str(A.team_root / "src/vision/pod_vision/isaac"))
 import numpy as np  # noqa: E402
 import omni.replicator.core as rep  # noqa: E402
 from isaacsim.core.prims import SingleXFormPrim, XFormPrim  # noqa: E402
@@ -56,7 +59,7 @@ from controllers.template_pick_controller import TemplateGrid, shell_controller 
 from controllers.vision_loop_controller import D_CV, T_of, VisionLoopController  # noqa: E402
 from tasks.practice_sector_task import FOUP_USD  # noqa: E402  비전이 학습한 Pod(foup_custom). nnfc 의 foup_200 을 쓰면 IO1 만 모양이 달라 YOLO 가 6 % 멀게 봄 (2026-12-13 run4~8)
 
-ROBOT = "/World/FABMOVER_01"
+ROBOT = NB.ROBOT_PRIM if hasattr(NB,"ROBOT_PRIM") else "/World/FABMOVER_01"
 MANIP = f"{ROBOT}/Manipulator"
 GEM_RGB = f"{MANIP}/links/gripper_fixed/gemini2_mount/Gemini2/Orbbec_Gemini2/camera_rgb/camera_rgb/Stream_rgb"
 W_IMG, H_IMG = 960, 536
@@ -190,8 +193,13 @@ class Station:
 
 # ================= 팔 실행기 (매 물리 프레임 한 번) =================
 class ArmHook:
+    supports_mecanum_work_permit=True
+    supports_station_work_fixture=True
+    supports_work_cycle_v5=True
+
     def __init__(self):
         self.ready = False
+        self.mecanum=bool(getattr(NB,"MECANUM",False));self.pending_cycle_completion=None
         self.queue = []
         self.survey = json.load(open(A.survey)) if A.survey else None
         self.job = None
@@ -241,8 +249,14 @@ class ArmHook:
         self.node.create_subscription(String, f"{A.amr}/arm/cmd", self.on_cmd, 10)
         # 주행 팔 자세: 팀 처음 자세 [180, -100, 70, -100, -90, 0] 는 장비 앞 후진 도킹 때 그리퍼 끝이 LP0 Pod 위에 걸림
         # (장비 점검 EOX10 · DOX10 '끝 자세가 닿음', 2026-12-13) -> 어깨만 125° 로: 스토커 · 장비 4곳 모두 안 닿고 그리퍼 끝이 차체 폭 안
-        self.q_drive = np.radians([125.0, -100.0, 70.1, -100.0, -90.0, 0.0])
-        self.apply(self.q_drive, G.Q_INSERT)  # 출발 전(차체 정지)에 한 번 맞춤
+        if self.mecanum:
+            agreed=bridge.travel_posture
+            self.travel_pose_confirmed=agreed is not None
+            self.q_drive=np.asarray(agreed[1] if agreed else NB.cfg['arm']['travel_candidate_rad'],float)
+            # No unguarded initial arm jump. Mismatched initial posture remains blocked.
+        else:
+            self.q_drive = np.radians([125.0, -100.0, 70.1, -100.0, -90.0, 0.0])
+            self.apply(self.q_drive, G.Q_INSERT)  # preserved differential startup only
         self.last_S = None
         self.ready = True
         log(f"[통합] 주행 팔 자세 {np.round(np.degrees(self.q_drive), 1).tolist()}")
@@ -262,6 +276,7 @@ class ArmHook:
         return np.asarray(self.robot.get_joint_positions(), float)[self.arm_idx]
 
     def apply(self, arm_q, grip_q):
+        self.require_work_guard()
         q = np.append(arm_q, grip_q)
         self.robot.set_joint_positions(q, joint_indices=self.idx)
         self.robot.set_joint_velocities(np.zeros(len(self.idx)), joint_indices=self.idx)
@@ -278,7 +293,7 @@ class ArmHook:
         -> 이번 프레임 끝 차체 자세를 속도로 미리 계산해 놓고, 랙 받침 위 3 mm 띄움(judge)"""
         if self.rack:
             B = T_pose(*self.base.get_world_pose())
-            dt = self.dt
+            dt = 0. if self.mecanum else self.dt  # v5 sync uses post-physics body pose
             v = np.asarray(self.robot.get_linear_velocity(), float)          # 관절 루트 = base_link
             w = float(np.asarray(self.robot.get_angular_velocity(), float)[2])
             Bp = np.eye(4)
@@ -292,12 +307,14 @@ class ArmHook:
     def brake(self, on):
         """주차 브레이크: 팔이 일하는 동안 바퀴를 묶음. 바퀴 감쇠 바꾸기(set_gains)는 물리에 안 들어가 바퀴가 0.17 rad/s 까지 굴러
         (2026-12-13 run2) -> 브레이크 동안 매 프레임 바퀴 각속도 · 차체 수평 속도 · 회전 속도를 0 으로 (hold_base)"""
+        if self.mecanum:return  # asset runtime owns wheel restraint and work fixture
         if bool(on) != self.braked:
             self.braked = bool(on)
             self.brake_pose = self.robot.get_world_pose() if on else None
             log(f"[통합] 브레이크 {'걸음' if on else '풂'}")
 
     def hold_base(self):
+        if self.mecanum:return  # captured root pose is never used by the v5 path
         if not self.braked:
             return
         # 속도만 0 으로는 부족: 팔 관절을 직접 넣을 때 반동이 '위치'로 들어가 차체 yaw 가 0.2°/s 씩 돌아 2.3° 에서 정차 유지 실패
@@ -309,6 +326,7 @@ class ArmHook:
         self.robot.set_angular_velocity(np.zeros(3))
 
     def kinematic(self, n, on):
+        self.require_work_guard()
         UsdPhysics.RigidBodyAPI(self.world.stage.GetPrimAtPath(f"/World/FOUPs/{n}")).CreateKinematicEnabledAttr().Set(bool(on))
 
     def delta(self, S):
@@ -343,8 +361,58 @@ class ArmHook:
         box["th"] = th
         return box
 
+    def require_work_guard(self):
+        if self.mecanum and not (self.runtime.arm_step_active and self.runtime.work_cycle_active and self.runtime.io.arm):
+            raise RuntimeError('arm/FOUP update outside execute_arm_step')
+
+    def prepare_frame(self,world,task,controller,bridge):
+        """Always service I/O; no arm writes and no idle auto-release here."""
+        if bridge is None or not world.is_playing():return
+        self.adapter=controller.runtime_adapter;self.runtime=self.adapter.runtime;self.bridge=bridge
+        if not self.ready:self.init(world,task,bridge)
+        import rclpy
+        rclpy.spin_once(self.node,timeout_sec=0.)
+        if bridge.travel_posture is not None:
+            self.q_drive=np.asarray(bridge.travel_posture[1],float);self.travel_pose_confirmed=True
+        active=self.job or self.pending_cycle_completion
+        if active and time.time()-getattr(self,'beat',0)>5.:
+            self.beat=time.time();self.send(active['cid'],alive=active.get('stage','waiting_stow_and_support'))
+        elif self.queue and time.time()-getattr(self,'beat',0)>5.:
+            self.beat=time.time();self.send(self.queue[0].get('id',''),alive='waiting_work_permission_or_travel_pose_agreement')
+
+    def step_frame(self,world,task,controller,bridge,now):
+        """Every existing command/phase uses the asset's same current-frame guard."""
+        if not self.ready or not self.travel_pose_confirmed or not bridge.arm_work_permitted(now):return
+        unit=self.runtime
+        if self.job is None and self.queue and self.pending_cycle_completion is None:
+            if not unit.work_cycle_active:self.adapter.begin_work_cycle(now,bridge)
+            command=self.queue.pop(0)
+            self.adapter.execute_arm_step('command:'+str(command.get('op','unknown')),lambda:self.start(command),now,bridge)
+        if self.job is not None:
+            phase=str(self.job.get('op','work'))+':'+str(self.job.get('stage','unknown'))
+            self.adapter.execute_arm_step(phase,self.step,now,bridge)
+        if self.pending_cycle_completion is not None:
+            # Success of a stow trajectory is not measured stillness/support.
+            observation=unit.read_observation()
+            supported=bridge.current_payload_feedback() is True and not self.attached
+            if (not self.queue and self.job is None and observation.arm_stowed and not observation.arm_active and supported):
+                unit.payload_supported=True
+                self.adapter.complete_work_cycle(now,bridge)
+                pending=self.pending_cycle_completion;self.pending_cycle_completion=None
+                self.reply(pending['cid'],**pending['result'])
+
+    def post_physics(self,world,task,controller,bridge):
+        """Run after root fixture restore, before sensor/TF/render. No arm update."""
+        if not self.ready:return
+        self.carry_rack()
+        if self.attached:
+            wrist=T_pose(*self.wrist.get_world_pose())
+            for name,relative in self.attached.items():
+                target=wrist@relative;self.foups[name].set_world_pose(target[:3,3],G.R_to_quat(target[:3,:3]))
+
     # ---------- 매 프레임 ----------
     def __call__(self, world, task, controller, bridge):
+        if self.mecanum:raise RuntimeError("v5 hook requires prepare_frame/step_frame/post_physics lifecycle")
         if not self.ready:
             if bridge is None or not world.is_playing():
                 return None
@@ -374,6 +442,7 @@ class ArmHook:
 
     # ---------- 명령 시작 ----------
     def start(self, cmd):
+        self.require_work_guard()
         cid = cmd.get("id", "")
         log(f"[통합] 명령 {cmd}")
         op = cmd.get("op")
@@ -545,10 +614,13 @@ class ArmHook:
         out = dict(j["info"], **r)
         if j.get("t0"):
             out["seconds"] = round(time.time() - j["t0"], 1)
-        self.reply(j["cid"], **out)
+        if self.mecanum and j.get('op')=='stow' and r.get('ok') is True:
+            self.pending_cycle_completion=dict(cid=j['cid'],result=out,stage='waiting_measured_stow_and_support')
+        else:self.reply(j["cid"], **out)
 
     # ---------- 단계 ----------
     def step(self):
+        self.require_work_guard()
         j = self.job
         S = j["S"]
         st = j["stage"]
@@ -857,6 +929,7 @@ class ArmHook:
             j["box"], j["stage"] = self.thread(full), "wait_plan"
 
     def play(self):
+        self.require_work_guard()
         j = self.job
         live = j["live"]
         if live is not None and not live["swapped"]:
@@ -904,6 +977,7 @@ class ArmHook:
 
     def on_attach(self, n):
         """평행 그리퍼가 닫히며 손가락 방향 · yaw 를 맞춤 (깊이 · 높이는 그대로) -> 손목에 붙임"""
+        self.require_work_guard()
         j = self.job
         pa, qa = self.foups[n].get_world_pose()
         Ra = G.quat_to_R(qa)

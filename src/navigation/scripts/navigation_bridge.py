@@ -4,11 +4,19 @@ from geometry_msgs.msg import Twist, TransformStamped
 from nav_msgs.msg import Odometry
 from rosgraph_msgs.msg import Clock
 from tf2_msgs.msg import TFMessage
-from std_msgs.msg import Bool, Empty
+from std_msgs.msg import Bool, Empty, String
+from drive_contract import twist3,pack_twist,work_reference
 class AmrBridge:
     """Reused ROS I/O. Callbacks cache input; the main loop applies actions."""
     def __init__(self, cfg, out):
         self.ns = cfg['robot_id']
+        self.holonomic=cfg.get('drive_model')=='mecanum_4wd'
+        self.drive_status=None;self.payload_feedback=None;self.travel_posture=None;self.work_requested=False
+        self.station_id=None;self.work_references=dict(cfg.get("work_references",{}));self.reference_inputs={}
+        self.travel_joint_names=cfg.get("asset_runtime",{}).get("arm_joint_names")
+        agreed=cfg.get("agreed_travel_posture")
+        if agreed:self.travel_posture=(agreed["joint_names"],agreed["positions_rad"])
+        self.feedback_age_s=float(cfg.get('work_feedback_max_wall_age_s',cfg.get('asset_runtime',{}).get('command_timeout_s',.5)))
         self.parking_enabled = bool(cfg.get('parking_hold',{}).get('enabled',False))
         self.node = rclpy.create_node('isaac_fabmover_base', namespace=self.ns)
         self.odom_pub = self.node.create_publisher(Odometry, 'odom', 10)
@@ -19,14 +27,71 @@ class AmrBridge:
         self.node.create_subscription(Bool, 'smoke_finished', self.finish, 10)
         self.log = (out/'physics.jsonl').open('w')
         self.lifecycle = (out/'lifecycle.jsonl').open('w')
-        self.latest = [0.0, 0.0, -100.0]
+        self.latest = ([0.,0.,0.] if self.holonomic else [0.,0.])+[-100.]
         self.finished = False
         self.reset_inhibit = False
         self.epoch = 0
+        if self.holonomic:
+            self.status_pub=self.node.create_publisher(String,'drive_status',10)
+            self.travel_pub=self.node.create_publisher(Bool,'travel_permit',10)
+            self.arm_permit_pub=self.node.create_publisher(Bool,'arm_work_permit',10)
+            self.node.create_subscription(Bool,'payload_supported',self.payload,10)
+            self.node.create_subscription(String,'travel_posture',self.posture,10)
+            self.node.create_subscription(String,'work_mode',self.mode,10)
+            self.node.create_subscription(String,'work_reference',self.reference,10)
 
     def command(self, msg):
         if not self.reset_inhibit:
-            self.latest = [msg.linear.x, msg.angular.z, time.monotonic()]
+            try:
+                values=pack_twist((msg.linear.x,msg.linear.y,msg.angular.z),getattr(self,'holonomic',False))
+                self.latest=list(values)+[time.monotonic()]
+            except (ValueError,TypeError):
+                self.latest=([0.,0.,0.] if getattr(self,'holonomic',False) else [0.,0.])+[-100.]
+
+    def payload(self,msg):
+        self.payload_feedback=(bool(msg.data),time.monotonic())
+    def current_payload_feedback(self):
+        if self.payload_feedback is None:return None
+        value,stamp=self.payload_feedback
+        return value if 0<=time.monotonic()-stamp<=self.feedback_age_s else False
+    def posture(self,msg):
+        try:
+            value=json.loads(msg.data);names=value['joint_names'];angles=value['positions_rad']
+            if len(names)!=6 or len(angles)!=6 or not all(math.isfinite(float(v)) for v in angles):return
+            if self.travel_joint_names is not None and names!=self.travel_joint_names:return
+            self.travel_posture=(names,angles)
+        except (ValueError,TypeError,KeyError):return
+    def mode(self,msg):
+        if msg.data not in ('travel','work'):return
+        self.work_requested=msg.data=='work'
+    def receive_state(self,msg):
+        try:
+            value=json.loads(msg.data)
+            self.external_mode=value['state'];self.station_id=value.get('station_id')
+        except (ValueError,TypeError,KeyError):return
+    def reference(self,msg):
+        try:
+            value=json.loads(msg.data);sid=value['station_id'];value=work_reference(value,sid)
+            self.reference_inputs[sid]=value
+        except (ValueError,TypeError,KeyError,OverflowError):return
+    def current_work_reference(self):
+        sid=self.station_id
+        if sid is None or self.reset_inhibit:return None
+        return self.reference_inputs.get(sid,self.work_references.get(sid))
+    def requested_mode(self):
+        state=getattr(self,'external_mode','STARTING')
+        if state in ('FAULT','CANCELING','CANCELLED') and self.drive_status:
+            return getattr(self,'last_mode','travel')
+        work=self.work_requested or state in ('WAIT_WORK_PERMIT','DOCKED','ARM_HOLD','WAIT_DEPARTURE','COMPLETE')
+        if work and getattr(self,'last_mode',None)!='work':self.payload_feedback=None
+        mode='work' if work else 'travel'
+        if getattr(self,'last_mode',mode)!=mode:self.latest=([0.,0.,0.] if self.holonomic else [0.,0.])+[-100.]
+        self.last_mode='work' if work else 'travel'
+        return self.last_mode
+
+    def arm_work_permitted(self,now):
+        status=self.drive_status
+        return bool(status and status.get('arm_work_permit') is True and 0<=now-status['time_s']<=.2 and not self.reset_inhibit)
 
     def finish(self, msg):
         if not self.reset_inhibit:
@@ -42,10 +107,12 @@ class AmrBridge:
         if mode == 'COMPLETE':
             return self.finished
         return (not self.finished and mode in ('DOCKING', 'DOCKED', 'ARM_HOLD', 'WAIT_DEPARTURE')
-                and 0 <= time.monotonic() - self.latest[2] <= .3)
+                and 0 <= time.monotonic() - self.latest[-1] <= .3)
 
     def invalidate(self, event):
-        self.latest = [0.0, 0.0, -100.0]
+        self.latest=([0.,0.,0.] if getattr(self,'holonomic',False) else [0.,0.])+[-100.]
+        self.drive_status=None;self.payload_feedback=None;self.travel_posture=None;self.work_requested=False
+        self.station_id=None;self.reference_inputs={}
         self.finished = False
         self.reset_inhibit = True
         if event == 'reset':
@@ -82,9 +149,15 @@ class AmrBridge:
         map_tf.child_frame_id = f'{self.ns}/odom'
         map_tf.transform.rotation.w = 1.0
         self.tf_pub.publish(TFMessage(transforms=[map_tf,tf]))
+        if self.holonomic and self.drive_status is not None:
+            status=dict(self.drive_status,stamp=t,robot_id=self.ns)
+            if self.reset_inhibit:status.update(travel_permit=False,arm_work_permit=False,reset_inhibit=True)
+            self.status_pub.publish(String(data=json.dumps(status)))
+            self.travel_pub.publish(Bool(data=bool(status['travel_permit'])))
+            self.arm_permit_pub.publish(Bool(data=bool(status['arm_work_permit'])))
         if frame % 12 == 0:
             self.log.write(json.dumps(dict(stamp=t,pose=[float(pos[0]),float(pos[1]),yaw],
-                actual_v=od.twist.twist.linear.x,actual_w=float(ang[2]),command=command,
+                actual_v=od.twist.twist.linear.x,actual_vy=od.twist.twist.linear.y,actual_w=float(ang[2]),command=command,
                 wheel_velocity=list(map(float,o['wheel_velocity'])),height=float(pos[2]),
                 world_position=list(map(float,o['source_world_position'])),epoch=self.epoch))+'\n')
 

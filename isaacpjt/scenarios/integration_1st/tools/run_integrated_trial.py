@@ -7,6 +7,8 @@
 """
 import argparse
 import json
+import hashlib
+import sys
 import os
 import signal
 import shutil
@@ -16,9 +18,14 @@ from pathlib import Path
 
 SEMI = Path(__file__).resolve().parents[1]
 HOME = Path.home()
-TEAM = HOME / "workspace/FAB-Backup-Runner"
+TEAM = SEMI.parents[2]  # same checkout as this launcher
 NAV = TEAM / "src/navigation"
 PROFILE_SRC = NAV / "tests/nav_profile"
+PLAN = TEAM / "src/manipulation/arm_planner"
+VISION = TEAM / "src/vision/pod_vision"
+sys.path.insert(0,str(NAV / "scripts"))
+from drive_contract import effective_configuration,load_runtime
+from scene_contract import resolve_scene
 ISAAC = HOME / "isaacsim"
 _TEAM_INSTALL = Path.home() / "workspace/FAB-Backup-Runner/install"      # 팀 저장소에서 colcon build 한 것 (UnloadPods 포함, 2026-12-14)
 IFACE = Path(os.environ.get("FAB_IFACE", _TEAM_INSTALL))
@@ -36,7 +43,11 @@ def main():
     p.add_argument("--slot-check", action="store_true", help="하역 전 빈 칸 AI 자리 확인 (integrated_main --slot-check)")
     p.add_argument("--method", default="H2G:yolo11s_pose", help="비전 방식 (H2G: 의심이면 다시 찍기, H2C: + 명목 ICP 교차 확인)")
     p.add_argument("--weights", default="runs/bench_v2", help="Pod 모델 가중치 폴더 (그 아래 weights/yolo/weights/best.pt)")
+    p.add_argument("--prepare-only",action="store_true",help="Write the existing integration profile only;no children,arm or CV")
+    p.add_argument("--travel-posture-file",type=Path,help="Agreed six-joint posture JSON with source")
+    p.add_argument("--vision-python",type=Path,default=VISION / ".venv_vision/bin/python")
     a = p.parse_args()
+    if not a.trial.is_file():p.error("Trial file missing: "+str(a.trial))
     out = a.output.resolve()
     out.mkdir(parents=True, exist_ok=False)
     profile, run = out / "profile", out / "run"
@@ -44,46 +55,65 @@ def main():
     run.mkdir()
     # 팀 run_navigation_trial.py 와 같은 목록 (c40b4df: device_job_server · dock_obstacle_guard · motion_limiter 추가)
     for name in ["executor.py", "safety.py", "device_job_server.py", "dock_obstacle_guard.py", "observe.py",
-                 "navigation.launch.py", "config/navigation.xml"]:
+                 "navigation.launch.py", "navigation_speed_guard.py", "right_hand_preference.py", "config/navigation.xml", "config/navigation_wait.xml"]:
         if (PROFILE_SRC / name).exists():
             shutil.copyfile(PROFILE_SRC / name, profile / name)
     shutil.copyfile(NAV / "scripts/navigation_bridge.py", profile / "bridge.py")
     if (NAV / "scripts/motion_limiter.py").exists():
         shutil.copyfile(NAV / "scripts/motion_limiter.py", profile / "motion_limiter.py")
+    shutil.copyfile(NAV / "scripts/drive_contract.py",profile / "drive_contract.py")
     cfg = json.loads((PROFILE_SRC / "config/smoke.json").read_text())
     cfg.update(status="integrated_arm_load_trial", base="actual_FABMOVER_with_arm_executor", wheel_separation_m=.48,
                footprint_m=[[.587, .370], [.587, -.370], [-1.192, -.370], [-1.192, .370]])
-    team = json.loads((NAV / "tests/config/empty_robot_ports.json").read_text())       # 팀 최신 정면 도킹 설정 (정차 목록 · 정차 대조표만 뺌)
+    model=json.loads((TEAM / "isaacpjt/amr_arm/config/robot.json").read_text())
+    base_profile="mecanum_local_ports.json" if model["base"]["drive"]=="mecanum_4wd" else "empty_robot_ports.json"
+    team = json.loads((NAV / "tests/config" / base_profile).read_text())       # 팀 최신 정면 도킹 설정 (정차 목록 · 정차 대조표만 뺌)
     for k in ("stations", "station_catalog", "status", "docking_scope"):
         team.pop(k, None)
     cfg.update(team)
     cfg.update({k: v for k, v in json.loads(a.trial.read_text()).items() if not k.startswith("_")})
+    if a.travel_posture_file:cfg['agreed_travel_posture']=json.loads(a.travel_posture_file.read_text())
+    _,cfg=effective_configuration(TEAM / 'isaacpjt/amr_arm',cfg)
+    cfg['scene']=resolve_scene(TEAM,cfg)
+    load_runtime(cfg['asset_runtime']['root'])
+    frozen=out/'runtime_source_snapshot';(frozen/'runtime').mkdir(parents=True);(frozen/'config').mkdir()
+    source=Path(cfg['asset_runtime']['root'])
+    for file in (source/'runtime').glob('*.py'):shutil.copyfile(file,frozen/'runtime'/file.name)
+    shutil.copyfile(source/'config/robot.json',frozen/'config/robot.json')
+    cfg['asset_runtime'].update(upstream_root=str(source),root=str(frozen),source_snapshot=True)
+    (out/'runtime_source_hashes.json').write_text(json.dumps({str(f.relative_to(frozen)):hashlib.sha256(f.read_bytes()).hexdigest()for f in frozen.rglob('*')if f.is_file()},indent=2))
     cfg["wall_watchdog_s"] = cfg["timeout_sim_s"] * 2 + 60
     (profile / "control.json").write_text(json.dumps(cfg["isaac_command_profile"], indent=2))
     (profile / "config/smoke.json").write_text(json.dumps(cfg, indent=2, ensure_ascii=False))
-    maps = TEAM / "isaacpjt/fab_scene/maps"
-    shutil.copyfile(maps / "fabmover_map.pgm", run / "fabmover_map.pgm")
-    shutil.copyfile(maps / "fabmover_map.yaml", run / "map.yaml")
+    import yaml
+    map_path=Path(cfg['scene']['map_yaml']);map_spec=yaml.safe_load(map_path.read_text());map_spec['image']=str((map_path.parent/map_spec['image']).resolve(strict=True));(run/'map.yaml').write_text(yaml.safe_dump(map_spec))
     stations = {}                                                     # 팔 정차 위치: 스토커 + 장비 4개 (격자 있는 랙 칸만)
     trial_arm = [x["arm"]["station"] for x in json.loads(a.trial.read_text())["stations"] if x.get("arm")]
     names = ["stocker", "tool_EOX10", "tool_DOX10", "tool_EPR10", "tool_LST10"]
-    names += [n for n in trial_arm if n not in names and (SEMI / f"runs/stations/{n}_tb.pkl").exists()]   # 선반 칸 정차 등 (shelf_N0_L1_0 ...)
+    names += [n for n in trial_arm if n not in names and (PLAN / f"runs/stations/{n}_tb.pkl").exists()]   # 선반 칸 정차 등 (shelf_N0_L1_0 ...)
     for st in names:
         tp = {}                                                       # S3 는 S4 에 Pod 가 실린 상태로 만든 격자(_S3s4) 우선 (장비 점검 EOX10 LP1 349 s, 2026-12-13)
-        tb = (SEMI / f"runs/stations/{st}_tb_grid.pkl").exists() and (SEMI / f"runs/stations/{st}_S3s4_tb_grid.pkl").exists()
+        tb = (PLAN / f"runs/stations/{st}_tb_grid.pkl").exists() and (PLAN / f"runs/stations/{st}_S3s4_tb_grid.pkl").exists()
         for d, sufs in (("RACK_S4", ("_tb",) if tb else ("",)), ("RACK_S3", ("_S3s4_tb",) if tb else ("_S3s4", "_S3"))):
-            f = next((f"runs/stations/{st}{x}_grid.pkl" for x in sufs if (SEMI / f"runs/stations/{st}{x}_grid.pkl").exists()), None)
+            f = next((f"runs/stations/{st}{x}_grid.pkl" for x in sufs if (PLAN / f"runs/stations/{st}{x}_grid.pkl").exists()), None)
             if f:
-                tp[d] = f
+                tp[d] = str(PLAN / f)
         for d, x in (("RACK_S2", "_S2s43_tb"), ("RACK_S1", "_S1s432_tb")):   # 랙 아래층: 위층이 찬 상태로 만든 격자 (적재 순서 S4 -> S3 -> S2 -> S1, 2026-12-14)
-            if tb and (SEMI / f"runs/stations/{st}{x}_grid.pkl").exists():
-                tp[d] = f"runs/stations/{st}{x}_grid.pkl"
+            if tb and (PLAN / f"runs/stations/{st}{x}_grid.pkl").exists():
+                tp[d] = str(PLAN / f"runs/stations/{st}{x}_grid.pkl")
         # 팀 로봇 팔 받침(z -5.4 mm, pitch 0.29°)으로 만든 입력 · 격자가 다 있으면 그것 (격자 맞춤이 옆 Pod 8 mm 차이로 실패, 2026-12-13)
-        stations[st] = {"pkl": f"runs/stations/{st}{'_tb' if tb else ''}.pkl", "templates": tp}
+        stations[st] = {"pkl": str(PLAN / f"runs/stations/{st}{'_tb' if tb else ''}.pkl"), "templates": tp}
     trial = json.loads(a.trial.read_text())
     for st, names in trial.get("_arm_empty", {}).items():            # 하역 시험: 처음부터 비워 둘 포트 {정차: [Pod 이름]}
         stations[st]["empty"] = names
     (profile / "arm_stations.json").write_text(json.dumps(stations, indent=2))
+    readiness=dict(scope='preparation_only_no_arm_or_CV',scene=cfg['scene'],missing_work_references=[s['station_id']for s in cfg['stations']if s.get('arm') and s['station_id']not in cfg.get('work_references',{})],agreed_travel_posture=bool(cfg.get('agreed_travel_posture')))
+    (out/'integration_readiness.json').write_text(json.dumps(readiness,indent=2))
+    if a.prepare_only:
+        print(json.dumps(readiness,indent=2));return 0
+    if readiness['missing_work_references'] or not readiness['agreed_travel_posture']:p.error('Confirmed root work references and agreed travel posture required;see integration_readiness.json')
+    if not a.vision_python.is_file():p.error('Existing vision Python missing;provide --vision-python from CV owner')
+    if not (IFACE/'setup.bash').is_file():p.error('Team fab_interfaces overlay missing: '+str(IFACE))
     vdir = run / "vision"
     vdir.mkdir()
 
@@ -107,8 +137,8 @@ def main():
         return pr
 
     try:
-        start("vision", [str(SEMI / ".venv_vision/bin/python"), str(SEMI / "tools/pod_bench/vision_server.py"), "--weights",
-                         str(SEMI / a.weights), "--dir", str(vdir), "--warm", a.method], env, cwd=SEMI)
+        start("vision", [str(a.vision_python), str(VISION / "tools/pod_bench/vision_server.py"), "--weights",
+                         str(VISION / a.weights), "--dir", str(vdir), "--warm", a.method], env, cwd=SEMI)
         start("load_server", ["bash", "-c", ros + 'exec python3 -B "$1"', "x", str(TEAM / "src/manipulation/load_server.py")], env)
         sim_args = [str(ISAAC / "python.sh"), "-B", str(SEMI / "isaac/integrated_main.py"), "--ros", "--team-root", str(TEAM),
                     "--run-dir", str(run), "--control-profile", str(profile / "control.json"),
@@ -154,7 +184,7 @@ def main():
         summary = dict(output=str(out), executor_exit=exe.poll(), isaac_exit=sim.poll(), nav2_exit=nav.poll())
         (out / "process_result.json").write_text(json.dumps(summary, indent=2))
         print(json.dumps(summary, indent=2))
-        return exe.returncode if exe.poll() is not None else 1
+        return 0 if exe.poll()==0 and sim.poll()==0 and nav.poll() in (None,0) else 1
     finally:
         (vdir / "stop").write_text("stop")
         for pr in reversed(procs):

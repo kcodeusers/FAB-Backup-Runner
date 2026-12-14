@@ -8,6 +8,11 @@ import time
 from nav_msgs.msg import Path
 from nav2_msgs.msg import SpeedLimit
 from safety import DockHold
+import sys
+from pathlib import Path as FilePath
+_helpers=FilePath(__file__).resolve().parents[2]/'scripts'
+if _helpers.is_dir():sys.path.insert(0,str(_helpers))
+from drive_contract import twist3,pack_twist
 
 
 class NavigationSpeedGuard:
@@ -17,7 +22,8 @@ class NavigationSpeedGuard:
         self.node, self.guard = node, guard
         self.settings=node.cfg['navigation_speed_control']
         limits=node.cfg['isaac_command_profile']['cmd_vel_limits']
-        self.maximum=float(limits['linear_m_s'])
+        self.maximum=float(limits.get('translation_m_s',limits['linear_m_s']))
+        self.axis_caps=(float(limits['linear_m_s']),float(limits.get('lateral_m_s',limits['linear_m_s'])))
         self.angular_maximum=float(limits['angular_rad_s'])
         self.stage=min(float(self.settings['stage_cruise_mps']),self.maximum)
         self.slow=float(self.settings['near_obstacle_mps'])
@@ -51,14 +57,16 @@ class NavigationSpeedGuard:
         grid=self.guard.grid
         if grid is None:return 0.
         x,y,yaw=self.node.pose;co,si=math.cos(yaw),math.sin(yaw)
-        fp=self.node.cfg['footprint_m'];front=max(p[0] for p in fp)
-        width=max(abs(p[1]) for p in fp)+self.settings['clearance_margin_m']
+        fp=self.node.cfg['footprint_m'];dx,dy=getattr(self,'direction',(1.,0.))
+        front=max(px*dx+py*dy for px,py in fp)
+        width=max(abs(-px*dy+py*dx) for px,py in fp)+self.settings['clearance_margin_m']
         found=maximum
         for row,columns in grid.blocked.items():
             wy=grid.origin[1]+(row+.5)*grid.resolution-y
             for col in columns:
                 wx=grid.origin[0]+(col+.5)*grid.resolution-x
-                lx,ly=co*wx+si*wy,-si*wx+co*wy
+                bx,by=co*wx+si*wy,-si*wx+co*wy
+                lx,ly=bx*dx+by*dy,-bx*dy+by*dx
                 if front<lx<front+found and abs(ly)<=width+grid.resolution:
                     found=max(0.,lx-front-grid.resolution)
         return found
@@ -75,6 +83,14 @@ class NavigationSpeedGuard:
     def forward(self,requested,now):
         started=time.monotonic()
         n=self.node
+        holo=n.cfg.get('drive_model')=='mecanum_4wd'
+        try:rx,ry,rw=twist3(requested)
+        except (ValueError,TypeError):
+            self.details=dict(phase=self.phase,blocked=True,reason='invalid_velocity_zeroed',output=[0.,0.,0.] if holo else [0.,0.])
+            return pack_twist((0.,0.,0.),holo)
+        if not holo and abs(ry)>1e-12:return (0.,0.)
+        norm=math.hypot(rx,ry)
+        self.direction=(rx/norm,ry/norm) if norm>1e-8 else (1.,0.)
         if self.generation!=n.goal_generation:
             self.generation=n.goal_generation
             right=getattr(n,'right_preference',None)
@@ -82,7 +98,7 @@ class NavigationSpeedGuard:
             self.stopped_at=None;self.hold=DockHold();self.last_limit=None
         grid=self.guard.grid
         delay=max(0.,now-grid.stamp) if grid else 0.
-        delay+=self.guard.settings['additional_latency_s']+.05+1/120
+        delay+=self.guard.settings['additional_latency_s']+.05+n.cfg['isaac_command_profile']['command_smoothing'].get('control_period_s',1/120)
         # Clear detour cruise is optional; legacy profiles retain slow speed.
         # Compute context distance at that actual permitted ceiling, while the
         # independent guard still sweeps measured AND requested motion.
@@ -96,13 +112,16 @@ class NavigationSpeedGuard:
         relevant_obstacle=obstacle<detection_range
         cap=cruise
         if obstacle<lookahead or distance<lookahead:cap=min(cap,self.slow)
-        if abs(requested[1])>self.settings['turn_threshold_rps']:cap=min(cap,self.turn)
+        if abs(rw)>self.settings['turn_threshold_rps']:cap=min(cap,self.turn)
         if self.phase in ('STOPPING','WAIT_REPLAN'):cap=min(cap,self.slow)
         self.publish_limit(cap,now)
-        v=max(-cap,min(cap,float(requested[0])))
-        w=max(-self.turn_w,min(self.turn_w,float(requested[1]))) if abs(requested[1])>self.settings['turn_threshold_rps'] else float(requested[1])
+        vx=max(-self.axis_caps[0],min(self.axis_caps[0],rx));vy=max(-self.axis_caps[1],min(self.axis_caps[1],ry))
+        length=math.hypot(vx,vy)
+        if length>cap:vx*=cap/length;vy*=cap/length
+        w=max(-self.turn_w,min(self.turn_w,rw)) if abs(rw)>self.settings['turn_threshold_rps'] else rw
         w=max(-self.angular_maximum,min(self.angular_maximum,w))
-        check=self.guard.check((v,w),now)
+        command=pack_twist((vx,vy,w),holo);zero=pack_twist((0.,0.,0.),holo)
+        check=self.guard.check(command,now)
         geometry_ready=(not check['blocked'] or check.get('reason')=='occupied_braking_sweep')
         if ((self.phase=='CRUISE' and geometry_ready and relevant_obstacle) or
                 (check['blocked'] and check.get('reason')=='occupied_braking_sweep'
@@ -114,7 +133,7 @@ class NavigationSpeedGuard:
             if self.hold.update(stopped,now,n.cfg['dock']['hold_s']):
                 self.phase='WAIT_REPLAN';self.stopped_at=now
                 n.event('normal_obstacle_measured_stop')
-            output=(0.,0.)
+            output=zero
         elif self.phase=='WAIT_REPLAN':
             if self.stopped_at<=self.plan_stamp<=now and not check['blocked']:
                 right=getattr(n,'right_preference',None)
@@ -122,13 +141,13 @@ class NavigationSpeedGuard:
                 self.phase='AVOIDING'
                 if target:
                     n.redirect_navigation(target,'RIGHT')
-                    n.event('right_preference_selected');output=(0.,0.)
+                    n.event('right_preference_selected');output=zero
                 else:
                     if right and right.details.get('decision')=='fallback':n.event('right_preference_fallback_original_plan')
-                    n.event('normal_obstacle_fresh_plan_resume');output=(v,w)
-            else:output=(0.,0.)
+                    n.event('normal_obstacle_fresh_plan_resume');output=command
+            else:output=zero
         else:
-            output=(0.,0.) if check['blocked'] else (v,w)
+            output=zero if check['blocked'] else command
             # Near-obstacle/turn caps and the independent braking sweep remain
             # active at the explicitly configured clear-detour ceiling.
         self.details=dict(phase=self.phase,design_maximum_mps=self.maximum,

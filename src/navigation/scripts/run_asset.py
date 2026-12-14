@@ -8,6 +8,7 @@ import argparse,json,math,time
 p=argparse.ArgumentParser();p.add_argument('--simulate',action='store_true');p.add_argument('--ros2',action='store_true');p.add_argument('--headless',action='store_true');p.add_argument('--namespace',default='fabmover_01')
 args,_=p.parse_known_args();OUT=Path(__file__).resolve().parents[3]/'isaacpjt/amr_arm'
 cfg=json.loads((OUT/'config/robot.json').read_text());sensors=json.loads((OUT/'config/sensors.json').read_text())
+if cfg['base'].get('drive')=='mecanum_4wd':raise RuntimeError('Legacy two-wheel sensor runner is incompatible with mecanum. Use navigation_base with an explicit reviewed runtime; do not start both sensor/drive owners.')
 cfg['_joint_contract']=json.loads((OUT/'config/joints.json').read_text())
 from motion_limiter import MotionLimiter
 limiter=MotionLimiter(cfg['base'])
