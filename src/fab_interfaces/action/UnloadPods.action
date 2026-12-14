@@ -1,0 +1,16 @@
+# 도킹과 정차가 확인된 뒤, 지정한 랙 칸의 Pod를 지정한 포트로 옮깁니다.
+string job_id
+string station
+string[] rack_slots
+string[] ports
+---
+# 실제 하역된 랙 칸과 포트는 서로 같은 인덱스로 대응합니다.
+bool success
+string[] unloaded_slots
+string[] ports
+string[] reasons
+# 팔 실행 서버가 주행 자세 복귀를 확인한 경우에만 true입니다.
+bool stowed
+---
+int32 unloaded
+string phase
