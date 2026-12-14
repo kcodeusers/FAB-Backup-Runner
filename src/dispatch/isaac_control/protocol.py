@@ -39,6 +39,7 @@ class Command:
     foup: str | None = None
     slot: str | None = None
     priority: str = "NORMAL"
+    payload_kg: float | None = None      # MOVE: 실은 무게(kg). 없으면 POD 에 실린 FOUP 유무로 판단
 
     def to_json(self) -> str:
         return json.dumps({k: v for k, v in asdict(self).items() if v is not None}, ensure_ascii=False)

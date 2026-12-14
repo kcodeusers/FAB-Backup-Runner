@@ -35,8 +35,12 @@ ap.add_argument("--avoid", default="off", choices=["off", "lidar", "vision", "fu
                 help="장애물 감지·회피 주행 (off = 기존 키네마틱 경로 그대로)")
 ap.add_argument("--sensors", default="raycast", choices=["raycast", "ros"],
                 help="raycast: 장착 위치 기준 광선 계산 / ros: 에셋 런타임의 실제 LiDAR·D455 토픽")
-ap.add_argument("--obstacles", default="none", choices=["none", "demo"],
-                help="demo: 카트·바닥 트레이·테이블·횡단 작업자를 장면에 추가 (/World/NavObstacles 아래 큐브는 언제나 장애물)")
+ap.add_argument("--obstacles", default="none", choices=["none", "demo", "workers"],
+                help="demo: 카트·바닥 트레이·테이블·횡단 작업자 / workers: 규칙 기반 작업자 2명(걷기↔점검) + 가끔 "
+                     "카트·트레이 (연속 운반 시험용). /World/NavObstacles 아래 큐브는 언제나 장애물")
+ap.add_argument("--seed", type=int, default=1, help="--obstacles workers / --workers 의 작업자·카트 시드")
+ap.add_argument("--workers", type=int, default=0,
+                help="1차 통합 조건: --obstacles none 과 함께 규칙 기반 작업자 N 명만 (카트·트레이·데모 상자 없음)")
 args, _ = ap.parse_known_args()
 
 from isaacsim import SimulationApp  # noqa: E402
@@ -158,15 +162,18 @@ class Executor(Node):
         self.last_pub = 0.0
         self.fleet = self.spawner = self.debug = self.ros_sensors = None
         if args.avoid != "off":
-            from isaac_control.isaac_nav import DebugDraw, NavFleet, ObstacleSpawner, RosSensorBridge, demo_movers
-            movers = demo_movers() if args.obstacles == "demo" else []
+            from isaac_control.isaac_nav import (DebugDraw, NavFleet, ObstacleSpawner, RosSensorBridge, demo_movers,
+                                                 worker_movers)
+            movers = demo_movers() if args.obstacles == "demo" else \
+                worker_movers(args.seed) if args.obstacles == "workers" else \
+                worker_movers(args.seed, args.workers, clutter=False) if args.workers > 0 else []
             self.fleet = NavFleet(list(self.robots), args.avoid, args.sensors, movers)
             self.spawner = ObstacleSpawner(stage, movers)
             self.debug = DebugDraw(stage, list(self.robots))
             if args.sensors == "ros":
                 self.ros_sensors = RosSensorBridge(self, self.fleet, self.now)
             self.last_scan_boxes = -1.0
-            self.get_logger().info(f"장애물 회피 주행 ON: 센서 {args.avoid} ({args.sensors}), 장애물 {args.obstacles}")
+            self.get_logger().info(f"장애물 회피 주행 ON: 센서 {args.avoid} ({args.sensors}), 장애물 {args.obstacles}, 작업자 {args.workers}")
         self.get_logger().info(f"AMR {len(self.robots)}대 준비: {list(self.robots)}  명령 토픽 {TOPIC_CMD}")
 
     def now(self) -> float:
@@ -197,7 +204,9 @@ class Executor(Node):
             r.traj = Trajectory(path, r.pose[2], pose["yaw"])
             if self.fleet:                           # 회피 주행: 경로는 참고만, 목표 자세로 직접 계획
                 self.fleet.set_goal(r.name, pose["x"], pose["y"], pose["yaw"],
-                                    hot=cmd.priority == "HOT", loaded=bool(r.rack))
+                                    hot=cmd.priority == "HOT", loaded=bool(r.rack) or bool(cmd.payload_kg),
+                                    payload_kg=cmd.payload_kg if cmd.payload_kg is not None else (
+                                        5.0 * len(r.rack) if r.rack else None))
         else:
             cmd.port_xyz = cmd.port_xyz or self.map.ports[cmd.port]["xyz"]
             if cmd.type == PICK:
@@ -231,6 +240,8 @@ class Executor(Node):
                 for n, r in self.robots.items():
                     self.ros_sensors.set_pose(n, r.pose)
             nav_pose = self.fleet.tick(now, {n: r.pose for n, r in self.robots.items()}, moving)
+            for e in self.fleet.safety_check(now, nav_pose):
+                self.get_logger().warn(e)
             if publish:
                 self.debug.update(self.fleet)
         for r in self.robots.values():

@@ -64,6 +64,10 @@ def load_static(path=MAP_PATH):
 
 
 class CostMap:
+    TALL_Z = 0.9          # 이보다 높게 보인 감지 칸 = 사람일 수 있음
+    PERSON_PAD = 0.0      # 사람 칸 여유(m). 작업자는 대부분 추적(움직임)으로 잡혀 MOVER_PAD 가 실제 여유. 0.25 로 올리면 막힘이 크게 늘어 끔
+    PAD_LIDAR_CELLS = False  # True: 라이다만 본 칸에도 여유 (시험: 시간당 운반 60, 시간초과 36 → 끔)
+
     def __init__(self, res=0.05, robot_height=1.405, map_path=MAP_PATH, mem_s=8.0):
         bounds, boxes = load_static(map_path)
         self.g = Grid(bounds, res)
@@ -85,9 +89,14 @@ class CostMap:
         self.zmin = np.full(shape, 9.0, np.float32)
         self.zmax = np.full(shape, -9.0, np.float32)
         self.mem_s = mem_s
+        # 라이다 평면보다 낮은 칸(바닥 트레이 등)은 앞 카메라만 지울 수 있다. 시간으로 8 s 만에 잊으면
+        # 그 옆에서 돌다가(카메라가 딴 데 봄) 잊고 들이받는다 → 카메라가 '비었다'고 볼 때까지 오래 기억.
+        self.lidar_z = None
+        self.mem_low_s = 45.0
         self.mask = np.zeros(shape, bool)      # 다른 로봇 자리 (넣지 않음)
         self.static_dist = ndimage.distance_transform_edt(~self.static) * res
         self.dist = self.static_dist.copy()
+        self.ddist = np.full(shape, np.inf)
         self.dyn = np.zeros(shape, bool)
         self.act = np.zeros(0, np.int64)       # 살아 있는 동적 칸 (평탄 인덱스)
         self.occ = self.static.copy()
@@ -106,6 +115,16 @@ class CostMap:
             gone = self.mask.ravel()[self.act]
             if gone.any():
                 self.clear(*np.unravel_index(self.act[gone], self.mask.shape))
+
+    def clear_own(self, corners):
+        """내 몸 자리(+5 cm)의 동적 칸을 지운다. 몸이 있는 곳에 장애물이 있을 수 없고, 몸에 가려
+        센서가 다시 못 보는 칸이라 저절로는 안 지워진다 (사람이 몸을 스쳐 지나간 자국에 갇혀 영영 못 움직이던 문제)."""
+        if not self.act.size:
+            return
+        m = self.g.rect_mask(corners)      # 몸 바로 아래만 (팽창하면 몸에 붙어 선 사람 칸까지 지워 못 봄)
+        gone = m.ravel()[self.act]
+        if gone.any():
+            self.clear(*np.unravel_index(self.act[gone], m.shape))
 
     def insert(self, xy: np.ndarray, z: np.ndarray, source: int, t: float):
         if len(xy) == 0:
@@ -146,7 +165,10 @@ class CostMap:
     def update(self, t: float, reach=2.5) -> np.ndarray:
         if self.act.size:
             ai, aj = self.active()
-            old = t - self.last[ai, aj] > self.mem_s
+            mem = self.mem_s
+            if self.lidar_z is not None:
+                mem = np.where(self.zmax[ai, aj] < self.lidar_z - 0.03, self.mem_low_s, self.mem_s)
+            old = t - self.last[ai, aj] > mem
             if old.any():
                 self.clear(ai[old], aj[old])
         dyn = np.zeros_like(self.static)
@@ -165,6 +187,7 @@ class CostMap:
     def _dist_from(self, dyn, reach=2.5):
         if True:
             self.dist = self.static_dist.copy()
+            self.ddist = np.full_like(self.static_dist, np.inf)     # 감지 장애물만의 거리 (벽 옆에 선 사람도 보이게)
             if dyn.any():
                 # 동적 칸 주변(reach m)만 거리 다시 계산 → 전체 EDT 보다 훨씬 빠름
                 di, dj = np.nonzero(dyn)
@@ -172,12 +195,28 @@ class CostMap:
                 i0, i1 = max(di.min() - k, 0), min(di.max() + k + 1, self.g.nx)
                 j0, j1 = max(dj.min() - k, 0), min(dj.max() + k + 1, self.g.ny)
                 sub = ndimage.distance_transform_edt(~dyn[i0:i1, j0:j1]) * self.g.res
+                # 키 큰 감지 물체(사람 키 0.9 m 넘게 보인 칸)는 PERSON_PAD 만큼 더 가깝게 본다 → 지역 회피·보호 정지
+                # 여유(5–6 cm)가 사람에게는 0.3 m 넘게 된다 (서 있는 작업자 옆 0.1 m 로 스치던 문제)
+                # 라이다만 본 칸(z 0.17)도 사람 다리일 수 있다 → 라이다 평면 이상 높이로 보인 칸은 모두 여유를 준다
+                # (바닥 트레이처럼 라이다 아래 낮은 칸만 제외)
+                zt = self.TALL_Z if self.lidar_z is None or not self.PAD_LIDAR_CELLS else min(self.TALL_Z, self.lidar_z - 0.03)
+                tall = dyn[i0:i1, j0:j1] & (self.zmax[i0:i1, j0:j1] > zt)
+                if tall.any() and self.PERSON_PAD > 0:
+                    st = ndimage.distance_transform_edt(~tall) * self.g.res - self.PERSON_PAD
+                    sub = np.minimum(sub, np.maximum(st, 0.0))
                 self.dist[i0:i1, j0:j1] = np.minimum(self.dist[i0:i1, j0:j1], sub)
+                self.ddist[i0:i1, j0:j1] = sub
 
     def exclude_from_dist(self, moving_mask):
         """움직이는 물체 칸은 거리장에서 뺀다 (지역 회피는 예측 위치로 따로 봄 → 지나간 자국에 갇히지 않게)."""
         if moving_mask.any():
             self._dist_from(self.dyn & ~moving_mask)
+            self._excluded = True
+        elif getattr(self, "_excluded", False):
+            # 움직이던 물체가 멈춤 → 뺐던 칸을 거리장에 되돌린다. 지도 칸이 그대로면 update() 가 거리장을 다시 안 만들어
+            # 멈춘 작업자가 추적(움직임)에도 거리장에도 안 보이던 1–2 s 구멍 (그 사이 제자리 회전으로 작업자를 친 경우)
+            self._dist_from(self.dyn)
+            self._excluded = False
 
     def dist_at(self, x, y):
         i, j = self.g.idx(x, y)

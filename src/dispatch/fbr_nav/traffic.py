@@ -32,10 +32,13 @@ class Shared:
     remaining: float = 0.0
     state: str = "IDLE"
     stopped_since: float | None = None
+    leaving: bool = False        # 정차칸에서 막 떠나는 중(출발 후 3 m 안) — '나가는 차 먼저' 규칙
 
 
-def predict(s: Shared, n: int, dt: float, v_nom: float, acc: float) -> np.ndarray:
-    """계획 경로를 따라 가는 예측 자세 (n, 3)."""
+def predict(s: Shared, n: int, dt: float, v_nom: float, acc: float, w_max: float = 0.7) -> np.ndarray:
+    """계획 경로를 따라 가는 예측 자세 (n, 3).
+    방향은 경로 방향으로 '바로' 바뀌지 않고 최대 회전 속도로 따라간다 → 긴 차체가 돌면서 뒤쪽이 쓸고 가는
+    자리까지 예측에 들어간다 (방향을 순간이동시키던 예측 때문에 두 대가 0.3 m 안으로 붙던 문제)."""
     x, y, th = s.pose
     out = np.empty((n, 3))
     if not s.plan or len(s.plan) < 2 or s.state in ("IDLE", "ARRIVED", "YIELD", "WORK"):
@@ -60,6 +63,9 @@ def predict(s: Shared, n: int, dt: float, v_nom: float, acc: float) -> np.ndarra
             h = math.atan2(seg[i, 1], seg[i, 0])
         if k == 0 and abs(((h - th + math.pi) % (2 * math.pi)) - math.pi) > math.pi / 2 and s.v < 0:
             h = th
+        prev = th if k == 0 else out[k - 1, 2]
+        dh = (h - prev + math.pi) % (2 * math.pi) - math.pi
+        h = prev + max(-w_max * dt, min(w_max * dt, dh))
         out[k] = (px, py, h)
     return out
 
@@ -77,6 +83,12 @@ class TrafficManager:
         self.conflict_at: dict[str, tuple] = {}     # 양보 AMR → (t, x, y)
         self.retreat: dict[str, tuple] = {}
         self.events: list[tuple] = []
+        self.last_conflict: dict[str, float] = {}   # 양보 AMR → 마지막으로 충돌 예정이 보인 시각
+        self.retreat_fail: dict[str, float] = {}     # 비켜 서기에 실패한 시각 → 다음엔 상대가 비킴
+        self.t_now = 0.0
+        self.prog: dict[str, tuple] = {}            # 이름 → (마지막으로 0.3 m 넘게 움직인 시각, x, y)
+        self.MUTUAL_S = 20.0
+        self.clear_hold = 1.0                       # 이만큼 계속 안 보여야 양보 해제 (0.1 s 마다 켜졌다 꺼지며 기어가던 문제)
 
     def update_robot(self, s: Shared, t: float):
         old = self.shared.get(s.name)
@@ -84,6 +96,9 @@ class TrafficManager:
             s.stopped_since = old.stopped_since if old and old.stopped_since is not None else t
         else:
             s.stopped_since = None
+        p = self.prog.get(s.name)
+        if p is None or s.state in ("IDLE", "ARRIVED", "WORK") or math.dist(s.pose[:2], p[1:]) > 0.3:
+            self.prog[s.name] = (t, s.pose[0], s.pose[1])
         self.shared[s.name] = s
 
     def _circles(self, P):
@@ -99,41 +114,81 @@ class TrafficManager:
         k = bad[0]
         return k * self.dt, (a[k, 0] + b[k, 0]) / 2, (a[k, 1] + b[k, 1]) / 2
 
+    @staticmethod
+    def _blocks(a: Shared, b: Shared) -> bool:
+        """a 가 b 의 목적지(경로 끝: 접근점·정차칸) 바로 앞에 서 있음 → b 는 a 가 비키기 전엔 못 들어간다."""
+        if not b.plan:
+            return False
+        return math.dist(a.pose[:2], b.plan[-1][:2]) < 1.8
+
+    def _order(self, sa: Shared, sb: Shared):
+        """(양보할 쪽, 먼저 갈 쪽). 상대 목적지를 막고 서 있는 차가 먼저 (비켜야 상대가 들어감)."""
+        ab, ba = self._blocks(sa, sb), self._blocks(sb, sa)
+        if ab != ba:
+            return (sb.name, sa.name) if ab else (sa.name, sb.name)
+        return (sa.name, sb.name) if self._rank(sa) < self._rank(sb) else (sb.name, sa.name)
+
     def _rank(self, s: Shared):
-        return (s.hot, s.loaded, -s.remaining, s.name)
+        # 나가는 차 먼저 (엘리베이터 규칙): 정차칸 앞 좁은 자리에서 떠나는 차가 비켜야 들어올 수 있다.
+        # 들어오는 차가 우선이면 떠나는 차가 정차칸 앞(들어오는 차의 접근 자리)에 갇혀 둘 다 못 움직인다.
+        return (s.hot, s.leaving, s.loaded, -s.remaining, s.name)
 
     def step(self, t: float):
+        self.t_now = t
         names = sorted(self.shared)
         for n in names:
             s = self.shared[n]
-            self.pred[n] = predict(s, self.n, self.dt, self.robot.v_max, self.robot.acc)
+            self.pred[n] = predict(s, self.n, self.dt, self.robot.v_max, self.robot.acc, self.robot.w_max)
         active = set()
         for i, a in enumerate(names):
             for b in names[i + 1:]:
                 c = self._first_conflict(self.pred[a], self.pred[b])
                 if c is None:
                     continue
-                pair = None
+                # 서 있는 차(일하는 중·도착)는 그냥 정적 장애물이다. 양보(대기)로 다루면 상대가 떠날 때까지
+                # 영원히 기다린다 → 양보 관계를 만들지 않고, 움직이는 쪽이 전역 비용(others_now)·지역 회피로 돌아간다.
+                if any(self.shared[n].state in ("WORK", "ARRIVED", "IDLE") for n in (a, b)):
+                    continue
                 if self.yield_to.get(a) == b:
                     pair = (a, b)
                 elif self.yield_to.get(b) == a:
                     pair = (b, a)
                 else:
                     sa, sb = self.shared[a], self.shared[b]
-                    # 이미 일하는 중(WORK)이거나 도착한 차는 비킬 수 없음 → 움직이는 쪽이 양보
-                    if sa.state in ("WORK", "ARRIVED", "IDLE"):
-                        pair = (b, a)
-                    elif sb.state in ("WORK", "ARRIVED", "IDLE"):
-                        pair = (a, b)
-                    else:
-                        pair = (a, b) if self._rank(sa) < self._rank(sb) else (b, a)
+                    pair = self._order(sa, sb)
                     self.events.append((round(t, 2), "conflict", pair[0], "yields to", pair[1], round(c[0], 2)))
                 lo, hi = pair
                 self.yield_to[lo] = hi
                 self.conflict_at[lo] = c
+                self.last_conflict[lo] = t
                 active.add(lo)
+        # 서로 붙어서 둘 다 20 s 넘게 진전 없음(양보 관계 없이 지역 회피끼리 막힘) → 순위 낮은 쪽이 비켜 선다
+        for i, a in enumerate(names):
+            for b in names[i + 1:]:
+                sa, sb = self.shared[a], self.shared[b]
+                if any(x.state in ("IDLE", "ARRIVED", "WORK") for x in (sa, sb)) or a in self.retreat or b in self.retreat:
+                    continue
+                if t - self.retreat_fail.get(a, -1e9) < 20.0 or t - self.retreat_fail.get(b, -1e9) < 20.0:
+                    continue
+                if t - self.prog[a][0] < self.MUTUAL_S or t - self.prog[b][0] < self.MUTUAL_S:
+                    continue
+                ca = self._circles(np.array([sa.pose]))[0]
+                cb = self._circles(np.array([sb.pose]))[0]
+                if np.linalg.norm(ca[:, None] - cb[None], axis=-1).min() - 2 * self.cr > 2.0:
+                    continue
+                lo, hi = self._order(sa, sb)
+                if t - self.retreat_fail.get(lo, -1e9) < 90.0 and t - self.retreat_fail.get(hi, -1e9) >= 90.0:
+                    lo, hi = hi, lo
+                self.yield_to.pop(hi, None)
+                self.yield_to[lo] = hi
+                self.last_conflict[lo] = t
+                self.retreat[lo] = (t, hi)
+                self.prog[lo] = self.prog[hi] = (t, 0.0, 0.0)
+                self.events.append((round(t, 2), "mutual-stall", lo, "retreats for", hi))
         for n in list(self.yield_to):
-            if n not in active:
+            if n in self.retreat:                     # 비켜 서는 중에는 양보 관계 유지
+                continue
+            if n not in active and t - self.last_conflict.get(n, -1e9) >= self.clear_hold:
                 self.events.append((round(t, 2), "clear", n))
                 self.yield_to.pop(n)
                 self.conflict_at.pop(n, None)
@@ -142,7 +197,13 @@ class TrafficManager:
             a, b = self.shared[lo], self.shared[hi]
             if (a.stopped_since is not None and b.stopped_since is not None
                     and t - a.stopped_since > self.deadlock_s and t - b.stopped_since > self.deadlock_s
-                    and lo not in self.retreat):
+                    and lo not in self.retreat and hi not in self.retreat):
+                if t - self.retreat_fail.get(lo, -1e9) < 90.0:
+                    if t - self.retreat_fail.get(hi, -1e9) < 90.0:
+                        continue                     # 둘 다 막 실패함 → 서로 정체 감지(20 s)에 맡김
+                    self.yield_to.pop(lo, None)      # 방금 못 비킨 쪽 대신 상대가 비킨다
+                    self.yield_to[hi] = lo
+                    lo, hi = hi, lo
                 self.retreat[lo] = (t, hi)
                 self.events.append((round(t, 2), "deadlock", lo, "retreats for", hi))
 
@@ -162,16 +223,25 @@ class TrafficManager:
         for n, p in self.pred.items():
             if n == name:
                 continue
+            still = np.repeat(np.array([self.shared[n].pose], float), len(p), axis=0)   # 지금 자세 그대로 (예측 첫 칸은 이미 돌아가 있음)
             if self.yield_to.get(n) == name:
-                out.append(np.repeat(p[:1], len(p), axis=0) if self.shared[n].v < 0.05 else p)
+                out.append(still if self.shared[n].v < 0.05 else p)
             else:
                 out.append(p)
+                # 서 있는 차는 '곧 출발한다'는 예측만 믿으면 안 된다: 실제로는 계속 서 있을 수 있음(막힘·대기)
+                # → 지금 자리에 그대로 있는 경우도 같이 본다 (예측만 보고 0.17 m 옆을 스쳐 지나가던 문제)
+                if abs(self.shared[n].v) < 0.1:
+                    out.append(still)
         return out
 
     def others_now(self, name: str) -> list[tuple]:
         """서 있는(일하는·양보 중·도착한) 다른 AMR 자리. 움직이는 AMR은 충돌 예측·양보로 다룬다."""
         return [s.pose for n, s in self.shared.items()
                 if n != name and (abs(s.v) < 0.05 or s.state in ("WORK", "YIELD", "IDLE", "ARRIVED"))]
+
+    def others_now_all(self, name: str) -> list[tuple]:
+        """다른 AMR 전부의 지금 자세 (보호 필드용)."""
+        return [s.pose for n, s in self.shared.items() if n != name]
 
     def must_hold(self, name: str, my_pred: np.ndarray) -> bool:
         """다시 짠 경로로도 시간상 겹치면 그 자리에서 기다려야 함."""
@@ -180,5 +250,9 @@ class TrafficManager:
             return False
         return self._first_conflict(my_pred, self.pred[hi]) is not None
 
-    def retreat_done(self, name: str):
+    def retreat_done(self, name: str, failed: bool = False):
+        if failed:
+            self.retreat_fail[name] = self.t_now
         self.retreat.pop(name, None)
+        self.yield_to.pop(name, None)
+        self.last_conflict[name] = -1e9
