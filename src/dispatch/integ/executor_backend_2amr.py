@@ -21,6 +21,10 @@ ap = argparse.ArgumentParser()
 ap.add_argument("--run-dir", type=Path, required=True)
 ap.add_argument("--profile", type=Path, required=True)
 ap.add_argument("--amr", required=True, help="팔 · 관제 이름 (amr_1, amr_2)")
+ap.add_argument("--dock-person-guard", type=int, default=1,
+                help="1: 도킹 칸(로봇 ↔ 도킹 자리)에 사람이 있으면 그쪽으로 움직이지 않음 (팀 검사는 제동 거리만 봄)")
+ap.add_argument("--dock-retreat", type=int, default=0,
+                help="1: 도킹 칸에 사람이 10 s 넘게 있으면 도킹 취소 → 앞으로 접근점까지 빠짐 → 칸이 비면 다시 도킹")
 ap.add_argument("--odom-stall-s", type=float, default=10.0, help="odom 이 이만큼(실시간 s) 끊기면 FAULT (팀 기본 1 s)")
 args = ap.parse_args()
 sys.path.insert(0, str(args.profile))
@@ -30,6 +34,8 @@ from geometry_msgs.msg import Twist  # noqa: E402
 from std_msgs.msg import Bool, String  # noqa: E402
 
 import executor as E  # noqa: E402  (팀 파일을 profile 폴더에 복사한 것)
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import dock_lane  # noqa: E402
 
 
 class BackendExecutor(E.Executor):
@@ -44,6 +50,20 @@ class BackendExecutor(E.Executor):
         self.people, self.block_since, self.alert, self.alert_t = [], None, None, -1e9
         self.create_subscription(String, "fbr_nav/people", self._people, 10)
         self.alert_pub = self.create_publisher(String, f"/fabflow/{args.amr}/alert", 10)
+        # 도킹 칸 사람 검사 (팀 obstacle_guard.check 를 감쌈) · 빠져나가기
+        self.lane_since, self.retreat, self.clear_since, self.lane_info = None, None, None, None
+        if self.obstacle_guard is not None and args.dock_person_guard:
+            orig_check = self.obstacle_guard.check
+
+            def check(output, now):
+                w = orig_check(output, now)
+                if w.get("blocked"):
+                    return w
+                why = self._person_block(output)
+                if why:
+                    w = dict(w, blocked=True, reason=why, person=self.lane_info)
+                return w
+            self.obstacle_guard.check = check
         orig = self.backend.accept
 
         def accept(goal):
@@ -119,8 +139,73 @@ class BackendExecutor(E.Executor):
             self.event(f"blocked_by_person waiting={now - self.block_since:.0f}s person={self.alert['person']}")
             self.alert_pub.publish(String(data=json.dumps(self.alert, ensure_ascii=False)))
 
+    def _station(self):
+        return self.cfg["stations"][min(self.leg, len(self.cfg["stations"]) - 1)]
+
+    def _lane(self):
+        st = self._station()
+        return dock_lane.lane_people(self.pose, st["dock"], st.get("dock_direction", 1), self.people)
+
+    def _person_block(self, output):
+        """도킹 중 사람 쪽으로 가는 움직임이면 막는 이유, 아니면 None."""
+        if self.state != "DOCKING" or self.pose is None:
+            return None
+        v, w = output
+        st = self._station()
+        lane = self._lane()
+        self.lane_info = [[round(a, 2) for a in p[:2]] + [round(p[3], 2)] for p in lane] or None
+        if self.retreat == "wait_clear" and (v or w):
+            return "person_in_dock_lane_wait_clear"
+        if lane and v and (v > 0) == (st.get("dock_direction", 1) > 0) and self.retreat != "out":
+            return "person_in_dock_lane"
+        if w and dock_lane.near_people(self.pose, self.people):
+            return "person_near_rotation"
+        return None
+
+    def _dock_retreat(self):
+        if not args.dock_retreat:
+            return
+        now = self.now_s()
+        st = self._station()
+        if self.state != "DOCKING":
+            if self.retreat:
+                self.cfg.setdefault("dock_control", {})["refine_approach_pose"] = self.retreat_saved
+            self.retreat, self.lane_since = None, None
+            return
+        lane = self._lane()
+        if self.retreat is None:
+            if not lane:
+                self.lane_since = None
+                return
+            self.lane_since = self.lane_since or now
+            if now - self.lane_since < 10.0:
+                return
+            # 도킹 취소: 팀 도킹 제어의 '접근점 다듬기'(앞으로 접근점까지, 안전 검사 그대로)를 다시 씀
+            ctrl = self.cfg.setdefault("dock_control", {})
+            self.retreat_saved = ctrl.get("refine_approach_pose", False)
+            ctrl["refine_approach_pose"] = True
+            self.dock_approach_refined, self.dock_line_aligned, self.hold = False, False, E.DockHold()
+            self.retreat = "out"
+            self.event(f"dock_retreat_for_person person={self.lane_info} to={st.get('approach')}")
+            self.alert_pub.publish(String(data=json.dumps(dict(status="dock_retreat_for_person", amr=args.amr,
+                                                                station=st.get("station_id"), person=self.lane_info))))
+        elif self.retreat == "out" and self.dock_approach_refined:
+            self.retreat, self.clear_since = "wait_clear", None
+            self.event("dock_retreat_at_approach_waiting_clear")
+        elif self.retreat == "wait_clear":
+            if lane:
+                self.clear_since = None
+                return
+            self.clear_since = self.clear_since or now
+            if now - self.clear_since >= 3.0:
+                self.cfg["dock_control"]["refine_approach_pose"] = self.retreat_saved
+                self.retreat, self.lane_since = None, None
+                self.event("dock_retry_lane_clear")
+                self.alert_pub.publish(String(data=json.dumps(dict(status="clear", amr=args.amr))))
+
     def tick(self):
         self._check_person_block()
+        self._dock_retreat()
         if self.state != "DOCKED":
             self._dock_seen = None
         elif self._dock_seen is None:
@@ -128,7 +213,7 @@ class BackendExecutor(E.Executor):
         super().tick()
 
     def state_fields_extra(self):
-        return dict(arm_busy=self.arm_busy, need_stow=self.need_stow, alert=self.alert)
+        return dict(arm_busy=self.arm_busy, need_stow=self.need_stow, alert=self.alert, dock_retreat=self.retreat)
 
 
 def main():
