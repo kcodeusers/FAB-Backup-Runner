@@ -42,7 +42,7 @@ class NavFleet:
             self.world = World(self.robot, list(movers))
         self.extra_boxes = []          # /World/NavObstacles 에서 읽은 상자
         self.next_ctrl = 0.0
-        self.next_cam = 0.0
+        self.next_sensor: dict[str, float] = {}     # 센서 이름 → 다음 측정 시각
         self.start_len = {}
         # 안전 감시 (시뮬·Isaac 공용): AMR ↔ 사람·물체 충돌/접촉, AMR 끼리 간격
         self.safety = {"collisions": 0, "contacts": 0, "gap_viol": 0, "min_gap": 9.0, "min_person": 9.0}
@@ -75,16 +75,23 @@ class NavFleet:
             m.update(t, poses)
         if self.world is not None:
             self.world.static_extra = self.extra_boxes
-            cam = t >= self.next_cam
-            if cam:
-                self.next_cam = t + 1 / 15
+            # 센서마다 자기 주기로 (robot_model: 라이다 20 Hz, D455 15 Hz = isaacpjt/amr_arm/config/sensors.json).
+            # 프레임(시뮬 30 Hz, Isaac 렌더 주기)마다 '주기가 돌아온 센서'만 측정한다.
+            due = {}
+            for S in list(self.robot.lidars) + list(self.robot.cams):
+                nt = self.next_sensor.get(S.name, 0.0)
+                due[S.name] = t >= nt - 1e-9
+                if due[S.name]:
+                    nt += 1.0 / S.hz
+                    self.next_sensor[S.name] = nt if nt > t else t + 1.0 / S.hz   # 프레임이 느리면 밀린 만큼 건너뜀
             for n in moving:
                 nav = self.navs[n]
                 for L in self.robot.lidars:
-                    r, a0, da = self.world.lidar_scan(L.name, poses[n], t, poses, n)
-                    nav.perception.lidar(L, poses[n], r, a0, da, t)
-                if cam:
-                    for C in self.robot.cams:
+                    if due[L.name]:
+                        r, a0, da = self.world.lidar_scan(L.name, poses[n], t, poses, n)
+                        nav.perception.lidar(L, poses[n], r, a0, da, t)
+                for C in self.robot.cams:
+                    if due[C.name]:
                         z, K = self.world.depth_image(C.name, poses[n], t, poses, n)
                         nav.perception.depth(C, poses[n], z, t, K)
         out = dict(poses_deg)

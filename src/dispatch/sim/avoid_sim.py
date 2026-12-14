@@ -175,7 +175,7 @@ def make_obstacle(kind, x, y, hd, t_on, name):
     return m
 
 
-def run(scn: dict, mode: str, seed=0, t_max=300.0, record=False, dt=0.05):
+def run(scn: dict, mode: str, seed=0, t_max=300.0, record=False, dt=1 / 60):
     robot = load_robot()
     world = World(robot, [], seed=seed)
     tm = TrafficManager(robot) if mode not in ("baseline", "fusion_nt") else None
@@ -192,7 +192,7 @@ def run(scn: dict, mode: str, seed=0, t_max=300.0, record=False, dt=0.05):
     appear = {}
     t = 0.0
     next_ctrl = 0.0
-    next_cam = 0.0
+    next_sensor = {}
     k = 0
     while t < t_max:
         poses = {n: a.pose for n, a in agents.items()}
@@ -226,19 +226,24 @@ def run(scn: dict, mode: str, seed=0, t_max=300.0, record=False, dt=0.05):
                     name = f"{ob['kind']}{len(world.movers)}"
                     world.movers.append(make_obstacle(ob["kind"], x, y, hd, t + ob.get("delay", 0.0), name))
                     appear[name] = t + ob.get("delay", 0.0)
-        # 센서
+        # 센서: 각자 주기로 (라이다 20 Hz, D455 15 Hz — robot_model / sensors.json)
+        due = {}
+        for S in list(robot.lidars) + list(robot.cams):
+            due[S.name] = t >= next_sensor.get(S.name, 0.0) - 1e-9
+            if due[S.name]:
+                nt = next_sensor.get(S.name, 0.0) + 1.0 / S.hz
+                next_sensor[S.name] = nt if nt > t else t + 1.0 / S.hz
         for n, a in agents.items():
             if a.done_t is not None:
                 continue
             for L in robot.lidars:
-                r, a0, da = world.lidar_scan(L.name, a.pose, t, poses, n)
-                a.nav.perception.lidar(L, a.pose, r, a0, da, t)
-            if t >= next_cam:
-                for C in robot.cams:
+                if due[L.name]:
+                    r, a0, da = world.lidar_scan(L.name, a.pose, t, poses, n)
+                    a.nav.perception.lidar(L, a.pose, r, a0, da, t)
+            for C in robot.cams:
+                if due[C.name]:
                     z, K = world.depth_image(C.name, a.pose, t, poses, n)
                     a.nav.perception.depth(C, a.pose, z, t, K)
-        if t >= next_cam:
-            next_cam += 1 / 15
         # 제어 10 Hz
         if t >= next_ctrl - 1e-9:
             next_ctrl += 0.1
