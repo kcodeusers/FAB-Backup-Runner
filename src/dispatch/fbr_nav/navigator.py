@@ -56,11 +56,16 @@ class Navigator:
         self.corr_key = None
         self.hot = False
         self.loaded = False
-        self.stats = {"replans": 0, "plan_ms": [], "step_ms": [], "estops": 0, "yield_s": 0.0, "blocked_s": 0.0}
+        self.stats = {"replans": 0, "plan_ms": [], "step_ms": [], "estops": 0, "yield_s": 0.0, "blocked_s": 0.0,
+                      "recoveries": 0}
         self.retreat_goal = None
         self.t_last = None
         self.info = {}
         self.undock_dir = None
+        self.flow: list = []           # 최근 30 s 동안 움직이는 물체(사람·카트)가 지나간 자리 (t, x, y)
+        self.flow_t = -1e9
+        self.stall_ref = None          # (t, x, y, th) 마지막으로 '움직였다'고 본 시각·자세
+        self.escape_until = -1e9       # 이 시각까지 막힘 탈출 기동
 
     # ---- 목표 -----------------------------------------------------------------
     def set_goal(self, goal, hot=False, loaded=False):
@@ -70,33 +75,44 @@ class Navigator:
         self.state = "UNDOCK"
         self.undock_dir = None
         self.last_plan_t = -1e9
+        self.stall_ref = None
+        self.escape_until = -1e9
+        self.failed_approaches = []
 
     def _rot_clear(self, x, y, extra=0.05):
         # 제자리 회전 원 안에 장애물이 없어야 (정적 + 지금 아는 동적)
         return float(self.cm.dist_at(x, y)) > self.robot.radius_turn + extra
 
-    def _approach_point(self, goal):
-        """목표 뒤쪽(진입 방향 반대) 직선 위에서 '제자리 회전해도 안전한' 가장 가까운 점.
-        없으면 옆으로 조금 비켜 난 점 (도킹 때 살짝 사선 진입)."""
+    def _approach_point(self, goal, exclude=()):
+        """도킹 직선의 시작점(접근점). 조건: 그 자리에서 제자리 회전 가능 + 접근점→목표 직선이 정적 장애물에 안 걸림.
+
+        후보: 목표 뒤쪽(앞으로 진입) + 목표 앞쪽(후진 진입, 뒤가 벽에 붙은 home 같은 자리).
+        점수: 옆 비킴(off)은 도킹 길이(d)에 대한 각도로 벌점 → 옆으로 비킨 접근점이면 도킹 길이를 길게 잡아
+        긴 차체가 직선에 붙을 여유를 준다(짧은 거리에서 0.8 m 옆으로 꺾어 들어가 30° 비뚤게 서던 문제).
+        """
         gx, gy, gyaw = goal
         c, s = math.cos(gyaw), math.sin(gyaw)
         if self.cm.dist is None:
             self.cm.update(0.0)
         best, bs = None, 1e9
-        for off in [0.0, -0.3, 0.3, -0.5, 0.5, -0.8, 0.8, -1.0, 1.0, -1.2, 1.2, -1.5, 1.5]:
-            for d in np.arange(1.3, 6.01, 0.1):
-                sc = d + 1.5 * abs(off)
-                if sc >= bs:
-                    break
-                x, y = gx - d * c - off * s, gy - d * s + off * c
-                if not self._rot_clear(x, y):
-                    continue
-                # 접근점 → 목표 직선(도킹 길)이 정적 장애물에 안 걸려야
-                u = np.linspace(0, 1, 20)
-                if (self.cm.dist_at(x + (gx - x) * u, y + (gy - y) * u) < self.robot.half_w + 0.05).any():
-                    continue
-                best, bs = (float(x), float(y), gyaw), sc
-                break
+        offs = [0.0, -0.3, 0.3, -0.5, 0.5, -0.8, 0.8, -1.0, 1.0, -1.2, 1.2, -1.5, 1.5]
+        for sgn, pen in ((1, 0.0), (-1, 0.8)):            # +1 목표 뒤에서 전진 진입, −1 목표 앞에서 후진 진입
+            for off in offs:
+                for d in np.arange(1.3, 6.01, 0.1):
+                    sc = pen + 0.3 * d + 3.0 * abs(off) / d
+                    if sc >= bs and d > 3.0 * abs(off) ** 0.5 + 1.3:
+                        break
+                    if sc >= bs:
+                        continue
+                    x, y = gx - sgn * d * c - off * s, gy - sgn * d * s + off * c
+                    if not self._rot_clear(x, y):
+                        continue
+                    if any(math.dist((x, y), e[:2]) < 0.5 for e in exclude):
+                        continue
+                    u = np.linspace(0, 1, 20)
+                    if (self.cm.dist_at(x + (gx - x) * u, y + (gy - y) * u) < self.robot.half_w + 0.05).any():
+                        continue
+                    best, bs = (float(x), float(y), gyaw), sc
         return best or (gx - 1.5 * c, gy - 1.5 * s, gyaw)
 
     # ---- 공유 정보 ------------------------------------------------------------
@@ -142,6 +158,12 @@ class Navigator:
             pts = np.array([(tr.x + tr.vx * k * 0.25, tr.y + tr.vy * k * 0.25) for tr in mv for k in range(7)])
             e2 = corridor_cost(self.gp.g, pts, 0.9, 6.0)
             extra = e2 if extra is None else extra + e2
+        # 사람이 계속 오가는 띠(최근 30 s 이동 흔적)도 비싸게: 띠를 피해 돌아갈 길이 있으면 그쪽으로,
+        # 없으면 띠를 가장 짧게(수직으로) 건너게 한다. 띠 한가운데서 서서 사람과 계속 마주치던 문제.
+        if self.flow:
+            fp = np.array([(fx, fy) for _, fx, fy in self.flow])
+            e4 = corridor_cost(self.gp.g, fp, 0.8, self.flow_weight)
+            extra = e4 if extra is None else extra + e4
         self.gp.plan_field(target[:2], extra)
         self.plan = self.gp.path(pose[:2])
         self.stats["plan_ms"].append((time.perf_counter() - t0) * 1e3)
@@ -150,6 +172,47 @@ class Navigator:
         self.plan_version = self.cm.version
         self.corr_key = key
         return True
+
+    # ---- 막힘 감지 · 복구 -------------------------------------------------------
+    STALL_S = 4.0
+
+    def _check_stall(self, t, pose):
+        """움직이라는 상태인데 STALL_S 동안 5 cm·5° 도 못 움직이면 복구.
+        (양보 대기·안전정지 직후처럼 일부러 서 있는 경우는 제외 — 상대가 지나가면 풀린다)"""
+        x, y, th = pose
+        holding = getattr(self, "holding", False) and self.state == "DRIVE"
+        if self.state in ("IDLE", "ARRIVED") or self.goal is None or holding:
+            self.stall_ref = (t, x, y, th)
+            return
+        r = self.stall_ref
+        if r is None or math.dist((x, y), r[1:3]) > 0.05 or abs(wrap(th - r[3])) > math.radians(5):
+            self.stall_ref = (t, x, y, th)
+            return
+        if t - r[0] < self.STALL_S or t < self.escape_until:
+            return
+        self.stats["recoveries"] += 1
+        self.stall_ref = (t, x, y, th)
+        if self.state in ("DOCK", "ALIGN", "APPROACH", "UNDOCK"):
+            # 도킹 직선이 막혔거나 회전 자리가 없음 → 넓은 쪽으로 잠깐 빠졌다가 접근점부터 다시.
+            # 같은 접근점에서 두 번 막히면 다른 접근점(반대 방향 진입 포함)으로 바꾼다.
+            if self.state != "UNDOCK":
+                self.failed_approaches = getattr(self, "failed_approaches", []) + [self.approach]
+                if len(self.failed_approaches) >= 2:
+                    self.approach = self._approach_point(self.goal, exclude=self.failed_approaches[-1:])
+            self.state = "DRIVE"
+            self.undock_dir = None
+        # DRIVE: 지역 최소점(제자리 0 속도가 최선) → 잠깐 탈출 기동 (후진·호 포함, 여유 넓히는 쪽)
+        self.escape_until = t + 2.5
+        self.last_plan_t = -1e9
+
+    flow_weight = 4.0
+
+    def _record_flow(self, t):
+        if t - self.flow_t < 0.5:
+            return
+        self.flow_t = t
+        self.flow = [f for f in self.flow if t - f[0] < 30.0]
+        self.flow += [(t, tr.x, tr.y) for tr in self.perception.tracks if tr.moving]
 
     def movers(self):
         return [Moving(tr.x, tr.y, tr.vx, tr.vy, tr.r + 0.05) for tr in self.perception.tracks if tr.moving]
@@ -162,6 +225,8 @@ class Navigator:
         if self.traffic:
             self.cm.set_mask([self.robot.corners(s.pose) for n, s in self.traffic.shared.items() if n != self.name])
         self.perception.update(t)
+        self._record_flow(t)
+        self._check_stall(t, pose)
         out = self._step(t, pose, v, w, dt)
         self.stats["step_ms"].append((time.perf_counter() - t0) * 1e3)
         return out
@@ -175,7 +240,13 @@ class Navigator:
             return self.lp._brake(v, w)
 
         # 안전 정지: 다른 모든 판단보다 먼저 (도킹·정렬은 일부러 장비에 붙는 단계라 동적 장애물만 따로 봄)
-        if self.state not in ("DOCK", "ALIGN") and self.lp.protective_stop(st, movers):
+        # 보호 필드에는 다른 AMR 몸(원 6개)도 넣는다 (지역 회피 결과와 상관없이 마지막 안전장치)
+        amr_now = []
+        if self.traffic:
+            for o in self.traffic.others_now_all(self.name):
+                for cx_, cy_ in self.lp.circles_world(np.array(o)):
+                    amr_now.append(Moving(float(cx_), float(cy_), 0.0, 0.0, self.lp.cr + 0.10))
+        if self.state not in ("DOCK", "ALIGN") and self.lp.protective_stop(st, movers + amr_now):
             self.stats["estops"] += 1
             self.info = {"estop": True}
             dv = self.robot.e_stop_dec * dt
@@ -207,14 +278,15 @@ class Navigator:
                     if self.traffic:
                         self.traffic.retreat_done(self.name)
                     self._replan(t, pose, force=True)
-            elif dist < 0.6:
+            elif dist < 0.6 and t >= self.escape_until:
                 self.state = "APPROACH"
+                self.holding = False
                 return self.lp._brake(v, w)
             self._replan(t, pose)
             # 양보: 다시 짠 경로로도 시간상 겹치면 대기
             if self.traffic and self.state == "DRIVE" and self.name in self.traffic.yield_to:
                 me = Shared(self.name, pose, v, self.plan, state="DRIVE")
-                mp = predict(me, self.traffic.n, self.traffic.dt, self.robot.v_max, self.robot.acc)
+                mp = predict(me, self.traffic.n, self.traffic.dt, self.robot.v_max, self.robot.acc, self.robot.w_max)
                 if self.traffic.must_hold(self.name, mp):
                     self.stats["yield_s"] += dt
                     self.info = {"yield": True}
@@ -228,9 +300,16 @@ class Navigator:
                 ref = math.atan2(b[1] - a[1], b[0] - a[0])
             cap = max(0.25, min(self.robot.v_max, math.sqrt(2 * self.robot.acc * max(dist - 0.1, 0.0)) + 0.05))
             # 속도 구역: 움직이는 물체(사람·카트)가 3 m 안이면 0.5 m/s 로 (갑자기 방향 바꿔도 설 수 있게)
-            if any(math.hypot(m.x - x, m.y - y) < 3.0 for m in movers):
+            # 단, 멀어지는 물체는 제외 (지나간 사람 뒤로 빨리 건너가야 다음에 돌아오기 전에 띠를 벗어난다)
+            def closing(m):
+                dx, dy = x - m.x, y - m.y
+                d = math.hypot(dx, dy)
+                return d < 1.5 or (m.vx * dx + m.vy * dy) / max(d, 1e-6) > 0.1
+            if any(math.hypot(m.x - x, m.y - y) < 3.0 and closing(m) for m in movers):
                 cap = min(cap, 0.5)
-            (vc, wc), info = self.lp.choose(st, movers, others, ref_heading=ref, v_cap=cap)
+            escape = t < self.escape_until
+            (vc, wc), info = self.lp.choose(st, movers, others, ref_heading=ref, v_cap=cap, escape_mode=escape)
+            info["escape"] = escape
             self.info = info
             if info["blocked"]:
                 # 피할 궤적이 하나도 없음 = 곧 부딪힘 → 편한 감속(0.3)이 아니라 안전정지 감속으로 바로 선다
@@ -298,6 +377,10 @@ class Navigator:
             if along < 0:
                 hd = wrap(hd + math.pi)
             wt = 1.5 * wrap(hd - th) if math.dist((x, y), (gx, gy)) > 0.25 else 1.5 * wrap(gyaw - th) + math.atan2(1.2 * cross, 0.3) * 0.8
+            # 도킹 중 몸을 크게 틀면 긴 차체 뒤쪽이 옆 물체로 휘둘린다 → 목표 방향 ±25° 안에서만 조향
+            dev = wrap(th - gyaw)
+            if abs(dev) > math.radians(25) and wt * dev > 0:
+                wt = 0.0
             wt = max(-self.robot.w_max, min(self.robot.w_max, wt))
             if self._dock_blocked(pose, along):
                 self.stats["blocked_s"] += dt
@@ -347,9 +430,9 @@ class Navigator:
         j = np.clip(j, 0, self.cm.g.ny - 1)
         di, dj = np.nonzero(dyn)
         dx, dy = self.cm.g.center(di, dj)
-        cc = C.reshape(-1, 2)
-        dd = np.hypot(cc[:, 0:1] - dx[None], cc[:, 1:2] - dy[None]).min() - self.lp.cr
-        return dd < 0.05
+        dk = np.hypot(C[..., 0][..., None] - dx, C[..., 1][..., None] - dy).min(axis=(1, 2)) - self.lp.cr
+        # 지금 이미 가까워도 진행하면서 더 멀어지면 막힌 게 아님 (옆 물체에 몸이 붙은 채 영원히 서 있던 문제)
+        return bool(dk[1:].min() < 0.05 and dk[1:].min() < dk[0] - 0.005)
 
     def _start_retreat(self, pose):
         """옆 빈자리 찾기: 반경 1.5~3 m 원 위 후보 중 상대 띠에서 가장 멀고 회전 가능한 곳."""

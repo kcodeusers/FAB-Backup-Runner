@@ -43,6 +43,9 @@ class LocalPlanner:
         self.cx, self.cr = robot.circles
         self.w_prog, self.w_speed, self.w_clear, self.w_head = 1.0, 0.25, 0.35, 0.25
         self.last_best = None
+        # AMR 끼리는 일반 장애물보다 넓게 띄운다(외곽 원 간격 0.06+0.30 m). 판정 기준(0.3 m)보다 여유 있게.
+        # 긴 차체가 돌면서 뒤쪽이 쓸고 가는 자리까지 궤적 전체로 본다.
+        self.amr_extra = 0.30
 
     def _rollout(self, state, targets):
         """state=(x,y,th,v,w), targets=(N,2) → poses (N, n, 3), vels (N, n, 2)."""
@@ -74,7 +77,8 @@ class LocalPlanner:
         return np.stack([P[..., 0:1] + c * self.cx, P[..., 1:2] + s * self.cx], axis=-1)
 
     def choose(self, state, movers: list[Moving] = (), others: list[np.ndarray] = (),
-               ref_heading: float | None = None, v_cap: float | None = None, allow_reverse=True):
+               ref_heading: float | None = None, v_cap: float | None = None, allow_reverse=True,
+               escape_mode=False):
         """others: 다른 AMR 예측 자세 배열 [(n, 3)], 같은 시간 간격 dt.
         반환 ((목표 v, 목표 w), info)."""
         x, y, th, v, w = state
@@ -97,7 +101,7 @@ class LocalPlanner:
         for o in others:                                             # 다른 AMR: 원 6개 vs 원 6개
             oc = self.circles_world(o[: self.n])                     # (n, 4, 2)
             dd = np.linalg.norm(C[:, :, :, None, :] - oc[None, :, None, :, :], axis=-1) - 2 * self.cr
-            dmin_t = np.minimum(dmin_t, dd.min(axis=(2, 3)) - 0.05)
+            dmin_t = np.minimum(dmin_t, dd.min(axis=(2, 3)) - self.amr_extra)
         hit = dmin_t < self.margin
         # 끝 속도로 멈추는 데 필요한 거리까지 비어 있어야 '허용 속도'
         first_hit = np.where(hit.any(1), hit.argmax(1), self.n)
@@ -113,10 +117,19 @@ class LocalPlanner:
         prog = ctg0 - ctg
         clear = np.clip(dmin_t.min(1), 0.01, 2.0)
         score = (self.w_prog * prog + self.w_speed * V[:, -1, 0] - self.w_clear * (1.0 / clear) * 0.1)
+        dh = np.zeros(len(T))
         if ref_heading is not None:
             dh = np.abs((end[:, 2] - ref_heading + math.pi) % (2 * math.pi) - math.pi)
             score -= self.w_head * dh
-        score = np.where(T[:, 0] < 0, score - 0.3, score)            # 후진은 꼭 필요할 때만
+        if escape_mode:
+            # 탈출: 제자리(0 속도)가 최선인 지역 최소점에서 빠져나오기. 몸 둘레 여유가 늘고 방향이 맞아지는 쪽,
+            # 후진 벌점 없음, 거의 안 움직이는 후보는 제외
+            gain = np.clip(dmin_t[:, -1], 0.0, 1.0) - np.clip(dmin_t[:, 0], 0.0, 1.0)
+            score = 2.0 * gain + 0.3 * prog
+            score -= 0.15 * dh
+            score = np.where(np.abs(T[:, 0]) < 0.03, -np.inf, score)
+        else:
+            score = np.where(T[:, 0] < 0, score - 0.3, score)        # 후진은 꼭 필요할 때만
         info = {"n": len(T), "valid": int(valid.sum()), "dmin": float(dmin_t[:, 0].min())}
         if not valid.any():
             # 막힘: 그 자리 정지 (가장 늦게 부딪히는 후보 중 정지 쪽)
