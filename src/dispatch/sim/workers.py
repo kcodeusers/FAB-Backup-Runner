@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import heapq
 import math
+import os
 
 import numpy as np
 from scipy import ndimage
@@ -319,8 +320,48 @@ class Worker(Mover):
             return True
         return False
 
+    def _scene(self, t, poses):
+        """시험 장면 (환경 변수 FBR_WORKER_SCENE="x,y,초" , 기본 없음): AMR 이 (x, y) 2.5 m 안에 처음 오면
+        작업자를 (x, y+1) 에 옮겨 (x, y) 로 걸어 들어가 그 초 동안 비키지 않고 섬 — 도킹 칸 사람 갇힘 확인용.
+        True 를 돌려주면 이번 걸음은 장면이 처리함."""
+        sc = getattr(self, "_scene_cfg", "unset")
+        if sc == "unset":
+            v = os.environ.get("FBR_WORKER_SCENE")
+            sc = self._scene_cfg = [float(a) for a in v.split(",")] if v and self.name.endswith("0") else None
+        if not sc:
+            return False
+        st = getattr(self, "_scene_state", None)
+        x, y, dur = sc
+        if st is None:
+            if any(math.hypot(p[0] - x, p[1] - y) < 2.5 for p in poses.values()):
+                self.pos = np.array([x, y + 1.0])
+                self.wp, self.mode, self.until = [(x, y)], "WALK", t + 1e9
+                self.speed, self.attentive = 0.5, False
+                self._scene_state = "in"
+                self.log.append((round(t, 1), f"장면: ({x},{y}) 로 걸어 들어가 {dur:.0f} s 섬"))
+            return False
+        if st == "in":
+            if self.wp:
+                d = np.array(self.wp[0]) - self.pos
+                L = float(np.linalg.norm(d))
+                step = min(L, self.speed * max(0.0, min(0.2, t - (self.t_last or t))))
+                self.pos = self.pos + (d / L * step if L > 1e-6 else 0)
+                self.heading = math.atan2(d[1], d[0]) if L > 1e-6 else self.heading
+                if L - step < 1e-6:
+                    self.wp = []
+                    self._scene_until = t + dur
+                return True
+            if t < self._scene_until:
+                return True
+            self._scene_state = "done"
+            self.mode, self.until, self.anchor = "INSPECT", t + 1.0, self.pos.copy()
+        return False
+
     def update(self, t, poses):
         """poses: {이름: (x, y, θ rad)} AMR 자세."""
+        if self._scene(t, poses):
+            self.t_last = t
+            return
         dt = 0.0 if self.t_last is None else max(0.0, min(0.2, t - self.t_last))
         self.t_last = t
         self._amr_dt = dt
