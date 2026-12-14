@@ -13,6 +13,7 @@ docs/backend_integration_20261213.md). 여기서는 그 계약을 팔 쪽 상태
 """
 import argparse
 import json
+import os
 import sys
 import time
 from pathlib import Path
@@ -23,7 +24,7 @@ ap.add_argument("--profile", type=Path, required=True)
 ap.add_argument("--amr", required=True, help="팔 · 관제 이름 (amr_1, amr_2)")
 ap.add_argument("--dock-person-guard", type=int, default=1,
                 help="1: 도킹 칸(로봇 ↔ 도킹 자리)에 사람이 있으면 그쪽으로 움직이지 않음 (팀 검사는 제동 거리만 봄)")
-ap.add_argument("--dock-retreat", type=int, default=0,
+ap.add_argument("--dock-retreat", type=int, default=int(os.environ.get("FBR_DOCK_RETREAT", "0")),
                 help="1: 도킹 칸에 사람이 10 s 넘게 있으면 도킹 취소 → 앞으로 접근점까지 빠짐 → 칸이 비면 다시 도킹")
 ap.add_argument("--odom-stall-s", type=float, default=10.0, help="odom 이 이만큼(실시간 s) 끊기면 FAULT (팀 기본 1 s)")
 args = ap.parse_args()
