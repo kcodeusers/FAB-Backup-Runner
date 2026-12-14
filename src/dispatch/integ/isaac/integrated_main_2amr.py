@@ -632,11 +632,12 @@ class ArmHook:
                 if j["op"] == "slotcheck":                                # 확인 자세로 못 가면 확인 없이 하역
                     log(f"[통합] 자리 확인 이동 계획 실패 -> 확인 없이 하역: {b.get('err', '')[:100]}")
                     return self.slot_done(j.get("slot") or dict(state="확인 못 함", why="이동 계획 실패"))
-                if j.get("retake") and j["op"] == "load":                 # 다시 찍을 자세로 못 감 -> 지금 자세에서 다시 찍음
-                    log(f"[통합] 다시 찍기 자세 계획 실패 -> 지금 자세에서: {b.get('err', '')[:100]}")
-                    j["retake_q"] = self.arm_q()
-                    j["stage"], j["wait"] = "shoot", 0
-                    return
+                if j.get("retake") and j["op"] == "load":                 # 다시 찍을 자세로 못 감 -> 그 자세는 건너뜀 (억지로 안 감)
+                    log(f"[통합] 다시 찍기 자세 {j.get('retake_k')} 계획 실패 -> 건너뜀: {b.get('err', '')[:100]}")
+                    if self.next_retake(j):
+                        return
+                    j.pop("retake_q", None)                                # 찍던 자세(q_shot)로 돌아가 끝냄
+                    return self.finish(ok=False, reason=f"자세 없음 (다시 찍기 자세 모두 계획 실패, {j['shot']}번 찍음)")
                 if j["op"] == "stow" and not j.get("home_tried"):        # 주행 자세로 못 가면 내 대기 자세(HOME_Q)로
                     j.update(home_tried=True, q_goal=np.asarray(G.HOME_Q, float), stage="plan_move")
                     log(f"[통합] 주행 자세 계획 실패 -> 대기 자세로: {b.get('err', '')[:100]}")
@@ -827,6 +828,17 @@ class ArmHook:
                             K=np.asarray(K), prior=prior, T_true_cv=T_true_cv)          # 나중에 AI · ICP 를 따로 돌려 어느 쪽이 틀렸는지
         j.update(rid=rid, Tc=Tc, stage="wait_vision", t_req=time.time())
 
+    def next_retake(self, j):
+        """다음 다시 찍기 자세(손목 +4°, -4°, +8°, -8° …)로 충돌 검사 계획 이동. 남은 장수가 없으면 False.
+        계획 실패한 자세는 건너뛰므로 시도 번호(retake_k)는 찍은 장수와 따로 셈."""
+        k = j.get("retake_k", 0) + 1
+        if j["shot"] >= A.shots or k > 2 * A.shots:
+            return False
+        qr = j["q_shot"].copy()
+        qr[3] += np.radians(4.0 if k % 2 else -4.0) * ((k + 1) // 2)
+        j.update(retake_k=k, retake_q=qr, q_goal=qr, retake=True, stage="plan_move", wait=0)
+        return True
+
     def poll_vision(self):
         j = self.job
         f = Path(self.vdir) / f"res_{j['rid']}.json"
@@ -856,10 +868,7 @@ class ArmHook:
         j["shot"] += 1
         j["info"].update(vision=r["note"], shots=j["shot"])
         if r["T"] is None:
-            if str(r["note"]).startswith("다시 찍기") and j["shot"] < A.shots:
-                qr = j["q_shot"].copy()
-                qr[3] += np.radians(4.0 if j["shot"] % 2 else -4.0) * ((j["shot"] + 1) // 2)
-                j.update(retake_q=qr, q_goal=qr, retake=True, stage="plan_move", wait=0)
+            if str(r["note"]).startswith("다시 찍기") and self.next_retake(j):
                 return
             return self.finish(ok=False, reason=f"자세 없음 ({r['note']}, {j['shot']}번 찍음)")
         T_w = j["Tc"] @ D_CV @ np.asarray(r["T"])
