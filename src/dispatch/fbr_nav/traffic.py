@@ -84,6 +84,8 @@ class TrafficManager:
         self.retreat: dict[str, tuple] = {}
         self.events: list[tuple] = []
         self.last_conflict: dict[str, float] = {}   # 양보 AMR → 마지막으로 충돌 예정이 보인 시각
+        self.retreat_fail: dict[str, float] = {}     # 비켜 서기에 실패한 시각 → 다음엔 상대가 비킴
+        self.t_now = 0.0
         self.prog: dict[str, tuple] = {}            # 이름 → (마지막으로 0.3 m 넘게 움직인 시각, x, y)
         self.MUTUAL_S = 20.0
         self.clear_hold = 1.0                       # 이만큼 계속 안 보여야 양보 해제 (0.1 s 마다 켜졌다 꺼지며 기어가던 문제)
@@ -132,6 +134,7 @@ class TrafficManager:
         return (s.hot, s.leaving, s.loaded, -s.remaining, s.name)
 
     def step(self, t: float):
+        self.t_now = t
         names = sorted(self.shared)
         for n in names:
             s = self.shared[n]
@@ -165,6 +168,8 @@ class TrafficManager:
                 sa, sb = self.shared[a], self.shared[b]
                 if any(x.state in ("IDLE", "ARRIVED", "WORK") for x in (sa, sb)) or a in self.retreat or b in self.retreat:
                     continue
+                if t - self.retreat_fail.get(a, -1e9) < 20.0 or t - self.retreat_fail.get(b, -1e9) < 20.0:
+                    continue
                 if t - self.prog[a][0] < self.MUTUAL_S or t - self.prog[b][0] < self.MUTUAL_S:
                     continue
                 ca = self._circles(np.array([sa.pose]))[0]
@@ -172,6 +177,9 @@ class TrafficManager:
                 if np.linalg.norm(ca[:, None] - cb[None], axis=-1).min() - 2 * self.cr > 2.0:
                     continue
                 lo, hi = self._order(sa, sb)
+                if t - self.retreat_fail.get(lo, -1e9) < 90.0 and t - self.retreat_fail.get(hi, -1e9) >= 90.0:
+                    lo, hi = hi, lo
+                self.yield_to.pop(hi, None)
                 self.yield_to[lo] = hi
                 self.last_conflict[lo] = t
                 self.retreat[lo] = (t, hi)
@@ -189,7 +197,13 @@ class TrafficManager:
             a, b = self.shared[lo], self.shared[hi]
             if (a.stopped_since is not None and b.stopped_since is not None
                     and t - a.stopped_since > self.deadlock_s and t - b.stopped_since > self.deadlock_s
-                    and lo not in self.retreat):
+                    and lo not in self.retreat and hi not in self.retreat):
+                if t - self.retreat_fail.get(lo, -1e9) < 90.0:
+                    if t - self.retreat_fail.get(hi, -1e9) < 90.0:
+                        continue                     # 둘 다 막 실패함 → 서로 정체 감지(20 s)에 맡김
+                    self.yield_to.pop(lo, None)      # 방금 못 비킨 쪽 대신 상대가 비킨다
+                    self.yield_to[hi] = lo
+                    lo, hi = hi, lo
                 self.retreat[lo] = (t, hi)
                 self.events.append((round(t, 2), "deadlock", lo, "retreats for", hi))
 
@@ -236,7 +250,9 @@ class TrafficManager:
             return False
         return self._first_conflict(my_pred, self.pred[hi]) is not None
 
-    def retreat_done(self, name: str):
+    def retreat_done(self, name: str, failed: bool = False):
+        if failed:
+            self.retreat_fail[name] = self.t_now
         self.retreat.pop(name, None)
         self.yield_to.pop(name, None)
         self.last_conflict[name] = -1e9

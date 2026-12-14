@@ -334,6 +334,14 @@ class Navigator:
         self.perception.update(t)
         self._record_flow(t)
         self._check_stall(t, pose)
+        # 비켜 서기가 15 s 안에 안 되면(그 자리가 막힘) 그만두고, 다음 교착 땐 상대가 비키게 알린다.
+        # (_step 앞쪽의 보호 정지에서 먼저 돌아가 버려 RETREAT 안의 시간 확인까지 못 가던 문제)
+        r0 = self.traffic.retreat.get(self.name, (t,))[0] if self.traffic else t   # 교통이 비키라고 정한 시각
+        if self.state == "RETREAT" and (t - r0 > 15.0 or t - getattr(self, "retreat_t0", t) > 15.0):
+            self.state = "DRIVE"
+            if self.traffic:
+                self.traffic.retreat_done(self.name, failed=True)
+            self._replan(t, pose, force=True)
         self.info = {}
         self._record_trail(pose, v)
         out = self._step(t, pose, v, w, dt)
@@ -747,8 +755,9 @@ class Navigator:
                     best, bs = (px, py, th), sc
         if best is not None:
             self.retreat_goal = best
+            if self.state != "RETREAT":            # 막힘 복구로 비켜 설 자리만 바꿀 땐 시작 시각 유지 (15 s 제한이 계속 미뤄지던 문제)
+                self.retreat_t0 = self.t_last if self.t_last is not None else 0.0
             self.state = "RETREAT"
-            self.retreat_t0 = self.t_last if self.t_last is not None else 0.0
             self.last_plan_t = -1e9
         elif self.traffic:
             self.traffic.retreat_done(self.name)

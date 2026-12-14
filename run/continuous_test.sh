@@ -3,4 +3,4 @@
 source "$(dirname "$0")/env.sh"
 source /opt/ros/jazzy/setup.bash
 mkdir -p "$REPO/tmp"
-cd src/dispatch && exec python3 -m isaac_control.continuous_test --minutes "${1:-25}" --log "$REPO/tmp/continuous_isaac.jsonl"
+cd src/dispatch && exec python3 -m isaac_control.continuous_test --minutes "${1:-25}" --log "$REPO/tmp/continuous_isaac.jsonl" "${@:2}"
