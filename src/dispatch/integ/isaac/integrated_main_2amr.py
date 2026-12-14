@@ -632,6 +632,11 @@ class ArmHook:
                 if j["op"] == "slotcheck":                                # 확인 자세로 못 가면 확인 없이 하역
                     log(f"[통합] 자리 확인 이동 계획 실패 -> 확인 없이 하역: {b.get('err', '')[:100]}")
                     return self.slot_done(j.get("slot") or dict(state="확인 못 함", why="이동 계획 실패"))
+                if j.get("retake") and j["op"] == "load":                 # 다시 찍을 자세로 못 감 -> 지금 자세에서 다시 찍음
+                    log(f"[통합] 다시 찍기 자세 계획 실패 -> 지금 자세에서: {b.get('err', '')[:100]}")
+                    j["retake_q"] = self.arm_q()
+                    j["stage"], j["wait"] = "shoot", 0
+                    return
                 if j["op"] == "stow" and not j.get("home_tried"):        # 주행 자세로 못 가면 내 대기 자세(HOME_Q)로
                     j.update(home_tried=True, q_goal=np.asarray(G.HOME_Q, float), stage="plan_move")
                     log(f"[통합] 주행 자세 계획 실패 -> 대기 자세로: {b.get('err', '')[:100]}")
@@ -660,10 +665,10 @@ class ArmHook:
             if j["wait"] >= 12:
                 self.survey_save()
         elif st == "shoot":                                     # 찍을 자세(다시 찍으면 손목 4° 씩)에서 몇 프레임 렌더 기다림
-            q = j["q_shot"].copy()
-            # 다시 찍기: 같은 자세에서 20 프레임 더 렌더해 다시 찍음. 1차는 손목을 4° 씩 순간 이동(충돌 검사 없음) ->
-            # s1 N0_L1_0 에서 +8° 그리퍼가 선반 N0 에 2 mm 파고듦(충격량 1.4) + 그 자세에서 접기 계획 실패로 차가 못 떠남
-            # (연속 5·7회차, 2026-12-14). 각도를 바꿔 찍으려면 계획기로 이동해야 함 -> 희범 코드 수정 제안
+            q = j.get("retake_q", j["q_shot"]).copy()
+            # 다시 찍기: 손목 +4° / -4° 자세로 계획기(Transit, 충돌 검사)로 옮겨 찍음 (poll_vision). 1차는 손목을 4° 씩
+            # 순간 이동(충돌 검사 없음) -> s1 N0_L1_0 에서 +8° 그리퍼가 선반 N0 에 2 mm 파고듦 + 그 자세에서 접기 계획 실패
+            # (연속 5·7회차). 같은 자세로 다시 찍으면 렌더가 같아 결과도 같음 (연속 9회차 5.3 mm 1.4° 세 번)
             self.apply(q, G.Q_INSERT)
             j["wait"] += 1
             if j["wait"] >= (8 if j["shot"] == 0 else 20):
@@ -852,9 +857,10 @@ class ArmHook:
         j["info"].update(vision=r["note"], shots=j["shot"])
         if r["T"] is None:
             if str(r["note"]).startswith("다시 찍기") and j["shot"] < A.shots:
-                j["stage"], j["wait"] = "shoot", 0
+                qr = j["q_shot"].copy()
+                qr[3] += np.radians(4.0 if j["shot"] % 2 else -4.0) * ((j["shot"] + 1) // 2)
+                j.update(retake_q=qr, q_goal=qr, retake=True, stage="plan_move", wait=0)
                 return
-            self.apply(j["q_shot"], G.Q_INSERT)                # 손목 기울인 자세는 선반에 붙어 접기 계획이 '끝 자세가 닿음' (연속 5·7회차) -> 찍기 자세로
             return self.finish(ok=False, reason=f"자세 없음 ({r['note']}, {j['shot']}번 찍음)")
         T_w = j["Tc"] @ D_CV @ np.asarray(r["T"])
         Tn = j["Dl"] @ T_w                                       # 명목 좌표의 Pod 추정
@@ -862,7 +868,7 @@ class ArmHook:
         Pt = j["Dl"] @ T_pose(*self.foups[j["tgt"]].get_world_pose())
         j["info"]["est_err_mm"] = round(1000 * float(np.linalg.norm(est[0][:2] - Pt[:2, 3])), 2)     # 시뮬 정답 비교(기록만)
         j["est"], j["est_w"] = est, T_w
-        if np.abs(j["q_shot"] - j["q_obs"]).max() > np.radians(0.5):
+        if np.abs(j.get("retake_q", j["q_shot"]) - j["q_obs"]).max() > np.radians(0.5):
             j.update(vision_done=True, q_goal=j["q_obs"], stage="plan_move")   # 찍은 자세 -> 관찰(격자 출발) 자세로 빈손 이동
             return
         self.apply(j["q_obs"], G.Q_INSERT)
