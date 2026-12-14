@@ -4,6 +4,9 @@
   python3 integ/tools/fleet_demo.py api OUT/secrets.json OUT/fleet.sqlite3 [--port 8010]   관제 API 띄우기 (foreground)
   python3 integ/tools/fleet_demo.py trips OUT/secrets.json [--port 8010] --trip amr_1:P1:s1:Slot_4:tool1:LP0:S4 --trip amr_2:...
   python3 integ/tools/fleet_demo.py watch OUT/secrets.json [--port 8010]    장치 단계 · Pod 위치를 5 s 마다 출력
+  python3 integ/tools/fleet_demo.py auto OUT/secrets.json --pod P1:s1:Slot_4 --pod P2:s7:Slot_4 --tools tool1,tool2,tool3,tool4 --minutes 70
+      연속 운전: 노는 AMR 마다 운반을 냄 (먼저 스토커 Pod → 빈 장비, 그 뒤 장비 Pod → 다른 빈 장비).
+      관제에는 Pod 를 장비에서 빼는 API 가 없어서 장비끼리 옮기며 계속 돌림
 """
 import argparse
 import base64
@@ -33,12 +36,16 @@ def call(port, sec, method, path, body=None):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["secrets", "api", "trips", "watch"])
+    ap.add_argument("cmd", choices=["secrets", "api", "trips", "watch", "auto"])
     ap.add_argument("secrets_file", type=Path)
     ap.add_argument("db", nargs="?", type=Path)
     ap.add_argument("--port", type=int, default=8010)
     ap.add_argument("--amrs", default="amr_1,amr_2")
     ap.add_argument("--trip", action="append", default=[])
+    ap.add_argument("--pod", action="append", default=[])
+    ap.add_argument("--tools", default="tool1,tool2,tool3,tool4")
+    ap.add_argument("--minutes", type=float, default=60.0)
+    ap.add_argument("--seed", type=int, default=1)
     a = ap.parse_args()
     if a.cmd == "secrets":
         amrs = a.amrs.split(",")
@@ -65,6 +72,8 @@ def main():
             r = call(a.port, sec, "POST", "/control/fleet/trips", {"device": dev, "pod": pod, "destination": dst, "port": dport, "rack_slot": slot})
             print("운반", dev, pod, src, "→", dst, dport, slot, r.get("error"), r.get("detail", ""))
         return 0
+    if a.cmd == "auto":
+        return auto(a, sec)
     last = None
     while True:
         st = call(a.port, sec, "GET", "/control/overview")
@@ -74,6 +83,56 @@ def main():
             print(time.strftime("%H:%M:%S"), line, flush=True)
             last = line
         time.sleep(5)
+
+
+def auto(a, sec):
+    import random
+    rng = random.Random(a.seed)
+    for spec in a.pod:
+        pod, fac, port = spec.split(":")
+        r = call(a.port, sec, "POST", "/control/fleet/pods", {"pod": pod, "facility": fac, "port": port})
+        print("등록", pod, fac, port, r.get("error"), r.get("detail", ""), flush=True)
+    tools = a.tools.split(",")
+    t_end = time.time() + 60 * a.minutes
+    n_trips, last = 0, None
+    while time.time() < t_end:
+        st = call(a.port, sec, "GET", "/control/overview")
+        if "devices" not in st:
+            time.sleep(3)
+            continue
+        fs, slots = st["facility_status"], st["pod_slots"]
+        busy_pods = {p for p, w in slots.items() if w["facility"] not in fs}       # AMR 위 · 확인 필요
+        for dev, d in st["devices"].items():
+            if not d.get("ready_for_trip"):
+                continue
+            def free(f):
+                return fs[f]["reserved_by"] in (None, dev) and fs[f]["docked_by"] in (None, dev)
+            cands = [(p, w) for p, w in slots.items() if p not in busy_pods and w["facility"] in fs and free(w["facility"])
+                     and p in fs[w["facility"]]["pickup_pods"]]
+            stock = [c for c in cands if fs[c[1]["facility"]]["kind"] == "stocker"]
+            cands = stock or cands                                    # 스토커 먼저
+            dests = [t for t in tools if not fs[t]["occupied"] and free(t)]
+            rng.shuffle(cands)
+            for pod, w in cands:
+                ds = [t for t in dests if t != w["facility"]]
+                if not ds:
+                    continue
+                dst = rng.choice(ds)
+                r = call(a.port, sec, "POST", "/control/fleet/trips",
+                         {"device": dev, "pod": pod, "destination": dst, "port": "LP0", "rack_slot": "S4"})
+                ok = "error" not in r
+                n_trips += ok
+                print(time.strftime("%H:%M:%S"), "운반" if ok else "거부", dev, pod, w["facility"], w["port"], "→", dst,
+                      "" if ok else r.get("detail", ""), flush=True)
+                break
+        line = json.dumps({n: d.get("phase") for n, d in st["devices"].items()}) + " " + \
+            json.dumps({p: w["facility"] for p, w in slots.items()}, ensure_ascii=False)
+        if line != last:
+            print(time.strftime("%H:%M:%S"), line, flush=True)
+            last = line
+        time.sleep(3)
+    print("운반 요청", n_trips, flush=True)
+    return 0
 
 
 if __name__ == "__main__":

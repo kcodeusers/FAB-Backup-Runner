@@ -34,6 +34,9 @@ from pathlib import Path
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--arm-stations", required=True, help="json: {정차 이름: {pkl, templates: {RACK_Sx: 격자 pkl}}}")
+ap.add_argument("--workers", type=int, default=0, help="작업자 수 (fbr_nav sim/workers.py 규칙 모델: 걷기↔점검, 10 %% 부주의)")
+ap.add_argument("--worker-seed", type=int, default=1)
+ap.add_argument("--run-dir", type=Path)
 ap.add_argument("--robots", required=True, help="팀이름:프림:팔이름:비전폴더, 쉼표로 여러 대")
 ap.add_argument("--method", default="H2G:yolo11s_pose")
 ap.add_argument("--arm-log", required=True)
@@ -210,6 +213,8 @@ class Station:
 
 # ================= 팔 실행기 (매 물리 프레임 한 번) =================
 SHARED_STATIONS = {}     # 정차 계획 입력: 로봇들이 같이 씀 (Pod 가 남아 있는지 exe.present 도 같이)
+SHARED_FOUPS = {}        # 자리 이름(또는 Pod 이름) -> 그 자리에 있는 실제 Pod 프림. 로봇들이 같이 씀
+                         # 2차: 하역한 포트를 다음에 다른 AMR 이 집을 수 있게 (관제는 포트 이름으로 집으라고 함, 연속 운전)
 
 
 class ArmHook:
@@ -255,7 +260,7 @@ class ArmHook:
         self.wrist = SingleXFormPrim(f"{MANIP}/links/arm_wrist_3_link")
         self.inertia = SingleXFormPrim(f"{MANIP}/links/arm_base_link_inertia")
         self.base = SingleXFormPrim(f"{ROBOT}/links/base_link")      # 움직이는 차체 (ROBOT Xform 자체는 (0,0) 그대로)
-        self.foups = {}
+        self.foups = SHARED_FOUPS
         EMPTY = empty_names()
         for st, cfg in STATIONS.items():
             if st not in SHARED_STATIONS:
@@ -340,7 +345,8 @@ class ArmHook:
         self.robot.set_angular_velocity(np.zeros(3))
 
     def kinematic(self, n, on):
-        UsdPhysics.RigidBodyAPI(self.world.stage.GetPrimAtPath(f"/World/FOUPs/{n}")).CreateKinematicEnabledAttr().Set(bool(on))
+        path = self.foups[n].prim_path if n in self.foups else f"/World/FOUPs/{n}"     # 자리 이름이면 실제 Pod 프림
+        UsdPhysics.RigidBodyAPI(self.world.stage.GetPrimAtPath(path)).CreateKinematicEnabledAttr().Set(bool(on))
 
     def delta(self, S):
         """세계 -> 명목 좌표 (이번 정차에서 한 번)"""
@@ -574,6 +580,12 @@ class ArmHook:
         if j.get("op") == "stow":                    # 적재 묶음 끝(접기) = 출발 준비 -> 브레이크 풂
             self.brake(False)
         out = dict(j["info"], **r)
+        if j.get("op") == "unload" and r.get("ok") and j.get("port") and j["tgt"] in self.foups:
+            S, port = j["S"], j["port"]                 # 내린 포트 = 이제 집을 수 있는 자리 (그 자리 이름 -> 내린 Pod 프림)
+            self.foups[port] = self.foups[j["tgt"]]
+            if port not in S.exe.present:
+                S.exe.present.append(port)
+            log(f"[통합] {port} 에 {self.foups[port].prim_path} 있음 (다음 적재 가능)")
         if j.get("t0"):
             out["seconds"] = round(time.time() - j["t0"], 1)
         self.reply(j["cid"], **out)
@@ -965,10 +977,48 @@ class ArmHook:
         self.finish(ok=ok, reason=why)
 
 
+class WorkerHook:
+    """작업자(사람) N명: fbr_nav 시험의 규칙 모델(sim/workers.py)을 그대로 Isaac 장면에 상자로 움직임.
+    RTX 라이다가 보는 실제 물체 (렌더링). AMR 자세는 차체 base_link 실제 자세. 기록 run/workers.jsonl (사람 KPI 계산용)"""
+    HZ = 20.0
+
+    def __init__(self, n, seed):
+        self.n, self.seed, self.ready, self.last = n, seed, False, -1e9
+
+    def __call__(self, world, task, controller, bridge):
+        if not world.is_playing():
+            return
+        if not self.ready:
+            sys.path.insert(0, str(REPO / "src/dispatch"))
+            from isaac_control.isaac_nav import ObstacleSpawner, worker_movers
+            self.movers = worker_movers(self.seed, self.n, clutter=False)
+            self.spawner = ObstacleSpawner(world.stage, self.movers)
+            self.bases = {rid: SingleXFormPrim(f"{prim}/links/base_link") for rid, prim, _a, _v in ROBOTS}
+            self.log = open(A.run_dir / "workers.jsonl", "w") if A.run_dir else None
+            self.ready = True
+            log(f"[통합] 작업자 {self.n}명 (시드 {self.seed})")
+        t = float(world.current_time)
+        if t - self.last < 1.0 / self.HZ:
+            return
+        self.last = t
+        poses = {}
+        for rid, b in self.bases.items():
+            p, q = b.get_world_pose()
+            poses[rid] = (float(p[0]), float(p[1]), float(2 * np.arctan2(q[3], q[0])))
+        for m in self.movers:
+            m.update(t, poses)
+        self.spawner.update(t)
+        if self.log:
+            self.log.write(json.dumps({"t": round(t, 3), "robots": {k: [round(v, 4) for v in p] for k, p in poses.items()},
+                                       "workers": {m.name: [round(c, 4) for c in m.origin(t)] for m in self.movers}}) + "\n")
+
+
 class MultiHook:
-    """팀 run(step_hook) 은 훅 하나 → 로봇마다 ArmHook 을 차례로 부름 (같은 물리 프레임)"""
+    """팀 run(step_hook) 은 훅 하나 → 로봇마다 ArmHook 을 차례로 부름 (같은 물리 프레임) + 작업자"""
     def __init__(self):
         self.hooks = [ArmHook(rid, prim, amr, vd, i == 0) for i, (rid, prim, amr, vd) in enumerate(ROBOTS)]
+        if A.workers > 0:
+            self.hooks.append(WorkerHook(A.workers, A.worker_seed))
 
     def __call__(self, world, task, controller, bridge):
         for h in self.hooks:

@@ -103,6 +103,8 @@ def main():
     p.add_argument('--integrated', action='store_true')
     p.add_argument('--arm-stops', default='s1,s2,s3,tool1,tool2,tool3,tool4')
     p.add_argument('--method', default='H2G:yolo11s_pose')
+    p.add_argument('--workers', type=int, default=0, help='--integrated: 작업자 수 (Isaac 장면에 움직이는 사람)')
+    p.add_argument('--worker-seed', type=int, default=1)
     p.add_argument('--vision-python', type=Path, default=VISION/'.venv_vision/bin/python')
     p.add_argument('--mock-arm', type=float, default=0.0, help='팔 없이 load_server --mock (Pod 하나 s). 관제 흐름만 시험')
     p.add_argument('--bridges', default='', help='관제 주소 (예: http://127.0.0.1:8000). 비우면 bridge 안 띄움')
@@ -251,7 +253,8 @@ def main():
             sim_args=['/home/rokey/isaacsim/python.sh','-B',str(INTEG/'isaac/integrated_main_2amr.py'),
                       '--ros','--team-root',str(a.team_root.resolve()),'--run-dir',str(run),
                       '--robots',','.join(f'{n}:{prims[n]}:{arm_name(n)}:{vdirs[n]}' for n in ids),
-                      '--arm-stations',str(profile/'arm_stations.json'),'--arm-log',str(run/'arm.log'),'--method',a.method]
+                      '--arm-stations',str(profile/'arm_stations.json'),'--arm-log',str(run/'arm.log'),'--method',a.method,
+                      '--workers',str(a.workers),'--worker-seed',str(a.worker_seed)]
         else:
             if a.mock_arm>0:
                 for n in ids:
