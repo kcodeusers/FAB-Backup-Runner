@@ -346,7 +346,16 @@ class Worker(Mover):
             nxt = self.pos + d / L * step
             self.heading = math.atan2(d[1], d[0])
             if getattr(self, "attentive", True) and self._steps_into_moving_amr(nxt, poses, vel):
-                return                                  # 지나갈 때까지 잠깐 선다 (막힘 시간으로 세지 않음)
+                # 지나갈 때까지 잠깐 선다. 10 s 넘으면 다른 곳으로 (제자리에서 조금씩 도는 AMR 을 '움직이는 AMR'로 보고
+                # 서로 기다림: Isaac 연속 12회차 tool2, 2026-12-15)
+                self.yield_s = getattr(self, "yield_s", 0.0) + dt
+                if self.yield_s > 10.0:
+                    self.yield_s = 0.0
+                    self.log.append((round(t, 1), "움직이는 AMR 기다리다 다른 곳으로"))
+                    self._start_walk(t, poses)
+                    self._replan_around(poses)
+                return
+            self.yield_s = 0.0
             if self._hits_amr(nxt, poses):
                 self.blocked_s += dt
                 if self.blocked_s > 2.0 and int((self.blocked_s - dt) / 2.0) != int(self.blocked_s / 2.0):
