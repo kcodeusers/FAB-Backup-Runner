@@ -1,0 +1,187 @@
+#usda 1.0
+(
+    defaultPrim = "Foup"
+    doc = "foup_200.usda 손잡이만 바꾼 사본 (tools/make_foup.py): gap=0.045, opening=0.11, bar=0.015, width=0.022, center=0.105"
+    metersPerUnit = 1
+    upAxis = "Z"
+)
+
+def Xform "Foup" (
+    prepend apiSchemas = ["PhysicsRigidBodyAPI", "PhysicsMassAPI"]
+)
+{
+    point3f physics:centerOfMass = (0, 0, 0.09)
+    float physics:mass = 3.6
+    custom double semi:handle_bar = 0.015
+    custom double semi:handle_center = 0.105
+    custom double semi:handle_gap = 0.045
+    custom double semi:handle_opening = 0.11
+    custom double semi:handle_width = 0.022
+    custom string semi:podId = "F00"
+
+    def "Looks"
+    {
+        def Material "Contact" (
+            prepend apiSchemas = ["PhysicsMaterialAPI"]
+        )
+        {
+            float physics:dynamicFriction = 0.4
+            float physics:restitution = 0
+            float physics:staticFriction = 0.5
+        }
+    }
+
+    def Cube "BasePlate" (
+        prepend apiSchemas = ["PhysicsCollisionAPI", "MaterialBindingAPI"]
+    )
+    {
+        float3[] extent = [(-0.5, -0.5, -0.5), (0.5, 0.5, 0.5)]
+        rel material:binding:physics = </Foup/Looks/Contact> (
+            bindMaterialAs = "weakerThanDescendants"
+        )
+        color3f[] primvars:displayColor = [(0.1, 0.1, 0.12)]
+        double size = 1
+        float3 xformOp:scale = (0.2325, 0.2542, 0.015)
+        double3 xformOp:translate = (0, 0, 0.0075)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+    }
+
+    def Cube "Shell" (
+        prepend apiSchemas = ["PhysicsCollisionAPI", "MaterialBindingAPI"]
+    )
+    {
+        float3[] extent = [(-0.5, -0.5, -0.5), (0.5, 0.5, 0.5)]
+        rel material:binding:physics = </Foup/Looks/Contact> (
+            bindMaterialAs = "weakerThanDescendants"
+        )
+        color3f[] primvars:displayColor = [(0.2, 0.21, 0.23)]
+        double size = 1
+        float3 xformOp:scale = (0.2125, 0.2022, 0.198)
+        double3 xformOp:translate = (0, -0.011, 0.114)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+    }
+
+    def Cube "Door" (
+        prepend apiSchemas = ["PhysicsCollisionAPI", "MaterialBindingAPI"]
+    )
+    {
+        float3[] extent = [(-0.5, -0.5, -0.5), (0.5, 0.5, 0.5)]
+        rel material:binding:physics = </Foup/Looks/Contact> (
+            bindMaterialAs = "weakerThanDescendants"
+        )
+        color3f[] primvars:displayColor = [(0.15, 0.15, 0.17)]
+        double size = 1
+        float3 xformOp:scale = (0.2525, 0.022, 0.198)
+        double3 xformOp:translate = (0, 0.10110000000000001, 0.114)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+    }
+
+    def "Handle_L"
+    {
+        def Cube "Grip" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.5, -0.5, -0.5), (0.5, 0.5, 0.5)]
+            rel material:binding:physics = </Foup/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+            color3f[] primvars:displayColor = [(0.1, 0.1, 0.12)]
+            double size = 1
+            float3 xformOp:scale = (0.015, 0.022, 0.125)
+            double3 xformOp:translate = (-0.15875, 0, 0.105)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+        }
+
+        def Cube "Top" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.5, -0.5, -0.5), (0.5, 0.5, 0.5)]
+            rel material:binding:physics = </Foup/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+            color3f[] primvars:displayColor = [(0.1, 0.1, 0.12)]
+            double size = 1
+            float3 xformOp:scale = (0.0525, 0.022, 0.015)
+            double3 xformOp:translate = (-0.1325, 0, 0.1675)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+        }
+
+        def Cube "Bot" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.5, -0.5, -0.5), (0.5, 0.5, 0.5)]
+            rel material:binding:physics = </Foup/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+            color3f[] primvars:displayColor = [(0.1, 0.1, 0.12)]
+            double size = 1
+            float3 xformOp:scale = (0.0525, 0.022, 0.015)
+            double3 xformOp:translate = (-0.1325, 0, 0.042499999999999996)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+        }
+    }
+
+    def Xform "GraspAnchor_L"
+    {
+        double3 xformOp:translate = (-0.15875, 0, 0.105)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "Handle_R"
+    {
+        def Cube "Grip" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.5, -0.5, -0.5), (0.5, 0.5, 0.5)]
+            rel material:binding:physics = </Foup/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+            color3f[] primvars:displayColor = [(0.1, 0.1, 0.12)]
+            double size = 1
+            float3 xformOp:scale = (0.015, 0.022, 0.125)
+            double3 xformOp:translate = (0.15875, 0, 0.105)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+        }
+
+        def Cube "Top" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.5, -0.5, -0.5), (0.5, 0.5, 0.5)]
+            rel material:binding:physics = </Foup/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+            color3f[] primvars:displayColor = [(0.1, 0.1, 0.12)]
+            double size = 1
+            float3 xformOp:scale = (0.0525, 0.022, 0.015)
+            double3 xformOp:translate = (0.1325, 0, 0.1675)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+        }
+
+        def Cube "Bot" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.5, -0.5, -0.5), (0.5, 0.5, 0.5)]
+            rel material:binding:physics = </Foup/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+            color3f[] primvars:displayColor = [(0.1, 0.1, 0.12)]
+            double size = 1
+            float3 xformOp:scale = (0.0525, 0.022, 0.015)
+            double3 xformOp:translate = (0.1325, 0, 0.042499999999999996)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+        }
+    }
+
+    def Xform "GraspAnchor_R"
+    {
+        double3 xformOp:translate = (0.15875, 0, 0.105)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+}
+
