@@ -1,0 +1,88 @@
+#usda 1.0
+
+def "FABMOVER"
+{
+    def "looks"
+    {
+        def Material "fingers_red"
+        {
+            token outputs:surface.connect = </FABMOVER/looks/fingers_red/Shader.outputs:surface>
+
+            def Shader "Shader"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.78, 0.025, 0.018)
+                float inputs:metallic = 0.12
+                float inputs:roughness = 0.42
+                token outputs:surface
+            }
+        }
+    }
+
+    over "Manipulator"
+    {
+        over "links"
+        {
+            over "gripper_fixed"
+            {
+                over "visual_current"
+                {
+                    over "fixed_metal" (
+                        prepend apiSchemas = ["MaterialBindingAPI"]
+                    )
+                    {
+                        rel material:binding = </FABMOVER/looks/fingers_red>
+                        color3f[] primvars:displayColor = [(0.78, 0.025, 0.018)]
+                    }
+
+                    over "_0mm_blade" (
+                        prepend apiSchemas = ["MaterialBindingAPI"]
+                    )
+                    {
+                        rel material:binding = </FABMOVER/looks/fingers_red>
+                        color3f[] primvars:displayColor = [(0.78, 0.025, 0.018)]
+                    }
+
+                    over "_0mm_pad" (
+                        prepend apiSchemas = ["MaterialBindingAPI"]
+                    )
+                    {
+                        rel material:binding = </FABMOVER/looks/fingers_red>
+                        color3f[] primvars:displayColor = [(0.78, 0.025, 0.018)]
+                    }
+                }
+            }
+
+            over "gripper_moving"
+            {
+                over "visual_current"
+                {
+                    over "moving_metal" (
+                        prepend apiSchemas = ["MaterialBindingAPI"]
+                    )
+                    {
+                        rel material:binding = </FABMOVER/looks/fingers_red>
+                        color3f[] primvars:displayColor = [(0.78, 0.025, 0.018)]
+                    }
+
+                    over "_0mm_blade" (
+                        prepend apiSchemas = ["MaterialBindingAPI"]
+                    )
+                    {
+                        rel material:binding = </FABMOVER/looks/fingers_red>
+                        color3f[] primvars:displayColor = [(0.78, 0.025, 0.018)]
+                    }
+
+                    over "_0mm_pad" (
+                        prepend apiSchemas = ["MaterialBindingAPI"]
+                    )
+                    {
+                        rel material:binding = </FABMOVER/looks/fingers_red>
+                        color3f[] primvars:displayColor = [(0.78, 0.025, 0.018)]
+                    }
+                }
+            }
+        }
+    }
+}
+

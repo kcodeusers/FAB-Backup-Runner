@@ -1,0 +1,44 @@
+{
+  "sources": [
+    {
+      "manufacturer": "NEXUS Robot",
+      "kind": "wheel CAD/drawing",
+      "url": "https://www.nexusrobot.com/wp-content/uploads/2016/09/NM203A-M0.4.zip",
+      "sha256": "10ea307aea6506bfc6e0728004996b813070978e6c67ca06df644060d8daa64b",
+      "original_local_path": "/home/rokey/Codex/Cobot3/output/mecanum_commercial_wheels_20261214/source/NM203A/NM203A-M0.4.zip",
+      "license": "manufacturer rights retained;no open redistribution license established"
+    },
+    {
+      "manufacturer": "NEXUS Robot",
+      "kind": "wheel CAD/drawing",
+      "url": "https://www.nexusrobot.com/wp-content/uploads/2016/09/NM203A-M0.7-drawings.pdf",
+      "sha256": "2be0c53bbf82c23debbe8c3fa0943dfaa631e0e53447eff4347b5238fed864d1",
+      "original_local_path": "/home/rokey/Codex/Cobot3/output/mecanum_commercial_wheels_20261214/source/NM203A/NM203A-M0.7-drawings.pdf",
+      "license": "manufacturer rights retained;no open redistribution license established"
+    },
+    {
+      "manufacturer": "Oriental Motor",
+      "kind": "gearmotor CAD",
+      "url": "https://www.orientalmotor.com/products/CAD-3D/A1860A_B.zip",
+      "sha256": "e04998e7328e81aa3011f536f75bb267f65d4723caf44e08e003b90886df4ea2",
+      "license": "manufacturer rights retained;no open redistribution license established"
+    },
+    {
+      "manufacturer": "Zimmer Group",
+      "kind": "clamp drawing/manual reference only;geometry is project proxy",
+      "url": "https://www.zimmer-group.com/fileadmin/pim/MER/GD/PG/MER_GD_PG_LKE3501AS1__SEN__APD__V1.pdf",
+      "sha256": "5e1c1f56cc7029f00351f1353c58b35d24911f92571f04ba7461954f406f5e7f",
+      "license": "manufacturer document;no original CAD included"
+    },
+    {
+      "manufacturer": "Zimmer Group",
+      "kind": "clamp drawing/manual reference only;geometry is project proxy",
+      "url": "https://www.zimmer-group.com/fileadmin/pim/ZIM/DOK/MON/ZIM_DOK_MON_DDOC00215-LKE__SALL__APD__V10.pdf",
+      "sha256": "e09b8a82414f34fbebe4ee6ef5cdb5ac5f8d6e55bb177a1973accf611d787efe",
+      "license": "manufacturer document;no original CAD included"
+    }
+  ],
+  "derived_mesh_file": "geometry/mecanum/components.usdc",
+  "derived_mesh_sha256": "c93da891cf72f2327a7edf1f7f326835100bba9742a0662968f169b2d0e0a205",
+  "rights_note": "Publicly downloadable source does not imply an open license;manufacturer copyright retained. Original STEP/ZIP/PDF files are preserved locally and not included in this change."
+}

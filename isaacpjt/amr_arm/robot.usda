@@ -4,6 +4,10 @@
     kilogramsPerUnit = 1
     metersPerUnit = 1
     subLayers = [
+        @layers/runtime_mecanum.usda@,
+        @layers/fingers_red.usda@,
+        @layers/work_hold.usdc@,
+        @layers/mecanum_4wd.usdc@,
         @layers/sensor_runtime.usda@,
         @layers/wheel_contact.usda@,
         @layers/arm_initial_state.usda@,

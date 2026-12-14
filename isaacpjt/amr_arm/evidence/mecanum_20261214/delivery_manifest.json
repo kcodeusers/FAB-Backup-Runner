@@ -1,0 +1,79 @@
+{
+  "branch": "feat/mecanum-hold",
+  "main_baseline": "038653a",
+  "files": [
+    {
+      "path": "isaacpjt/amr_arm/layers/fingers_red.usda",
+      "sha256": "a717833399165193998f8e2e3ad49769373bab231f38714c0d13e621f2ffbb46"
+    },
+    {
+      "path": "isaacpjt/amr_arm/layers/mecanum_4wd.usdc",
+      "sha256": "aac53b1b1ca37dc1c95786ab7a2ece10a22b6a371ba97ac54ad0570a10fcfbc5"
+    },
+    {
+      "path": "isaacpjt/amr_arm/layers/work_hold.usdc",
+      "sha256": "a7a1b6014115ff6e52bf8838dbe3d5d4c77f12a9b1d67591c6661e32300c40fc"
+    },
+    {
+      "path": "isaacpjt/amr_arm/layers/runtime_mecanum.usda",
+      "sha256": "42f5a0fe35e012bbc77879c8631dbeb1eb47ce6780590e9d5898f22c42e46dce"
+    },
+    {
+      "path": "isaacpjt/amr_arm/geometry/mecanum/components.usdc",
+      "sha256": "c93da891cf72f2327a7edf1f7f326835100bba9742a0662968f169b2d0e0a205"
+    },
+    {
+      "path": "isaacpjt/amr_arm/robot.usda",
+      "sha256": "a2be2af382ef1bae675f9ae84eca752222b3fc4161f531b2b8762d3ec212d148"
+    },
+    {
+      "path": "isaacpjt/amr_arm/robot.usd",
+      "sha256": "d5b93b44d3aaa9e656335f0d5f4e2267ee8f957e48c733a9ff71f937fdd17b9a"
+    },
+    {
+      "path": "isaacpjt/amr_arm/config/robot.json",
+      "sha256": "5621a6462207cac9c53a02fae76bb2e53503d376b1720d499dc4554691d64cdc"
+    },
+    {
+      "path": "isaacpjt/amr_arm/config/joints.json",
+      "sha256": "4cff819209e00549ecf5d682a467cedf9b77d161f6df263d6a86b40a39dd36be"
+    },
+    {
+      "path": "isaacpjt/amr_arm/runtime/work_modes.py",
+      "sha256": "e20530ba2f839fcfb5ae658ef4069133f8a5fed0b07d57c08c4202e74c0e3e39"
+    },
+    {
+      "path": "isaacpjt/amr_arm/runtime/axis_limiter.py",
+      "sha256": "486871bbe031f2407a390ca23968747cd1b3330724c94ead7436f583bb446734"
+    },
+    {
+      "path": "isaacpjt/amr_arm/runtime/ros_io.py",
+      "sha256": "3b565b4a397b4fbcf0d8266f87444052c1736dfd8add3c0cbd2249e72ed05f3f"
+    },
+    {
+      "path": "isaacpjt/amr_arm/runtime/core.py",
+      "sha256": "98726b3f323cdb6c8404d353f57635336d916d6b659113762c930ef0518de28f"
+    },
+    {
+      "path": "isaacpjt/amr_arm/runtime/mecanum_contract.py",
+      "sha256": "17e32bbed2b880175da0b23634887935bee1eaa95b0ef28713f11fa4768d24b3"
+    },
+    {
+      "path": "isaacpjt/amr_arm/runtime/isaac_force_adapter.py",
+      "sha256": "fe935da66d111c5e828f1c81fc1fd74a344837e84d97363c5d7edda885092537"
+    },
+    {
+      "path": "isaacpjt/amr_arm/runtime/run.py",
+      "sha256": "915822f257616d2dbed9a7827e1a0a3bb2df7103cff635d9ec4d9de81d2fa17b"
+    }
+  ],
+  "red_visual_count": 6,
+  "minimal_actual_PhysX_steps": 24,
+  "dof_count": 47,
+  "full_motion_grasp_vibration_validation": false,
+  "real_hardware_feedback_connected": false,
+  "ROS_publisher_subscriber_tested": false,
+  "original_checkout_preserved": true,
+  "git_state_at_capture": "pre-publication",
+  "original_entry_backups": "retained locally;Git parent commit preserves originals"
+}
