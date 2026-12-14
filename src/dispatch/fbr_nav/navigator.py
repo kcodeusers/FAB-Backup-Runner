@@ -148,7 +148,7 @@ class Navigator:
                         continue
                     # 옆으로 비킨 만큼 도킹 직선이 길어야 ±25° 조향 제한 안에서 줄에 붙는다
                     # (0.5 m 옆·1.3 m 길이로 후진 진입해 매번 10° 비뚤게 서던 서쪽 칸)
-                    if d < 1.3 + 3.0 * abs(off):
+                    if d < 1.3 + 1.5 * abs(off):
                         continue
                     x, y = gx - sgn * d * c - off * s, gy - sgn * d * s + off * c
                     if not self._rot_clear(x, y):
