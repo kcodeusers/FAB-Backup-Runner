@@ -1,12 +1,11 @@
 """정차표로 검증한 칸을 다중 AMR 운반 단계에 연결합니다."""
 import json
-from pathlib import Path
 from time import monotonic
 from uuid import uuid4
 
 from .dispatch import Dispatch
 
-FACILITIES = json.loads(Path(__file__).with_name("station_table.json").read_text(encoding="utf-8"))
+from .team_route import FACILITIES
 
 
 class FleetDispatch(Dispatch):
@@ -94,10 +93,18 @@ class FleetDispatch(Dispatch):
     def docks(self):
         return dict(self.storage.connection.execute("SELECT facility, device FROM fleet_docks").fetchall())
 
+    def active_reservations(self, jobs):
+        return {route[key]: job["device"] for job in jobs
+                if (route := self.trip(job)[1].get("team_route"))
+                for key in ("source_facility", "delivery_facility")}
+
     def reserved_facilities(self, device=None):
-        active = [self.trip(job)[1]["team_route"] for job in self.storage.jobs()]
         occupied = {facility for facility, owner in self.docks().items() if owner != device}
-        return occupied | {route[key] for route in active for key in ("source_facility", "delivery_facility")}
+        return occupied | self.active_reservations(self.storage.jobs()).keys()
+
+    def ready_for_trip(self, device, paused, faults, online):
+        return (device in self.devices and online and not paused and device not in faults
+                and self.reports.get(device, {}).get("unload_ready", False))
 
     def confirm_docking(self, job, route, phase):
         facility = route["source_facility" if phase == "to_stocker" else "delivery_facility"]
@@ -122,8 +129,7 @@ class FleetDispatch(Dispatch):
             if source == destination:
                 raise ValueError("출발 설비와 도착 설비가 같습니다.")
             jobs = self.storage.jobs()
-            if (device not in self.devices or not self.reports_online(device) or self.paused()
-                    or device in self.storage.faults() or not self.reports[device].get("unload_ready")):
+            if not self.ready_for_trip(device, self.paused(), self.storage.faults(), self.reports_online(device)):
                 raise ValueError("이동·적재·하역 서버가 준비된 가용 AMR을 선택하세요.")
             if any(j["device"] == device or j["pod"] == pod for j in jobs):
                 raise ValueError("AMR 또는 Pod에 이미 작업이 있습니다.")
@@ -165,7 +171,8 @@ class FleetDispatch(Dispatch):
     def state(self):
         jobs = {j["device"]: j for j in self.storage.jobs()}
         paused, faults = self.paused(), self.storage.faults()
-        slots = self.occupied()
+        inventory = self.occupied()
+        slots = dict(inventory)
         pods = {pod: where["facility"] for pod, where in slots.items()}
         for name, job in jobs.items():
             phase, _ = self.trip(job)
@@ -174,18 +181,36 @@ class FleetDispatch(Dispatch):
                 pods[pod] = "needs_confirmation" if phase.endswith("failed") else name
                 slots[pod] = {"facility": pods[pod], "port": ""}
         devices = {}
-        docked = {device: facility for facility, device in self.docks().items()}
+        docks = self.docks()
+        docked = {device: facility for facility, device in docks.items()}
+        reserved = self.active_reservations(jobs.values())
         now = monotonic()
         for name in self.devices:
             job = jobs.get(name)
             item = self.device_state(name, job, paused, name in faults, self.reports_online(name))
             item["bridge_online"] = self.recent(name, now)
             item["docked_at"] = docked.get(name)
+            item["ready_for_trip"] = not job and self.ready_for_trip(name, paused, faults, item["online"])
             devices[name] = item
+        busy_pods = {job["pod"] for job in jobs.values()}
+        facility_status = {}
+        for name, facility in FACILITIES.items():
+            ports = list(self.picks(name))
+            # 확정되지 않은 Pod는 재고 표시에서는 제외하지만, DB에 남은 물리 칸은 등록과 배차에 계속 사용합니다.
+            stored = {pod: where["port"] for pod, where in inventory.items() if where["facility"] == name}
+            confirmed = {pod: port for pod, port in stored.items() if slots[pod]["facility"] == name}
+            facility_status[name] = {
+                "kind": facility["kind"], "ports": ports, "pods": confirmed,
+                "register_ports": [] if name in reserved or name in docks else
+                    [port for port in ports if port not in stored.values()],
+                "occupied": bool(stored), "reserved_by": reserved.get(name), "docked_by": docks.get(name),
+                "pickup_pods": [pod for pod in confirmed if pod not in busy_pods]
+                    if facility["kind"] == "stocker" or len(stored) <= 1 else [],
+            }
         return {
             "fleet": True, "paused": paused, "running": not paused and any(d["online"] for d in devices.values()),
             "bridge_online": monotonic() - self.updated_at < 3,
             "isaac_online": any(now - ts < 3 for ts in self.isaac_times.values()),
             "devices": devices, "pods": pods, "pod_slots": slots, "facilities": FACILITIES,
-            "inventory": {},
+            "inventory": {}, "facility_status": facility_status,
         }

@@ -4,6 +4,7 @@ from ..core.access import operator_access
 from ..schemas.control import FleetTrip, InventoryChange, PodRegistration, Toggle
 from ..services.dispatch import ROUTE
 from ..services.fleet import FleetDispatch
+from ..services.team_route import FACILITIES
 
 api = APIRouter(prefix="/api", dependencies=[Depends(operator_access)])
 
@@ -11,7 +12,10 @@ api = APIRouter(prefix="/api", dependencies=[Depends(operator_access)])
 # 대시보드가 재고, 장치, 브리지 상태를 한 요청으로 읽을 수 있도록 통합 스냅샷을 반환합니다.
 @api.get("/control/overview", tags=["관제"])
 async def state(request: Request):
-    return request.app.state.line.state()
+    snapshot = request.app.state.line.state()
+    # 설비 목록은 화면 조회에 제공하고, 기존 모사 브리지의 작업 보고 응답은 그대로 둡니다.
+    snapshot.setdefault("facilities", FACILITIES)
+    return snapshot
 
 
 # 재고를 쓰는 화면이나 외부 클라이언트는 이 경로에서 Pod별 확정 위치만 조회할 수 있습니다.

@@ -71,11 +71,15 @@ function addDevice(id) {
 
 // 서버 스냅샷을 화면 상태의 기준으로 사용합니다. 제어 버튼은 브리지 연결 여부와 요청 진행 상태를 반영합니다.
 function render(next) {
+  // 전체 조회에 들어 있는 설비 목록을 제어 버튼의 단축 응답에서도 유지합니다.
+  if (!next.facilities && state?.facilities) next.facilities = state.facilities;
   state = next;
-  connection.textContent = next.bridge_online
-    ? (next.paused ? "라인 보류 중" : "브리지 연결됨")
-    : "브리지 연결 대기";
-  connection.dataset.online = next.bridge_online;
+  const connected = Object.values(next.devices).filter(d => d.bridge_online).length;
+  connection.textContent = next.paused ? "라인 보류 중" : next.fleet
+    ? "브리지 " + connected + " / " + Object.keys(next.devices).length + " 연결"
+    : next.bridge_online ? "브리지 연결됨" : "브리지 연결 대기";
+  if (!serverConnected) connection.textContent = "서버 상태 재확인 중";
+  connection.dataset.online = serverConnected && next.bridge_online;
   pause.textContent = next.paused ? "운전 재개" : "일시정지";
   pause.disabled = pending || !serverConnected || !next.bridge_online;
   renderOperations(next);
@@ -96,17 +100,21 @@ function render(next) {
     const device = next.devices[id];
     if (!device) continue;
     // 시험 장애, 연결 대기, 실행 허가, 작업 배정 순으로 확인해 장치 상태를 표시합니다.
-    row.status.textContent = device.fault ? "시험 장애" : !device.online ? "연결 대기"
-      : device.enabled ? "실행 중" : device.job_id ? "보류 중" : "대기";
+    row.status.textContent = device.fault ? "시험 장애"
+      : next.fleet && !device.bridge_online ? "브리지 연결 대기"
+      : !device.online ? "이동·적재 서버 대기"
+      : device.enabled ? "실행 중" : device.job_id ? "보류 중"
+      : next.fleet && !device.unload_ready ? "하역 서버 대기"
+      : next.fleet && device.docked_at ? "도킹 · " + device.docked_at : "대기";
     row.status.dataset.fault = device.fault;
-    row.pod.textContent = device.pod ? podLabel(device.pod) : "—";
+    row.pod.textContent = device.pod ? (next.fleet ? device.pod : podLabel(device.pod)) : "—";
     // 진행 중인 적재 단계와 결과를 함께 표시해 실패 원인을 확인할 수 있습니다.
     const detail = device.load_feedback?.phase || device.load_result?.unload_result?.reasons?.join(", ") || device.load_result?.reasons?.join(", ") || "";
     const rack = device.load_result?.loaded_slots?.join(", ");
     row.route.textContent = [next.fleet && device.job_id && device.source + " → " + device.destination, phases[device.phase], detail, rack && "랙 " + rack].filter(Boolean).join(" · ") || "—";
     row.meter.value = Math.round(device.progress * 100);
     row.percent.textContent = device.job_id ? row.meter.value + "%" : "—";
-    row.button.disabled = pending || !serverConnected || !next.bridge_online;
+    row.button.disabled = pending || !serverConnected || !(next.fleet ? device.bridge_online : next.bridge_online);
     row.button.textContent = device.fault ? "장애 해제" : "장애 주입";
   }
 }
@@ -120,49 +128,79 @@ function setOptions(select, choices) {
   const signature = JSON.stringify(choices);
   if (select.dataset.options === signature) return;
   select.dataset.options = signature;
-  select.replaceChildren(...choices.map(([value, label]) => new Option(label, value)));
+  // 상태가 변해 선택이 무효가 되면 다른 AMR·Pod·목적지가 자동 선택되지 않게 합니다.
+  select.replaceChildren(new Option("선택", ""), ...choices.map(([value, label]) => new Option(label, value)));
   if (choices.some(([value]) => value === previous)) select.value = previous;
 }
 
 function renderOperations(next) {
-  if (!next.fleet) return;
-  document.querySelector("#mode").textContent = "ROS 2 · 다중 AMR 관제";
-  document.querySelector("#legacy-help").hidden = true;
+  if (!next.facilities) return;
+  document.querySelector("#mode").textContent = next.fleet ? "ROS 2 · 다중 AMR 관제" : "ROS 2 · 모사 운전";
+  document.querySelector("#legacy-help").hidden = Boolean(next.fleet);
+  document.querySelector("#flow").hidden = Boolean(next.fleet);
   document.querySelector("#fleet-operations").hidden = false;
-  const facilities = Object.entries(next.facilities);
+  const facilities = Object.entries(next.facility_status || next.facilities).sort(([a], [b]) => a.localeCompare(b));
   if (!facilityCards.size) {
-    document.querySelector("#flow").replaceChildren();
+    const catalog = document.querySelector("#facility-catalog");
     for (const [id, item] of facilities) {
       const card = document.createElement("article");
       const heading = document.createElement("h3");
-      const label = item.kind === "stocker" ? "스토커 " : "장비 ";
-      heading.textContent = label + id;
+      heading.textContent = (item.kind === "stocker" ? "스토커 " : "장비 ") + id;
+      const availability = document.createElement("p");
+      availability.className = "facility-status";
       const contents = document.createElement("span");
-      card.append(heading, contents);
-      document.querySelector("#flow").append(card);
-      facilityCards.set(id, contents);
+      card.append(heading, availability, contents);
+      catalog.append(card);
+      facilityCards.set(id, {availability, contents});
     }
   }
-  for (const [id, contents] of facilityCards) {
-    const slots = Object.entries(next.pod_slots).filter(([, where]) => where.facility === id);
-    contents.textContent = slots.map(([pod, where]) => pod + " · " + where.port).join(" / ") || "등록된 Pod 없음";
+  for (const [id, {availability, contents}] of facilityCards) {
+    const info = next.facility_status?.[id];
+    if (!info) {
+      availability.textContent = "설비 등록됨";
+      contents.textContent = "물리 칸 상태 미연동";
+      continue;
+    }
+    const holds = [info.reserved_by && "예약 " + info.reserved_by, info.docked_by && "도킹 " + info.docked_by].filter(Boolean);
+    availability.textContent = holds.join(" · ") || (info.occupied ? "Pod 있음" : "비어 있음");
+    contents.textContent = Object.entries(info.pods).map(([pod, port]) => pod + " · " + port).join(" / ") ||
+      (info.occupied ? "이동 중 또는 위치 확인 필요" : "등록된 Pod 없음");
   }
-  const ports = id => (next.facilities[id]?.stops || []).flatMap(stop => stop.picks);
-  setOptions(registration.elements.facility, facilities.map(([id]) => [id, id]));
-  setOptions(registration.elements.port, ports(registration.elements.facility.value).map(x => [x.team_port, x.team_port]));
-  setOptions(trip.elements.device, Object.entries(next.devices).filter(([, d]) => d.online && d.unload_ready && !d.fault && !d.job_id).map(([id]) => [id, id]));
-  const assigned = new Set(Object.values(next.devices).filter(d => d.job_id).map(d => d.pod));
-  setOptions(trip.elements.pod, Object.entries(next.pod_slots).filter(([pod, where]) =>
-    where.port && !assigned.has(pod)).map(([id, where]) => [id, id + " · " + where.facility + "/" + where.port]));
+  const choices = values => values.map(value => [value, value]);
+  if (!next.fleet) {
+    setOptions(trip.elements.device, choices(Object.keys(next.devices)));
+    registration.querySelector("button").disabled = true;
+    trip.querySelector("button").disabled = true;
+    document.querySelector("#fleet-trip-hint").textContent =
+      "현재는 모사 운전입니다. 물리 칸 등록과 직접 배차는 다중 AMR 모드에서 사용할 수 있습니다.";
+    return;
+  }
+  const ports = id => next.facility_status[id]?.ports || [];
+  const registerPorts = id => next.facility_status[id]?.register_ports || [];
+  setOptions(registration.elements.facility, choices(facilities.filter(([, info]) => info.register_ports.length).map(([id]) => id)));
+  setOptions(registration.elements.port, choices(registerPorts(registration.elements.facility.value)));
+
+  setOptions(trip.elements.device, choices(Object.keys(next.devices).filter(id => next.devices[id].ready_for_trip)));
+  const amr = trip.elements.device.value;
+  const available = ([, info]) => !info.reserved_by && (!info.docked_by || info.docked_by === amr);
+  const podChoices = amr ? facilities.filter(available).flatMap(([id, info]) =>
+    info.pickup_pods.map(pod => [pod, pod + " · " + id + "/" + info.pods[pod]])) : [];
+  setOptions(trip.elements.pod, podChoices);
   const here = next.pod_slots[trip.elements.pod.value];
-  // 현재 팔은 장비에서 집을 포트를 지정할 수 없어 Pod가 들어 있는 장비에는 추가 하역을 지시하지 않습니다.
-  const occupied = new Set(Object.values(next.pod_slots).map(where => where.facility));
-  setOptions(trip.elements.destination, facilities.filter(([id, f]) =>
-    f.kind === "process_tool" && id !== here?.facility && !occupied.has(id)).map(([id]) => [id, id]));
-  setOptions(trip.elements.port, ports(trip.elements.destination.value).map(p => [p.team_port, p.team_port]));
-  const pick = here && ports(here.facility).find(p => p.team_port === here.port);
-  setOptions(trip.elements.rack_slot, (pick?.rack_slots || []).map(slot => [slot, slot]));
-  registration.querySelector("button").disabled = pending || !serverConnected;
+  const destinations = here ? facilities.filter(available).filter(([id, info]) =>
+    info.kind === "process_tool" && id !== here.facility && !info.occupied).map(([id]) => id) : [];
+  setOptions(trip.elements.destination, choices(destinations));
+  setOptions(trip.elements.port, choices(ports(trip.elements.destination.value)));
+  const pick = here && next.facilities[here.facility].stops.flatMap(stop => stop.picks)
+    .find(p => p.team_port === here.port);
+  setOptions(trip.elements.rack_slot, choices(pick?.rack_slots || []));
+  const formHint = document.querySelector("#fleet-trip-hint");
+  formHint.textContent = next.paused ? "라인이 보류 중입니다."
+    : !Object.values(next.devices).some(d => d.ready_for_trip) ? "운반 가능한 AMR이 없습니다."
+    : !amr ? "작업을 맡길 AMR을 선택하세요."
+    : !podChoices.length ? "이 AMR이 집을 수 있는 등록 Pod가 없습니다."
+    : here && !destinations.length ? "현재 배정할 수 있는 도착 장비가 없습니다." : "";
+  registration.querySelector("button").disabled = pending || !serverConnected || !registration.elements.port.value;
   trip.querySelector("button").disabled = pending || !serverConnected || next.paused || !next.bridge_online ||
     [...trip.querySelectorAll("select")].some(select => !select.value);
 }
@@ -171,6 +209,7 @@ for (const [form, path] of [[registration, "pods"], [trip, "trips"]]) {
   form.addEventListener("change", () => { if (state) renderOperations(state); });
   form.addEventListener("submit", async event => {
     event.preventDefault();
+    if (form.querySelector("button").disabled || !form.reportValidity()) return;
     await mutate("/api/control/fleet/" + path, "POST", Object.fromEntries(new FormData(form)));
   });
 }
@@ -181,6 +220,7 @@ async function request(url, options) {
   if (!response.ok) {
     const body = await response.json().catch(() => null);
     const error = new Error("HTTP " + response.status);
+    error.httpStatus = response.status;
     error.detail = typeof body?.detail === "string" ? body.detail : "";
     throw error;
   }
@@ -204,6 +244,9 @@ async function mutate(url, method, payload) {
     message.textContent = "";
   // 제어 요청의 응답이 끊겨도 서버에서 이미 적용되었을 수 있습니다. 같은 요청을 자동 재전송하지 않고 다음 상태 조회를 기다립니다.
   } catch (error) {
+    if (!error.httpStatus || error.httpStatus >= 500 || error.httpStatus === 401 || error.httpStatus === 403) {
+      serverConnected = false;
+    }
     message.textContent = error.detail || "제어 요청의 응답을 받지 못했습니다. 화면에서 적용 상태를 확인하세요.";
   } finally {
     pending = false;

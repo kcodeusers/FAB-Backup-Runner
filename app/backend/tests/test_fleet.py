@@ -27,7 +27,12 @@ class FleetTest(unittest.TestCase):
             exchange()
             line.register_pod("p1", "s3", "Slot_4")
             line.register_pod("p2", "s4", "Slot_0")
-            line.request_trip("amr_1", "p1", "tool1", "LP0", "S4")
+            pending = line.request_trip("amr_1", "p1", "tool1", "LP0", "S4")
+            self.assertFalse(pending["devices"]["amr_1"]["ready_for_trip"])
+            self.assertTrue(pending["devices"]["amr_2"]["ready_for_trip"])
+            self.assertEqual(pending["facility_status"]["tool1"]["reserved_by"], "amr_1")
+            self.assertEqual(pending["facility_status"]["tool1"]["register_ports"], [])
+            self.assertEqual(pending["facility_status"]["s3"]["pickup_pods"], [])
             with self.assertRaisesRegex(ValueError, "예약"):
                 line.request_trip("amr_2", "p2", "tool1", "LP0", "S4")
             with self.assertRaisesRegex(ValueError, "랙"):
@@ -107,6 +112,9 @@ class FleetTest(unittest.TestCase):
                                          ports=device["unload_goal"]["ports"]))
             self.assertEqual(state["pods"]["p1"], "tool1")
             self.assertEqual(state["devices"]["amr_1"]["docked_at"], "tool1")
+            self.assertEqual(state["facility_status"]["tool1"]["docked_by"], "amr_1")
+            self.assertIsNone(state["facility_status"]["tool1"]["reserved_by"])
+            self.assertEqual(state["facility_status"]["tool1"]["pods"], {"p1": "LP0"})
             self.assertFalse(storage.jobs())
             with self.assertRaisesRegex(ValueError, "도킹"):
                 line.request_trip("amr_2", "p2", "tool1", "LP1", "S4")

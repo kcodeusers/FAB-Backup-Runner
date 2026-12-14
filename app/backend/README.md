@@ -21,4 +21,4 @@ cd app/backend
 uv run fastapi dev
 ```
 
-기본 포트는 `8000`이고, 개발 DB는 저장소 루트의 `tmp/fabflow/dev.sqlite3`입니다. ROS 2 장치와 Isaac Sim까지 시작하는 절차는 [관제 실행 안내](../../docs/architecture/fabflow-control.md)를 참고하세요. [Swagger API 문서](http://127.0.0.1:8000/docs)
+기본 주소는 [http://127.0.0.1:8000](http://127.0.0.1:8000/)입니다. 기본 모사 운전에서도 스토커 8곳과 공정 장비 5곳의 목록, AMR 선택 영역을 표시합니다. 모사 재고는 기존 s3·tool1에서 확인할 수 있습니다. 물리 칸 등록과 직접 배차를 사용하려면 API를 `FAB_FLEET=1`로 실행하고 AMR 목록, 전용 DB, 운영자 암호와 브리지 토큰을 설정하세요. [다중 AMR 실행 설정](../../docs/architecture/fleet-control.md)
