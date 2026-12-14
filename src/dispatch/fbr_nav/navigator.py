@@ -92,14 +92,17 @@ class Navigator:
         self.robot.v_max, self.robot.acc, self.robot.acc_w = v * (1 - 0.2 * f), a * (1 - 0.3 * f), aw * (1 - 0.3 * f)
         self.loaded = kg > 0
 
-    def set_goal(self, goal, hot=False, loaded=False, payload_kg=None):
+    def set_goal(self, goal, hot=False, loaded=False, payload_kg=None, approach_only=False):
+        """approach_only: 팀 실행기 연동 — 목표 자세(팀 approach)까지 가서 그 방향으로 서면 끝(ARRIVED).
+        마지막 도킹(approach → dock)은 팀 실행기가 한다."""
         self.goal = tuple(goal)
+        self.approach_only = bool(approach_only)
         if payload_kg is not None:
             self.set_payload(payload_kg)
         elif loaded != (self.payload_kg > 0):
             self.set_payload(10.0 if loaded else 0.0)    # 무게를 모르면 절반 적재로 가정
         self.hot, self.loaded = hot, self.payload_kg > 0
-        self.approach = self._approach_point(goal)
+        self.approach = tuple(goal) if self.approach_only else self._approach_point(goal)
         self.state = "UNDOCK"
         self.depart = None
         self.undock_dir = None
@@ -263,7 +266,7 @@ class Navigator:
                 self.failed_approaches = getattr(self, "failed_approaches", []) + [self.approach]
                 # 처음엔 지금 상황(새로 와 선 AMR 포함)으로 다시 고르고, 두 번째부터는 막혔던 점(최근 4개)을 다 뺀다
                 # (막힌 두 점을 번갈아 고르며 300 s 맴돌던 문제)
-                self.approach = self._approach_point(
+                self.approach = self.approach if getattr(self, "approach_only", False) else self._approach_point(
                     self.goal, exclude=self.failed_approaches[-4:] if len(self.failed_approaches) >= 2 else ())
             self.state = "DRIVE"
             self.undock_dir = None
@@ -563,7 +566,7 @@ class Navigator:
         if self.state == "ALIGN":
             err = wrap(self.goal[2] - th)
             if abs(err) < math.radians(3) and abs(w) < 0.05:
-                self.state = "DOCK"
+                self.state = "ARRIVED" if getattr(self, "approach_only", False) else "DOCK"
                 return self.lp._brake(v, w)
             people = self._sweep_hits_people(pose, err, movers)
             if people:
@@ -576,7 +579,7 @@ class Navigator:
                 self.stats["blocked_s"] += dt
                 self.align_wait = getattr(self, "align_wait", 0.0) + dt
                 # 사람·다른 AMR 때문이면 비킬 때까지 기다린다 (돌면서 들어가는 도킹은 긴 차체가 크게 휘둘려 위험)
-                if self.align_wait > 4.0 and t - self.dyn_wait_t > 0.5:
+                if self.align_wait > 4.0 and t - self.dyn_wait_t > 0.5 and not getattr(self, "approach_only", False):
                     self.align_wait = 0.0
                     self.state = "DOCK"
                 return self.lp._brake(v, w)
@@ -594,7 +597,7 @@ class Navigator:
                 # 줄에서 벗어난 채 끝까지 옴(막힘·회피로 밀림) → 도착 처리하지 않고 접근점부터 다시
                 self.stats["redock"] = self.stats.get("redock", 0) + 1
                 self.failed_approaches = getattr(self, "failed_approaches", []) + [self.approach]
-                self.approach = self._approach_point(self.goal)
+                self.approach = self.approach if getattr(self, "approach_only", False) else self._approach_point(self.goal)
                 self.state = "DRIVE"
                 self.escape_until = t + 1.0
                 self.last_plan_t = -1e9
@@ -801,7 +804,7 @@ class Navigator:
 
         도킹 줄(목표 직선) 위 진입 쪽에 있고, 옆 오차·각 오차가 작고, 남은 직선이 옆·각 오차를 줄일 만큼 길면
         DOCK 의 pure pursuit 가 ±25° 조향 안에서 줄에 붙는다 (접근 12 s + 정렬 7 s 가 운반 시간의 40%)."""
-        if not self.DIRECT_DOCK or self.goal is None or self.approach is None:
+        if not self.DIRECT_DOCK or self.goal is None or self.approach is None or getattr(self, "approach_only", False):
             return False
         x, y, th = pose
         gx, gy, gyaw = self.goal
