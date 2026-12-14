@@ -140,6 +140,11 @@ class FbrNavNode(Node):
         if self.mode == "nav2" and len(self.pose) == len(self.robots):
             for n in self.robots:
                 self._ntp_poll(n)
+            t = self.sim_t()
+            if t - getattr(self, "_cost_t", -1e9) >= 0.2:          # 5 Hz
+                self._cost_t = t
+                for n in self.robots:
+                    self._costmap(n, t)
         w2 = time.perf_counter()
         self._prof = getattr(self, "_prof", [])
         self._prof.append((w1 - w0, w2 - w1))
@@ -213,7 +218,16 @@ class FbrNavNode(Node):
         def get_state(req, res):
             res.current_state.id, res.current_state.label = 3, "active"
             return res
-        self.create_service(GetState, f"/{n}/bt_navigator/get_state", get_state, callback_group=self.cbg)
+        # 팀 Nav2 준비 확인(wait_for_nav2.py)이 보는 서버들 — fbr_nav 하나가 모두 맡는다
+        for srv in ("bt_navigator", "map_server", "planner_server", "controller_server", "behavior_server"):
+            self.create_service(GetState, f"/{n}/{srv}/get_state", get_state, callback_group=self.cbg)
+        # 팀 도킹 장애물 검사(dock_obstacle_guard)가 읽는 local_costmap/costmap_raw 를 fbr_nav 감지 지도로 낸다
+        from nav2_msgs.msg import Costmap
+        from rclpy.qos import DurabilityPolicy, QoSProfile, ReliabilityPolicy
+        self.Costmap = Costmap
+        self.pub_cost = getattr(self, "pub_cost", {})
+        self.pub_cost[n] = self.create_publisher(Costmap, f"/{n}/local_costmap/costmap_raw", QoSProfile(
+            depth=1, reliability=ReliabilityPolicy.RELIABLE, durability=DurabilityPolicy.TRANSIENT_LOCAL))
         ActionServer(self, NavigateToPose, f"/{n}/navigate_to_pose",
                      execute_callback=functools.partial(self._ntp_execute, n),     # 비동기 함수 그대로 (lambda 면 await 안 됨)
                      goal_callback=lambda g: GoalResponse.ACCEPT,
@@ -251,6 +265,38 @@ class FbrNavNode(Node):
             gh.abort()
         self.get_logger().info(f"{n} NavigateToPose {outcome}")
         return res
+
+    def _costmap(self, n, t, half=4.0):
+        """로봇 둘레 8×8 m: fbr_nav 가 감지한 장애물 칸 + 다른 AMR 몸 → 254. frame <ns>/odom (= map, 팀 런타임과 같음)."""
+        import numpy as np
+        nav = self.fleet.navs[n]
+        cm = nav.cm
+        res = cm.g.res
+        x, y, _ = self.pose[n]
+        ox, oy = round((x - half) / res) * res, round((y - half) / res) * res
+        N = int(round(2 * half / res))
+        xs = ox + (np.arange(N) + 0.5) * res
+        X, Y = np.meshgrid(xs, oy + (np.arange(N) + 0.5) * res)
+        i, j = cm.g.idx(X, Y)
+        ok = (i >= 0) & (i < cm.g.nx) & (j >= 0) & (j < cm.g.ny)
+        occ = np.zeros_like(X, bool)
+        dyn = cm.dyn if getattr(cm, "dyn", None) is not None else None
+        if dyn is not None:
+            occ[ok] = dyn[i[ok], j[ok]]
+        for m in nav.movers():                         # 걷는 사람(추적)은 거리장에서 빠져 있으니 원으로 더한다
+            occ |= np.hypot(X - m.x, Y - m.y) < m.r - nav.MOVER_PAD
+        for o in self.fleet.tm.others_now_all(n) if self.fleet.tm else []:
+            for cx, cy in nav.lp.circles_world(np.array(o)):
+                occ |= np.hypot(X - cx, Y - cy) < nav.lp.cr
+        msg = self.Costmap()
+        msg.header.frame_id = f"{n}/odom"
+        msg.header.stamp.sec, msg.header.stamp.nanosec = int(t), int((t % 1) * 1e9)
+        md = msg.metadata
+        md.resolution, md.size_x, md.size_y = float(res), N, N
+        md.origin.position.x, md.origin.position.y = float(ox), float(oy)
+        md.origin.orientation.w = 1.0
+        msg.data = (occ.astype(np.uint8) * 254).ravel().tolist()
+        self.pub_cost[n].publish(msg)
 
     def _ntp_poll(self, n):
         """tick 마다: 취소·도착·실패 확인, 피드백."""
