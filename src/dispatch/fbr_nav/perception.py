@@ -213,6 +213,8 @@ class Perception:
                 tr.id = self._tid
         self.tracks = new
         mv = [tr.label for tr in new if tr.moving and getattr(tr, "label", None)]
+        if not mv:
+            self.cm.exclude_from_dist(np.zeros_like(dyn))
         if mv:
             mask = np.zeros_like(dyn)
             i0, j0 = self._off

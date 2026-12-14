@@ -547,7 +547,7 @@ class Navigator:
                     return self.lp._brake(v, w)
                 self.appr_block_s = 0.0
                 wmax = self.robot.w_max if self._dyn_near(pose, 1.6) > 1.0 else 0.35
-                return self._ramp(v, w, 0.0, math.copysign(min(wmax, 1.2 * abs(err) + 0.05), err), dt)
+                return self._ramp(v, w, 0.0, math.copysign(min(wmax, self._w_prof(err)), err), dt)
             vt = min(0.3, math.sqrt(2 * self.robot.acc * d) + 0.02) * (-1 if back else 1)
             if arc:
                 vt *= max(0.3, math.cos(err))
@@ -582,7 +582,7 @@ class Navigator:
                 return self.lp._brake(v, w)
             self.align_wait = 0.0
             wmax = self.robot.w_max if self._dyn_near(pose, 1.6) > 1.0 else 0.35    # 사람 가까이서는 천천히 돈다
-            wt = math.copysign(min(wmax, 1.2 * abs(err) + 0.05), err)
+            wt = math.copysign(min(wmax, self._w_prof(err)), err)
             return self._ramp(v, w, 0.0, wt, dt)
 
         if self.state == "DOCK":
@@ -871,6 +871,11 @@ class Navigator:
             self.last_plan_t = -1e9
         elif self.traffic:
             self.traffic.retreat_done(self.name)
+
+    def _w_prof(self, err):
+        """제자리 회전 속도: 각가속 한도(acc_w)의 80% 로 감속해 서는 곡선 (비례 1.2×err 는 끝 2 s 를 기어 감)."""
+        return min(1.2 * abs(err) + 0.05, math.sqrt(2 * 0.8 * self.robot.acc_w * abs(err))) if abs(err) < 0.05 else \
+            math.sqrt(2 * 0.8 * self.robot.acc_w * abs(err)) + 0.02
 
     def _ramp(self, v, w, vt, wt, dt, dec=None):
         a = self.robot.acc if dec is None else dec

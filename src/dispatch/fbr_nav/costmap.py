@@ -211,6 +211,12 @@ class CostMap:
         """움직이는 물체 칸은 거리장에서 뺀다 (지역 회피는 예측 위치로 따로 봄 → 지나간 자국에 갇히지 않게)."""
         if moving_mask.any():
             self._dist_from(self.dyn & ~moving_mask)
+            self._excluded = True
+        elif getattr(self, "_excluded", False):
+            # 움직이던 물체가 멈춤 → 뺐던 칸을 거리장에 되돌린다. 지도 칸이 그대로면 update() 가 거리장을 다시 안 만들어
+            # 멈춘 작업자가 추적(움직임)에도 거리장에도 안 보이던 1–2 s 구멍 (그 사이 제자리 회전으로 작업자를 친 경우)
+            self._dist_from(self.dyn)
+            self._excluded = False
 
     def dist_at(self, x, y):
         i, j = self.g.idx(x, y)
