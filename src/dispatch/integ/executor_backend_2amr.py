@@ -174,6 +174,7 @@ class BackendExecutor(E.Executor):
             self.retreat, self.lane_since = None, None
             return
         lane = self._lane()
+        self.lane_info = [[round(a, 2) for a in p[:2]] + [round(p[3], 2)] for p in lane] or None
         if self.retreat is None:
             if not lane:
                 self.lane_since = None
