@@ -1,0 +1,76 @@
+{
+  "pod": {
+    "size_m": [
+      0.2822,
+      0.2922,
+      0.2793
+    ],
+    "mass_kg": 4.8,
+    "source": "Entegris A200 datasheet 7679"
+  },
+  "load_port": {
+    "size_m": [
+      0.4312,
+      0.4212,
+      0.7702
+    ],
+    "pod_anchor_z": 0.908,
+    "source": "Fortrend PLM-200W",
+    "assumption": "load height 900 mm"
+  },
+  "process_tool": {
+    "size_m": [
+      3.2,
+      3.8
+    ],
+    "with_tower_m": [
+      4.2,
+      3.8
+    ],
+    "height_m_assumed": 2.0,
+    "source": "Evatec CLUSTERLINE 200 brochure 2020"
+  },
+  "shelf_slots_local": [
+    [
+      -0.6,
+      0.0,
+      0.558
+    ],
+    [
+      -0.2,
+      0.0,
+      0.558
+    ],
+    [
+      0.2,
+      0.0,
+      0.558
+    ],
+    [
+      0.6,
+      0.0,
+      0.558
+    ],
+    [
+      -0.6,
+      0.0,
+      0.958
+    ],
+    [
+      -0.2,
+      0.0,
+      0.958
+    ],
+    [
+      0.2,
+      0.0,
+      0.958
+    ],
+    [
+      0.6,
+      0.0,
+      0.958
+    ]
+  ],
+  "notes": "원점=바닥 중심, 정면=-Y. 가정값: Pod 질량 4.8 kg, AK 받침판 두께, 적재 높이 900 mm (AK 목 28 · 플랜지 144 · 받침판 114 mm 는 데이터시트 도면 측정), 장비 높이 2.0 m"
+}
