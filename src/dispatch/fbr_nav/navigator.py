@@ -521,7 +521,10 @@ class Navigator:
             # 접근점까지 마지막 수십 cm: 방향 맞추고 저속 직진 (DWA 가 옆걸음 못 해서 맴도는 것 방지)
             ax_, ay_ = self.approach[:2]
             d = math.dist((x, y), (ax_, ay_))
-            if d < 0.06:
+            # 팀 실행기 연동이면 팀 도킹 진입 허용(12 mm)에 들도록 더 붙는다 → 팀 APPROACH_REFINEMENT 가 바로 끝남
+            ao = getattr(self, "approach_only", False)
+            tol = 0.010 if ao else 0.06
+            if d < tol and (not ao or abs(v) < 0.02):
                 self.state = "ALIGN"
                 return self.lp._brake(v, w)
             hd = math.atan2(ay_ - y, ax_ - x)
@@ -551,7 +554,10 @@ class Navigator:
                 self.appr_block_s = 0.0
                 wmax = self.robot.w_max if self._dyn_near(pose, 1.6) > 1.0 else 0.35
                 return self._ramp(v, w, 0.0, math.copysign(min(wmax, self._w_prof(err)), err), dt)
-            vt = min(0.3, math.sqrt(2 * self.robot.acc * d) + 0.02) * (-1 if back else 1)
+            if ao:   # 마지막 몇 cm 는 넘지 않게 천천히 (정지 거리 = 제어 한 주기 + 감속)
+                vt = min(0.3, 0.5 * math.sqrt(2 * self.robot.acc * max(d - 0.004, 0.0)) + 0.004) * (-1 if back else 1)
+            else:
+                vt = min(0.3, math.sqrt(2 * self.robot.acc * d) + 0.02) * (-1 if back else 1)
             if arc:
                 vt *= max(0.3, math.cos(err))
                 if self._sweep_hits(pose, 0.5 * err):
