@@ -310,11 +310,12 @@ class Worker(Mover):
                 return
             self.blocked_s = 0.0
             self.pos = nxt
+            self.parts[0].yaw = self.heading
             if step >= L - 1e-9:
                 self.wp.pop(0)
             return
         # INSPECT
-        # 근처(1.5 m)에 '머뭇거리는' AMR(최근 5 s 동안 0.5 m 도 못 감)이 10 s 넘게 있으면 비켜 준다
+        # 근처(2 m, 긴 차체 회전 반경 1.25 m + 여유)에 '머뭇거리는' AMR(최근 5 s 동안 0.5 m 도 못 감)이 10 s 넘게 있으면 비켜 준다
         # (도킹·통과를 기다리거나 돌아갈 길을 찾는 AMR — 현장 작업자처럼)
         me = Box(self.pos[0], self.pos[1], 0, 0.25, 0.2, 0, 1.75)
         hist = self.__dict__.setdefault("_amr_hist", {})
@@ -327,7 +328,7 @@ class Worker(Mover):
                     h.pop(0)
             old = next((q for q in h if t - q[0] <= 5.0), h[0])
             lingering = t - h[0][0] >= 4.5 and math.dist(old[1:], p[:2]) < 0.5
-            if lingering and World.clearance(World, self._rbox(p), me) < 1.5:
+            if lingering and World.clearance(World, self._rbox(p), me) < 2.0:
                 near = True
         self.wait_amr_s = self.wait_amr_s + dt if near else 0.0
         if t >= self.until or self.wait_amr_s > 10.0:

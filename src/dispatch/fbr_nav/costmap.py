@@ -85,9 +85,14 @@ class CostMap:
         self.zmin = np.full(shape, 9.0, np.float32)
         self.zmax = np.full(shape, -9.0, np.float32)
         self.mem_s = mem_s
+        # 라이다 평면보다 낮은 칸(바닥 트레이 등)은 앞 카메라만 지울 수 있다. 시간으로 8 s 만에 잊으면
+        # 그 옆에서 돌다가(카메라가 딴 데 봄) 잊고 들이받는다 → 카메라가 '비었다'고 볼 때까지 오래 기억.
+        self.lidar_z = None
+        self.mem_low_s = 45.0
         self.mask = np.zeros(shape, bool)      # 다른 로봇 자리 (넣지 않음)
         self.static_dist = ndimage.distance_transform_edt(~self.static) * res
         self.dist = self.static_dist.copy()
+        self.ddist = np.full(shape, np.inf)
         self.dyn = np.zeros(shape, bool)
         self.act = np.zeros(0, np.int64)       # 살아 있는 동적 칸 (평탄 인덱스)
         self.occ = self.static.copy()
@@ -156,7 +161,10 @@ class CostMap:
     def update(self, t: float, reach=2.5) -> np.ndarray:
         if self.act.size:
             ai, aj = self.active()
-            old = t - self.last[ai, aj] > self.mem_s
+            mem = self.mem_s
+            if self.lidar_z is not None:
+                mem = np.where(self.zmax[ai, aj] < self.lidar_z - 0.03, self.mem_low_s, self.mem_s)
+            old = t - self.last[ai, aj] > mem
             if old.any():
                 self.clear(ai[old], aj[old])
         dyn = np.zeros_like(self.static)
@@ -175,6 +183,7 @@ class CostMap:
     def _dist_from(self, dyn, reach=2.5):
         if True:
             self.dist = self.static_dist.copy()
+            self.ddist = np.full_like(self.static_dist, np.inf)     # 감지 장애물만의 거리 (벽 옆에 선 사람도 보이게)
             if dyn.any():
                 # 동적 칸 주변(reach m)만 거리 다시 계산 → 전체 EDT 보다 훨씬 빠름
                 di, dj = np.nonzero(dyn)
@@ -183,6 +192,7 @@ class CostMap:
                 j0, j1 = max(dj.min() - k, 0), min(dj.max() + k + 1, self.g.ny)
                 sub = ndimage.distance_transform_edt(~dyn[i0:i1, j0:j1]) * self.g.res
                 self.dist[i0:i1, j0:j1] = np.minimum(self.dist[i0:i1, j0:j1], sub)
+                self.ddist[i0:i1, j0:j1] = sub
 
     def exclude_from_dist(self, moving_mask):
         """움직이는 물체 칸은 거리장에서 뺀다 (지역 회피는 예측 위치로 따로 봄 → 지나간 자국에 갇히지 않게)."""

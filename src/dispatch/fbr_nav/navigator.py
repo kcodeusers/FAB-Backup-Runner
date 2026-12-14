@@ -299,6 +299,16 @@ class Navigator:
         wt = max(-self.robot.w_max, min(self.robot.w_max, vt * k))
         if abs(vt * k) > self.robot.w_max:                 # 너무 급한 호 → 속도를 줄여 같은 곡률 유지
             vt = vt * self.robot.w_max / abs(vt * k)
+        # 되짚는 길은 DWA 여유(6 cm)를 안 거친다 → 감지 물체(서 있는 사람 등) 15 cm 안으로 붙거나 스치며
+        # 지나가게 되면 그만두고 평소 주행으로 (격자 5 cm 라 '가까워짐'만 보면 나란히 스치는 걸 못 잡음)
+        tt = np.array([0.0, 0.4, 0.8, 1.2])
+        P = np.stack([x + vt * tt * np.cos(th + wt * tt / 2), y + vt * tt * np.sin(th + wt * tt / 2), th + wt * tt], -1)
+        d = self._dyn_dist(self.lp.rect_world(P))
+        if ((d[1:] < 0.15) & (d[1:] <= d[0] + 1e-6)).any():
+            self.state = "DRIVE"
+            self.escape_until = t + 1.0
+            self.last_plan_t = -1e9
+            return self.lp._brake(v, w)
         return self._ramp(v, w, vt, wt, dt)
 
     def _record_flow(self, t):
@@ -314,7 +324,8 @@ class Navigator:
     # ---- 제어 한 번 (10 Hz) ----------------------------------------------------
     def step(self, t, pose, v, w):
         t0 = time.perf_counter()
-        dt = 0.1 if self.t_last is None else max(1e-3, t - self.t_last)
+        # 쉬었다 다시 부를 때(작업 대기 뒤 첫 명령) t - t_last 가 수십 초라 가속 창이 무한대가 되어 0→0.9 m/s 로 튀던 문제
+        dt = 0.1 if self.t_last is None else min(0.2, max(1e-3, t - self.t_last))
         self.t_last = t
         if self.traffic:
             self.cm.set_mask([self.robot.corners(s.pose) for n, s in self.traffic.shared.items() if n != self.name])
@@ -349,6 +360,12 @@ class Navigator:
                     if prev < 0.5:
                         st["stops"] += 1
                         st["stop_s"] += self._still_s
+                        inf = self.info
+                        why = ("guard" if inf.get("guard") else "yield" if inf.get("yield") else
+                               "estop" if inf.get("estop") else "blocked" if inf.get("blocked") else
+                               "escape" if inf.get("escape") else self.state.lower() if self.state != "DRIVE" else "dwa0")
+                        sw = st.setdefault("stop_why", {})
+                        sw[why] = sw.get(why, 0) + 1
                     else:
                         st["stop_s"] += dt
             else:
@@ -461,7 +478,9 @@ class Navigator:
             if back:
                 hd = wrap(hd + math.pi)
             err = wrap(hd - th)
-            if abs(err) > math.radians(12):
+            # 방향 차이가 크지 않고 아직 멀면 서지 않고 호를 그리며 맞춘다 (접근점 앞 정지·제자리 회전 줄이기)
+            arc = abs(err) < math.radians(50) and d > 0.25 and not back and abs(v) > 0.05
+            if abs(err) > math.radians(12) and not arc:
                 if abs(v) > 0.03:
                     return self._ramp(v, w, 0.0, 0.0, dt)
                 if self._sweep_hits(pose, err):
@@ -469,10 +488,15 @@ class Navigator:
                     return self.lp._brake(v, w)
                 return self._ramp(v, w, 0.0, math.copysign(min(self.robot.w_max, 1.2 * abs(err) + 0.05), err), dt)
             vt = min(0.3, math.sqrt(2 * self.robot.acc * d) + 0.02) * (-1 if back else 1)
+            if arc:
+                vt *= max(0.3, math.cos(err))
+                if self._sweep_hits(pose, 0.5 * err):
+                    arc = False
+                    vt = 0.0
             if self._dock_blocked(pose, d * (-1 if back else 1)):
                 self.stats["blocked_s"] += dt
                 return self.lp._brake(v, w)
-            return self._ramp(v, w, vt, 1.5 * err, dt)
+            return self._ramp(v, w, vt, max(-self.robot.w_max, min(self.robot.w_max, 1.5 * err)), dt)
 
         if self.state == "ALIGN":
             err = wrap(self.goal[2] - th)
@@ -613,11 +637,13 @@ class Navigator:
         mid = th + we * tt / 2
         P = np.stack([x + ve * tt * np.cos(mid), y + ve * tt * np.sin(mid), ths], -1)
         R = self.lp.rect_world(P)
-        d = self._dyn_dist(R).min(axis=1)
+        d = self._dyn_dist(R)                                     # (n, 몸 둘레 점)
         for m in movers:
             mx, my = m.x + m.vx * tt[:, None], m.y + m.vy * tt[:, None]
-            d = np.minimum(d, (np.hypot(R[..., 0] - mx, R[..., 1] - my) - (m.r - 0.05)).min(axis=1))
-        if d[1:].min() < 0.05 and d[1:].min() < d[0] - 1e-3:      # 조금씩이라도 가까워지면 (아주 느린 회전으로 파고듦)
+            d = np.minimum(d, np.hypot(R[..., 0] - mx, R[..., 1] - my) - (m.r - 0.05))
+        # 몸 둘레 점마다 본다: 한쪽 옆이 이미 5 cm 에 붙어 있으면 전체 최솟값이 그대로라 반대편(뒤)이
+        # 서 있는 사람에게 다가가도 못 잡던 문제 (후진 중 작업자 충돌)
+        if ((d[1:] < 0.05) & (d[1:] < d[0] - 1e-3)).any():      # 조금씩이라도 가까워지면 (아주 느린 회전으로 파고듦)
             return True
         if others:
             C = self.lp.circles_world(P)
@@ -628,13 +654,11 @@ class Navigator:
         return False
 
     def _dyn_dist(self, pts):
-        """감지된(지도에 없는) 장애물까지 거리: 전체 거리 < 정적 거리 인 곳만, 아니면 inf."""
-        d = self.cm.dist_at(pts[..., 0], pts[..., 1])
+        """감지된(지도에 없는) 장애물까지 거리 (벽·선반 거리와 따로: 벽 옆에 선 사람도 가려지지 않게)."""
         i, j = self.cm.g.idx(pts[..., 0], pts[..., 1])
         i = np.clip(i, 0, self.cm.g.nx - 1)
         j = np.clip(j, 0, self.cm.g.ny - 1)
-        ds = self.cm.static_dist[i, j]
-        return np.where(d < ds - 1e-6, d, np.inf)
+        return self.cm.ddist[i, j]
 
     def _dyn_near(self, pose, reach):
         R = self.lp.rect_world(np.array(pose))
