@@ -248,10 +248,14 @@ class Worker(Mover):
     def _hits_amr(self, xy, poses, pad=0.3):
         """한 걸음 옮긴 자리가 AMR 에 pad 안으로 '더 가까워지면' True (이미 가까우면 멀어지는 걸음은 허용)."""
         me = Box(xy[0], xy[1], self.heading, 0.25, 0.2, 0.0, 1.75)
-        cur = Box(self.pos[0], self.pos[1], self.heading, 0.25, 0.2, 0.0, 1.75)
+        # 지금 몸은 실제로 그려진 방향(parts yaw) 기준: 방향만 돌려도 몸이 5 cm 커지며 바로 옆에 선 AMR 에 닿던 문제
+        cur = Box(self.pos[0], self.pos[1], self.parts[0].yaw, 0.25, 0.2, 0.0, 1.75)
         for p in poses.values():
             rb = self._rbox(p)
-            if World.overlap(me, rb, pad) and World.clearance(World, me, rb) < World.clearance(World, cur, rb) + 1e-4:
+            if not World.overlap(me, rb, pad):
+                continue
+            c_new, c_cur = World.clearance(World, me, rb), World.clearance(World, cur, rb)
+            if c_new < c_cur + 1e-4 or c_new < 0.05:
                 return True
         return False
 

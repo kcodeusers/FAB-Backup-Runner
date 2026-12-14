@@ -251,9 +251,10 @@ class Navigator:
             # 같은 접근점에서 두 번 막히면 다른 접근점(반대 방향 진입 포함)으로 바꾼다.
             if self.state != "UNDOCK":
                 self.failed_approaches = getattr(self, "failed_approaches", []) + [self.approach]
-                # 처음엔 지금 상황(새로 와 선 AMR 포함)으로 다시 고르고, 두 번째부터는 막혔던 점을 뺀다
+                # 처음엔 지금 상황(새로 와 선 AMR 포함)으로 다시 고르고, 두 번째부터는 막혔던 점(최근 4개)을 다 뺀다
+                # (막힌 두 점을 번갈아 고르며 300 s 맴돌던 문제)
                 self.approach = self._approach_point(
-                    self.goal, exclude=self.failed_approaches[-1:] if len(self.failed_approaches) >= 2 else ())
+                    self.goal, exclude=self.failed_approaches[-4:] if len(self.failed_approaches) >= 2 else ())
             self.state = "DRIVE"
             self.undock_dir = None
         # DRIVE: 지역 최소점(제자리 0 속도가 최선) → 잠깐 탈출 기동 (후진·호 포함, 여유 넓히는 쪽)

@@ -310,13 +310,13 @@ class RosSensorBridge:
             self.fleet.navs[n].perception.depth(C, self.pose[n], img, self.now())
 
 
-def worker_movers(seed=0):
+def worker_movers(seed=0, n=2, clutter=True):
     """규칙 기반 작업자 2명(걷기↔점검) + 가끔 놓였다 치워지는 카트·트레이 (sim/workers.py)."""
     import sys
     from pathlib import Path
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
     from sim.workers import make_workers
-    return make_workers(seed, 2, True)
+    return make_workers(seed, n, clutter)
 
 
 def demo_movers():
