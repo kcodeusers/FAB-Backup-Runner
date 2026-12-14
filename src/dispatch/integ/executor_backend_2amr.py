@@ -26,6 +26,8 @@ ap.add_argument("--dock-person-guard", type=int, default=1,
                 help="1: 도킹 칸(로봇 ↔ 도킹 자리)에 사람이 있으면 그쪽으로 움직이지 않음 (팀 검사는 제동 거리만 봄)")
 ap.add_argument("--dock-retreat", type=int, default=int(os.environ.get("FBR_DOCK_RETREAT", "0")),
                 help="1: 도킹 칸에 사람이 10 s 넘게 있으면 도킹 취소 → 앞으로 접근점까지 빠짐 → 칸이 비면 다시 도킹")
+ap.add_argument("--dock-retreat-extra-m", type=float, default=float(os.environ.get("FBR_DOCK_RETREAT_EXTRA_M", "1.2")),
+                help="빠져나갈 때 접근점에서 도킹 반대쪽으로 더 가는 거리 (접근점에 서 있으면 차체가 칸 출구를 막아 사람이 못 나감, 18회차)")
 ap.add_argument("--odom-stall-s", type=float, default=10.0, help="odom 이 이만큼(실시간 s) 끊기면 FAULT (팀 기본 1 s)")
 args = ap.parse_args()
 sys.path.insert(0, str(args.profile))
@@ -171,6 +173,8 @@ class BackendExecutor(E.Executor):
         if self.state != "DOCKING":
             if self.retreat:
                 self.cfg.setdefault("dock_control", {})["refine_approach_pose"] = self.retreat_saved
+                if self.retreat == "out":
+                    st["approach"] = self.approach_saved
             self.retreat, self.lane_since = None, None
             return
         lane = self._lane()
@@ -185,6 +189,11 @@ class BackendExecutor(E.Executor):
             # 도킹 취소: 팀 도킹 제어의 '접근점 다듬기'(앞으로 접근점까지, 안전 검사 그대로)를 다시 씀
             ctrl = self.cfg.setdefault("dock_control", {})
             self.retreat_saved = ctrl.get("refine_approach_pose", False)
+            ap_, dk = st["approach"], st["dock"]
+            ux, uy = ap_[0] - dk[0], ap_[1] - dk[1]
+            n_ = max((ux * ux + uy * uy) ** 0.5, 1e-6)
+            self.approach_saved = list(ap_)
+            st["approach"] = [ap_[0] + ux / n_ * args.dock_retreat_extra_m, ap_[1] + uy / n_ * args.dock_retreat_extra_m] + list(ap_[2:])
             ctrl["refine_approach_pose"] = True
             self.dock_approach_refined, self.dock_line_aligned, self.hold = False, False, E.DockHold()
             self.retreat = "out"
@@ -192,6 +201,7 @@ class BackendExecutor(E.Executor):
             self.alert_pub.publish(String(data=json.dumps(dict(status="dock_retreat_for_person", amr=args.amr,
                                                                 station=st.get("station_id"), person=self.lane_info))))
         elif self.retreat == "out" and self.dock_approach_refined:
+            st["approach"] = self.approach_saved
             self.retreat, self.clear_since = "wait_clear", None
             self.event("dock_retreat_at_approach_waiting_clear")
         elif self.retreat == "wait_clear":
