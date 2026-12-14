@@ -1,6 +1,6 @@
 """Inactive-by-default adapter for a future authorised Isaac5.1 physics runner.
 No SimulationApp,timeline play,world reset/step,callback registration,ROS or PLC calls.
-Uses the installed SingleArticulation effort API;not exercised on actual PhysX yet.
+Uses the SingleArticulation effort API; previous basic PhysX smoke is not stability validation.
 On activation only four suspension drives switch to explicit force control in memory.
 K/C spring and finite clamp contributions are each evaluated once;not double-driven.
 """
@@ -14,7 +14,7 @@ class IsaacWorkHoldAdapter:
     def __init__(self,articulation,timeline,stage,robot_path,feedback_provider,outputs,cfg):
         self.robot=articulation;self.timeline=timeline;self.stage=stage;self.root=robot_path
         self.feedback_provider=feedback_provider;self.outputs=outputs;self.cfg=cfg
-        self.mode=WorkMode();self.clamp=FiniteClampForce();self.active=False;self.gains_changed=False
+        self.mode=WorkMode(hold_travel=cfg.get('base',{}).get('ride_height_policy',{}).get('travel_suspension_clamps_closed_required',False));self.clamp=FiniteClampForce();self.active=False;self.gains_changed=False
         self.i=None;self.saved=None;self.physics_calls=0
     def activate(self,*,physics_authorised=False):
         if not physics_authorised:raise RuntimeError('Physics is paused/not authorised;adapter remains inactive')

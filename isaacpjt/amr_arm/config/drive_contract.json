@@ -1,0 +1,89 @@
+{
+  "schema_version": 1,
+  "source_config": "config/robot.json",
+  "source_sha256": "6753177c3f0601304fe678c6126dfe85fa0567930b9211e76c5c620551ebd84b",
+  "drive": "mecanum_4wd",
+  "axes": "+X forward,+Y left,+Z up",
+  "twist_order": [
+    "vx_m_s",
+    "vy_m_s",
+    "wz_rad_s"
+  ],
+  "wheel_order": [
+    "FL_wheel_joint",
+    "FR_wheel_joint",
+    "RL_wheel_joint",
+    "RR_wheel_joint"
+  ],
+  "wheel_command_unit": "rad/s for ArticulationAction; USD angular drive attributes use deg/s",
+  "geometry_m": {
+    "radius": 0.1016,
+    "wheelbase": 0.74,
+    "track": 0.49,
+    "Lx_plus_Ly": 0.615
+  },
+  "wheel_rate_matrix_SI": [
+    [
+      9.84251968503937,
+      -9.84251968503937,
+      -6.053149606299213
+    ],
+    [
+      9.84251968503937,
+      9.84251968503937,
+      6.053149606299213
+    ],
+    [
+      9.84251968503937,
+      9.84251968503937,
+      -6.053149606299213
+    ],
+    [
+      9.84251968503937,
+      -9.84251968503937,
+      6.053149606299213
+    ]
+  ],
+  "inverse_method": "numpy.linalg.pinv(J), measured four wheel rates; wheel estimate is not localization ground truth",
+  "limits": {
+    "translation_speed_m_s": 0.5,
+    "translation_accel_m_s2": 0.3,
+    "translation_jerk_m_s3": 0.3,
+    "yaw_speed_rad_s": 0.35,
+    "yaw_accel_rad_s2": 0.2,
+    "yaw_jerk_rad_s3": 0.4
+  },
+  "translation_axis_budget": "each x/y speed,acceleration,jerk uses 1/sqrt(2) of vector limit in VectorShaper",
+  "physics_dt_s": 0.004166666666666667,
+  "wheel_max_rad_s": 20.0,
+  "command_timeout_s": 0.5,
+  "ride_height_policy": {
+    "mode": "finite_clamp_hold_in_travel_and_work",
+    "nominal_base_z_above_floor_m": 0.0,
+    "nominal_deck_z_above_floor_m": 0.435,
+    "payload_adaptive_height_target": false,
+    "travel_suspension_clamps_closed_required": true,
+    "acquire_before_loading": "verify nominal supported pose, brake and settle, then four clamp closures; do not capture a loaded sagged pose as a new reference",
+    "scope": "finite mechanical holding model suppresses load sag; not perfectly rigid, active levelling or world-pose fixation",
+    "tradeoff": "passive vertical suspension isolation is reduced while clamps are closed; wafer vibration performance remains unvalidated"
+  },
+  "runtime_interface": {
+    "class": "runtime/core.py:RobotRuntime",
+    "constructor": "RobotRuntime(robot,stage,path,cfg,contact_view,timeline,initial_empty=True,floor_z_m=0.)",
+    "command": "command(vx,vy,wz,simulation_stamp_s)",
+    "mode": "request_mode(travel|work)",
+    "outer_controller": "step(now,apply_action=False); outer loop applies last_action exactly once. This still writes suspension forces and brake gains.",
+    "travel_pose": "set_travel_posture(cfg.arm.joint_names, six_angles_rad), changes gate only; owner must supply agreed pose",
+    "payload_feedback": "payload_supported is explicit boolean: tool/payload supported, not payload mass or automatic height target",
+    "tick_ownership": "one instance per articulation; one increasing-time tick per physics update; recreate after stop/reset",
+    "height_state": "TRAVEL_HOLD permits driving with four suspension clamps retained; arm_work_permit stays false"
+  },
+  "known_paths": {
+    "asset_robot": "/FABMOVER",
+    "practice_robot": "/World/FABMOVER_01",
+    "practice_floor": "/World/Floor/Slab",
+    "single_asset_scene_robot": "/World/fabmover_01",
+    "single_asset_scene_floor": "/World/Floor"
+  },
+  "validation_scope": "software checks and USD composition only for this revision; no new Isaac physics, load sag, navigation, vibration or 4-robot performance validation"
+}

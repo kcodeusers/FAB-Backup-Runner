@@ -1,5 +1,5 @@
 {
-  "identity": "FABMOVER-inspired / UR16e / custom2FGP20 red80mm / NM203A4WD / passive travel + finite work clamp",
+  "identity": "FABMOVER-inspired / UR16e / custom2FGP20 red80mm / NM203A4WD / finite height hold in travel and work",
   "robot_prim": "/FABMOVER",
   "geometry_fidelity": "approximate_chassis_and_rack",
   "units": {
@@ -29,7 +29,7 @@
     "wheel_radius_m": 0.1016,
     "wheelbase_m": 0.74,
     "track_m": 0.49,
-    "runtime_status": "candidate only;legacy run_asset.py incompatible;no execution",
+    "runtime_status": "asset runtime/drive contract updated; navigation/dispatch integration pending; fixed-reference finite clamp hold enabled",
     "mass_budget_empty_kg": 342.8426497578621,
     "mecanum": {
       "modules": [
@@ -197,6 +197,17 @@
       "stiffness": 0,
       "force_limit_Nm": 22.9,
       "basis": "rated torque cap reference;damping assumed;no runtime validation"
+    },
+    "drive_contract_file": "config/drive_contract.json",
+    "ride_height_policy": {
+      "mode": "finite_clamp_hold_in_travel_and_work",
+      "nominal_base_z_above_floor_m": 0.0,
+      "nominal_deck_z_above_floor_m": 0.435,
+      "payload_adaptive_height_target": false,
+      "travel_suspension_clamps_closed_required": true,
+      "acquire_before_loading": "verify nominal supported pose, brake and settle, then four clamp closures; do not capture a loaded sagged pose as a new reference",
+      "scope": "finite mechanical holding model suppresses load sag; not perfectly rigid, active levelling or world-pose fixation",
+      "tradeoff": "passive vertical suspension isolation is reduced while clamps are closed; wafer vibration performance remains unvalidated"
     }
   },
   "arm": {
@@ -907,10 +918,10 @@
       "internal guides/bearings not all independent contact geometry"
     ]
   },
-  "runtime_validation": "not_run_user_paused",
+  "runtime_validation": "PR32 basic initialisation smoke only; current held-travel policy software checked, not actual load/navigation/vibration validated",
   "approved_docking_workspace": null,
   "whole_robot_ISO_class": null,
-  "suspension": "Four passive prismatic spring/damper candidate modules authored;not runtime validated;stationary manipulation stabilisation absent;not an exact FABMOVER suspension replica",
+  "suspension": "Four sprung prismatic modules retained; finite clamps held in travel/work to suppress load sag; no active levelling; current physical height/vibration performance unvalidated",
   "shared_fab_configuration_changed": false,
   "geometry_LOD": {
     "housing": {
@@ -1035,7 +1046,7 @@
   "work_stability_requirement": {
     "date_KST": "2026-12-14",
     "user_requirement": "팔의 FOUP 파지/적재 중 차체 자세를 최대한 유지",
-    "current_status": "work-hold geometry and logic candidate authored;actual restraint/lock feedback and dynamics absent",
+    "current_status": "finite clamp geometry/runtime present; held-travel height policy software checked only; real restraint/feedback/capacity remain unconfirmed",
     "design_direction": "travel mode compliant;stationary manipulation mode needs physical suspension holding,vehicle restraint and settling gate",
     "physical_options_for_review": [
       "linear-guide mechanical clamps with defined holding force and stroke",
@@ -1057,7 +1068,8 @@
     ],
     "numeric_acceptance_limits": "not yet set;derive from docking/grasp clearances",
     "USD_lock_or_stabiliser_authored": false,
-    "dynamics_run": false
+    "dynamics_run": false,
+    "mechanical_finite_clamp_model_present": true
   },
   "work_hold_candidate": {
     "status": "simulation runtime model integrated;real-hardware rail/load certification remains unconfirmed",

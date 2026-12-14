@@ -40,11 +40,21 @@ class Decision:
     stop_request:bool=True
 
 class WorkMode:
-    def __init__(self,settle_s=.5,timeout_s=1.5,max_age_s=.2):
+    def __init__(self,settle_s=.5,timeout_s=1.5,max_age_s=.2,hold_travel=False):
+        self.hold_travel=bool(hold_travel)
         self.state='UNCONFIRMED';self.since=None;self.lock_since=None;self.settle_s=settle_s;self.timeout_s=timeout_s;self.max_age_s=max_age_s;self.last_time=None
     def _fault(self,why):
         self.state='FAULT';return Decision(self.state,'retain',False,False,why)
     def step(self,request:str,o:Observation):
+        if request not in ('travel','work'):return self._fault('unsupported mode request')
+        held_travel=self.hold_travel and request=='travel'
+        decision=self._step('held_travel' if held_travel else request,o)
+        if held_travel and decision.arm_work_permit:
+            self.state='TRAVEL_HOLD'
+            return Decision(self.state,'close',True,False,'four clamps remain closed at accepted nominal pose;finite height hold',False)
+        return decision
+
+    def _step(self,request:str,o:Observation):
         if self.state=='FAULT':return Decision('FAULT','retain',False,False,'manual recovery required;never auto-unlock')
         vals=[o.time_s,o.stamp_s,o.linear_speed_m_s,o.angular_speed_rad_s,o.z_error_m,o.roll_rad,o.pitch_rad]
         if not all(math.isfinite(v) for v in vals):return self._fault('invalid observation')
@@ -56,12 +66,21 @@ class WorkMode:
         if any(len(x)!=4 for x in arrays):return self._fault('four corner observations required')
         if any(o.clamp_error) or any(a and b for a,b in zip(o.clamp_open,o.clamp_closed)):return self._fault('clamp status error or contradictory signals')
         if any(o.suspension_slip):return self._fault('suspension motion/slip or holding-capacity alarm')
-        if request not in ['travel','work']:return self._fault('unsupported mode request')
+        if request not in ['travel','work','held_travel']:return self._fault('unsupported mode request')
         still=abs(o.linear_speed_m_s)<=.005 and abs(o.angular_speed_rad_s)<=.005
         pose=o.pose_valid and abs(o.z_error_m)<=.0005 and max(abs(o.roll_rad),abs(o.pitch_rad))<=math.radians(.05)
         contacts=all(o.support_contact)
         certified=(o.engineering_capacity_approved and o.rail_compatibility_approved) or (o.simulation_model and o.allow_unvalidated_simulation)
         closed=all(o.clamp_closed);opened=all(o.clamp_open)
+        if request=='held_travel':
+            if o.arm_active or not o.arm_stowed or not o.tool_and_payload_supported:
+                self.state='WAIT_ARM_SAFE';return Decision(self.state,'retain',False,False,'arm stowed and payload supported required;retain height clamps')
+            if self.state=='TRAVEL_HOLD':
+                if not (closed and contacts and pose and certified):return self._fault('travel height hold posture/contact/closure/capacity lost')
+                return Decision('TRAVEL_HOLD','close',True,False,'travel with finite height clamps retained',False)
+            # Acquire through the existing stopped/pose/settle/feedback work gate.
+            # The public wrapper converts readiness to travel, never arm permission.
+            request='work'
         if request=='travel':
             self.since=None
             if o.arm_active or not o.arm_stowed or not o.tool_and_payload_supported:
@@ -96,7 +115,7 @@ class WorkMode:
 class FiniteClampForce:
     """Simulation force proposal only. Never changes joint limits or creates a fixed joint.
     K,C assumptions;1800N cap from product axial holding force,not force-deflection data.
-    No simulator callback is registered here. Runtime integration remains pending.
+    No simulator callback is registered here. The asset runtime integrates this finite-force model.
     """
     def __init__(self,k=2e6,c=2000.,cap=1800.):
         self.k=k;self.c=c;self.cap=cap;self.reference=[None]*4;self.closed=[False]*4

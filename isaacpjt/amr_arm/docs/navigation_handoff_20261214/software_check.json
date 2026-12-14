@@ -1,0 +1,13 @@
+{
+  "date_KST": "2026-12-14",
+  "tests_run": 14,
+  "passed": true,
+  "log": "test_denied_travel_does_not_accumulate_a_hidden_ramp (test_drive_contract.ContractTests.test_denied_travel_does_not_accumulate_a_hidden_ramp) ... ok\ntest_duplicate_step_rejected_without_second_force_write (test_drive_contract.ContractTests.test_duplicate_step_rejected_without_second_force_write) ... ok\ntest_invalid_geometry_order_or_feedback_rejected (test_drive_contract.ContractTests.test_invalid_geometry_order_or_feedback_rejected) ... ok\ntest_joint_order_and_forward_lateral_yaw_signs (test_drive_contract.ContractTests.test_joint_order_and_forward_lateral_yaw_signs) ... ok\ntest_old_public_functions_and_runtime_matrix_agree (test_drive_contract.ContractTests.test_old_public_functions_and_runtime_matrix_agree) ... ok\ntest_outer_loop_can_apply_exactly_one_action (test_drive_contract.ContractTests.test_outer_loop_can_apply_exactly_one_action) ... ok\ntest_posture_contract_and_height_do_not_move_the_robot (test_drive_contract.ContractTests.test_posture_contract_and_height_do_not_move_the_robot) ... ok\ntest_vector_shaper_bounds_and_malformed_input (test_drive_contract.ContractTests.test_vector_shaper_bounds_and_malformed_input) ... ok\ntest_work_brake_retained_during_disturbance_fault_and_unlocking (test_drive_contract.ContractTests.test_work_brake_retained_during_disturbance_fault_and_unlocking) ... ok\ntest_arm_operation_still_requires_work_mode (test_drive_contract.HeightHoldTests.test_arm_operation_still_requires_work_mode) ... ok\ntest_lost_closure_during_travel_faults_and_retains (test_drive_contract.HeightHoldTests.test_lost_closure_during_travel_faults_and_retains) ... ok\ntest_payload_mass_does_not_change_height_reference (test_drive_contract.HeightHoldTests.test_payload_mass_does_not_change_height_reference) ... ok\ntest_sagged_initial_pose_is_not_accepted_as_nominal (test_drive_contract.HeightHoldTests.test_sagged_initial_pose_is_not_accepted_as_nominal) ... ok\ntest_travel_keeps_clamps_closed_after_acquisition (test_drive_contract.HeightHoldTests.test_travel_keeps_clamps_closed_after_acquisition) ... ok\n\n----------------------------------------------------------------------\nRan 14 tests in 0.026s\n\nOK\n",
+  "current_navigation_preflight": {
+    "status": "expected failure until navigation owner integrates",
+    "exception": "KeyError: 'command_smoothing'",
+    "SimulationApp_started": false
+  },
+  "scope": "software mocks/pure state machine/AST/config only; no Isaac physics stepping or actual height/vibration verification",
+  "asset_config_sha256": "6753177c3f0601304fe678c6126dfe85fa0567930b9211e76c5c620551ebd84b"
+}
