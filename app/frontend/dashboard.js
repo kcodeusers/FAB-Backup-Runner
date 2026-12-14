@@ -133,13 +133,24 @@ function setOptions(select, choices) {
   if (choices.some(([value]) => value === previous)) select.value = previous;
 }
 
+function supportsFleetOperations(next) {
+  const object = value => value !== null && typeof value === "object" && !Array.isArray(value);
+  return object(next.facility_status) && object(next.pod_slots) &&
+    Object.keys(next.facilities).every(id => {
+      const info = next.facility_status[id];
+      return object(info) && Array.isArray(info.ports) && Array.isArray(info.register_ports) &&
+        Array.isArray(info.pickup_pods) && object(info.pods) && typeof info.occupied === "boolean";
+    }) && Object.values(next.devices).every(device => typeof device.ready_for_trip === "boolean");
+}
+
 function renderOperations(next) {
   if (!next.facilities) return;
   document.querySelector("#mode").textContent = next.fleet ? "ROS 2 · 다중 AMR 관제" : "ROS 2 · 모사 운전";
   document.querySelector("#legacy-help").hidden = Boolean(next.fleet);
   document.querySelector("#flow").hidden = Boolean(next.fleet);
   document.querySelector("#fleet-operations").hidden = false;
-  const facilities = Object.entries(next.facility_status || next.facilities).sort(([a], [b]) => a.localeCompare(b));
+  const compatible = Boolean(next.fleet && supportsFleetOperations(next));
+  const facilities = Object.entries(compatible ? next.facility_status : next.facilities).sort(([a], [b]) => a.localeCompare(b));
   if (!facilityCards.size) {
     const catalog = document.querySelector("#facility-catalog");
     for (const [id, item] of facilities) {
@@ -155,7 +166,7 @@ function renderOperations(next) {
     }
   }
   for (const [id, {availability, contents}] of facilityCards) {
-    const info = next.facility_status?.[id];
+    const info = compatible ? next.facility_status[id] : null;
     if (!info) {
       availability.textContent = "설비 등록됨";
       contents.textContent = "물리 칸 상태 미연동";
@@ -173,6 +184,16 @@ function renderOperations(next) {
     trip.querySelector("button").disabled = true;
     document.querySelector("#fleet-trip-hint").textContent =
       "현재는 모사 운전입니다. 물리 칸 등록과 직접 배차는 다중 AMR 모드에서 사용할 수 있습니다.";
+    return;
+  }
+  // 이전 fleet 서버로 돌아가도 공통 제어는 유지하고 새 운반 계약이 필요한 폼만 차단합니다.
+  if (!compatible) {
+    for (const form of [registration, trip]) {
+      for (const select of form.querySelectorAll("select")) setOptions(select, []);
+      form.querySelector("button").disabled = true;
+    }
+    document.querySelector("#fleet-trip-hint").textContent =
+      "서버의 운반 응답 형식이 호환되지 않습니다. 서버에 맞는 화면을 다시 열어 주세요.";
     return;
   }
   const ports = id => next.facility_status[id]?.ports || [];

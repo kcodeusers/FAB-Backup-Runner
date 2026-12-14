@@ -11,7 +11,9 @@ api = APIRouter(prefix="/api")
 @api.get("/equipment/status", tags=["장비"])
 async def equipment_status(request: Request):
     state = request.app.state.line.state()
-    return {name: status for name, status in state.get("facility_status", {}).items()
+    # 공개 조회에는 기존 포트·확정 Pod 목록만 노출합니다. 예약·도킹 상세는 인증된 overview에서 조회합니다.
+    return {name: {"ports": status["ports"], "pods": status["pods"]}
+            for name, status in state.get("facility_status", {}).items()
             if status["kind"] == "process_tool"}
 
 
