@@ -125,6 +125,13 @@ class Navigator:
             self.cm.update(0.0)
         best, bs = None, 1e9
         offs = [0.0, -0.3, 0.3, -0.5, 0.5, -0.8, 0.8, -1.0, 1.0, -1.2, 1.2, -1.5, 1.5]
+        # 다른 AMR(격자에서는 지워 둠)이 서 있는 자리도 회전 원에 걸리면 안 됨 (home 에 선 AMR 옆에서
+        # Stop00 접근점 회전이 영원히 막히던 문제)
+        oc = None
+        if self.traffic:
+            others = self.traffic.others_now_all(self.name)
+            if others:
+                oc = np.concatenate([self.lp.circles_world(np.array(o)) for o in others])
         for sgn, pen in ((1, 0.0), (-1, 0.8)):            # +1 목표 뒤에서 전진 진입, −1 목표 앞에서 후진 진입
             for off in offs:
                 for d in np.arange(1.3, 6.01, 0.1):
@@ -135,6 +142,8 @@ class Navigator:
                         continue
                     x, y = gx - sgn * d * c - off * s, gy - sgn * d * s + off * c
                     if not self._rot_clear(x, y):
+                        continue
+                    if oc is not None and (np.hypot(oc[:, 0] - x, oc[:, 1] - y) - self.lp.cr).min() < self.robot.radius_turn + 0.1:
                         continue
                     if any(math.dist((x, y), e[:2]) < 0.5 for e in exclude):
                         continue
@@ -242,8 +251,9 @@ class Navigator:
             # 같은 접근점에서 두 번 막히면 다른 접근점(반대 방향 진입 포함)으로 바꾼다.
             if self.state != "UNDOCK":
                 self.failed_approaches = getattr(self, "failed_approaches", []) + [self.approach]
-                if len(self.failed_approaches) >= 2:
-                    self.approach = self._approach_point(self.goal, exclude=self.failed_approaches[-1:])
+                # 처음엔 지금 상황(새로 와 선 AMR 포함)으로 다시 고르고, 두 번째부터는 막혔던 점을 뺀다
+                self.approach = self._approach_point(
+                    self.goal, exclude=self.failed_approaches[-1:] if len(self.failed_approaches) >= 2 else ())
             self.state = "DRIVE"
             self.undock_dir = None
         # DRIVE: 지역 최소점(제자리 0 속도가 최선) → 잠깐 탈출 기동 (후진·호 포함, 여유 넓히는 쪽)
