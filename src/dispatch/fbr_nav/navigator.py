@@ -338,14 +338,35 @@ class Navigator:
         # 멈춰 선 사람(한 번이라도 움직인 추적)도 STAND_PAD 만큼 둠: 전엔 정지 물체로만 봐 안전정지 0.05 m 까지 다가감
         # (Isaac 2차 통합 연속 8회차: 장비 접근점에 선 작업자 옆에서 제자리 회전, 사람 원 0.25 m 와 2 cm 겹침, 2026-12-15)
         out = []
-        ever = self.__dict__.setdefault("_ever_moved", set())
         for tr in self.perception.tracks:
             if tr.moving:
-                ever.add(tr.id)
                 out.append(Moving(tr.x, tr.y, tr.vx, tr.vy, tr.r + self.MOVER_PAD))
-            elif self.STAND_PAD > 0 and tr.id in ever:
+        if self.STAND_PAD > 0:
+            for tr in self.standing_people():
                 out.append(Moving(tr.x, tr.y, 0.0, 0.0, tr.r + self.STAND_PAD))
         return out
+
+    # 사람 기억: 움직이던 추적의 마지막 자리 (모든 로봇이 같이 씀: fbr_nav 노드 한 프로세스에 로봇 여럿).
+    # 추적 id 는 멈추거나 가려지면 바뀌므로 id 대신 자리로 이어 붙임. 다른 AMR 이 본 걷는 사람도 사람으로 침
+    # (Isaac 연속 10회차: 작업자가 걸어와 선 것을 이 로봇은 못 봐 그냥 물체로 보고 도킹 줄 옆 3 cm 로 지나감)
+    PEOPLE_MEM = []               # [t, x, y]
+    PEOPLE_MEM_S = 600.0
+    PEOPLE_JOIN_M = 0.5
+
+    def standing_people(self):
+        t = self.t_last or 0.0
+        mem = Navigator.PEOPLE_MEM
+        for tr in self.perception.tracks:
+            if tr.moving:
+                for m in mem:
+                    if math.hypot(m[1] - tr.x, m[2] - tr.y) < self.PEOPLE_JOIN_M:
+                        m[:] = [t, tr.x, tr.y]
+                        break
+                else:
+                    mem.append([t, tr.x, tr.y])
+        mem[:] = [m for m in mem if t - m[0] < self.PEOPLE_MEM_S and m[0] <= t + 1.0]
+        return [tr for tr in self.perception.tracks if not tr.moving and
+                any(math.hypot(m[1] - tr.x, m[2] - tr.y) < self.PEOPLE_JOIN_M for m in mem)]
 
     STAND_PAD = float(os.environ.get("FBR_STAND_PAD", "0.2"))      # 비교 시험용 환경 변수
 
