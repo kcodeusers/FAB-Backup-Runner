@@ -50,6 +50,7 @@ def main(out):
     rep = {}
     c = collections.Counter()
     span = {}
+    minsep = {}
     for line in open(run / "contacts.jsonl"):
         d = json.loads(line)
         a, b = d["collider0"], d["collider1"]
@@ -66,7 +67,18 @@ def main(out):
         k = (ra + "/" + "/".join(pa[3:6]), rb + "/" + "/".join(pb[3:5]))
         c[k] += 1
         span.setdefault(k, [d["t"], d["t"]])[1] = d["t"]
-    rep["contacts"] = [dict(pair=k, n=n, t=[round(x, 1) for x in span[k]]) for k, n in c.most_common(20)]
+        sep = [x for x in d.get("separation", []) if x is not None]
+        imp = max((float(np.linalg.norm(v)) for v in d.get("impulse", [])), default=0.0)
+        mn = minsep.setdefault(k, [9.0, 0.0])
+        mn[0] = min([mn[0]] + sep)
+        mn[1] = max(mn[1], imp)
+    # 닿음 = 겹침(분리 ≤ 1 mm) 또는 충격량 > 0. 근접 = PhysX 접촉 여유 안에 들어왔지만 떨어져 있고 힘 0
+    rep["contacts"] = [dict(pair=k, n=n, t=[round(x, 1) for x in span[k]], min_sep_mm=round(1000 * minsep[k][0], 1),
+                            max_impulse=round(minsep[k][1], 4),
+                            kind="touch" if minsep[k][0] <= 0.001 or minsep[k][1] > 1e-6 else "near")
+                       for k, n in c.most_common(20)]
+    rep["touch_count"] = sum(1 for x in rep["contacts"] if x["kind"] == "touch")
+    rep["near_count"] = sum(1 for x in rep["contacts"] if x["kind"] == "near")
     S = {}
     for n, f in [("amr_01", run / "state.jsonl"), ("amr_02", out / "peers/amr_02/run/state.jsonl")]:
         if f.exists():

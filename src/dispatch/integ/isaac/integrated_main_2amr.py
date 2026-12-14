@@ -37,6 +37,7 @@ ap.add_argument("--arm-stations", required=True, help="json: {정차 이름: {pk
 ap.add_argument("--workers", type=int, default=0, help="작업자 수 (fbr_nav sim/workers.py 규칙 모델: 걷기↔점검, 10 %% 부주의)")
 ap.add_argument("--worker-seed", type=int, default=1)
 ap.add_argument("--run-dir", type=Path)
+ap.add_argument("--grip-margin", type=float, default=None, help="계획 그리퍼 ~ 주변 여유 m (희범 기본 0.008). 연속 2회차 tool3 에서 그리퍼가 옆 포트 받침과 7 mm (2026-12-14)")
 ap.add_argument("--robots", required=True, help="팀이름:프림:팔이름:비전폴더, 쉼표로 여러 대")
 ap.add_argument("--method", default="H2G:yolo11s_pose")
 ap.add_argument("--arm-log", required=True)
@@ -73,6 +74,8 @@ from controllers.rack_shelf_controller import PlanError, RackShelfController, Se
 from controllers.template_pick_controller import TemplateGrid, shell_controller  # noqa: E402
 from controllers.vision_loop_controller import D_CV, T_of, VisionLoopController  # noqa: E402
 from tasks.practice_sector_task import FOUP_USD  # noqa: E402  비전이 학습한 Pod(foup_custom). nnfc 의 foup_200 을 쓰면 IO1 만 모양이 달라 YOLO 가 6 % 멀게 봄 (2026-12-13 run4~8)
+if A.grip_margin is not None:
+    RC.MARGIN_GRIP = A.grip_margin                      # 모듈 전역을 부를 때마다 읽음 (rack_shelf_controller.py:278)
 
 ROBOTS = []          # [(팀 이름, 프림, 팔 이름, 비전 폴더)]
 for _r in A.robots.split(","):
