@@ -122,6 +122,9 @@ def auto(a, sec):
                          {"device": dev, "pod": pod, "destination": dst, "port": "LP0", "rack_slot": "S4"})
                 ok = "error" not in r
                 n_trips += ok
+                if ok:                                          # 같은 돌기 안에서 다른 AMR 에 같은 Pod · 장비를 또 내지 않게
+                    busy_pods.add(pod)
+                    fs[dst]["reserved_by"] = fs[w["facility"]]["reserved_by"] = dev
                 print(time.strftime("%H:%M:%S"), "운반" if ok else "거부", dev, pod, w["facility"], w["port"], "→", dst,
                       "" if ok else r.get("detail", ""), flush=True)
                 break

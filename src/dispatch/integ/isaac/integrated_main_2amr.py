@@ -228,6 +228,7 @@ class ArmHook:
         self.job = None
         self.stations = {}
         self.rack = {}            # FOUP 이름 -> 차체 기준 변환 (랙에 실린 것은 차체를 따라감)
+        self.slot_of = {}         # 랙에 실린 FOUP 이름 -> 랙 칸 (RACK_S4 …), 이 로봇 것
         self.attached = {}        # FOUP 이름 -> 손목 기준 변환
 
     # ---------- 처음 한 번 ----------
@@ -430,6 +431,9 @@ class ArmHook:
         if op == "unload_one":
             return self.start_unload(cid, S, cmd)
         why = S.exe.check(dict(cmd, station=S.name))
+        # 랙 칸 찬 상태는 로봇 것 (정차 계획 입력을 로봇들이 같이 쓰므로 정차별 exe.rack 은 이 로봇 랙으로 맞춤).
+        # 1차는 정차마다 exe.rack 이 남아 같은 정차에서 두 번째 적재가 '랙 빈 칸 없음' (2026-12-14 연속 운전)
+        S.exe.rack = {slot: n for n, slot in self.slot_of.items()}
         tgt, dst = S.exe.choose_pick(cmd.get("pod", "")), S.exe.choose_slot(cmd.get("slot", ""))
         if why or tgt is None or dst is None:
             return self.reply(cid, ok=False, reason=why or ("집을 Pod 없음" if tgt is None else "랙 빈 칸 없음"))
@@ -955,6 +959,7 @@ class ArmHook:
         self.foups[n].set_world_pose(np.asarray(pa) + dpx * Ra[:, 0], quat_yaw(yaw_of(Ew)))
         self.kinematic(n, True)
         self.rack.pop(n, None)                                  # 하역: 랙 운반 끝 -> 손목을 따라감
+        self.slot_of.pop(n, None)
         W = T_pose(*self.wrist.get_world_pose())
         self.attached[n] = np.linalg.inv(W) @ T_pose(*self.foups[n].get_world_pose())
         j["picked"] = True
@@ -973,6 +978,7 @@ class ArmHook:
             off = np.linalg.inv(T_pose(*self.base.get_world_pose())) @ Tw
             off[2, 3] += 0.003                                # 랙 받침 위 3 mm (운반 중 접촉으로 차체를 밀지 않게)
             self.rack[tgt] = off
+            self.slot_of[tgt] = dst
         j["info"].update(place_mm=round(dxy, 1), place_z_mm=round(dz, 1), place_deg=round(dyaw, 2))
         self.finish(ok=ok, reason=why)
 
