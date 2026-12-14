@@ -84,6 +84,8 @@ class TrafficManager:
         self.retreat: dict[str, tuple] = {}
         self.events: list[tuple] = []
         self.last_conflict: dict[str, float] = {}   # 양보 AMR → 마지막으로 충돌 예정이 보인 시각
+        self.prog: dict[str, tuple] = {}            # 이름 → (마지막으로 0.3 m 넘게 움직인 시각, x, y)
+        self.MUTUAL_S = 20.0
         self.clear_hold = 1.0                       # 이만큼 계속 안 보여야 양보 해제 (0.1 s 마다 켜졌다 꺼지며 기어가던 문제)
 
     def update_robot(self, s: Shared, t: float):
@@ -92,6 +94,9 @@ class TrafficManager:
             s.stopped_since = old.stopped_since if old and old.stopped_since is not None else t
         else:
             s.stopped_since = None
+        p = self.prog.get(s.name)
+        if p is None or s.state in ("IDLE", "ARRIVED", "WORK") or math.dist(s.pose[:2], p[1:]) > 0.3:
+            self.prog[s.name] = (t, s.pose[0], s.pose[1])
         self.shared[s.name] = s
 
     def _circles(self, P):
@@ -106,6 +111,20 @@ class TrafficManager:
             return None
         k = bad[0]
         return k * self.dt, (a[k, 0] + b[k, 0]) / 2, (a[k, 1] + b[k, 1]) / 2
+
+    @staticmethod
+    def _blocks(a: Shared, b: Shared) -> bool:
+        """a 가 b 의 목적지(경로 끝: 접근점·정차칸) 바로 앞에 서 있음 → b 는 a 가 비키기 전엔 못 들어간다."""
+        if not b.plan:
+            return False
+        return math.dist(a.pose[:2], b.plan[-1][:2]) < 1.8
+
+    def _order(self, sa: Shared, sb: Shared):
+        """(양보할 쪽, 먼저 갈 쪽). 상대 목적지를 막고 서 있는 차가 먼저 (비켜야 상대가 들어감)."""
+        ab, ba = self._blocks(sa, sb), self._blocks(sb, sa)
+        if ab != ba:
+            return (sb.name, sa.name) if ab else (sa.name, sb.name)
+        return (sa.name, sb.name) if self._rank(sa) < self._rank(sb) else (sb.name, sa.name)
 
     def _rank(self, s: Shared):
         # 나가는 차 먼저 (엘리베이터 규칙): 정차칸 앞 좁은 자리에서 떠나는 차가 비켜야 들어올 수 있다.
@@ -133,14 +152,34 @@ class TrafficManager:
                     pair = (b, a)
                 else:
                     sa, sb = self.shared[a], self.shared[b]
-                    pair = (a, b) if self._rank(sa) < self._rank(sb) else (b, a)
+                    pair = self._order(sa, sb)
                     self.events.append((round(t, 2), "conflict", pair[0], "yields to", pair[1], round(c[0], 2)))
                 lo, hi = pair
                 self.yield_to[lo] = hi
                 self.conflict_at[lo] = c
                 self.last_conflict[lo] = t
                 active.add(lo)
+        # 서로 붙어서 둘 다 20 s 넘게 진전 없음(양보 관계 없이 지역 회피끼리 막힘) → 순위 낮은 쪽이 비켜 선다
+        for i, a in enumerate(names):
+            for b in names[i + 1:]:
+                sa, sb = self.shared[a], self.shared[b]
+                if any(x.state in ("IDLE", "ARRIVED", "WORK") for x in (sa, sb)) or a in self.retreat or b in self.retreat:
+                    continue
+                if t - self.prog[a][0] < self.MUTUAL_S or t - self.prog[b][0] < self.MUTUAL_S:
+                    continue
+                ca = self._circles(np.array([sa.pose]))[0]
+                cb = self._circles(np.array([sb.pose]))[0]
+                if np.linalg.norm(ca[:, None] - cb[None], axis=-1).min() - 2 * self.cr > 2.0:
+                    continue
+                lo, hi = self._order(sa, sb)
+                self.yield_to[lo] = hi
+                self.last_conflict[lo] = t
+                self.retreat[lo] = (t, hi)
+                self.prog[lo] = self.prog[hi] = (t, 0.0, 0.0)
+                self.events.append((round(t, 2), "mutual-stall", lo, "retreats for", hi))
         for n in list(self.yield_to):
+            if n in self.retreat:                     # 비켜 서는 중에는 양보 관계 유지
+                continue
             if n not in active and t - self.last_conflict.get(n, -1e9) >= self.clear_hold:
                 self.events.append((round(t, 2), "clear", n))
                 self.yield_to.pop(n)
@@ -199,3 +238,5 @@ class TrafficManager:
 
     def retreat_done(self, name: str):
         self.retreat.pop(name, None)
+        self.yield_to.pop(name, None)
+        self.last_conflict[name] = -1e9

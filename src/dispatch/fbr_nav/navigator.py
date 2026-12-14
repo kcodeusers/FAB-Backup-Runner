@@ -392,7 +392,8 @@ class Navigator:
             dist = math.dist((x, y), target[:2])
             if self.state == "RETREAT":
                 hi = self.traffic.retreat.get(self.name, (0, None))[1] if self.traffic else None
-                if dist < 0.3 or (self.traffic and self.name not in self.traffic.yield_to):
+                if dist < 0.3 or (self.traffic and self.name not in self.traffic.yield_to) \
+                        or t - getattr(self, "retreat_t0", t) > 15.0:
                     self.state = "DRIVE"
                     if self.traffic:
                         self.traffic.retreat_done(self.name)
@@ -702,6 +703,9 @@ class Navigator:
                 cl = float(self.cm.dist_at(px, py))
                 if cl < self.robot.half_w + 0.3:
                     continue
+                # 격자에서 지워 둔 다른 AMR 몸 위로 비켜 서면 안 됨
+                if self._amr_clear(self.lp.circles_world(np.array([px, py, th]))[None]) < 0.6:
+                    continue
                 dc = float(np.min(np.hypot(corr[:, 0] - px, corr[:, 1] - py))) if corr is not None else 3.0
                 sc = min(dc, 3.0) * 2 + min(cl, 1.5) - 0.3 * r
                 if sc > bs:
@@ -709,7 +713,10 @@ class Navigator:
         if best is not None:
             self.retreat_goal = best
             self.state = "RETREAT"
+            self.retreat_t0 = self.t_last if self.t_last is not None else 0.0
             self.last_plan_t = -1e9
+        elif self.traffic:
+            self.traffic.retreat_done(self.name)
 
     def _ramp(self, v, w, vt, wt, dt, dec=None):
         a = self.robot.acc if dec is None else dec
