@@ -267,7 +267,7 @@ class Worker(Mover):
         cur = Box(self.pos[0], self.pos[1], self.parts[0].yaw, 0.25, 0.2, 0.0, 1.75)
         for n, p in poses.items():
             v, w = vel.get(n, (0.0, 0.0))
-            if abs(v) < 0.05 and abs(w) < 0.1:
+            if abs(v) < 0.02 and abs(w) < 0.1:          # 도킹 후진 0.04 m/s 도 움직이는 AMR (14회차: 후진 중인 AMR 뒤 도킹 칸으로 걸어 들어가 갇힘)
                 continue
             for tk in (0.0, 0.5, 1.0):
                 th = p[2] + w * tk

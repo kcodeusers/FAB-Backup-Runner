@@ -357,7 +357,7 @@ class Navigator:
     PEOPLE_MEM_S = 600.0
     PEOPLE_JOIN_M = 0.5
 
-    PEOPLE_MIN_TRAVEL_M = 1.0
+    PEOPLE_MIN_TRAVEL_M = 0.5    # 14회차: 0.7 m 걸어 도킹 뒤에 선 작업자를 못 잡아 1.9 cm 까지 후진
 
     def _foot_dist(self, pose, x, y):
         """점(x, y) 에서 차체 외곽 사각형까지 거리 (안이면 0)."""
@@ -397,7 +397,7 @@ class Navigator:
             # 꾸준히 걸어간 것(1.5 s 넘게 움직이며 처음 자리에서 1 m 넘게)만 사람: 정지 물체도 로봇이 움직이며
             # 보는 면이 바뀌면 추적 중심이 흔들리거나 추적 번호가 옆 물체로 건너뛰어 '움직임'으로 잡힘
             # → 카트 · 탁자 다리를 사람으로 넓혀 길이 막힘 (test_isaac_fleet_glue, 해시 시드에 따라)
-            if tr.moving and st[2] >= 1.5 and math.hypot(tr.x - st[0], tr.y - st[1]) > self.PEOPLE_MIN_TRAVEL_M:
+            if tr.moving and st[2] >= 1.0 and math.hypot(tr.x - st[0], tr.y - st[1]) > self.PEOPLE_MIN_TRAVEL_M:
                 for m in mem:
                     if math.hypot(m[1] - tr.x, m[2] - tr.y) < self.PEOPLE_JOIN_M:
                         m[:] = [t, tr.x, tr.y]
