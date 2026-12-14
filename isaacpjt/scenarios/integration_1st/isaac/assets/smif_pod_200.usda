@@ -1,0 +1,142 @@
+#usda 1.0
+(
+    defaultPrim = "SmifPod"
+    metersPerUnit = 1
+    upAxis = "Z"
+)
+
+def Xform "SmifPod" (
+    prepend apiSchemas = ["PhysicsRigidBodyAPI", "PhysicsMassAPI"]
+)
+{
+    point3f physics:centerOfMass = (0, 0, 0.1)
+    float physics:mass = 4.8
+    custom string semi:podId = "P00"
+
+    def "Looks"
+    {
+        def Material "Contact" (
+            prepend apiSchemas = ["PhysicsMaterialAPI"]
+        )
+        {
+            float physics:dynamicFriction = 0.4
+            float physics:restitution = 0
+            float physics:staticFriction = 0.5
+        }
+    }
+
+    def Cube "Door" (
+        prepend apiSchemas = ["PhysicsCollisionAPI", "MaterialBindingAPI"]
+    )
+    {
+        float3[] extent = [(-0.5, -0.5, -0.5), (0.5, 0.5, 0.5)]
+        rel material:binding:physics = </SmifPod/Looks/Contact> (
+            bindMaterialAs = "weakerThanDescendants"
+        )
+        color3f[] primvars:displayColor = [(0.25, 0.27, 0.3)]
+        double size = 1
+        float3 xformOp:scale = (0.2822, 0.2922, 0.025)
+        double3 xformOp:translate = (0, 0, 0.0125)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+    }
+
+    def Cube "Shell" (
+        prepend apiSchemas = ["PhysicsCollisionAPI", "MaterialBindingAPI"]
+    )
+    {
+        float3[] extent = [(-0.5, -0.5, -0.5), (0.5, 0.5, 0.5)]
+        rel material:binding:physics = </SmifPod/Looks/Contact> (
+            bindMaterialAs = "weakerThanDescendants"
+        )
+        color3f[] primvars:displayColor = [(0.72, 0.78, 0.86)]
+        double size = 1
+        float3 xformOp:scale = (0.2722, 0.2822, 0.229)
+        double3 xformOp:translate = (0, 0, 0.1395)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+    }
+
+    def "Handle"
+    {
+        def Cube "Mount" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.5, -0.5, -0.5), (0.5, 0.5, 0.5)]
+            rel material:binding:physics = </SmifPod/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+            color3f[] primvars:displayColor = [(0.12, 0.12, 0.14)]
+            double size = 1
+            float3 xformOp:scale = (0.114, 0.114, 0.003)
+            double3 xformOp:translate = (0, 0, 0.2555)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+        }
+
+        def Cube "Neck" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.5, -0.5, -0.5), (0.5, 0.5, 0.5)]
+            rel material:binding:physics = </SmifPod/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+            color3f[] primvars:displayColor = [(0.12, 0.12, 0.14)]
+            double size = 1
+            float3 xformOp:scale = (0.028, 0.028, 0.0174)
+            double3 xformOp:translate = (0, 0, 0.2627)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+        }
+
+        def Cube "Flange" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.5, -0.5, -0.5), (0.5, 0.5, 0.5)]
+            rel material:binding:physics = </SmifPod/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+            color3f[] primvars:displayColor = [(0.12, 0.12, 0.14)]
+            double size = 1
+            float3 xformOp:scale = (0.144, 0.144, 0.0079)
+            double3 xformOp:translate = (0, 0, 0.27535)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+        }
+    }
+
+    def Cube "SideHandle_L" (
+        prepend apiSchemas = ["PhysicsCollisionAPI", "MaterialBindingAPI"]
+    )
+    {
+        float3[] extent = [(-0.5, -0.5, -0.5), (0.5, 0.5, 0.5)]
+        rel material:binding:physics = </SmifPod/Looks/Contact> (
+            bindMaterialAs = "weakerThanDescendants"
+        )
+        color3f[] primvars:displayColor = [(0.12, 0.12, 0.14)]
+        double size = 1
+        float3 xformOp:scale = (0.025, 0.12, 0.03)
+        double3 xformOp:translate = (-0.1511, 0, 0.1674)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+    }
+
+    def Cube "SideHandle_R" (
+        prepend apiSchemas = ["PhysicsCollisionAPI", "MaterialBindingAPI"]
+    )
+    {
+        float3[] extent = [(-0.5, -0.5, -0.5), (0.5, 0.5, 0.5)]
+        rel material:binding:physics = </SmifPod/Looks/Contact> (
+            bindMaterialAs = "weakerThanDescendants"
+        )
+        color3f[] primvars:displayColor = [(0.12, 0.12, 0.14)]
+        double size = 1
+        float3 xformOp:scale = (0.025, 0.12, 0.03)
+        double3 xformOp:translate = (0.1511, 0, 0.1674)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+    }
+
+    def Xform "GraspAnchor"
+    {
+        double3 xformOp:translate = (0, 0, 0.2627)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+}
+

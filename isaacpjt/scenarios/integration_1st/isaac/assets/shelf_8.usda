@@ -1,0 +1,668 @@
+#usda 1.0
+(
+    defaultPrim = "Shelf8"
+    metersPerUnit = 1
+    upAxis = "Z"
+)
+
+def Xform "Shelf8"
+{
+    def "Looks"
+    {
+        def Material "Contact" (
+            prepend apiSchemas = ["PhysicsMaterialAPI"]
+        )
+        {
+            float physics:dynamicFriction = 0.4
+            float physics:restitution = 0
+            float physics:staticFriction = 0.5
+        }
+    }
+
+    def Cube "Post_F0" (
+        prepend apiSchemas = ["PhysicsCollisionAPI", "MaterialBindingAPI"]
+    )
+    {
+        float3[] extent = [(-0.5, -0.5, -0.5), (0.5, 0.5, 0.5)]
+        rel material:binding:physics = </Shelf8/Looks/Contact> (
+            bindMaterialAs = "weakerThanDescendants"
+        )
+        color3f[] primvars:displayColor = [(0.35, 0.37, 0.4)]
+        double size = 1
+        float3 xformOp:scale = (0.04, 0.04, 1.4)
+        double3 xformOp:translate = (-0.8, -0.21, 0.7)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+    }
+
+    def Cube "Post_B0" (
+        prepend apiSchemas = ["PhysicsCollisionAPI", "MaterialBindingAPI"]
+    )
+    {
+        float3[] extent = [(-0.5, -0.5, -0.5), (0.5, 0.5, 0.5)]
+        rel material:binding:physics = </Shelf8/Looks/Contact> (
+            bindMaterialAs = "weakerThanDescendants"
+        )
+        color3f[] primvars:displayColor = [(0.35, 0.37, 0.4)]
+        double size = 1
+        float3 xformOp:scale = (0.04, 0.04, 1.4)
+        double3 xformOp:translate = (-0.8, 0.21, 0.7)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+    }
+
+    def Cube "Post_F1" (
+        prepend apiSchemas = ["PhysicsCollisionAPI", "MaterialBindingAPI"]
+    )
+    {
+        float3[] extent = [(-0.5, -0.5, -0.5), (0.5, 0.5, 0.5)]
+        rel material:binding:physics = </Shelf8/Looks/Contact> (
+            bindMaterialAs = "weakerThanDescendants"
+        )
+        color3f[] primvars:displayColor = [(0.35, 0.37, 0.4)]
+        double size = 1
+        float3 xformOp:scale = (0.04, 0.04, 1.4)
+        double3 xformOp:translate = (-0.4, -0.21, 0.7)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+    }
+
+    def Cube "Post_B1" (
+        prepend apiSchemas = ["PhysicsCollisionAPI", "MaterialBindingAPI"]
+    )
+    {
+        float3[] extent = [(-0.5, -0.5, -0.5), (0.5, 0.5, 0.5)]
+        rel material:binding:physics = </Shelf8/Looks/Contact> (
+            bindMaterialAs = "weakerThanDescendants"
+        )
+        color3f[] primvars:displayColor = [(0.35, 0.37, 0.4)]
+        double size = 1
+        float3 xformOp:scale = (0.04, 0.04, 1.4)
+        double3 xformOp:translate = (-0.4, 0.21, 0.7)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+    }
+
+    def Cube "Post_F2" (
+        prepend apiSchemas = ["PhysicsCollisionAPI", "MaterialBindingAPI"]
+    )
+    {
+        float3[] extent = [(-0.5, -0.5, -0.5), (0.5, 0.5, 0.5)]
+        rel material:binding:physics = </Shelf8/Looks/Contact> (
+            bindMaterialAs = "weakerThanDescendants"
+        )
+        color3f[] primvars:displayColor = [(0.35, 0.37, 0.4)]
+        double size = 1
+        float3 xformOp:scale = (0.04, 0.04, 1.4)
+        double3 xformOp:translate = (0, -0.21, 0.7)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+    }
+
+    def Cube "Post_B2" (
+        prepend apiSchemas = ["PhysicsCollisionAPI", "MaterialBindingAPI"]
+    )
+    {
+        float3[] extent = [(-0.5, -0.5, -0.5), (0.5, 0.5, 0.5)]
+        rel material:binding:physics = </Shelf8/Looks/Contact> (
+            bindMaterialAs = "weakerThanDescendants"
+        )
+        color3f[] primvars:displayColor = [(0.35, 0.37, 0.4)]
+        double size = 1
+        float3 xformOp:scale = (0.04, 0.04, 1.4)
+        double3 xformOp:translate = (0, 0.21, 0.7)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+    }
+
+    def Cube "Post_F3" (
+        prepend apiSchemas = ["PhysicsCollisionAPI", "MaterialBindingAPI"]
+    )
+    {
+        float3[] extent = [(-0.5, -0.5, -0.5), (0.5, 0.5, 0.5)]
+        rel material:binding:physics = </Shelf8/Looks/Contact> (
+            bindMaterialAs = "weakerThanDescendants"
+        )
+        color3f[] primvars:displayColor = [(0.35, 0.37, 0.4)]
+        double size = 1
+        float3 xformOp:scale = (0.04, 0.04, 1.4)
+        double3 xformOp:translate = (0.40000000000000013, -0.21, 0.7)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+    }
+
+    def Cube "Post_B3" (
+        prepend apiSchemas = ["PhysicsCollisionAPI", "MaterialBindingAPI"]
+    )
+    {
+        float3[] extent = [(-0.5, -0.5, -0.5), (0.5, 0.5, 0.5)]
+        rel material:binding:physics = </Shelf8/Looks/Contact> (
+            bindMaterialAs = "weakerThanDescendants"
+        )
+        color3f[] primvars:displayColor = [(0.35, 0.37, 0.4)]
+        double size = 1
+        float3 xformOp:scale = (0.04, 0.04, 1.4)
+        double3 xformOp:translate = (0.40000000000000013, 0.21, 0.7)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+    }
+
+    def Cube "Post_F4" (
+        prepend apiSchemas = ["PhysicsCollisionAPI", "MaterialBindingAPI"]
+    )
+    {
+        float3[] extent = [(-0.5, -0.5, -0.5), (0.5, 0.5, 0.5)]
+        rel material:binding:physics = </Shelf8/Looks/Contact> (
+            bindMaterialAs = "weakerThanDescendants"
+        )
+        color3f[] primvars:displayColor = [(0.35, 0.37, 0.4)]
+        double size = 1
+        float3 xformOp:scale = (0.04, 0.04, 1.4)
+        double3 xformOp:translate = (0.8, -0.21, 0.7)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+    }
+
+    def Cube "Post_B4" (
+        prepend apiSchemas = ["PhysicsCollisionAPI", "MaterialBindingAPI"]
+    )
+    {
+        float3[] extent = [(-0.5, -0.5, -0.5), (0.5, 0.5, 0.5)]
+        rel material:binding:physics = </Shelf8/Looks/Contact> (
+            bindMaterialAs = "weakerThanDescendants"
+        )
+        color3f[] primvars:displayColor = [(0.35, 0.37, 0.4)]
+        double size = 1
+        float3 xformOp:scale = (0.04, 0.04, 1.4)
+        double3 xformOp:translate = (0.8, 0.21, 0.7)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+    }
+
+    def Cube "Back"
+    {
+        float3[] extent = [(-0.5, -0.5, -0.5), (0.5, 0.5, 0.5)]
+        color3f[] primvars:displayColor = [(0.55, 0.57, 0.6)]
+        double size = 1
+        float3 xformOp:scale = (1.6, 0.01, 1.4)
+        double3 xformOp:translate = (0, 0.22, 0.7)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+    }
+
+    def Cube "Board_0" (
+        prepend apiSchemas = ["PhysicsCollisionAPI", "MaterialBindingAPI"]
+    )
+    {
+        float3[] extent = [(-0.5, -0.5, -0.5), (0.5, 0.5, 0.5)]
+        rel material:binding:physics = </Shelf8/Looks/Contact> (
+            bindMaterialAs = "weakerThanDescendants"
+        )
+        color3f[] primvars:displayColor = [(0.6, 0.62, 0.65)]
+        double size = 1
+        float3 xformOp:scale = (1.64, 0.42, 0.02)
+        double3 xformOp:translate = (0, 0, 0.54)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+    }
+
+    def "SlotPins_0"
+    {
+        def Cylinder "Pin_0" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            uniform token axis = "Z"
+            float3[] extent = [(-0.006, -0.006, -0.004), (0.006, 0.006, 0.004)]
+            double height = 0.008
+            rel material:binding:physics = </Shelf8/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+            color3f[] primvars:displayColor = [(0.85, 0.85, 0.8)]
+            double radius = 0.006
+            double3 xformOp:translate = (-0.6000000000000001, 0.09, 0.554)
+            uniform token[] xformOpOrder = ["xformOp:translate"]
+        }
+
+        def Cylinder "Pin_1" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            uniform token axis = "Z"
+            float3[] extent = [(-0.006, -0.006, -0.004), (0.006, 0.006, 0.004)]
+            double height = 0.008
+            rel material:binding:physics = </Shelf8/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+            color3f[] primvars:displayColor = [(0.85, 0.85, 0.8)]
+            double radius = 0.006
+            double3 xformOp:translate = (-0.6779422863405995, -0.045000000000000005, 0.554)
+            uniform token[] xformOpOrder = ["xformOp:translate"]
+        }
+
+        def Cylinder "Pin_2" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            uniform token axis = "Z"
+            float3[] extent = [(-0.006, -0.006, -0.004), (0.006, 0.006, 0.004)]
+            double height = 0.008
+            rel material:binding:physics = </Shelf8/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+            color3f[] primvars:displayColor = [(0.85, 0.85, 0.8)]
+            double radius = 0.006
+            double3 xformOp:translate = (-0.5220577136594007, -0.04500000000000004, 0.554)
+            uniform token[] xformOpOrder = ["xformOp:translate"]
+        }
+    }
+
+    def Xform "Slot_0"
+    {
+        double3 xformOp:translate = (-0.6000000000000001, 0, 0.558)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "SlotPins_1"
+    {
+        def Cylinder "Pin_0" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            uniform token axis = "Z"
+            float3[] extent = [(-0.006, -0.006, -0.004), (0.006, 0.006, 0.004)]
+            double height = 0.008
+            rel material:binding:physics = </Shelf8/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+            color3f[] primvars:displayColor = [(0.85, 0.85, 0.8)]
+            double radius = 0.006
+            double3 xformOp:translate = (-0.19999999999999996, 0.09, 0.554)
+            uniform token[] xformOpOrder = ["xformOp:translate"]
+        }
+
+        def Cylinder "Pin_1" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            uniform token axis = "Z"
+            float3[] extent = [(-0.006, -0.006, -0.004), (0.006, 0.006, 0.004)]
+            double height = 0.008
+            rel material:binding:physics = </Shelf8/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+            color3f[] primvars:displayColor = [(0.85, 0.85, 0.8)]
+            double radius = 0.006
+            double3 xformOp:translate = (-0.2779422863405994, -0.045000000000000005, 0.554)
+            uniform token[] xformOpOrder = ["xformOp:translate"]
+        }
+
+        def Cylinder "Pin_2" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            uniform token axis = "Z"
+            float3[] extent = [(-0.006, -0.006, -0.004), (0.006, 0.006, 0.004)]
+            double height = 0.008
+            rel material:binding:physics = </Shelf8/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+            color3f[] primvars:displayColor = [(0.85, 0.85, 0.8)]
+            double radius = 0.006
+            double3 xformOp:translate = (-0.1220577136594005, -0.04500000000000004, 0.554)
+            uniform token[] xformOpOrder = ["xformOp:translate"]
+        }
+    }
+
+    def Xform "Slot_1"
+    {
+        double3 xformOp:translate = (-0.19999999999999996, 0, 0.558)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "SlotPins_2"
+    {
+        def Cylinder "Pin_0" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            uniform token axis = "Z"
+            float3[] extent = [(-0.006, -0.006, -0.004), (0.006, 0.006, 0.004)]
+            double height = 0.008
+            rel material:binding:physics = </Shelf8/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+            color3f[] primvars:displayColor = [(0.85, 0.85, 0.8)]
+            double radius = 0.006
+            double3 xformOp:translate = (0.19999999999999996, 0.09, 0.554)
+            uniform token[] xformOpOrder = ["xformOp:translate"]
+        }
+
+        def Cylinder "Pin_1" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            uniform token axis = "Z"
+            float3[] extent = [(-0.006, -0.006, -0.004), (0.006, 0.006, 0.004)]
+            double height = 0.008
+            rel material:binding:physics = </Shelf8/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+            color3f[] primvars:displayColor = [(0.85, 0.85, 0.8)]
+            double radius = 0.006
+            double3 xformOp:translate = (0.12205771365940049, -0.045000000000000005, 0.554)
+            uniform token[] xformOpOrder = ["xformOp:translate"]
+        }
+
+        def Cylinder "Pin_2" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            uniform token axis = "Z"
+            float3[] extent = [(-0.006, -0.006, -0.004), (0.006, 0.006, 0.004)]
+            double height = 0.008
+            rel material:binding:physics = </Shelf8/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+            color3f[] primvars:displayColor = [(0.85, 0.85, 0.8)]
+            double radius = 0.006
+            double3 xformOp:translate = (0.2779422863405994, -0.04500000000000004, 0.554)
+            uniform token[] xformOpOrder = ["xformOp:translate"]
+        }
+    }
+
+    def Xform "Slot_2"
+    {
+        double3 xformOp:translate = (0.19999999999999996, 0, 0.558)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "SlotPins_3"
+    {
+        def Cylinder "Pin_0" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            uniform token axis = "Z"
+            float3[] extent = [(-0.006, -0.006, -0.004), (0.006, 0.006, 0.004)]
+            double height = 0.008
+            rel material:binding:physics = </Shelf8/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+            color3f[] primvars:displayColor = [(0.85, 0.85, 0.8)]
+            double radius = 0.006
+            double3 xformOp:translate = (0.6000000000000001, 0.09, 0.554)
+            uniform token[] xformOpOrder = ["xformOp:translate"]
+        }
+
+        def Cylinder "Pin_1" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            uniform token axis = "Z"
+            float3[] extent = [(-0.006, -0.006, -0.004), (0.006, 0.006, 0.004)]
+            double height = 0.008
+            rel material:binding:physics = </Shelf8/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+            color3f[] primvars:displayColor = [(0.85, 0.85, 0.8)]
+            double radius = 0.006
+            double3 xformOp:translate = (0.5220577136594007, -0.045000000000000005, 0.554)
+            uniform token[] xformOpOrder = ["xformOp:translate"]
+        }
+
+        def Cylinder "Pin_2" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            uniform token axis = "Z"
+            float3[] extent = [(-0.006, -0.006, -0.004), (0.006, 0.006, 0.004)]
+            double height = 0.008
+            rel material:binding:physics = </Shelf8/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+            color3f[] primvars:displayColor = [(0.85, 0.85, 0.8)]
+            double radius = 0.006
+            double3 xformOp:translate = (0.6779422863405995, -0.04500000000000004, 0.554)
+            uniform token[] xformOpOrder = ["xformOp:translate"]
+        }
+    }
+
+    def Xform "Slot_3"
+    {
+        double3 xformOp:translate = (0.6000000000000001, 0, 0.558)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def Cube "Board_1" (
+        prepend apiSchemas = ["PhysicsCollisionAPI", "MaterialBindingAPI"]
+    )
+    {
+        float3[] extent = [(-0.5, -0.5, -0.5), (0.5, 0.5, 0.5)]
+        rel material:binding:physics = </Shelf8/Looks/Contact> (
+            bindMaterialAs = "weakerThanDescendants"
+        )
+        color3f[] primvars:displayColor = [(0.6, 0.62, 0.65)]
+        double size = 1
+        float3 xformOp:scale = (1.64, 0.42, 0.02)
+        double3 xformOp:translate = (0, 0, 0.94)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+    }
+
+    def "SlotPins_4"
+    {
+        def Cylinder "Pin_0" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            uniform token axis = "Z"
+            float3[] extent = [(-0.006, -0.006, -0.004), (0.006, 0.006, 0.004)]
+            double height = 0.008
+            rel material:binding:physics = </Shelf8/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+            color3f[] primvars:displayColor = [(0.85, 0.85, 0.8)]
+            double radius = 0.006
+            double3 xformOp:translate = (-0.6000000000000001, 0.09, 0.954)
+            uniform token[] xformOpOrder = ["xformOp:translate"]
+        }
+
+        def Cylinder "Pin_1" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            uniform token axis = "Z"
+            float3[] extent = [(-0.006, -0.006, -0.004), (0.006, 0.006, 0.004)]
+            double height = 0.008
+            rel material:binding:physics = </Shelf8/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+            color3f[] primvars:displayColor = [(0.85, 0.85, 0.8)]
+            double radius = 0.006
+            double3 xformOp:translate = (-0.6779422863405995, -0.045000000000000005, 0.954)
+            uniform token[] xformOpOrder = ["xformOp:translate"]
+        }
+
+        def Cylinder "Pin_2" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            uniform token axis = "Z"
+            float3[] extent = [(-0.006, -0.006, -0.004), (0.006, 0.006, 0.004)]
+            double height = 0.008
+            rel material:binding:physics = </Shelf8/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+            color3f[] primvars:displayColor = [(0.85, 0.85, 0.8)]
+            double radius = 0.006
+            double3 xformOp:translate = (-0.5220577136594007, -0.04500000000000004, 0.954)
+            uniform token[] xformOpOrder = ["xformOp:translate"]
+        }
+    }
+
+    def Xform "Slot_4"
+    {
+        double3 xformOp:translate = (-0.6000000000000001, 0, 0.958)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "SlotPins_5"
+    {
+        def Cylinder "Pin_0" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            uniform token axis = "Z"
+            float3[] extent = [(-0.006, -0.006, -0.004), (0.006, 0.006, 0.004)]
+            double height = 0.008
+            rel material:binding:physics = </Shelf8/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+            color3f[] primvars:displayColor = [(0.85, 0.85, 0.8)]
+            double radius = 0.006
+            double3 xformOp:translate = (-0.19999999999999996, 0.09, 0.954)
+            uniform token[] xformOpOrder = ["xformOp:translate"]
+        }
+
+        def Cylinder "Pin_1" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            uniform token axis = "Z"
+            float3[] extent = [(-0.006, -0.006, -0.004), (0.006, 0.006, 0.004)]
+            double height = 0.008
+            rel material:binding:physics = </Shelf8/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+            color3f[] primvars:displayColor = [(0.85, 0.85, 0.8)]
+            double radius = 0.006
+            double3 xformOp:translate = (-0.2779422863405994, -0.045000000000000005, 0.954)
+            uniform token[] xformOpOrder = ["xformOp:translate"]
+        }
+
+        def Cylinder "Pin_2" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            uniform token axis = "Z"
+            float3[] extent = [(-0.006, -0.006, -0.004), (0.006, 0.006, 0.004)]
+            double height = 0.008
+            rel material:binding:physics = </Shelf8/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+            color3f[] primvars:displayColor = [(0.85, 0.85, 0.8)]
+            double radius = 0.006
+            double3 xformOp:translate = (-0.1220577136594005, -0.04500000000000004, 0.954)
+            uniform token[] xformOpOrder = ["xformOp:translate"]
+        }
+    }
+
+    def Xform "Slot_5"
+    {
+        double3 xformOp:translate = (-0.19999999999999996, 0, 0.958)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "SlotPins_6"
+    {
+        def Cylinder "Pin_0" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            uniform token axis = "Z"
+            float3[] extent = [(-0.006, -0.006, -0.004), (0.006, 0.006, 0.004)]
+            double height = 0.008
+            rel material:binding:physics = </Shelf8/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+            color3f[] primvars:displayColor = [(0.85, 0.85, 0.8)]
+            double radius = 0.006
+            double3 xformOp:translate = (0.19999999999999996, 0.09, 0.954)
+            uniform token[] xformOpOrder = ["xformOp:translate"]
+        }
+
+        def Cylinder "Pin_1" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            uniform token axis = "Z"
+            float3[] extent = [(-0.006, -0.006, -0.004), (0.006, 0.006, 0.004)]
+            double height = 0.008
+            rel material:binding:physics = </Shelf8/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+            color3f[] primvars:displayColor = [(0.85, 0.85, 0.8)]
+            double radius = 0.006
+            double3 xformOp:translate = (0.12205771365940049, -0.045000000000000005, 0.954)
+            uniform token[] xformOpOrder = ["xformOp:translate"]
+        }
+
+        def Cylinder "Pin_2" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            uniform token axis = "Z"
+            float3[] extent = [(-0.006, -0.006, -0.004), (0.006, 0.006, 0.004)]
+            double height = 0.008
+            rel material:binding:physics = </Shelf8/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+            color3f[] primvars:displayColor = [(0.85, 0.85, 0.8)]
+            double radius = 0.006
+            double3 xformOp:translate = (0.2779422863405994, -0.04500000000000004, 0.954)
+            uniform token[] xformOpOrder = ["xformOp:translate"]
+        }
+    }
+
+    def Xform "Slot_6"
+    {
+        double3 xformOp:translate = (0.19999999999999996, 0, 0.958)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def "SlotPins_7"
+    {
+        def Cylinder "Pin_0" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            uniform token axis = "Z"
+            float3[] extent = [(-0.006, -0.006, -0.004), (0.006, 0.006, 0.004)]
+            double height = 0.008
+            rel material:binding:physics = </Shelf8/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+            color3f[] primvars:displayColor = [(0.85, 0.85, 0.8)]
+            double radius = 0.006
+            double3 xformOp:translate = (0.6000000000000001, 0.09, 0.954)
+            uniform token[] xformOpOrder = ["xformOp:translate"]
+        }
+
+        def Cylinder "Pin_1" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            uniform token axis = "Z"
+            float3[] extent = [(-0.006, -0.006, -0.004), (0.006, 0.006, 0.004)]
+            double height = 0.008
+            rel material:binding:physics = </Shelf8/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+            color3f[] primvars:displayColor = [(0.85, 0.85, 0.8)]
+            double radius = 0.006
+            double3 xformOp:translate = (0.5220577136594007, -0.045000000000000005, 0.954)
+            uniform token[] xformOpOrder = ["xformOp:translate"]
+        }
+
+        def Cylinder "Pin_2" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            uniform token axis = "Z"
+            float3[] extent = [(-0.006, -0.006, -0.004), (0.006, 0.006, 0.004)]
+            double height = 0.008
+            rel material:binding:physics = </Shelf8/Looks/Contact> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+            color3f[] primvars:displayColor = [(0.85, 0.85, 0.8)]
+            double radius = 0.006
+            double3 xformOp:translate = (0.6779422863405995, -0.04500000000000004, 0.954)
+            uniform token[] xformOpOrder = ["xformOp:translate"]
+        }
+    }
+
+    def Xform "Slot_7"
+    {
+        double3 xformOp:translate = (0.6000000000000001, 0, 0.958)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+}
+

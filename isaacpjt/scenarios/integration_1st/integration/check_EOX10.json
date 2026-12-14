@@ -1,0 +1,57 @@
+{
+  "_설명": "장비 점검: 출발 -> EOX10(tool2) LP0 · LP1 Pod 2개 적재 -> 스토커 도착",
+  "stations": [
+    {
+      "station_id": "tool2_EOX10",
+      "frame_id": "map",
+      "approach": [
+        -0.9749999999999999,
+        9.85,
+        0.0
+      ],
+      "dock": [
+        -2.187,
+        9.85,
+        0.0
+      ],
+      "dock_direction": -1,
+      "arm": {
+        "op": "load",
+        "station": "tool_EOX10",
+        "pods": [
+          "POD-1",
+          "POD-2"
+        ]
+      },
+      "_dock_bias_fixed": "도킹이 매번 후진 방향으로 약 12 mm 덜 들어가서 (run10 · 장비 점검 10.1~13.6 mm) 목표를 12 mm 더 깊게 (2026-12-13)"
+    },
+    {
+      "station_id": "tool5_stocker",
+      "frame_id": "map",
+      "approach": [
+        2.575,
+        14.6,
+        3.141592653589793
+      ],
+      "dock": [
+        3.787,
+        14.6,
+        3.141592653589793
+      ],
+      "dock_direction": -1,
+      "_dock_bias_fixed": "도킹이 매번 후진 방향으로 약 12 mm 덜 들어가서 (run10 · 장비 점검 10.1~13.6 mm) 목표를 12 mm 더 깊게 (2026-12-13)"
+    }
+  ],
+  "timeout_sim_s": 1500.0,
+  "reservation": {
+    "center_bounds_m": [
+      -3.5,
+      4.3,
+      -0.6,
+      16.0
+    ],
+    "valid_until_sim_s": 2000.0
+  },
+  "mock_arm_duration_s": 1000000000.0,
+  "egress_to_approach": true
+}
