@@ -32,6 +32,7 @@ class NavFleet:
         self.navs = {n: Navigator(n, mode, self.robot, self.tm) for n in names}
         self.vel = {n: (0.0, 0.0) for n in names}
         self.sensors = sensors
+        self.actors = [m for m in movers if hasattr(m, "update")]
         self.world = None
         if sensors == "raycast":
             import sys
@@ -41,13 +42,18 @@ class NavFleet:
             self.world = World(self.robot, list(movers))
         self.extra_boxes = []          # /World/NavObstacles 에서 읽은 상자
         self.next_ctrl = 0.0
-        self.next_cam = 0.0
+        self.next_sensor: dict[str, float] = {}     # 센서 이름 → 다음 측정 시각
         self.start_len = {}
+        # 안전 감시 (시뮬·Isaac 공용): AMR ↔ 사람·물체 충돌/접촉, AMR 끼리 간격
+        self.safety = {"collisions": 0, "contacts": 0, "gap_viol": 0, "min_gap": 9.0, "min_person": 9.0}
+        self._touch = {n: set() for n in names}
+        self._in_viol = False
+        self.next_safety = 0.0
 
     # ---- 목표 -----------------------------------------------------------------
-    def set_goal(self, name, x, y, yaw_deg, hot=False, loaded=False):
+    def set_goal(self, name, x, y, yaw_deg, hot=False, loaded=False, payload_kg=None):
         nav = self.navs[name]
-        nav.set_goal((x, y, math.radians(yaw_deg)), hot, loaded)
+        nav.set_goal((x, y, math.radians(yaw_deg)), hot, loaded, payload_kg)
         self.start_len[name] = None
 
     def arrived(self, name):
@@ -65,18 +71,27 @@ class NavFleet:
     def tick(self, t, poses_deg: dict, moving: set):
         """poses_deg: {name: (x, y, yaw°)}. moving: MOVE 중인 로봇. 반환 {name: (x, y, yaw°)} 새 자세."""
         poses = {n: (p[0], p[1], math.radians(p[2])) for n, p in poses_deg.items()}
+        for m in self.actors:                       # 작업자·카트 관리자 (규칙 기반, AMR 자세를 본다)
+            m.update(t, poses)
         if self.world is not None:
             self.world.static_extra = self.extra_boxes
-            cam = t >= self.next_cam
-            if cam:
-                self.next_cam = t + 1 / 15
+            # 센서마다 자기 주기로 (robot_model: 라이다 20 Hz, D455 15 Hz = isaacpjt/amr_arm/config/sensors.json).
+            # 프레임(시뮬 30 Hz, Isaac 렌더 주기)마다 '주기가 돌아온 센서'만 측정한다.
+            due = {}
+            for S in list(self.robot.lidars) + list(self.robot.cams):
+                nt = self.next_sensor.get(S.name, 0.0)
+                due[S.name] = t >= nt - 1e-9
+                if due[S.name]:
+                    nt += 1.0 / S.hz
+                    self.next_sensor[S.name] = nt if nt > t else t + 1.0 / S.hz   # 프레임이 느리면 밀린 만큼 건너뜀
             for n in moving:
                 nav = self.navs[n]
                 for L in self.robot.lidars:
-                    r, a0, da = self.world.lidar_scan(L.name, poses[n], t, poses, n)
-                    nav.perception.lidar(L, poses[n], r, a0, da, t)
-                if cam:
-                    for C in self.robot.cams:
+                    if due[L.name]:
+                        r, a0, da = self.world.lidar_scan(L.name, poses[n], t, poses, n)
+                        nav.perception.lidar(L, poses[n], r, a0, da, t)
+                for C in self.robot.cams:
+                    if due[C.name]:
                         z, K = self.world.depth_image(C.name, poses[n], t, poses, n)
                         nav.perception.depth(C, poses[n], z, t, K)
         out = dict(poses_deg)
@@ -107,6 +122,53 @@ class NavFleet:
             self.vel[n] = (0.0, 0.0)
         return out
 
+    def safety_check(self, t, poses_deg):
+        """10 Hz. 새 사건 문자열 목록. 충돌 = 로봇 잘못(0.1 m/s 넘게 진행 쪽 물체에 닿음 또는 회전 중),
+        접촉 = 그 밖(서 있는 로봇에 사람이 걸어와 닿음 등)."""
+        if self.world is None or t < self.next_safety:
+            return []
+        self.next_safety = t + 0.1
+        from isaac_control.avoid_test import gap
+        from sim.avoid_world import World
+        ev = []
+        names = list(self.navs)
+        st = {n: {"x": p[0], "y": p[1], "yaw": p[2]} for n, p in poses_deg.items()}
+        if len(names) >= 2:
+            g = gap(st[names[0]], st[names[1]])
+            self.safety["min_gap"] = min(self.safety["min_gap"], g)
+            if g < 0.3 and not self._in_viol:
+                self.safety["gap_viol"] += 1
+                ev.append(f"[간격] AMR 간격 {g:.2f} m " + " ".join(
+                    f"{n}:{self.navs[n].state}@({st[n]['x']:.2f},{st[n]['y']:.2f},{st[n]['yaw']:.0f})" for n in names))
+            self._in_viol = g < 0.3
+        r = self.robot
+        cxl = 0.5 * (r.x_min + r.x_max)
+        for n in names:
+            x, y, yd = poses_deg[n]
+            th = math.radians(yd)
+            rb = self.world.robot_box_at((x, y, th), n)
+            v, w = self.vel[n]
+            now, boxes = set(), {}
+            for m in self.world.movers:
+                for b in m.boxes(t):
+                    if abs(b.cx - rb.cx) > 3 or abs(b.cy - rb.cy) > 3:
+                        continue
+                    if World.overlap(rb, b):
+                        now.add(b.name)
+                        boxes[b.name] = b
+                    elif b.name.startswith(("worker", "person")):
+                        self.safety["min_person"] = min(self.safety["min_person"], self.world.clearance(rb, b))
+            for name in now - self._touch[n]:
+                b = boxes[name]
+                lx = math.cos(th) * (b.cx - x) + math.sin(th) * (b.cy - y)
+                fault = (v > 0.1 and lx > cxl + 0.2) or (v < -0.1 and lx < cxl - 0.2) or abs(w) > 0.1
+                self.safety["contacts"] += 1
+                self.safety["collisions"] += fault
+                ev.append(f"[{'충돌' if fault else '접촉'}] {n} ↔ {name} v={v:.2f} w={w:.2f} 상태 {self.navs[n].state} "
+                          f"자세 ({x:.2f},{y:.2f},{yd:.0f})")
+            self._touch[n] = now
+        return ev
+
     def nav_status(self, name, pose_deg):
         nav = self.navs[name]
         pose = (pose_deg[0], pose_deg[1], math.radians(pose_deg[2]))
@@ -114,6 +176,10 @@ class NavFleet:
         st = nav.stats
         return {"state": nav.state, "plan": plan, "yield_to": self.tm.yield_to.get(name),
                 "obstacles": len(nav.perception.tracks), "estops": st["estops"], "replans": st["replans"],
+                "estop_ev": st["estop_ev"], "stops": st["stops"], "stop_s": round(st["stop_s"], 1),
+                "yield_s": round(st["yield_s"], 1), "dist": round(st["dist"], 2), "drive_s": round(st["drive_s"], 1),
+                "payload_kg": nav.payload_kg, "safety": {k: (round(v, 2) if isinstance(v, float) else v)
+                                                         for k, v in self.safety.items()},
                 "plan_ms": round(st["plan_ms"][-1], 1) if st["plan_ms"] else None}
 
 
@@ -128,14 +194,15 @@ class ObstacleSpawner:
         self.stage, self.movers, self.Gf, self.UsdGeom = stage, movers, Gf, UsdGeom
         UsdGeom.Xform.Define(stage, self.ROOT)
         self.prims = []
-        colors = {"cart": (0.85, 0.2, 0.2), "tray": (1.0, 0.55, 0.1), "table": (0.95, 0.8, 0.45), "person": (0.2, 0.6, 0.3)}
+        colors = {"cart": (0.85, 0.2, 0.2), "tray": (1.0, 0.55, 0.1), "table": (0.95, 0.8, 0.45), "person": (0.2, 0.6, 0.3),
+                  "worker": (0.2, 0.6, 0.3)}
         for m in movers:
             parts = []
             for k, b in enumerate(m.parts):
                 path = f"{self.ROOT}/demo_{m.name}_{k}"
                 cube = UsdGeom.Cube.Define(stage, path)
                 cube.CreateSizeAttr(1.0)
-                kind = "".join(ch for ch in m.name if ch.isalpha())
+                kind = next((k for k in colors if m.name.startswith(k)), "")
                 cube.CreateDisplayColorAttr([Gf.Vec3f(*colors.get(kind, (0.6, 0.6, 0.6)))])
                 xf = UsdGeom.Xformable(cube)
                 t = xf.AddTranslateOp()
@@ -248,6 +315,15 @@ class RosSensorBridge:
         if n in self.pose and m.encoding == "32FC1":
             img = np.frombuffer(bytes(m.data), np.float32).reshape(m.height, m.width)
             self.fleet.navs[n].perception.depth(C, self.pose[n], img, self.now())
+
+
+def worker_movers(seed=0, n=2, clutter=True):
+    """규칙 기반 작업자 2명(걷기↔점검) + 가끔 놓였다 치워지는 카트·트레이 (sim/workers.py)."""
+    import sys
+    from pathlib import Path
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+    from sim.workers import make_workers
+    return make_workers(seed, n, clutter)
 
 
 def demo_movers():

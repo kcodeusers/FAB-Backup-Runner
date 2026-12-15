@@ -1,5 +1,6 @@
 """연습 팹에서 AMR의 이동·적재·도착을 단계별로 관리합니다."""
 import json
+import os
 from time import monotonic
 from uuid import uuid4
 
@@ -10,11 +11,22 @@ STATIONS = {"stocker": "s3", "tool_1": "tool1"}
 CAPACITY = {"stocker": 4, "tool_1": 1}
 
 
+def load_hot_pods():
+    """FAB_POLICY=ai이면 FAB_HOT_PODS의 핫 랏을 먼저 운반합니다. 기본값(rule)은 기존 순서 그대로입니다.
+
+    연습 팹은 AMR 1대·스토커→tool_1 한 구간이라 src/dispatch 엔진의 다중 차량 배정 대신 핫 랏 우선만 적용합니다.
+    """
+    if os.getenv("FAB_POLICY", "rule").lower() != "ai":
+        return set()
+    return {p for p in os.getenv("FAB_HOT_PODS", "").split(",") if p}
+
+
 class Dispatch:
     def __init__(self, storage, speed, team_route=None):
         self.storage = storage
         self.speed = speed
         self.team_route = team_route
+        self.hot_pods = load_hot_pods()
         self.reports = {}
         self.updated_at = float("-inf")
         self.isaac_online = False
@@ -119,8 +131,11 @@ class Dispatch:
             # 장비 앞 자리가 이미 점유되어 있으면 새 운반을 예약하지 않습니다.
             if not jobs and "tool_1" not in self.pods().values() and self.online() and not self.paused() and AMR not in self.storage.faults():
                 route = self.team_route
-                pod = next((p for p in self.storage.pods_for_dispatch()
-                            if p["location"] == 0 and (not route or p["id"] == route["pod"])), None)
+                waiting = [p for p in self.storage.pods_for_dispatch()
+                           if p["location"] == 0 and (not route or p["id"] == route["pod"])]
+                # AI 배차: 핫 랏을 먼저 꺼냅니다. 정렬이 안정적이라 나머지는 기존 순서를 유지합니다.
+                waiting.sort(key=lambda p: p["id"] not in self.hot_pods)
+                pod = next(iter(waiting), None)
                 if route and not reports[AMR].get("unload_ready"):
                     pod = None
                 if pod:

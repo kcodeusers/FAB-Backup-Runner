@@ -99,6 +99,7 @@ class Perception:
         keep = self._own_filter(pose, xy)
         xy = xy[keep]
         self.cm.insert(xy, np.full(len(xy), sensor.z), LIDAR, t)
+        self.cm.lidar_z = sensor.z if self.cm.lidar_z is None else min(self.cm.lidar_z, sensor.z)
         # 지우기: 라이다 평면에 걸치는 동적 칸 중, 빔이 그 칸보다 멀리까지 갔으면 비어 있는 것
         ai, aj = self.cm.active()
         if len(ai):
@@ -212,6 +213,8 @@ class Perception:
                 tr.id = self._tid
         self.tracks = new
         mv = [tr.label for tr in new if tr.moving and getattr(tr, "label", None)]
+        if not mv:
+            self.cm.exclude_from_dist(np.zeros_like(dyn))
         if mv:
             mask = np.zeros_like(dyn)
             i0, j0 = self._off
