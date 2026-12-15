@@ -15,15 +15,17 @@ from uuid import uuid4
 PROCESS_SECONDS = 5.0
 
 
-def validated_url(value):
+def validated_url(value, *, authenticated=True):
     parsed = urlsplit(value)
     try:
         loopback = parsed.hostname == "localhost" or ip_address(parsed.hostname or "").is_loopback
     except ValueError:
         loopback = False
     if (not parsed.hostname or parsed.username or parsed.password or parsed.query or parsed.fragment
-            or parsed.scheme not in {"http", "https"} or (parsed.scheme == "http" and not loopback)):
-        raise ValueError("FAB_URL은 HTTPS 또는 루프백 HTTP 주소여야 합니다.")
+            or parsed.scheme not in {"http", "https"}):
+        raise ValueError("FAB_URL에는 자격증명, 쿼리, 프래그먼트 없이 HTTP(S) 주소를 지정하세요.")
+    if authenticated and parsed.scheme == "http" and not loopback:
+        raise ValueError("장면 토큰을 전송하는 FAB_URL은 HTTPS 또는 루프백 HTTP 주소여야 합니다.")
     return value.rstrip("/")
 
 
@@ -102,10 +104,12 @@ class ToolController:
                 bound_ports.add(binding)
                 self.ports[tool].append(port)
         token = os.environ.get("FAB_SCENE_TOKEN", "")
-        if len(token) < 16 or not token.isascii() or any(c.isspace() for c in token):
-            raise ValueError("Isaac 완료 보고에는 별도 FAB_SCENE_TOKEN이 필요합니다.")
-        self.headers = {"Authorization": "Bearer " + token, "Content-Type": "application/json"}
-        self.url = validated_url(os.getenv("FAB_URL", "http://127.0.0.1:8000"))
+        self.headers = {"Content-Type": "application/json"}
+        if token:
+            if len(token) < 16 or not token.isascii() or any(c.isspace() for c in token):
+                raise ValueError("FAB_SCENE_TOKEN은 공백 없이 16자 이상의 ASCII 값이어야 합니다.")
+            self.headers["Authorization"] = "Bearer " + token
+        self.url = validated_url(os.getenv("FAB_URL", "http://127.0.0.1:8000"), authenticated=bool(token))
         self.opener = build_opener(NoCredentialRedirect())
         Thread(target=self.http_worker, daemon=True).start()
 

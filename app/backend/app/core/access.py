@@ -1,4 +1,4 @@
-"""실물 운전의 운영자와 AMR 브리지 자격을 분리합니다."""
+"""인증을 설정한 관제에서는 운영자와 AMR·Isaac 자격을 분리합니다."""
 from dataclasses import dataclass
 from hmac import compare_digest
 import json
@@ -24,12 +24,16 @@ class ControlAccess:
     @classmethod
     def from_env(cls, devices, require_runtime=False):
         operator = os.getenv("FAB_OPERATOR_PASSWORD")
-        bridges = json.loads(os.getenv("FAB_BRIDGE_TOKENS", "{}"))
+        bridge_tokens = os.getenv("FAB_BRIDGE_TOKENS")
+        runtime = os.getenv("FAB_SCENE_TOKEN")
+        # 자격증명을 하나라도 지정하면 기존의 인증 구성을 모두 검증합니다.
+        if operator is None and bridge_tokens is None and runtime is None:
+            return None
+        bridges = json.loads(bridge_tokens if bridge_tokens is not None else "{}")
         if (not valid_secret(operator) or not isinstance(bridges, dict) or set(bridges) != set(devices)
                 or any(not valid_secret(token) for token in bridges.values())
                 or len(set(bridges.values()) | {operator}) != len(devices) + 1):
             raise ValueError("실물 운전에는 운영자 암호와 AMR별로 서로 다른 브리지 토큰이 필요합니다.")
-        runtime = os.getenv("FAB_SCENE_TOKEN")
         if require_runtime and (not valid_secret(runtime) or runtime in {operator, *bridges.values()}):
             raise ValueError("Isaac 완료 보고에는 운영자·AMR과 다른 FAB_SCENE_TOKEN이 필요합니다.")
         return cls(operator, bridges, runtime if require_runtime else None)
@@ -57,10 +61,12 @@ async def check_bridge_access(request, amr):
 
 
 async def runtime_access(request: Request):
-    """Scene observations cannot be submitted with an operator password or AMR token."""
+    """인증을 사용하는 경우 Isaac 전용 토큰으로만 장면 보고를 받습니다."""
     access = request.app.state.control_access
+    if access is None:
+        return
     credentials = await bridge_bearer(request)
-    if (access is None or access.runtime is None or credentials is None
+    if (access.runtime is None or credentials is None
             or not compare_digest(credentials.credentials.encode(), access.runtime.encode())):
         raise HTTPException(401, "Isaac 장면 전용 인증이 필요합니다.",
                             headers={"WWW-Authenticate": "Bearer"})
