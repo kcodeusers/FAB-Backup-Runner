@@ -1,0 +1,88 @@
+# Dual 환경과 자동 공급·회수 관제
+
+## 적용 구성
+
+- 환경: `isaacpjt/fab_scene/fab_practice_sector_dual.usd`
+- 로봇: `isaacpjt/amr_arm/robot.usda`
+- 지도: `isaacpjt/fab_scene/maps/fabmover_map_dual.yaml`
+- 관제 목표: `isaacpjt/fab_scene/maps/fabmover_map_dual_goals.yaml`
+- 기본 구동: 최신 메카넘 런타임과 기존 작업·주행 허가
+
+통합 런처의 공정 연동 모드(`--fab-tool-ports`)는 기본적으로 `scene.composition=environment_robot`을 구성한다. 새 실행 레이어에 환경을 불러온 뒤 `/World/FABMOVER_01`에 로봇의 `/FABMOVER`를 참조한다. 초기 배치는 기존 wrapper와 같은 `[0,0,0.003]`, yaw=π/2이며, 시험 프로필의 `initial_pose`가 있으면 기존 방식으로 적용한다. 환경·로봇 원본 USD는 저장하거나 수정하지 않는다. 환경에 같은 로봇 prim이 있으면 중복 생성을 거부한다.
+
+나중에 로봇이 포함된 장면을 제공하면 `--scene`으로 wrapper 모드를 사용할 수 있다. `--environment`와 `--scene`은 함께 지정하지 않는다. 별도 환경 지정이 없다면 dual 환경을 사용한다.
+
+## 자동 판단과 실제 명령
+
+`FAB_FLEET=1 FAB_MAP_PROFILE=dual FAB_AUTO_DISPATCH=1`에서 자동 판단을 활성화한다.
+
+1. 장비가 실제 배출 이벤트로 `awaiting_pickup`이 되고 완료 스토커의 호환 칸이 비어 있으면 완료품 회수를 우선 배정한다.
+2. 남은 가용 AMR에는 미완 스토커의 확정 재고를 빈 장비 투입 포트로 공급한다.
+3. AMR과 Pod에는 한 작업만 배정하며 출발·도착 설비 예약과 도킹 점유를 확인한다.
+4. 적재·하역 결과가 요청한 물리 칸과 일치할 때만 다음 단계와 재고를 확정한다.
+5. 완료 스토커로 하역된 Pod는 다시 미완품 공급 대상으로 사용하지 않는다.
+
+명령은 `/fabflow/amr_1/run_job`(`DeviceJob`), `/fabflow/amr_1/load`(`LoadPods`), `/fabflow/amr_1/unload`(`UnloadPods`)를 사용한다. 관제 ID `amr_1`과 주행 namespace `robot_id`(기본 `amr_01`)는 역할이 다르며 프로필로 연결한다. 현재 통합 런처는 AMR 한 대의 연결을 검증한다. 환경의 dual 명칭이 로봇 두 대를 자동 생성한다는 뜻은 아니다.
+
+`DeviceJob` 성공은 실측 도킹과 작업 허가 확인을 뜻한다. 팔 수납 응답은 현재 작업 ID와 대조하며, 메카넘 작업 사이클 종료 뒤에만 `travel_posture=true`를 반환한다. 다음 이동도 기존 `WAIT_TRAVEL_PERMIT`에서 최신 허가를 기다린다. 최종 cmd_vel 발행자와 /clock 발행자는 기존 실행 경로를 유지한다.
+
+## 메카넘 프레임 연결
+
+- `prepare_frame`: ROS/HTTP 응답·큐 처리와 현재 적재물 지지 읽기. 이 단계에서는 공정의 USD 변경을 하지 않는다.
+- `step_frame`: 기존 작업 허가와 `execute_arm_step` 안에서 팔·그리퍼 작업을 수행한다.
+- `post_physics`: 기존 차체 고정 복원과 랙·손목 Pod 동기화 후 공정·스토커 장면 변경을 적용한다. 이후 센서·TF·렌더를 갱신한다.
+- 장면에 배출하거나 재고를 추가·제거한 결과는 다음 물리 프레임에서 확인한 뒤 관제에 보고한다.
+- 통신은 별도 HTTP 스레드에서 수행하며 USD 변경은 시뮬레이션 스레드에서만 수행한다.
+
+`payload_supported`는 통합 팔 실행기가 해당 주행 namespace로 발행한다. 손목에 붙은 Pod가 없고, 운반 중인 Pod의 실제 자세가 기록된 랙 상대 자세와 5mm·0.02rad 이내인지 읽는다. 빈 랙은 손에 든 Pod가 없으면 지지 상태로 본다. 이는 시뮬레이션의 랙 부착·자세 확인이며 물리 하중 센서나 실물 지지 검증을 대신하지 않는다. 같은 토픽의 기존 발행자가 있으면 중복 소유를 거부한다.
+
+장비 공정은 기존 모사 모듈의 5초 처리다. 단순한 시간 경과로 관제가 회수를 시작하지 않으며, 같은 Pod가 실제 배출 포트에 놓인 다음 프레임 확인과 `ejected` 이벤트가 필요하다. 공정 중에는 Pod를 숨기고 충돌을 끄며 배출 시 복원한다. 시각 초기화나 관제 지도 프로필 불일치는 장면 변경을 중단한다.
+
+## 필요한 입력
+
+실제 팔 포트·도킹 좌표는 일반 설비 목표 좌표에서 추정하지 않는다. 다음 팀 입력이 필요하다.
+
+| 환경변수 | 입력 |
+|---|---|
+| `FAB_STATIONS` | 관제와 런처가 공유하는 `map_profile=dual` 정차표. `facilities`별 `prim`, `stops`, `station_id`, `arm_station`, `approach`, `dock`, `dock_direction`, `picks` 포함 |
+| `FAB_FLEET_TRIAL` | Nav2 시험 프로필. `stations`, 각 작업점의 명시적 `work_references`, `agreed_travel_posture`, backend 설정 포함 |
+| `FAB_ARM_STATIONS` | `{팔정차명: {pkl: 절대경로, templates: {랙명: 절대경로}}}` JSON |
+| `FAB_TOOL_PORTS` | `map_profile=dual`, `tools`별 관제 포트→`station`·`arm_port` JSON |
+
+`backend.station_bindings`는 관제가 보내는 정차 키를 같은 `station_id`로 연결해야 한다. `required_destinations`에 사용할 목적지를 포함하고 `empty_robot_trial=false`, `action_name=/fabflow/amr_1/run_job`으로 지정한다. 팔 계획의 실제 포트, 관제 정차표, 주행 도킹·접근 좌표, 공정 포트 바인딩이 일치하는지 준비 단계에서 검사한다. 팔 계획 pickle은 팀의 신뢰할 수 있는 로컬 파일만 사용한다.
+
+기존 `mirror_west`는 명시적 호환 프로필로 유지한다. dual은 별도 `fleet:dual` DB 모드를 사용하므로 다른 지도에서 저장한 재고·예약을 자동 인계하지 않는다. 기존 지도 데이터베이스를 새 지도에 그대로 사용하지 않는다.
+
+저장소의 `dual_tool3_s1_one_foup.json`은 참고 시험 프로필이며, 작업 기준·주행 자세 출처 일부가 `temporary`다. 전체 미완/완료 스토커 운전에 필요한 확정 정차표를 대신하지 않는다. 입력이 누락되거나 서로 다르면 실제 프로세스를 시작하지 않는다.
+
+## 실행
+
+저장소 루트에서 네 입력 파일의 실제 절대 경로를 위 환경변수에 설정한다. API와 Isaac에서 같은 `FAB_STATIONS`, `FAB_URL`, 운영자 암호를 사용한다. 인증값은 코드나 Git에 저장하지 않는다.
+
+터미널 1: 전용 DB, 운영자 암호, AMR별 토큰을 설정한 뒤 자동 관제를 시작한다.
+
+```bash
+bash run/auto_api.sh
+```
+
+터미널 2: 기존 `run/bridge.sh`에 필요한 ROS 인터페이스와 AMR별 브리지 토큰을 설정하고 실행한다. 한 브리지는 AMR 한 대만 담당한다. 첫 통합은 `FAB_BRIDGE_AMRS=amr_1`이다. `FAB_FLEET=1`과 `FAB_BRIDGE_TOKEN`도 지정한다.
+
+터미널 3: 자식 프로세스 없이 입력 조합을 먼저 확인한다.
+
+```bash
+bash run/auto_fleet.sh --output /tmp/fab-dual-auto-prepare --prepare-only
+```
+
+`integration_readiness.json`의 환경·로봇·지도·정차표 경로와 작업 기준을 확인한다. 출력 폴더는 새 경로여야 한다.
+
+실제 Isaac 설치(`FAB_ISAAC_SIM`), 비전 Python(`--vision-python` 또는 `FAB_VISION_PYTHON`), 빌드한 ROS 인터페이스(`FAB_IFACE`), 모델·팔 계획을 준비한 뒤 실행한다.
+
+```bash
+bash run/auto_fleet.sh --output /tmp/fab-dual-auto-run1 --gui
+```
+
+기본 ROS 도메인은 `ROS_DOMAIN_ID` 또는 151이다. API 브리지와 같은 도메인으로 맞춘다. 시뮬레이션의 stock runtime이 연결된 뒤 UI에서 미완 스토커에 Pod 추가를 요청한다. 장면 적용 확인이 끝나면 자동 공급이 시작된다. 실패·불확실한 상태에서는 새 요청을 반복하기 전에 장면과 작업 기록을 대조한다.
+
+## 검증 범위
+
+자동 공급→공정 인수→완료 배출→완료 스토커 회수, 중복·지연 재고 확인, 장면 조합, 지도·포트 불일치 차단, 물리 프레임 간 배출 확인, 메카넘 작업 가드와 팔 수납 완료 조건을 소프트웨어 테스트로 검사한다. 이 환경에서는 Isaac Sim과 pxr SDK가 기본 설치 경로에 없어 실제 USD 합성·주행·파지·하역 성공을 실행 검증하지 않았다.

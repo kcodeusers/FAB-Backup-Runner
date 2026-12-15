@@ -17,11 +17,11 @@ def positive_seconds(value):
 
 def main():
     parser = argparse.ArgumentParser(description="기물 이름으로 FABMOVER_01을 해당 기물 앞에 이동")
-    parser.add_argument("station", nargs="?", help="s1–s8 또는 tool1–tool5")
+    parser.add_argument("station", nargs="?", help="목표 파일에 등록된 설비 ID")
     parser.add_argument("--list", action="store_true", help="기물별 접근 좌표 조회")
     parser.add_argument("--dry-run", action="store_true", help="ROS 명령 없이 목표만 출력")
     parser.add_argument("--interactive", action="store_true", help="이름을 반복 입력 (q: 종료)")
-    parser.add_argument("--goals", default=DEFAULT_GOALS, help="접근 좌표 JSON 경로")
+    parser.add_argument("--goals", default=DEFAULT_GOALS, help="이동 목표 JSON 또는 YAML 경로")
     parser.add_argument("--action", default="/navigate_to_pose")
     parser.add_argument("--server-timeout", type=positive_seconds, default=15.0)
     parser.add_argument("--timeout", type=positive_seconds, default=600.0, help="이동 제한 시간(초)")
@@ -58,7 +58,7 @@ def main():
         while True:
             if args.interactive:
                 try:
-                    name = input("기물 이름 (s1–s8, tool1–tool5 / q 종료): ")
+                    name = input("기물 이름 (q 종료): ")
                 except EOFError:
                     return 0
                 if name.strip().lower() in ("q", "quit", "exit"):

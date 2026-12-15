@@ -10,6 +10,7 @@ import json
 import hashlib
 import sys
 import os
+import shlex
 import signal
 import shutil
 import subprocess
@@ -26,8 +27,9 @@ VISION = TEAM / "src/vision/pod_vision"
 sys.path.insert(0,str(NAV / "scripts"))
 from drive_contract import effective_configuration,load_runtime
 from scene_contract import resolve_scene
-ISAAC = HOME / "isaacsim"
-_TEAM_INSTALL = Path.home() / "workspace/FAB-Backup-Runner/install"      # 팀 저장소에서 colcon build 한 것 (UnloadPods 포함, 2026-12-14)
+from fleet_integration import configure_fleet, validate_fleet_inputs
+ISAAC = Path(os.getenv("FAB_ISAAC_SIM", HOME / "isaacsim"))
+_TEAM_INSTALL = TEAM / "install"      # 팀 저장소에서 colcon build 한 것 (UnloadPods 포함, 2026-12-14)
 IFACE = Path(os.environ.get("FAB_IFACE", _TEAM_INSTALL))
 
 
@@ -45,8 +47,20 @@ def main():
     p.add_argument("--weights", default="runs/bench_v2", help="Pod 모델 가중치 폴더 (그 아래 weights/yolo/weights/best.pt)")
     p.add_argument("--prepare-only",action="store_true",help="Write the existing integration profile only;no children,arm or CV")
     p.add_argument("--travel-posture-file",type=Path,help="Agreed six-joint posture JSON with source")
-    p.add_argument("--vision-python",type=Path,default=VISION / ".venv_vision/bin/python")
+    p.add_argument("--vision-python",type=Path,default=Path(os.getenv("FAB_VISION_PYTHON", VISION / ".venv_vision/bin/python")))
+    p.add_argument("--scene", type=Path, help="Optional future combined scene wrapper")
+    p.add_argument("--environment", type=Path, help="Environment USD; fleet default is fab_practice_sector_dual.usd")
+    p.add_argument("--map-yaml", type=Path)
+    p.add_argument("--arm-stations", type=Path)
+    p.add_argument("--fleet-stations", type=Path, default=os.getenv("FAB_STATIONS") or os.getenv("FAB_MIRROR_STATIONS"), help="Same verified station table as fleet API")
+    p.add_argument("--fab-tool-ports", type=Path, help="Verified dual equipment/arm port bindings JSON")
     a = p.parse_args()
+    if a.scene and a.environment:p.error("Use --scene or --environment, not both")
+    fleet_runtime = a.fab_tool_ports is not None
+    if fleet_runtime and (not a.arm_stations or (not a.prepare_only and not os.getenv("FAB_OPERATOR_PASSWORD"))):
+        p.error("Fleet operation requires --arm-stations and FAB_OPERATOR_PASSWORD (password not needed for --prepare-only)")
+    for selected in (a.scene, a.environment, a.map_yaml, a.arm_stations, a.fab_tool_ports, a.fleet_stations):
+        if selected and not selected.is_file():p.error("Input file missing: " + str(selected))
     if not a.trial.is_file():p.error("Trial file missing: "+str(a.trial))
     out = a.output.resolve()
     out.mkdir(parents=True, exist_ok=False)
@@ -72,6 +86,7 @@ def main():
         team.pop(k, None)
     cfg.update(team)
     cfg.update({k: v for k, v in json.loads(a.trial.read_text()).items() if not k.startswith("_")})
+    cfg = configure_fleet(TEAM, cfg, a, fleet_runtime)
     if a.travel_posture_file:cfg['agreed_travel_posture']=json.loads(a.travel_posture_file.read_text())
     _,cfg=effective_configuration(TEAM / 'isaacpjt/amr_arm',cfg)
     cfg['scene']=resolve_scene(TEAM,cfg)
@@ -87,31 +102,37 @@ def main():
     (profile / "config/smoke.json").write_text(json.dumps(cfg, indent=2, ensure_ascii=False))
     import yaml
     map_path=Path(cfg['scene']['map_yaml']);map_spec=yaml.safe_load(map_path.read_text());map_spec['image']=str((map_path.parent/map_spec['image']).resolve(strict=True));(run/'map.yaml').write_text(yaml.safe_dump(map_spec))
-    stations = {}                                                     # 팔 정차 위치: 스토커 + 장비 4개 (격자 있는 랙 칸만)
-    trial_arm = [x["arm"]["station"] for x in json.loads(a.trial.read_text())["stations"] if x.get("arm")]
-    names = ["stocker", "tool_EOX10", "tool_DOX10", "tool_EPR10", "tool_LST10"]
-    names += [n for n in trial_arm if n not in names and (PLAN / f"runs/stations/{n}_tb.pkl").exists()]   # 선반 칸 정차 등 (shelf_N0_L1_0 ...)
-    for st in names:
-        tp = {}                                                       # S3 는 S4 에 Pod 가 실린 상태로 만든 격자(_S3s4) 우선 (장비 점검 EOX10 LP1 349 s, 2026-12-13)
-        tb = (PLAN / f"runs/stations/{st}_tb_grid.pkl").exists() and (PLAN / f"runs/stations/{st}_S3s4_tb_grid.pkl").exists()
-        for d, sufs in (("RACK_S4", ("_tb",) if tb else ("",)), ("RACK_S3", ("_S3s4_tb",) if tb else ("_S3s4", "_S3"))):
-            f = next((f"runs/stations/{st}{x}_grid.pkl" for x in sufs if (PLAN / f"runs/stations/{st}{x}_grid.pkl").exists()), None)
-            if f:
-                tp[d] = str(PLAN / f)
-        for d, x in (("RACK_S2", "_S2s43_tb"), ("RACK_S1", "_S1s432_tb")):   # 랙 아래층: 위층이 찬 상태로 만든 격자 (적재 순서 S4 -> S3 -> S2 -> S1, 2026-12-14)
-            if tb and (PLAN / f"runs/stations/{st}{x}_grid.pkl").exists():
-                tp[d] = str(PLAN / f"runs/stations/{st}{x}_grid.pkl")
-        # 팀 로봇 팔 받침(z -5.4 mm, pitch 0.29°)으로 만든 입력 · 격자가 다 있으면 그것 (격자 맞춤이 옆 Pod 8 mm 차이로 실패, 2026-12-13)
-        stations[st] = {"pkl": str(PLAN / f"runs/stations/{st}{'_tb' if tb else ''}.pkl"), "templates": tp}
-    trial = json.loads(a.trial.read_text())
-    for st, names in trial.get("_arm_empty", {}).items():            # 하역 시험: 처음부터 비워 둘 포트 {정차: [Pod 이름]}
-        stations[st]["empty"] = names
-    (profile / "arm_stations.json").write_text(json.dumps(stations, indent=2))
+    if a.arm_stations:
+        shutil.copyfile(a.arm_stations, profile / "arm_stations.json")
+    else:
+        stations = {}                                                     # 팔 정차 위치: 스토커 + 장비 4개 (격자 있는 랙 칸만)
+        trial_arm = [x["arm"]["station"] for x in json.loads(a.trial.read_text())["stations"] if x.get("arm")]
+        names = ["stocker", "tool_EOX10", "tool_DOX10", "tool_EPR10", "tool_LST10"]
+        names += [n for n in trial_arm if n not in names and (PLAN / f"runs/stations/{n}_tb.pkl").exists()]   # 선반 칸 정차 등 (shelf_N0_L1_0 ...)
+        for st in names:
+            tp = {}                                                       # S3 는 S4 에 Pod 가 실린 상태로 만든 격자(_S3s4) 우선 (장비 점검 EOX10 LP1 349 s, 2026-12-13)
+            tb = (PLAN / f"runs/stations/{st}_tb_grid.pkl").exists() and (PLAN / f"runs/stations/{st}_S3s4_tb_grid.pkl").exists()
+            for d, sufs in (("RACK_S4", ("_tb",) if tb else ("",)), ("RACK_S3", ("_S3s4_tb",) if tb else ("_S3s4", "_S3"))):
+                f = next((f"runs/stations/{st}{x}_grid.pkl" for x in sufs if (PLAN / f"runs/stations/{st}{x}_grid.pkl").exists()), None)
+                if f:
+                    tp[d] = str(PLAN / f)
+            for d, x in (("RACK_S2", "_S2s43_tb"), ("RACK_S1", "_S1s432_tb")):   # 랙 아래층: 위층이 찬 상태로 만든 격자 (적재 순서 S4 -> S3 -> S2 -> S1, 2026-12-14)
+                if tb and (PLAN / f"runs/stations/{st}{x}_grid.pkl").exists():
+                    tp[d] = str(PLAN / f"runs/stations/{st}{x}_grid.pkl")
+            # 팀 로봇 팔 받침(z -5.4 mm, pitch 0.29°)으로 만든 입력 · 격자가 다 있으면 그것 (격자 맞춤이 옆 Pod 8 mm 차이로 실패, 2026-12-13)
+            stations[st] = {"pkl": str(PLAN / f"runs/stations/{st}{'_tb' if tb else ''}.pkl"), "templates": tp}
+        trial = json.loads(a.trial.read_text())
+        for st, names in trial.get("_arm_empty", {}).items():            # 하역 시험: 처음부터 비워 둘 포트 {정차: [Pod 이름]}
+            stations[st]["empty"] = names
+        (profile / "arm_stations.json").write_text(json.dumps(stations, indent=2))
+    fleet_readiness = validate_fleet_inputs(TEAM, cfg, profile / "arm_stations.json", a.fab_tool_ports, a.fleet_stations) if fleet_runtime else {}
     readiness=dict(scope='preparation_only_no_arm_or_CV',scene=cfg['scene'],missing_work_references=[s['station_id']for s in cfg['stations']if s.get('arm') and s['station_id']not in cfg.get('work_references',{})],agreed_travel_posture=bool(cfg.get('agreed_travel_posture')))
+    readiness.update(fleet_readiness)
     (out/'integration_readiness.json').write_text(json.dumps(readiness,indent=2))
     if a.prepare_only:
         print(json.dumps(readiness,indent=2));return 0
     if readiness['missing_work_references'] or not readiness['agreed_travel_posture']:p.error('Confirmed root work references and agreed travel posture required;see integration_readiness.json')
+    if not (ISAAC / "python.sh").is_file():p.error("Isaac Sim missing; set FAB_ISAAC_SIM to its installation")
     if not a.vision_python.is_file():p.error('Existing vision Python missing;provide --vision-python from CV owner')
     if not (IFACE/'setup.bash').is_file():p.error('Team fab_interfaces overlay missing: '+str(IFACE))
     vdir = run / "vision"
@@ -126,7 +147,7 @@ def main():
     for k in ["AMENT_PREFIX_PATH", "CMAKE_PREFIX_PATH", "COLCON_PREFIX_PATH", "PYTHONPATH", "LD_LIBRARY_PATH", "PYTHONHOME"]:
         simenv.pop(k, None)
     simenv.update(ROS_DISTRO="jazzy", LD_LIBRARY_PATH=str(ISAAC / "exts/isaacsim.ros2.bridge/jazzy/lib"))
-    ros = f"source /opt/ros/jazzy/setup.bash\nsource {IFACE}/setup.bash\n"
+    ros = f"source /opt/ros/jazzy/setup.bash\nsource {shlex.quote(str(IFACE / 'setup.bash'))}\n"
     procs, handles = [], []
 
     def start(name, cmd, e, cwd=None):
@@ -143,6 +164,9 @@ def main():
         sim_args = [str(ISAAC / "python.sh"), "-B", str(SEMI / "isaac/integrated_main.py"), "--ros", "--team-root", str(TEAM),
                     "--run-dir", str(run), "--control-profile", str(profile / "control.json"),
                     "--arm-stations", str(profile / "arm_stations.json"), "--vision-dir", str(vdir), "--arm-log", str(run / "arm.log"), "--method", a.method]
+        for arg, path in (("--scene", a.scene), ("--fab-tool-ports", a.fab_tool_ports)):
+            if path:
+                sim_args += [arg, str(path.resolve())]
         if a.slot_check:
             sim_args.append("--slot-check")
         for k, v in (("--survey", a.survey), ("--shot-poses", a.shot_poses)):
@@ -169,8 +193,12 @@ def main():
         chk = start("tf_readiness", ["bash", "-c", 'source /opt/ros/jazzy/setup.bash\nexec python3 -B "$1" "$2"', "x", str(NAV / "tests/wait_for_tf.py"), cfg["robot_id"]], env)
         if chk.wait(timeout=30) != 0:
             raise RuntimeError("TF 준비 안 됨")
-        exe = start("executor", ["bash", "-c", ros + 'exec python3 -B "$1" --run-dir "$2" --profile "$3"', "x",
-                                 str(SEMI / "integration/executor_load.py"), str(run), str(profile)], env)
+        if fleet_runtime:
+            exe = start("executor", ["bash", "-c", ros + 'exec python3 -B "$1" --run-dir "$2" --backend', "x",
+                                     str(profile / "executor.py"), str(run)], env)
+        else:
+            exe = start("executor", ["bash", "-c", ros + 'exec python3 -B "$1" --run-dir "$2" --profile "$3"', "x",
+                                     str(SEMI / "integration/executor_load.py"), str(run), str(profile)], env)
         deadline = time.monotonic() + cfg["wall_watchdog_s"]
         while exe.poll() is None and time.monotonic() < deadline:
             if sim.poll() is not None or nav.poll() is not None:

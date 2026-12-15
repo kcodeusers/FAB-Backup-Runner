@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>FabFlow 관제</title>
   <link rel="stylesheet" href="/style.css">
-  <script src="/dashboard.js?feature=all-facilities" defer></script>
+  <script src="/dashboard.js?feature=stocker-edits" defer></script>
 </head>
 <body>
   <header>
@@ -18,8 +18,8 @@
   <main>
     <section aria-labelledby="map-title">
       <h2 id="map-title">시험 팹 설비 배치</h2>
-      <img class="facility-map" src="/fab_station_labels_v1.png" width="1530" height="2040"
-        alt="상단 스토커 s1~s3, 오른쪽 스토커 s4~s8, 왼쪽 공정 장비 tool1~tool4, 오른쪽 위 공정 장비 tool5">
+      <img id="facility-map-image" class="facility-map" src="/fab_dual_ports.png" width="1935" height="954"
+        alt="두 섹터 실습맵. 장비별 Pod 투입 및 배출 포트와 스토커, 충전 구역.">
     </section>
     <!-- 공정 재고 카드 영역입니다. 스토커부터 출하까지의 Pod 배치를 dashboard.js가 채웁니다. -->
     <section aria-labelledby="flow-title">
@@ -28,19 +28,33 @@
       <p class="flow-help" id="legacy-help">모사 운전 재고는 s3와 tool1에만 표시됩니다.</p>
       <div id="flow" class="flow"></div>
     </section>
+    <section id="stock-operations" hidden aria-labelledby="stock-title">
+      <h2 id="stock-title">스토커 재고 편집</h2>
+      <form id="stock-add" class="fleet-form">
+        <label>Pod ID <input name="pod" required maxlength="64" pattern="[A-Za-z0-9_\-]+"></label>
+        <label>스토커 <select name="facility" required></select></label>
+        <label>빈 칸 <select name="port" required></select></label>
+        <button disabled>Pod 추가</button>
+      </form>
+      <form id="stock-remove" class="fleet-form">
+        <label>제거할 Pod <select name="pod" required></select></label>
+        <button disabled>Pod 제거</button>
+      </form>
+      <p id="stock-status" class="flow-help" role="status"></p>
+    </section>
     <section id="fleet-operations" hidden aria-labelledby="fleet-title">
       <h2 id="fleet-title">운반 지시</h2>
       <form id="pod-register" class="fleet-form">
         <label>실물 Pod ID <input name="pod" required maxlength="64" pattern="[A-Za-z0-9_\-]+"></label>
         <label>현재 설비 <select name="facility" required></select></label>
         <label>현재 칸 <select name="port" required></select></label>
-        <button>위치 등록</button>
+        <button>기존 Pod 위치만 등록</button>
       </form>
       <form id="fleet-trip" class="fleet-form" aria-describedby="fleet-trip-hint">
         <label>AMR <select name="device" required></select></label>
         <label>운반할 Pod <select name="pod" required></select></label>
-        <label>도착 장비 <select name="destination" required></select></label>
-        <label>도착 포트 <select name="port" required></select></label>
+        <label>도착 설비 <select name="destination" required></select></label>
+        <label>도착 칸·포트 <select name="port" required></select></label>
         <label>AMR 랙 칸 <select name="rack_slot" required></select></label>
         <button>운반 지시</button>
       </form>

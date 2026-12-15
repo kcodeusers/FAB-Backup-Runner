@@ -11,7 +11,8 @@ class Element {
     this.textContent = ''; this.hidden = false; this.elements = {};
   }
   append(...items) { this.children.push(...items); }
-  setAttribute() {}
+  setAttribute(name, value) { this[name] = value; }
+  getAttribute(name) { return this[name] ?? null; }
   addEventListener() {}
   insertRow() { const row = new Element(); this.append(row); return row; }
   insertCell() { const cell = new Element(); this.append(cell); return cell; }
@@ -28,13 +29,13 @@ const facilities = {
   tool1: {kind: 'process_tool', stops: [{picks: [{team_port: 'LP0'}]}]},
 };
 function snapshot() {
-  return {fleet: true, paused: false, bridge_online: true, facilities,
+  return {fleet: true, map_profile: "dual", stock_edits: [], stock_edit_online: true, paused: false, bridge_online: true, facilities,
     inventory: {}, pods: {p1: 's3'}, pod_slots: {p1: {facility: 's3', port: 'Slot_4'}},
     devices: {amr_1: {online: true, bridge_online: true, unload_ready: true,
       ready_for_trip: true, fault: false, job_id: '', progress: 0}},
     facility_status: {
-      s3: {kind: 'stocker', ports: ['Slot_4'], register_ports: [], pickup_pods: ['p1'], pods: {p1: 'Slot_4'}, occupied: true},
-      tool1: {kind: 'process_tool', ports: ['LP0'], register_ports: ['LP0'], pickup_pods: [], pods: {}, occupied: false},
+      s3: {kind: 'stocker', ports: ['Slot_4'], register_ports: [], pickup_pods: ['p1'], pods: {p1: 'Slot_4'}, occupied: true, stock_add_ports: [], stock_remove_pods: [], arm_configured: true},
+      tool1: {kind: 'process_tool', ports: ['LP0'], register_ports: ['LP0'], pickup_pods: [], pods: {}, occupied: false, stock_add_ports: [], stock_remove_pods: [], arm_configured: true},
     }};
 }
 
@@ -42,6 +43,7 @@ test('new → old/incomplete → new server keeps common controls and recovers f
   const nodes = new Map();
   const get = id => { if (!nodes.has(id)) nodes.set(id, new Element()); return nodes.get(id); };
   for (const [id, fields] of [['#pod-register', ['facility', 'port']],
+    ['#stock-add', ['facility', 'port']], ['#stock-remove', ['pod']],
     ['#fleet-trip', ['device', 'pod', 'destination', 'port', 'rack_slot']]]) {
     for (const field of fields) get(id).elements[field] = new Element();
   }
@@ -69,9 +71,12 @@ test('new → old/incomplete → new server keeps common controls and recovers f
   chooseTrip();
   assert.equal(get('#fleet-trip').button.disabled, false);
   commonControlsWork();
+  assert.equal(get('#facility-map-image').src, '/fab_dual_ports.png');
+  assert.equal(get('#stock-operations').hidden, false);
 
   const old = snapshot();
   delete old.facility_status;
+  delete old.stock_edits;
   delete old.devices.amr_1.ready_for_trip;
   const incomplete = snapshot();
   delete incomplete.facility_status.s3.register_ports;

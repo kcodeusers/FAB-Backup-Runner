@@ -44,3 +44,8 @@ progress{width:90px;height:8px;vertical-align:middle;accent-color:var(--accent);
 
 .flow[hidden]{display:none}
 #facility-catalog + #legacy-help{margin-top:16px}
+
+.facility-map[data-map-profile="mirror_west"]{width:100%}
+
+article [data-pod-stage="raw"]{color:#ffbd74}
+article [data-pod-stage="done"]{color:#80e7a2}
