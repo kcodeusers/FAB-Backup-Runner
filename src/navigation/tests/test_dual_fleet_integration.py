@@ -152,6 +152,43 @@ class DualFleetConfiguration(unittest.TestCase):
             self.assertFalse(peer["publish_clock"])
             self.assertEqual((peer_run / "run/map.yaml").read_bytes(), (output / "run/map.yaml").read_bytes())
 
+    def test_full_site_prepares_all_shared_facilities_with_physical_ports(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            output = Path(tmp) / "full_site"
+            result = subprocess.run(
+                [sys.executable, str(REPO / "run/dual_trial.py"), "isaac", "--amrs", "2",
+                 "--full-site", "--output", str(output), "--prepare-only"],
+                check=True, capture_output=True, text=True,
+            )
+            readiness = json.loads(result.stdout.split("\n", 1)[1])
+            profile = json.loads((output / "profile/config/smoke.json").read_text())
+            table = json.loads(Path(readiness["station_table"]).read_text())["facilities"]
+            expected = {f"{name}{index}" for name, count in (("s", 8), ("tool", 8), ("d", 5))
+                        for index in range(1, count + 1)}
+            self.assertEqual(set(table), expected)
+            self.assertEqual(set(readiness["equipment"]), {f"tool{i}" for i in range(1, 9)})
+            self.assertEqual(readiness["robots"], ["amr_1", "amr_2"])
+            peer = json.loads((output / "peers/amr_02/profile/config/smoke.json").read_text())
+            self.assertEqual(peer["stations"], profile["stations"])
+            self.assertEqual(peer["backend"]["required_destinations"], profile["backend"]["required_destinations"])
+            self.assertFalse(readiness["missing_work_references"])
+            stations = {station["station_id"]: station for station in profile["stations"]}
+            self.assertEqual(set(stations), set(profile["work_references"]))
+            bounds = profile["reservation"]["center_bounds_m"]
+            for entry in table.values():
+                stop = entry["stops"][0]
+                station = stations[stop["station_id"]]
+                self.assertEqual(station["dock"], stop["dock"])
+                self.assertEqual(station["approach"], stop["approach"])
+                for x, y, _ in (station["dock"], station["approach"]):
+                    self.assertTrue(bounds[0] <= x <= bounds[1] and bounds[2] <= y <= bounds[3])
+            for name, physical in (("s5", "E3_L0_1"), ("d2", "E3_B_L0_1")):
+                self.assertEqual(table[name]["stops"][0]["picks"][0]["pick"], physical)
+            self.assertEqual(
+                {point["team_port"]: point["pick"] for point in table["tool5"]["stops"][0]["picks"]},
+                {"IO1": "STK_IO1", "IO0": "STK_IO0"},
+            )
+
 
 class DualArmFrames(unittest.TestCase):
     def test_both_robots_use_agreed_startup_angles_and_drive_targets(self):
