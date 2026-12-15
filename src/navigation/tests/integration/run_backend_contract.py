@@ -19,8 +19,8 @@ from urllib.request import Request, urlopen
 
 import rclpy
 from fab_interfaces.action import DeviceJob
-from rclpy.action import ActionServer, GoalResponse, CancelResponse
-from rclpy.callback_groups import ReentrantCallbackGroup
+from rclpy.action import GoalResponse, CancelResponse
+from fab_interfaces.transport import JobServer
 from rclpy.executors import MultiThreadedExecutor
 from std_msgs.msg import Empty
 
@@ -62,7 +62,6 @@ def main():
             except OSError: return False
         wait(online)
         rclpy.init(); node = rclpy.create_node('backend_contract_device', namespace='/fabflow')
-        group = ReentrantCallbackGroup()
         def accept(goal):
             events.append(dict(event='goal_requested', job_id=goal.job_id, destination=goal.destination))
             if len(events)==1:
@@ -78,8 +77,8 @@ def main():
                 time.sleep(.05)
             events.append(dict(event='mock_move_complete', job_id=goal.request.job_id))
             goal.succeed(); return DeviceJob.Result(completed=True)
-        server = ActionServer(node, DeviceJob, 'amr_1/run_job', execute, goal_callback=accept,
-                              cancel_callback=lambda _: CancelResponse.ACCEPT, callback_group=group)
+        server = JobServer(node, DeviceJob, 'amr_1/run_job', execute, goal_callback=accept,
+                              cancel_callback=lambda _: CancelResponse.ACCEPT)
         load = MockLoad(node, 'amr_1')
         heartbeat = node.create_publisher(Empty, 'isaac/heartbeat', 10)
         node.create_timer(.2, lambda: heartbeat.publish(Empty()))  # Explicit simulated heartbeat.

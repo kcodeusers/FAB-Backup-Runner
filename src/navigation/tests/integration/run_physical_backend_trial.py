@@ -16,7 +16,7 @@ import time
 from urllib.request import Request, urlopen
 
 import rclpy
-from rclpy.action import ActionClient
+from fab_interfaces.transport import JobClient, status_topic
 from rclpy.signals import SignalHandlerOptions
 from std_msgs.msg import String
 from fab_interfaces.action import DeviceJob
@@ -90,7 +90,7 @@ def main():
         node.create_subscription(String,'/amr_01/state',state,10)
         from std_msgs.msg import Empty
         node.create_subscription(Empty,'/fabflow/isaac/heartbeat',lambda _:heartbeats.append(time.monotonic()),10)
-        client=ActionClient(node,DeviceJob,binding['action_name'])
+        client=JobClient(node,DeviceJob,binding['action_name'])
         launch=start('physical_launcher',[sys.executable,'-B',str(repo/'src/navigation/tests/run_navigation_trial.py'),'--output',str(physical),'--domain-id',str(a.domain_id),'--trial-profile',str(a.profile.resolve()),'--backend-bindings',str(a.bindings.resolve()),'--gui','--contacts'],repo)
         wait(lambda:bool(states) and client.server_is_ready() and http('/api/control/overview')['devices']['amr_1']['online'],100)
         if cfg.get('navigation_speed_control',{}).get('enabled'):
@@ -131,7 +131,7 @@ def main():
             if a.single_move and any(s['state']=='DOCKED' for s in states):
                 final=current;http('/api/control/line-paused',{'active':True});break
             if time.monotonic()-last_audit>3:
-                info={n:len(node.get_publishers_info_by_topic(n)) for n in ['/clock','/amr_01/cmd_vel',binding['action_name']+'/_action/status','/fabflow/amr_1/load/_action/status']}
+                info={n:len(node.get_publishers_info_by_topic(n)) for n in ['/clock','/amr_01/cmd_vel',status_topic(binding['action_name']),status_topic('/fabflow/amr_1/load')]}
                 cameras={n:types for n,types in node.get_topic_names_and_types() if any(t in ['sensor_msgs/msg/Image','sensor_msgs/msg/CompressedImage','sensor_msgs/msg/CameraInfo'] for t in types)}
                 speed_consumers=[x.node_name for x in node.get_subscriptions_info_by_topic('/amr_01/speed_limit')]
                 audits.append(dict(wall=time.monotonic(),publishers=info,camera_topics=cameras,speed_limit_consumers=speed_consumers));last_audit=time.monotonic()

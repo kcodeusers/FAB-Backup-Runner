@@ -22,7 +22,7 @@
 4. 적재·하역 결과가 요청한 물리 칸과 일치할 때만 다음 단계와 재고를 확정한다.
 5. 완료 스토커로 하역된 Pod는 다시 미완품 공급 대상으로 사용하지 않는다.
 
-명령은 `/fabflow/amr_1/run_job`(`DeviceJob`), `/fabflow/amr_1/load`(`LoadPods`), `/fabflow/amr_1/unload`(`UnloadPods`)를 사용한다. 관제 ID `amr_1`과 주행 namespace `robot_id`(기본 `amr_01`)는 역할이 다르며 프로필로 연결한다. 현재 통합 런처는 AMR 한 대의 연결을 검증한다. 환경의 dual 명칭이 로봇 두 대를 자동 생성한다는 뜻은 아니다.
+명령의 기본 경로는 `/fabflow/amr_1/run_job`(`DeviceJob`), `/fabflow/amr_1/load`(`LoadPods`), `/fabflow/amr_1/unload`(`UnloadPods`)다. 각 경로 아래 `/_fab_job/goal`과 `/_fab_job/cancel` 서비스로 요청하고, `/_fab_job/status` 토픽에서 진행률을 받는다. 종료 결과는 `/_fab_job/result` 서비스에서 다시 조회할 수 있으며, 목표 수락 응답의 확인 키로 검증한다. 관제 ID `amr_1`과 주행 namespace `robot_id`(기본 `amr_01`)는 역할이 다르며 프로필로 연결한다. 현재 통합 런처는 AMR 한 대의 연결을 검증한다. 환경의 dual 명칭이 로봇 두 대를 자동 생성한다는 뜻은 아니다.
 
 `DeviceJob` 성공은 실측 도킹과 작업 허가 확인을 뜻한다. 팔 수납 응답은 현재 작업 ID와 대조하며, 메카넘 작업 사이클 종료 뒤에만 `travel_posture=true`를 반환한다. 다음 이동도 기존 `WAIT_TRAVEL_PERMIT`에서 최신 허가를 기다린다. 최종 cmd_vel 발행자와 /clock 발행자는 기존 실행 경로를 유지한다.
 
@@ -87,6 +87,8 @@ bash run/auto_fleet.sh --output /tmp/fab-dual-auto-prepare --prepare-only
 ```bash
 bash run/auto_fleet.sh --output /tmp/fab-dual-auto-run1 --gui
 ```
+
+`fab_interfaces`는 `ament_python` 패키지로 빌드한다. 이전 CMake 빌드가 설치된 노트북에서는 [새 overlay 빌드 방법](../../src/fab_interfaces/README.md)에 따라 `FAB_IFACE`를 지정하고, Isaac 통합 실행기와 브리지 모두 수정된 코드를 사용한다. 기존 실행 스크립트는 이 overlay 설정을 그대로 읽는다.
 
 기본 ROS 도메인은 `ROS_DOMAIN_ID` 또는 151이다. API 브리지와 같은 도메인으로 맞춘다. 시뮬레이션의 stock runtime이 연결된 뒤 UI에서 미완 스토커에 Pod 추가를 요청한다. 장면 적용 확인이 끝나면 자동 공급이 시작된다. 실패·불확실한 상태에서는 새 요청을 반복하기 전에 장면과 작업 기록을 대조한다.
 

@@ -24,7 +24,7 @@ sys.path.insert(0, str(args.profile))
 
 import rclpy  # noqa: E402
 from geometry_msgs.msg import Twist  # noqa: E402
-from rclpy.action import ActionClient  # noqa: E402
+from fab_interfaces.transport import JobClient  # noqa: E402
 from std_msgs.msg import Bool, String  # noqa: E402
 
 import executor as E  # noqa: E402  (팀 파일을 run 폴더에 복사한 것)
@@ -38,12 +38,12 @@ except ImportError:                    # 인터페이스 빌드가 UnloadPods �
 class LoadExecutor(E.Executor):
     def __init__(self, out):
         super().__init__(out)
-        self.load = ActionClient(self, LoadPods, f"/fabflow/{args.amr}/load")
+        self.load = JobClient(self, LoadPods, f"/fabflow/{args.amr}/load")
         self._arm_for = None
         self.loads = []
         self._phase = ""
         # 하역: 팀 UnloadPods Action (2026-12-14 추가). 인터페이스가 옛 빌드라 없으면 예전처럼 팔 실행기 JSON 토픽으로 바로
-        self.unload_ac = ActionClient(self, UnloadPods, f"/fabflow/{args.amr}/unload") if UnloadPods else None
+        self.unload_ac = JobClient(self, UnloadPods, f"/fabflow/{args.amr}/unload") if UnloadPods else None
         self.arm_pub = self.create_publisher(String, f"/fabflow/{args.amr}/arm/cmd", 10)
         self.create_subscription(String, f"/fabflow/{args.amr}/arm/status", self.arm_status, 10)
         self.unload = None
@@ -61,7 +61,12 @@ class LoadExecutor(E.Executor):
                     g = UnloadPods.Goal(job_id=f"{self.out.parent.name}_leg{self.leg}", station=arm["station"],
                                         rack_slots=list(arm.get("rack_slots", []))[:n], ports=list(arm.get("ports", []))[:n])
                     self.event("arm_unload_requested")
-                    self.unload_ac.send_goal_async(g, feedback_callback=self.unload_fb).add_done_callback(self.unload_accepted)
+                    try:
+                        future = self.unload_ac.send_goal_async(g, feedback_callback=self.unload_fb)
+                    except (RuntimeError, ValueError) as error:
+                        self.fail(f"unload_goal_send_failed: {error}")
+                    else:
+                        future.add_done_callback(self.unload_accepted)
             elif arm.get("op") == "unload":
                 n = int(arm.get("count", 1))
                 ports = list(arm.get("ports", []))
@@ -77,7 +82,12 @@ class LoadExecutor(E.Executor):
                     g = LoadPods.Goal(job_id=f"{self.out.parent.name}_leg{self.leg}", station=arm["station"],
                                       pods=list(arm["pods"]), rack_slots=list(arm.get("rack_slots", [])))
                     self.event("arm_load_requested")
-                    self.load.send_goal_async(g, feedback_callback=self.load_fb).add_done_callback(self.load_accepted)
+                    try:
+                        future = self.load.send_goal_async(g, feedback_callback=self.load_fb)
+                    except (RuntimeError, ValueError) as error:
+                        self.fail(f"load_goal_send_failed: {error}")
+                    else:
+                        future.add_done_callback(self.load_accepted)
             else:
                 self.arm_done(dict(op="none"))
         super().tick()
@@ -114,7 +124,11 @@ class LoadExecutor(E.Executor):
         self.unload_next()
 
     def unload_accepted(self, f):
-        h = f.result()
+        try:
+            h = f.result()
+        except Exception as error:
+            self.fail(f"unload_goal_response_failed: {error}")
+            return
         if not h.accepted:
             self.fail("unload_goal_rejected")
             return
@@ -132,7 +146,11 @@ class LoadExecutor(E.Executor):
                            ports=list(r.ports), reasons=list(r.reasons), stowed=r.stowed))
 
     def load_accepted(self, f):
-        h = f.result()
+        try:
+            h = f.result()
+        except Exception as error:
+            self.fail(f"load_goal_response_failed: {error}")
+            return
         if not h.accepted:
             self.fail("load_goal_rejected")
             return
