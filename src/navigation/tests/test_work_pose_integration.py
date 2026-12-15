@@ -40,9 +40,12 @@ class RuntimeGlue(unittest.TestCase):
  def test_travel_is_open_and_never_writes_pose_then_work_reference_is_enforced(self):
   a,r,b,f=self.adapter()
   with f.FixtureRuntimeTests.action_module(self):
-   a.forward((0.,0.,0.),0.,True,b);self.assertTrue(a.last['travel_permit']);a.enforce_work_pose(b);self.assertEqual(r.pose_writes,0)
+   a.forward((0.,0.,0.),0.,True,b);self.assertFalse(a.last['travel_permit'])
+   ready=round(.25/a.runtime.dt)
+   for i in range(1,ready+1):a.forward((0.,0.,0.),i*a.runtime.dt,True,b)
+   self.assertTrue(a.last['travel_permit']);a.enforce_work_pose(b);self.assertEqual(r.pose_writes,0)
    b.mode='work'
-   for i in range(1,272):
+   for i in range(ready+1,272):
     a.enforce_work_pose(b);a.forward((0.,0.,0.),i*a.runtime.dt,True,b);a.enforce_work_pose(b)
    self.assertTrue(a.last['arm_work_permit']);self.assertTrue(a.runtime.work_fixture.active)
    r.p[2]-=.0007;a.enforce_work_pose(b);self.assertEqual(r.p.tolist(),[1.,2.,0.]);self.assertEqual(b.drive_status['work_pose_hold']['source'],REFERENCE['source']);self.assertFalse(b.drive_status['physical_stability_validation_eligible'])

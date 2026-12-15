@@ -1,26 +1,40 @@
-# FABMOVER 참고 메카넘 로봇 — v5 로컬 후보
+# FABMOVER 메카넘 로봇 에셋
 
-차체·UR16e·2FGP20빨간80mm손가락·빈2단4슬롯·기존센서/TCP/원본형상은유지한다. 주행중에는수동현가를허용하고,작업중에는기존팀station의명시적기준pose를유지한다.
+이 폴더에는 로봇 USD, 충돌·질량·구동 설정과 바퀴 및 작업 고정 런타임이 있다. Nav2 주행, 도킹, 위치·진행 상태 전달은 [src/navigation](../../src/navigation/README.md)에서 다룬다.
 
-## 작업 모드
+## dual 팹 시험에서 로드하는 파일
 
-현재좌표전용모드는 `ideal_station_fixture`다. root pose/velocity를시뮬레이션에서유지하며,실물지지기구·레벨링·진동성능모델이아니다. 물리클램프가open인것을closed로표시하지않는다. `physical_clamps`모드의기존닫힘/접지/timeout기준은유지한다.
+Isaac Sim에서 [fab_practice_fabmover_dual.usda](../fab_scene/fab_practice_fabmover_dual.usda)를 열면 [dual 팹 본체](../fab_scene/fab_practice_sector_dual.usd)와 [robot.usda](robot.usda)가 함께 로드된다. 로봇 강체는 팹 씬의 `/World/FABMOVER_01/links/base_link`이며, 바닥 기준은 `/World/Floor/Slab`의 윗면 약 `Z=0 m`다.
 
-v4의LOCKING은ideal root고정과물리현가클램프허가를혼합해요구한문제였다. 실제관측에서현가속도5mm/s초과가닫힘을차단했다. v5는사용목적과허가근거를분리했다.
+| 항목 | 이번 시험 설정 |
+|---|---|
+| 롤러 접촉 | [roller_contact_dual_trial.usda](layers/roller_contact_dual_trial.usda). CAD에서 맞춘 구형 충돌체 31개를 롤러마다 사용한다. 전체 992개이며 기존 롤러 hull 32개는 이 레이어에서 비활성화된다. |
+| 휠 게인·토크 | 주행 `Kp=0, Kd=500`, 작업 제동 `Kp=250, Kd=10`, 해제 후 주행 게인 복귀. `Kd`의 런타임 단위는 Nm·s/rad, 토크 상한은 바퀴당 22.9 Nm다. |
+| 명령 | +X 전방, +Y 좌측, +Z 상방. 병진 합성 상한 0.5 m/s, 차체 회전 상한 0.35 rad/s, 바퀴별 회전 상한 20 rad/s. 운반 시험의 속도는 주행 프로필에서 지정한다. |
+| 정차·작업 기준 | 240 Hz, 0.25초 누적 이동·회전 관측. 차체 0.005 m/s 및 0.005 rad/s 이하, 팔 최대 축속도 0.01 rad/s 이하. [로봇 설정](config/robot.json)과 [구동 계약](config/drive_contract.json)을 런타임이 읽는다. |
+| 팔 장착 기준 | 차체 root에서 팔 기준까지 `xyz=[-0.47, 0, 0.435] m`, `wxyz=[0,0,0,1]`. 포트별 작업 자세는 주행·도킹 프로필에서 지정한다. |
 
-## 전 단계 연결
+기존 롤러 피팅이나 모터 설정을 실행 명령에서 한 번 더 덮어쓰면 위 값과 다른 조건으로 실행된다. 이번 구성의 실행 순서는 [주행 README](../../src/navigation/README.md)를 따른다.
 
-명시적station reference입력→work요청/fixture정렬·정착확인→begin_work_cycle(now)→모든팔단계execute_arm_step(phase,callback,now)→수납·하중지지확인후complete_work_cycle(now)→travel요청순서다. 작업주기중에는중간idle/계획대기/30초타이머로고정을해제할수없다. 오류시고정유지·허가차단·FAULT다.
+## 설정을 읽는 순서
 
-postphysics뒤그리고sensor/TF/render앞에enforce_work_pose()를호출한다. 기존팔의hold_base/capturedpose쓰기와중복시키지않는다. [담당자프롬프트](docs/navigation_handoff_20261214/주행도킹_Codex_전달프롬프트.md)의호출순서를따른다.
+1. 씬이 `robot.usda`를 참조한다. 상위 `roller_contact_dual_trial.usda` 레이어는 기존 시각 메시와 자유 회전 조인트를 사용하면서 접촉 충돌체를 바꾼다. USD의 휠 기본 각감쇠는 8.7266464 Nm·s/deg이고 최대 토크는 22.9 Nm다.
+2. [런타임](runtime/core.py)은 ROS의 차체 병진·회전 명령을 네 바퀴 FL·FR·RL·RR 명령으로 변환한다. 병진은 축별로 자르기 전에 합성 속도를 제한한다. 주행·작업 제동·해제 시의 게인은 [robot.json](config/robot.json)에서 읽는다.
+3. [주행 설정](../../src/navigation/tests/config/dual_tool3_s1_one_foup.json)은 일반·회피 0.20 m/s, 장애물 근처·회전 중 병진 0.10 m/s, 도킹 0.04 m/s로 에셋 상한을 더 낮춘다. 전체 준비·실행 방법은 [주행 README](../../src/navigation/README.md)에 있다.
 
-## 확인 범위
+## 작업 고정과 검증 범위
 
-43개소프트웨어검사통과. 실제Isaac에서FOUP1/4개(5kg/개가정)의각11단계33대표자세에대해고정후XYZ최대약0.000060mm/회전0deg,중간출발차단·명시완료후해제를확인했다. solver직후보정전순간변위는남으므로solver내부변위0을주장하지않는다.
+`ideal_station_fixture`는 지정한 차체 root 자세를 시뮬레이션에서 유지한다. `begin_work_cycle`로 작업을 시작하고, 기존 팔 실행기가 각 단계를 `execute_arm_step`으로 호출한다. 수납과 지지 확인 뒤 `complete_work_cycle`과 주행 허가로 복귀한다. 세부 호출 순서와 물리·센서 갱신 경계는 [v5 통합 기록](../../src/navigation/docs/mecanum_work_cycle_v5_20261214.md)에 있다.
 
-실제FOUP파지/attach/detach·운반성공·전체시간경로·모든장비/slot·팀stationZ·물리안정성/진동/4대성능은검증하지않았다. 기존주행/팔실행기에v5연결이아직필요하다. 로봇은51강체/50관절/47DOF이며원본CAD/메시/라이선스/manifest를보존했다.
+정차 창은 차체 위치·방향과 팔 관절 위치의 누적 변화를 사용한다. 순간 속도가 잠시 0이거나 원위치로 돌아온 왕복 움직임을 정차로 오인하지 않도록, 샘플 창이 유효할 때만 판정한다. 물리 갱신 후 작업 기준으로 차체를 고정하고 FOUP를 동기화한 뒤 센서·TF·렌더를 갱신한다. 작업 중 차체 고정은 시뮬레이션 기능이다.
 
-이번후속수정은로컬미커밋이고원격7016885에없다. 별도push/PR을하지않는다. 주행담당자가전체변경을사용자에게먼저보여준뒤확인받아에셋+주행PR하나로제출한다.
+| 확인한 조건 | 에셋 담당 측정 |
+|---|---|
+| dual 씬 시작점, 빈 로봇 | 작업 고정과 제동 해제 후 0.04 m/s 횡명령을 1.25초 적용해 차체 31.38 mm 이동 |
+| dual 씬 시작점, S4의 동적 FOUP 5 kg | 동일 명령에서 차체 31.34 mm, FOUP 29.97 mm 이동. 지지 확인 전에는 해제 차단 |
+| 네 바퀴에서 읽은 게인 | 주행 `0/500` → 작업 제동 `250/10` → 이탈 `0/500`, 토크 상한 22.9 Nm 유지 |
+
+이 결과의 작업 종료와 지지 신호는 모의 입력이다. 동적 5 kg은 에셋 담당 시험 하중이고 팀 씬의 FOUP 기본 질량은 3.6 kg이다. 실제 tool3 → s1 전 과정, 단차, 다중 로봇 성능, 실물 제원은 이번 PR에서 검증하지 않았다.
 
 <details>
 <summary>이전 차동구동 에셋 기록 — 현재 메카넘 실행 기준과 구분</summary>

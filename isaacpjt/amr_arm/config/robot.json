@@ -192,11 +192,11 @@
     },
     "angular_drive_units": {
       "target_velocity": "USD degrees/second;convert SI rad/s via180/pi",
-      "damping_authored_Nm_s_per_degree": 0.17453292519943295,
-      "damping_equivalent_Nm_s_per_radian": 10,
+      "damping_authored_Nm_s_per_degree": 8.726646259971647,
+      "damping_equivalent_Nm_s_per_radian": 500,
       "stiffness": 0,
       "force_limit_Nm": 22.9,
-      "basis": "rated torque cap reference;damping assumed;no runtime validation"
+      "basis": "dual FOUP trial candidate: CAD sphere contact and explicit simulation wheel gain; rated gearbox torque reference"
     },
     "drive_contract_file": "config/drive_contract.json",
     "ride_height_policy": {
@@ -1206,6 +1206,18 @@
     "cmd_timeout_s": 0.5,
     "wheel_max_rad_s": 20.0,
     "drive_torque_cap_Nm": 22.9,
+    "translation_speed_policy": "vector_norm",
+    "stationary_window_s": 0.25,
+    "wheel_drive_gains": {
+      "travel": [
+        0.0,
+        500.0
+      ],
+      "brake": [
+        250.0,
+        10.0
+      ]
+    },
     "limits": {
       "translation_speed_m_s": 0.5,
       "translation_accel_m_s2": 0.3,

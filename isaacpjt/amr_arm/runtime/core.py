@@ -1,8 +1,9 @@
 """Mecanum asset runtime;simulation device model is explicitly separate from hardware."""
 import math,copy
+from collections import deque
 import numpy as np
 from scipy.spatial.transform import Rotation
-from axis_limiter import JerkLimitedAxis,AxisLimits
+from axis_limiter import JerkLimitedAxis,AxisLimits,PlanarSpeedLimiter
 from drive_config import DriveModel
 from work_modes import Observation
 from work_pose import WorkPoseFixture
@@ -10,7 +11,18 @@ from isaac_force_adapter import IsaacWorkHoldAdapter
 
 class VectorShaper:
     def __init__(self,settings,dt):
-        l=settings['limits'];self.axes=[JerkLimitedAxis(AxisLimits(l['translation_speed_m_s']/math.sqrt(2),l['translation_accel_m_s2']/math.sqrt(2),l['translation_jerk_m_s3']/math.sqrt(2)),dt) for _ in range(2)]+[JerkLimitedAxis(AxisLimits(l['yaw_speed_rad_s'],l['yaw_accel_rad_s2'],l['yaw_jerk_rad_s3']),dt)]
+        l = settings['limits']
+        policy = settings.get('translation_speed_policy', 'axis_budget')
+        if policy not in ('axis_budget', 'vector_norm'):
+            raise ValueError('unknown translation speed policy')
+        speed = l['translation_speed_m_s']
+        axis_speed = speed if policy == 'vector_norm' else speed / math.sqrt(2)
+        axis = AxisLimits(axis_speed, l['translation_accel_m_s2'] / math.sqrt(2),
+                          l['translation_jerk_m_s3'] / math.sqrt(2))
+        self.axes = [JerkLimitedAxis(axis, dt) for _ in range(2)]
+        self.axes.append(JerkLimitedAxis(AxisLimits(l['yaw_speed_rad_s'],
+                                                  l['yaw_accel_rad_s2'], l['yaw_jerk_rad_s3']), dt))
+        self.planar = PlanarSpeedLimiter(self.axes[:2], speed) if policy == 'vector_norm' else None
     def step(self,command,fault=False):
         command=np.asarray(command,float)
         if command.shape!=(3,) or not np.all(np.isfinite(command)):
@@ -19,7 +31,50 @@ class VectorShaper:
         if fault:
             for a in self.axes:a.reset_command_state()
             return np.zeros(3)
+        if self.planar is not None:
+            return np.array([*self.planar.step(*command[:2]), self.axes[2].step(command[2])])
         return np.array([a.step(v) for a,v in zip(self.axes,command)])
+
+
+class StationaryWindow:
+    """Measure cumulative motion so repeated returns cannot cancel within the window."""
+
+    def __init__(self, span, dt):
+        if not math.isfinite(span) or span < 2 * dt:
+            raise ValueError('stationary window must span at least two physics intervals')
+        self.span, self.dt = span, dt
+        self.samples = deque()
+        self.latest = {'valid': False}
+
+    def observe(self, now, position, quaternion, joints, raw_speeds):
+        if self.samples and not 0 < now - self.samples[-1][0] <= 1.5 * self.dt:
+            self.samples.clear()
+        self.samples.append((now, position.copy(), quaternion.copy(), joints.copy()))
+        while len(self.samples) > 1 and now - self.samples[1][0] >= self.span - 1e-9:
+            self.samples.popleft()
+        dt = now - self.samples[0][0]
+        self.latest = dict(valid=dt >= self.span - 1e-9, sample_start_s=self.samples[0][0],
+                           sample_end_s=now, span_s=dt, sample_count=len(self.samples),
+                           frame_id='world', raw_speeds=list(raw_speeds))
+        if not self.latest['valid']:
+            return raw_speeds
+        _, positions, orientations, arm_joints = zip(*self.samples)
+        orientations = np.asarray(orientations)
+        previous, current = orientations[:-1], orientations[1:]
+        same_hemisphere = np.sum(previous * current, axis=1) >= 0.
+        current = np.where(same_hemisphere[:, None], current, -current)
+        angles = 4 * np.arctan2(np.linalg.norm(current - previous, axis=1),
+                                np.linalg.norm(current + previous, axis=1))
+        positions = np.asarray(positions)
+        steps = np.diff(positions, axis=0)
+        joint_steps = np.diff(np.asarray(arm_joints), axis=0)
+        linear = float(np.linalg.norm(steps, axis=1).sum()) / dt
+        angular = float(angles.sum()) / dt
+        arm = float(np.max(np.abs(joint_steps).sum(axis=0))) / dt
+        self.latest.update(linear_speed_m_s=linear, angular_speed_rad_s=angular,
+                           arm_speed_rad_s=arm,
+                           linear_net_m_s=float(np.linalg.norm(positions[-1] - positions[0])) / dt)
+        return linear, angular, arm
 
 class SimClampIO:
     """Timed bistable actuator model,not real PLC feedback. No command==feedback shortcut."""
@@ -44,6 +99,8 @@ class SimClampIO:
                     feedback_source='timed simulation actuator;not hardware PLC feedback')
 
 class RobotRuntime:
+    command_shaper_type = VectorShaper
+
     def __init__(self,robot,stage,path,cfg,contact_view,timeline,initial_empty=True,floor_z_m=0.):
         self.robot=robot;self.stage=stage;self.path=path;self.cfg=cfg;self.contacts=contact_view;self.timeline=timeline;self.dt=cfg['runtime']['physics_dt_s'];self.drive=DriveModel(cfg['base']);self.travel_posture=np.asarray(cfg['arm']['travel_candidate_rad']);self.now=0.;self.mode='travel';self.requested=np.zeros(3);self.last_command=-math.inf;self.payload_supported=initial_empty;self.braked=False;self.brake_positions=None;self.odom=np.zeros(3);self.last=None
         names=list(robot.dof_names);self.names=names;self.wi=np.array([names.index(n) for n in cfg['base']['drive_joint_names']]);self.si=np.array([names.index(n+'_suspension') for n in ('FL','FR','RL','RR')]);self.ai=np.array([names.index(n) for n in cfg['arm']['joint_names']]);self.io=SimClampIO();self.shaper=VectorShaper(cfg['runtime'],self.dt);self.controller=robot.get_articulation_controller()
@@ -59,9 +116,33 @@ class RobotRuntime:
         self.runtime_fault=None
         self.last_command_error="no command"
         self.last_step_time=None
+        span = cfg['runtime'].get('stationary_window_s')
+        self.stationary_window = StationaryWindow(float(span), self.dt) if span is not None else None
+        self.stationary_speeds = None
         kp,kd=self.controller.get_gains()
         self.travel_wheel_gains=(np.asarray(kp)[self.wi].copy(),np.asarray(kd)[self.wi].copy())
+        wheel_gains = cfg['runtime'].get('wheel_drive_gains', {})
+        self.brake_wheel_gains = self.validate_drive_gains(wheel_gains.get('brake', (250., 10.)))
+        if 'travel' in wheel_gains:
+            self.travel_wheel_gains = self.validate_drive_gains(wheel_gains['travel'])
         self.contact_names=list(contact_view.prim_paths) if contact_view is not None else [];self.force=IsaacWorkHoldAdapter(robot,timeline,stage,path,self,self.io,cfg);self.force.activate(physics_authorised=True)
+        self.apply_wheel_drive(self.travel_wheel_gains)
+
+    @staticmethod
+    def validate_drive_gains(gains):
+        gains = tuple(float(value) for value in gains)
+        if len(gains) != 2 or any(not math.isfinite(value) or value < 0. for value in gains):
+            raise ValueError('wheel drive gains require finite nonnegative stiffness and damping')
+        return gains
+
+    def apply_wheel_drive(self, gains):
+        effort = float(self.cfg['runtime']['drive_torque_cap_Nm'])
+        if not math.isfinite(effort) or effort <= 0.:
+            raise ValueError('wheel effort limit must be finite and positive')
+        kp, kd = map(np.copy, self.controller.get_gains())
+        kp[self.wi], kd[self.wi] = gains
+        self.controller.set_gains(kps=kp, kds=kd, save_to_usd=False)
+        self.controller.set_max_efforts(np.full(len(self.wi), effort), joint_indices=self.wi)
     def invalidate_command(self,reason='external command invalidated',reset_shaper=True):
         """Discard cached input; never writes chassis pose or clears a runtime fault."""
         self.requested=np.zeros(3);self.last_command=-math.inf;self.last_command_error=str(reason)
@@ -144,9 +225,9 @@ class RobotRuntime:
         if not self.work_cycle_active:return False
         if self.arm_step_active or self.runtime_fault is not None or self.last is None or not math.isfinite(float(now)) or abs(float(now)-self.last.get('time_s',-1e10))>1e-6:
             raise RuntimeError('fresh completed arm frame required')
-        q=np.asarray(self.robot.get_joint_positions())[self.ai];dq=np.asarray(self.robot.get_joint_velocities())[self.ai]
+        observation = self.read_observation()
         if not (self.mode=='work' and self.io.arm and self.work_fixture.active and self.work_fixture.report(self.robot)['verified']
-                and self.payload_supported and np.max(abs(q-self.travel_posture))<.08 and np.max(abs(dq))<=.01):
+                and self.payload_supported and observation.arm_stowed and not observation.arm_active):
             raise RuntimeError('stowed still arm and supported payload required to complete work cycle')
         self.work_cycle_active=False;self.work_phase='cycle_complete'
         return True
@@ -171,17 +252,43 @@ class RobotRuntime:
             forces=np.asarray(self.contacts.get_contact_force_matrix(dt=self.dt)).reshape(len(self.contact_names),-1,3).sum(axis=1)
             for i,name in enumerate(('FL','FR','RL','RR')):
                 total=sum(float(max(0,f[2])) for n,f in zip(self.contact_names,forces) if '/'+name+'_roller_' in n);self.contact_force_N[i]=total;supports[i]=total>10
-        arm_active=np.max(abs(np.asarray(velocities)[self.ai]))>.01;arm_stowed=np.max(abs(np.asarray(positions)[self.ai]-self.travel_posture))<.08
+        linear, angular, arm = self.motion_speeds(v, w, velocities)
+        arm_active = not self.stationary_ready() or arm > .01
+        arm_stowed=np.max(abs(np.asarray(positions)[self.ai]-self.travel_posture))<.08
         self.io.advance(self.now,np.asarray(positions)[self.si],np.asarray(velocities)[self.si]);state=self.io.state
         work_error=self.work_fixture.errors(self.robot) if self.work_fixture.active else None
         z_error=float(work_error['position'][2]) if work_error is not None else float(p[2]-self.nominal_base_z_m)
         tilt=work_error['angles'] if work_error is not None else rpy
         self.work_fixture.report(self.robot)  # refresh readback verification without pose writes
         return Observation(work_reference_configured=self.work_fixture.reference is not None,work_pose_hold_active=self.work_fixture.active,
-                           work_pose_verified=self.work_fixture.verified,time_s=self.now,stamp_s=self.now,linear_speed_m_s=float(np.linalg.norm(v)),angular_speed_rad_s=float(np.linalg.norm(w)),z_error_m=z_error,roll_rad=float(tilt[0]),pitch_rad=float(tilt[1]),support_contact=tuple(supports),clamp_open=tuple(s=='open' for s in state),clamp_closed=tuple(s=='closed' for s in state),clamp_error=(False,)*4,suspension_slip=(False,)*4,power_ok=self.io.power,vehicle_restraint_confirmed=self.braked,arm_active=bool(arm_active),arm_stowed=bool(arm_stowed),pose_valid=bool(np.all(np.isfinite(p)) and np.all(np.isfinite(q))),engineering_capacity_approved=False,rail_compatibility_approved=False,tool_and_payload_supported=self.payload_supported,simulation_model=True,allow_unvalidated_simulation=True)
+                           work_pose_verified=self.work_fixture.verified,time_s=self.now,stamp_s=self.now,linear_speed_m_s=linear,angular_speed_rad_s=angular,z_error_m=z_error,roll_rad=float(tilt[0]),pitch_rad=float(tilt[1]),support_contact=tuple(supports),clamp_open=tuple(s=='open' for s in state),clamp_closed=tuple(s=='closed' for s in state),clamp_error=(False,)*4,suspension_slip=(False,)*4,power_ok=self.io.power,vehicle_restraint_confirmed=self.braked,arm_active=bool(arm_active),arm_stowed=bool(arm_stowed),pose_valid=bool(np.all(np.isfinite(p)) and np.all(np.isfinite(q))),engineering_capacity_approved=False,rail_compatibility_approved=False,tool_and_payload_supported=self.payload_supported,simulation_model=True,allow_unvalidated_simulation=True)
+
+    def stationary_ready(self):
+        return self.stationary_window is None or self.stationary_window.latest['valid']
+
+    def motion_speeds(self, linear, angular, joints):
+        if self.stationary_speeds is not None:
+            return self.stationary_speeds
+        values = (float(np.linalg.norm(linear)), float(np.linalg.norm(angular)),
+                  float(np.max(np.abs(np.asarray(joints)[self.ai]))))
+        if not all(math.isfinite(value) for value in values):
+            raise RuntimeError('nonfinite velocity observation')
+        return values
+
+    def update_stationary_observation(self):
+        self.stationary_speeds = None
+        if self.stationary_window is None:
+            return
+        position, quaternion = WorkPoseFixture.pose(*self.robot.get_world_pose())
+        joints = np.asarray(self.robot.get_joint_positions(), float)[self.ai]
+        if not np.all(np.isfinite(joints)):
+            raise RuntimeError('nonfinite arm pose observation')
+        raw = self.motion_speeds(self.robot.get_linear_velocity(), self.robot.get_angular_velocity(),
+                                 self.robot.get_joint_velocities())
+        self.stationary_speeds = self.stationary_window.observe(self.now, position, quaternion, joints, raw)
     def _brake(self,enabled):
         if enabled==self.braked:return
-        kp,kd=self.controller.get_gains();kp=np.array(kp,copy=True);kd=np.array(kd,copy=True);kp[self.wi]=250. if enabled else self.travel_wheel_gains[0];kd[self.wi]=10. if enabled else self.travel_wheel_gains[1];self.controller.set_gains(kps=kp,kds=kd,save_to_usd=False);self.controller.set_max_efforts(np.full(4,self.cfg["runtime"]["drive_torque_cap_Nm"]),joint_indices=self.wi)
+        self.apply_wheel_drive(self.brake_wheel_gains if enabled else self.travel_wheel_gains)
         self.brake_positions=np.asarray(self.robot.get_joint_positions())[self.wi].copy() if enabled else None;self.braked=enabled
     def _safe_wheel_action(self):
         from isaacsim.core.utils.types import ArticulationAction
@@ -222,22 +329,27 @@ class RobotRuntime:
             raise ValueError('step must run once per increasing physics time; recreate runtime after reset')
         self.last_step_time=now
         self.now=now
+        self.update_stationary_observation()
         valid=0<=now-self.last_command<=self.cfg['runtime']['cmd_timeout_s']
         desired=self.requested.copy() if valid and self.mode=='travel' else np.zeros(3)
         if not valid:
             # Stale/future/nonfinite input cannot later become a fresh cached command.
             reason=self.last_command_error or 'command timeout or future stamp'
             self.invalidate_command(reason,reset_shaper=(self.mode=='travel'))
+        gate = self.cfg['work_hold_candidate']['pose_gate_initial_proposals']
+        linear, angular, arm_speed = self.motion_speeds(
+            self.robot.get_linear_velocity(), self.robot.get_angular_velocity(), self.robot.get_joint_velocities())
+        still = (self.stationary_ready() and linear <= gate['body_linear_speed_m_s']
+                 and angular <= gate['body_angular_speed_rad_s'])
         if self.mode=='work' and self.work_fixture.enabled:
-            q=np.asarray(self.robot.get_joint_positions());dq=np.asarray(self.robot.get_joint_velocities())
+            q=np.asarray(self.robot.get_joint_positions())
             self.work_fixture.align_when_stopped(self.robot,
-                self.cfg['work_hold_candidate']['pose_gate_initial_proposals']['body_linear_speed_m_s'],
-                self.cfg['work_hold_candidate']['pose_gate_initial_proposals']['body_angular_speed_rad_s'],
-                bool(np.max(abs(q[self.ai]-self.travel_posture))<.08),bool(np.max(abs(dq[self.ai]))>.01))
+                gate['body_linear_speed_m_s'], gate['body_angular_speed_rad_s'],
+                bool(np.max(abs(q[self.ai]-self.travel_posture))<.08), arm_speed > .01,
+                measured_stationary=still if self.stationary_window is not None else None)
         elif self.work_fixture.active:self.enforce_work_pose()
-        measured_speed=np.linalg.norm(self.robot.get_linear_velocity())+np.linalg.norm(self.robot.get_angular_velocity())
         needs_height_lock=self.cfg['base'].get('ride_height_policy',{}).get('travel_suspension_clamps_closed_required',False) and (not all(s=='closed' for s in self.io.state) or not self.io.travel)
-        if (self.mode=='work' or needs_height_lock) and measured_speed<.005:self._brake(True)
+        if (self.mode=='work' or needs_height_lock) and still:self._brake(True)
         result=self.force.tick(self.mode)
         # Held-travel keeps suspension clamps closed; release only the wheel brake
         # after the configured mode's independent travel permission is confirmed.
@@ -265,4 +377,7 @@ class RobotRuntime:
                        'work_phase':self.work_phase,'last_arm_step':self.last_arm_step,
                        'work_cycle_active':self.work_cycle_active,'mode_request_rejected':self.mode_request_rejected,
                        'physical_stability_validation_eligible':not self.work_fixture.active})
+        if self.stationary_window is not None:
+            result['stationary_observation'] = dict(self.stationary_window.latest, stationary=still,
+                                                    arm_stationary=self.stationary_ready() and arm_speed <= .01)
         return result

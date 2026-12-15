@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "source_config": "config/robot.json",
-  "source_sha256": "6a3e51d0f12dcde980002b622076cab12a64a86a115e3af68e9071ec8be74092",
+  "source_sha256": "60de9af06c2bd18ebfdadae7c71da2c23b0e4916df2fabae40852274c78c51d3",
   "drive": "mecanum_4wd",
   "axes": "+X forward,+Y left,+Z up",
   "twist_order": [
@@ -53,7 +53,8 @@
     "yaw_accel_rad_s2": 0.2,
     "yaw_jerk_rad_s3": 0.4
   },
-  "translation_axis_budget": "each x/y speed,acceleration,jerk uses 1/sqrt(2) of vector limit in VectorShaper",
+  "translation_axis_budget": "X/Y share the translation speed norm; each axis uses 1/sqrt(2) of the acceleration and jerk vector limits",
+  "stationary_observation_window_s": 0.25,
   "physics_dt_s": 0.004166666666666667,
   "wheel_max_rad_s": 20.0,
   "command_timeout_s": 0.5,
@@ -94,7 +95,7 @@
     "single_asset_scene_robot": "/World/fabmover_01",
     "single_asset_scene_floor": "/World/Floor"
   },
-  "validation_scope": "43 software checks;actual Isaac1/4 initial carriers,11phase33pose snapshots each;post-enforce observations only,not full grasp/transfer or physical stability validation",
+  "validation_scope": "Dual one-FOUP trial candidate; see handoff evidence for asset-level tests and route-level limits.",
   "work_hold_settings_source": "robot.json work_hold_candidate pose_gate_initial_proposals and finite_force_model_sensitivity; no copied defaults",
   "work_pose_hold": {
     "enabled": true,
@@ -112,7 +113,7 @@
       "angle_rad": 1e-06
     },
     "verification_basis": "simulation pose readback thresholds;not physical process accuracy certification",
-    "hook_order": "execute_arm_step guards every arm update;enforce root and nominal suspension coordinates after physics,before sensor/TF/render",
+    "hook_order": "Guard arm writes with execute_arm_step. Enforce root pose after physics before FOUP sync, sensor/TF and render. Suspension coordinates remain physically active.",
     "release_requires": "arm stowed,tool/payload supported,stationary andfour suspension clamps open confirmed;clear reference on departure",
     "physical_validation_eligible": false,
     "work_support_model": "ideal_station_fixture",
@@ -120,5 +121,17 @@
     "permission_basis": "verified explicit scene fixture only;physical clamp feedback is diagnostic and never asserted closed",
     "cycle_release": "explicit complete_work_cycle after all phases including stow and supported load;no idle/timeout release",
     "physical_clamp_mode": "physical_clamps retains original real/model closure/contact/timeout conditions;separate from this coordinate-only mode"
-  }
+  },
+  "trial_contact_layer": "layers/roller_contact_dual_trial.usda",
+  "wheel_drive_gains_SI": {
+    "travel": [
+      0.0,
+      500.0
+    ],
+    "brake": [
+      250.0,
+      10.0
+    ]
+  },
+  "stationary_observation": "0.25 s cumulative position, quaternion rotation and continuous joint path per second; raw speeds logged separately"
 }

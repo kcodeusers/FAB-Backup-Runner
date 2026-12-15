@@ -12,7 +12,7 @@ A=Path(__file__).resolve().parents[2]
 sys.path.insert(0,str(A/'runtime'))
 from drive_config import DriveModel,twist3
 from mecanum_contract import wheel_rates,body_twist
-from core import RobotRuntime,VectorShaper
+from core import RobotRuntime,StationaryWindow,VectorShaper
 CFG=json.loads((A/'config/robot.json').read_text())
 
 class Controller:
@@ -97,14 +97,49 @@ class ContractTests(unittest.TestCase):
     def test_work_brake_retained_during_disturbance_fault_and_unlocking(self):
         u,r=self.runtime();u.request_mode('work');u.force.travel=False
         with self.action_module():
-            u.step(0.);self.assertTrue(u.braked)
-            anchor=u.brake_positions.copy();r.velocity[0]=.02;u.force.state='FAULT';u.step(u.dt)
+            u.step(0.);self.assertFalse(u.braked)
+            n=round(.25/u.dt)
+            for i in range(1,n+1):
+                u.step(i*u.dt)
+            self.assertTrue(u.braked)
+            anchor=u.brake_positions.copy();r.velocity[0]=.02;u.force.state='FAULT';u.step((n+1)*u.dt)
             self.assertTrue(u.braked);np.testing.assert_array_equal(u.brake_positions,anchor)
-            u.request_mode('travel');u.force.state='UNLOCKING';u.step(2*u.dt);self.assertTrue(u.braked)
-            r.velocity[0]=0.;u.force.state='TRAVEL';u.force.travel=True;u.step(3*u.dt)
+            u.request_mode('travel');u.force.state='UNLOCKING';u.step((n+2)*u.dt);self.assertTrue(u.braked)
+            r.velocity[0]=0.;u.force.state='TRAVEL';u.force.travel=True;u.step((n+3)*u.dt)
         self.assertFalse(u.braked)
         np.testing.assert_array_equal(r.control.get_gains()[0][u.wi],0.)
-        np.testing.assert_array_equal(r.control.get_gains()[1][u.wi],5.)
+        np.testing.assert_array_equal(r.control.get_gains()[1][u.wi], CFG['runtime']['wheel_drive_gains']['travel'][1])
+
+    def test_vector_norm_reaches_cardinal_limit_and_preserves_envelope_at_direction_changes(self):
+        dt = CFG['runtime']['physics_dt_s']
+        shaper = VectorShaper(CFG['runtime'], dt)
+        last_acc = np.zeros(2)
+        for target, expected in (((.5, 0., 0.), (.5, 0.)),
+                                 ((0., .5, .35), (0., .5)),
+                                 ((.5, .5, -.35), (.5/math.sqrt(2),)*2),
+                                 ((-.5, 0., 0.), (-.5, 0.)), ((0., 0., 0.), (0., 0.))):
+            for _ in range(1600):
+                velocity = shaper.step(target)
+                acc = np.array([axis.acceleration for axis in shaper.axes[:2]])
+                self.assertLessEqual(np.linalg.norm(velocity[:2]), .5+1e-9)
+                self.assertLessEqual(np.linalg.norm(acc), .3+1e-9)
+                self.assertLessEqual(np.linalg.norm(acc-last_acc)/dt, .3+1e-9)
+                last_acc = acc
+            np.testing.assert_allclose(velocity[:2], expected, atol=1e-7)
+
+    def test_stationary_window_rejects_returning_motion_and_expires_on_gap(self):
+        dt = 1/240
+        window = StationaryWindow(.25, dt)
+        for i in range(61):
+            x = .01 * math.sin(math.pi*i/60)
+            window.observe(i*dt, np.array([x, 0., 0.]), np.array([1., 0., 0., 0.]),
+                           np.zeros(6), (0., 0., 0.))
+            if i < 60:
+                self.assertFalse(window.latest['valid'])
+        self.assertTrue(window.latest['valid'])
+        self.assertGreater(window.latest['linear_speed_m_s'], .005)
+        window.observe(.3, np.zeros(3), np.array([1., 0., 0., 0.]), np.zeros(6), (0., 0., 0.))
+        self.assertFalse(window.latest['valid'])
     def test_posture_contract_and_height_do_not_move_the_robot(self):
         u,r=self.runtime();q=r.q.copy();u.set_travel_posture(CFG['arm']['joint_names'],q[-6:])
         self.assertTrue(u.read_observation().arm_stowed);self.assertAlmostEqual(u.read_observation().z_error_m,0.)
@@ -218,10 +253,13 @@ class IntegrationEdgeTests(unittest.TestCase):
 
     def test_failed_tick_preserves_existing_finite_brake_anchor(self):
         u,r=self.runtime();u.force.travel=False;u.request_mode('work')
-        with self.action_module():u.step(0.)
+        n=round(.25/u.dt)
+        with self.action_module():
+            for i in range(n+1):
+                u.step(i*u.dt)
         anchor=u.brake_positions.copy()
         with self.action_module(),patch.object(u.force,'tick',side_effect=RuntimeError('failure')):
-            with self.assertRaises(RuntimeError):u.step(u.dt,apply_action=False)
+            with self.assertRaises(RuntimeError):u.step((n+1)*u.dt,apply_action=False)
         self.assertTrue(u.braked);np.testing.assert_array_equal(u.last_action.joint_positions,anchor)
         np.testing.assert_array_equal(u.last_action.joint_velocities,np.zeros(4))
 

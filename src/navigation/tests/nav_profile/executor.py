@@ -31,6 +31,7 @@ class Executor(Node):
             parameter_overrides=[Parameter('use_sim_time', value=True)])
         self.holonomic=self.cfg.get('drive_model')=='mecanum_4wd'
         self.drive_status=None
+        self.stationary_buffer = deque(maxlen=32)
         if self.holonomic:self.create_subscription(String,'drive_status',self.runtime_status,10)
         self.out = out
         self.log = (out/'state.jsonl').open('w')
@@ -124,11 +125,34 @@ class Executor(Node):
             if status.get('robot_id')!=self.cfg['robot_id'] or not math.isfinite(status['stamp']):return
             if type(status.get('travel_permit')) is not bool or type(status.get('arm_work_permit')) is not bool:return
             self.drive_status=status
+            sample = status.get('stationary_observation')
+            if isinstance(sample, dict):
+                stamp = sample.get('sample_end_s', status['stamp'])
+                if isinstance(stamp, (float, int)) and math.isfinite(stamp):
+                    self.stationary_buffer.append((stamp, sample))
         except (ValueError,TypeError,KeyError):return
     def runtime_permit(self,key,now):
         if not getattr(self,'holonomic',False):return True
         status=self.drive_status
         return bool(status and fresh(status['stamp'],now,self.cfg['max_pose_age_s']) and status.get(key) is True)
+
+    def dock_motion(self, now):
+        if not self.cfg.get('shared_stationary_observation', False):
+            return self.v, self.w
+        current = sample_at_clock(self.stationary_buffer, now)
+        sample = current[1] if current else {}
+        try:
+            stamp = float(sample['sample_end_s'])
+            linear = float(sample['linear_speed_m_s'])
+            angular = float(sample['angular_speed_rad_s'])
+            if (sample.get('valid') is True and sample.get('frame_id') == 'world'
+                and fresh(stamp, now, self.cfg['max_pose_age_s'])
+                and math.isfinite(linear) and linear >= 0.
+                and math.isfinite(angular) and angular >= 0.):
+                return linear, angular
+        except (KeyError, TypeError, ValueError):
+            pass
+        return math.inf, math.inf
 
     def nav_command(self,msg):
         try:self.nav_cmd=pack_twist((msg.linear.x,msg.linear.y,msg.angular.z),getattr(self,'holonomic',False))
@@ -166,6 +190,18 @@ class Executor(Node):
             self.event('amr_egress_started')
             return
         station = self.cfg['stations'][self.leg]
+        if station.get('role') == 'egress_only':
+            # Arrival is measured by the preceding UNDOCKING branch.
+            if (previous < 0 or self.egress_completed_leg != previous
+                or self.leg != len(self.cfg['stations']) - 1
+                or station.get('arm')
+                or station['approach'] != self.cfg['stations'][previous]['approach']
+                or station['dock'] != station['approach']):
+                self.fail('invalid_terminal_egress')
+                return
+            self.state = 'COMPLETE'
+            self.event('amr_smoke_complete')
+            return
         payload = dict(job_id='mock_transport',robot_id=self.cfg['robot_id'],
             station_id=station['station_id'],carrier_id='mock_carrier',frame_id='map')
         if not self.ledger.accept(f'smoke_{self.leg}',payload): return
@@ -350,6 +386,7 @@ class Executor(Node):
         elif self.state=='DOCKING': self.timing['dock_s'] += dt
         elif self.state in ('STARTING','WAIT_DEPARTURE','WAIT_WORK_PERMIT','WAIT_TRAVEL_PERMIT'): self.timing['wait_s'] += dt
         valid = self.pose is not None and fresh(self.pose_stamp,now,self.cfg['max_pose_age_s'])
+        dock_v, dock_w = self.dock_motion(now)
         reservation = now <= self.cfg['reservation']['valid_until_sim_s']
         if self.state not in ('STARTING','IDLE') and (not valid or not reservation):
             self.fail('pose_stale' if not valid else 'reservation_expired_occupancy_retained')
@@ -399,7 +436,7 @@ class Executor(Node):
                 self.obstacle_wait = self.obstacle_guard.check(pack_twist(output,getattr(self,'holonomic',False)),now)
                 clear = not self.obstacle_wait['blocked']
                 if not clear: output=(0.,0.)
-            if self.hold.update(clear and dock_ok(self.pose,dock_target,self.v,self.w,reservation,entry),now,entry['hold_s']):
+            if self.hold.update(clear and dock_ok(self.pose,dock_target,dock_v,dock_w,reservation,entry),now,entry['hold_s']):
                 if refining:
                     # Reuse this controller in the existing approach buffer.
                     # Only the final pose may emit AMR arrival/arm permission.
@@ -420,7 +457,7 @@ class Executor(Node):
                         if not self.backend: self.event('mock_arm_started')
                 output=(0.0,0.0)
         elif self.state=='WAIT_WORK_PERMIT':
-            if not dock_ok(self.pose,target,self.v,self.w,reservation,self.cfg.get('dock_entry',self.cfg['dock'])):
+            if not dock_ok(self.pose,target,dock_v,dock_w,reservation,self.cfg.get('dock_entry',self.cfg['dock'])):
                 self.fail('stop_lost_waiting_work_permit')
             elif self.runtime_permit('arm_work_permit',now):
                 self.state='DOCKED' if self.backend else 'ARM_HOLD';self.arm_started=now
@@ -454,7 +491,7 @@ class Executor(Node):
                 self.obstacle_wait = self.obstacle_guard.check(pack_twist(output,getattr(self,'holonomic',False)),now)
                 clear = not self.obstacle_wait['blocked']
                 if not clear: output=(0.,0.)
-            if self.hold.update(clear and dock_ok(self.pose,exit_target,self.v,self.w,reservation,entry),now,entry['hold_s']):
+            if self.hold.update(clear and dock_ok(self.pose,exit_target,dock_v,dock_w,reservation,entry),now,entry['hold_s']):
                 self.event('amr_egress_complete')
                 self.egress_completed_leg=self.leg
                 self.leg+=1
@@ -470,12 +507,12 @@ class Executor(Node):
                 self.cancel_info['measured_stop_sim_s'] = now
                 self.event('move_cancelled_stopped')
         elif self.state=='DOCKED':
-            if not dock_ok(self.pose,target,self.v,self.w,reservation,self.cfg['dock']):
+            if not dock_ok(self.pose,target,dock_v,dock_w,reservation,self.cfg['dock']):
                 self.fail('stop_lost_waiting_external_work')
         elif self.state=='ARM_HOLD':
             drift=math.hypot(self.pose[0]-self.hold_anchor[0],self.pose[1]-self.hold_anchor[1])
             self.max_arm_drift=max(self.max_arm_drift,drift)
-            if not dock_ok(self.pose,target,self.v,self.w,reservation,self.cfg['dock']):
+            if not dock_ok(self.pose,target,dock_v,dock_w,reservation,self.cfg['dock']):
                 self.fail('stop_lost_during_mock_arm')
             elif now-self.arm_started>=self.cfg['mock_arm_duration_s']:
                 self.arm_reply = dict(done=True,travel_posture=True,load_valid=True)
@@ -484,7 +521,7 @@ class Executor(Node):
                 self.departure_time=now+0.5
         elif self.state=='WAIT_DEPARTURE':
             # Explicitly synthetic replies. Completion alone is insufficient.
-            if not dock_ok(self.pose,target,self.v,self.w,reservation,self.cfg['dock']):
+            if not dock_ok(self.pose,target,dock_v,dock_w,reservation,self.cfg['dock']):
                 self.fail('stop_lost_waiting_departure')
             elif departure_ok(self.arm_reply['done'],self.arm_reply['travel_posture'],
                               self.arm_reply['load_valid'],reservation and now>=self.departure_time):

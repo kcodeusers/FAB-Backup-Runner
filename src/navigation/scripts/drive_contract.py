@@ -56,8 +56,14 @@ def effective_configuration(asset,profile=None,candidate_root=None):
     if not math.isclose(dt,1/240,abs_tol=1e-12):raise ValueError('Reviewed mecanum runtime requires 240 Hz')
     v=limits['translation_speed_m_s'];a=limits['translation_accel_m_s2'];j=limits['translation_jerk_m_s3'];w=limits['yaw_speed_rad_s'];wa=limits['yaw_accel_rad_s2'];wj=limits['yaw_jerk_rad_s3']
     if not all(math.isfinite(x) and x>0 for x in (v,a,j,w,wa,wj)):raise ValueError('Invalid runtime limits')
-    # Exactly the asset VectorShaper's conservative x/y budgets, not old diff values.
     axis_v,axis_a,axis_j=v/math.sqrt(2),a/math.sqrt(2),j/math.sqrt(2)
+    speed_policy = cfg['runtime'].get('translation_speed_policy', 'axis_budget')
+    if speed_policy not in ('axis_budget', 'vector_norm'):
+        raise ValueError('unknown runtime translation speed policy')
+    if speed_policy == 'vector_norm':
+        axis_v = v
+    p['translation_speed_policy'] = speed_policy
+    p['shared_stationary_observation'] = cfg['runtime'].get('stationary_window_s') is not None
     p['drive_model']='mecanum_4wd';p['require_work_permit']=True;p['require_travel_permit']=True
     p['work_references']={key:work_reference(value,key) for key,value in p.get('work_references',{}).items()}
     agreed=p.get('agreed_travel_posture')
