@@ -113,9 +113,9 @@ class ToolController:
         self.opener = build_opener(NoCredentialRedirect())
         Thread(target=self.http_worker, daemon=True).start()
 
-    def remember_unload(self, station, arm_port, asset):
+    def remember_unload(self, station, arm_port, asset, arm):
         # 팔 실행기가 오차 기준을 통과한 실제 하역 결과만 재사용합니다.
-        self.placed[station, arm_port] = asset
+        self.placed[station, arm_port] = (asset, arm)
 
     def http_worker(self):
         while True:
@@ -247,15 +247,18 @@ class ToolController:
                 self.note(key, f"{tool} DB의 투입 포트와 확인된 투입 포트가 다릅니다.")
                 continue
             station, arm_port = intake["station"], intake["arm_port"]
-            asset = self.placed.get((station, arm_port))
-            if not asset or self.hook.job is not None or self.hook.queue or self.hook.pending_cycle_completion is not None:
+            placement = self.placed.get((station, arm_port))
+            if placement is None:
+                continue
+            asset, arm = placement
+            if not arm.arm_idle():
                 continue
             # 방금 하역한 같은 Pod가 투입 포트에 놓였고 팔이 접혔는지 물리 상태로 확인합니다.
             nominal, _ = self.hook.stations[station].nominal[arm_port]
             if not self.at_pose(asset, nominal) or not self.is_visible(asset):
                 self.note(key, f"{tool} 투입 포트에 해당 Pod를 확인하지 못했습니다.")
                 continue
-            if not self.hook.pod_is_stowed():
+            if not arm.pod_is_stowed():
                 continue
             output_arm_port = output["arm_port"]
             target, yaw = self.hook.stations[output["station"]].nominal[output_arm_port]
@@ -277,8 +280,7 @@ class ToolController:
     def at_pose(self, asset, location):
         from math import dist
         prim = self.hook.world.stage.GetPrimAtPath(f"/World/FOUPs/{asset}")
-        return (prim.IsValid() and prim.IsActive() and asset not in self.hook.rack
-                and asset not in self.hook.attached
+        return (prim.IsValid() and prim.IsActive() and not self.hook.asset_in_use(asset)
                 and dist(self.hook.foups[asset].get_world_pose()[0], location) <= .025)
 
     def is_visible(self, asset):
@@ -289,7 +291,7 @@ class ToolController:
     def park(self, asset):
         from pxr import Usd, UsdGeom, UsdPhysics
         prim = self.hook.world.stage.GetPrimAtPath(f"/World/FOUPs/{asset}")
-        if asset in self.hook.rack or asset in self.hook.attached:
+        if self.hook.asset_in_use(asset):
             raise ValueError("운반·파지 중인 Pod는 장비가 인수할 수 없습니다.")
         # Equipment owns this detached Pod after placement; do not call the guarded arm mutator.
         UsdPhysics.RigidBodyAPI(prim).CreateKinematicEnabledAttr().Set(True)
@@ -307,7 +309,7 @@ class ToolController:
     def unpark(self, tool, cycle):
         from math import dist
         from pxr import UsdGeom
-        if self.hook.job is not None or self.hook.queue or self.hook.pending_cycle_completion is not None:
+        if any(not arm.arm_idle() for arm in self.hook.fleet_arms):
             return False
         for name, obj in self.hook.foups.items():
             if name not in self.hidden and dist(obj.get_world_pose()[0], cycle.output_pose[0]) < .10:

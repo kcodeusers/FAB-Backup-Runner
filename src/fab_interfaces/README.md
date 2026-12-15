@@ -33,3 +33,5 @@ python3 -c 'from fab_interfaces.action import DeviceJob, LoadPods, UnloadPods'
 ```
 
 Isaac과 AMR 브리지 터미널에서 모두 동일한 `FAB_IFACE`와 ROS 도메인을 사용한다. 준비된 서비스와 토픽은 `ros2 service list --include-hidden-services`와 `ros2 topic list --include-hidden-topics`에서 `_fab_job` 경로로 확인할 수 있다.
+
+예전 1차 통합, 2-AMR 관제, 단일 주행 백엔드 런처도 같은 overlay를 사용한다. 런처는 `FAB_IFACE`를 우선 읽고, 지정하지 않으면 저장소의 `install-python`을 선택한다. 일반 Nav2 주행 시험에는 작업용 overlay가 필요하지 않다. 전체 모사 실행은 기존처럼 `run/mock_devices.sh`가 만드는 임시 overlay를 사용한다.

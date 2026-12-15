@@ -20,12 +20,14 @@
 import argparse
 import json
 import math
+import os
 import subprocess
 import sys
 import time
 from pathlib import Path
 
 SEMI = Path(__file__).resolve().parents[1]
+PLAN_DIR = SEMI.parents[2] / "src/manipulation/arm_planner/runs/stations"
 PI = math.pi
 BIAS = 0.012            # 도킹이 후진 방향으로 12 mm 덜 들어감 -> 목표를 그만큼 깊게 (트러블 40)
 
@@ -48,9 +50,9 @@ def shelf_columns(shelf):
     out = []
     for k in range(4):
         st = f"shelf_{shelf}_C{k}"
-        f = SEMI / f"runs/stations/{st}_tb.pkl"
-        if f.exists() and (SEMI / f"runs/stations/{st}_tb_grid.pkl").exists():
-            D = pickle.load(open(f, "rb"))
+        f = PLAN_DIR / f"{st}_tb.pkl"
+        if f.exists() and (PLAN_DIR / f"{st}_tb_grid.pkl").is_file():
+            D = pickle.loads(f.read_bytes())
             x, y, yaw = (float(v) for v in D["robot_pose"])
             out.append((st, round(x, 4), round(y, 4), yaw, list(D["picks"])))
     return out
@@ -64,11 +66,15 @@ def grid_ok(st, rack, pod):
     import re
     if "_C" not in st:
         return True
-    d = SEMI / "runs/stations"
-    if not (d / f"{st}{SUF[rack]}_grid.pkl").exists():
+    stem = f"{st}{SUF[rack]}_grid"
+    if not (PLAN_DIR / f"{stem}.pkl").is_file():
         return False
-    last = (d / f"{st}{SUF[rack]}_grid.log").read_text().strip().splitlines()[-1]
-    return any(n == pod and int(a) > 0 for n, a in re.findall(r"(\S+) (\d+)/\d+", last))
+    log_file = PLAN_DIR / f"{stem}.log"
+    if not log_file.is_file():
+        # 기부된 계획에는 격자 로그가 생략될 수 있습니다. 실제 파지·경로 가능 여부는 팔 실행기가 확인합니다.
+        return True
+    lines = log_file.read_text().strip().splitlines()
+    return bool(lines and any(n == pod and int(a) > 0 for n, a in re.findall(r"(\S+) (\d+)/\d+", lines[-1])))
 
 
 SHELVES = {s: shelf_columns(n) for s, n in SHELF_OF.items()}
@@ -172,7 +178,8 @@ def main():
     ap.add_argument("--slot-check", action="store_true", help="내려놓기 전에 빈 칸 AI 로 자리 확인")
     ap.add_argument("--occupied", type=int, default=0, help="시험용: 목적지 앞쪽 포트 이 개수만큼은 Pod 를 그대로 둠 (--slot-check 가 '차 있음'을 잡는지)")
     ap.add_argument("--dry-run", action="store_true", help="설정만 만들고 실행 안 함")
-    ap.add_argument("--weights", default="runs/bench_v3")
+    ap.add_argument("--weights", default="runs/bench_v2")
+    ap.add_argument("--work-profile", type=Path, help="선택한 정차 ID의 작업 기준 자세와 주행 자세가 들어 있는 검증된 JSON")
     ap.add_argument("--list", action="store_true")
     a = ap.parse_args()
     if a.list or not a.src:
@@ -187,6 +194,20 @@ def main():
     if not dsts or not 1 <= a.count <= 4:
         raise SystemExit("수량은 1~4 (랙 S4 -> S3 -> S2 -> S1), 목적지 필요")
     cfg = build(srcs, a.count, dsts)
+    if a.work_profile:
+        reviewed = json.loads(a.work_profile.read_text())
+        references = reviewed.get("work_references", {})
+        for key in ("scene", "initial_pose", "agreed_travel_posture"):
+            if key in reviewed:
+                cfg[key] = reviewed[key]
+        cfg["work_references"] = {station["station_id"]: references[station["station_id"]]
+                                  for station in cfg["stations"] if station["station_id"] in references}
+        missing = [station["station_id"] for station in cfg["stations"]
+                   if station["station_id"] not in cfg["work_references"]]
+        if missing or not cfg.get("agreed_travel_posture"):
+            ap.error(f"검증된 정차 기준 또는 주행 자세가 없습니다. 미등록 정차: {', '.join(missing)}")
+    elif not a.dry_run:
+        ap.error("--work-profile을 지정하세요. --dry-run으로 필요한 정차 ID를 먼저 확인할 수 있습니다.")
     if a.occupied:
         st0 = next(iter(cfg["_arm_empty"]))
         cfg["_arm_empty"][st0] = cfg["_arm_empty"][st0][a.occupied:] + [p_ for p_ in next(v[5] for v in TOOLS.values() if v[1] == st0) if p_ not in cfg["_arm_empty"][st0]][:a.occupied] if any(v[1] == st0 for v in TOOLS.values()) else cfg["_arm_empty"][st0]
@@ -200,7 +221,8 @@ def main():
     if a.dry_run:
         return
     out = SEMI / f"runs/integrated/cmd_{tag}"
-    cmd = [sys.executable, str(SEMI / "tools/run_integrated_trial.py"), "--output", str(out), "--trial", str(f), "--weights", a.weights]
+    cmd = [sys.executable, str(SEMI / "tools/run_integrated_trial.py"), "--output", str(out), "--trial", str(f),
+           "--weights", a.weights, "--domain-id", os.getenv("ROS_DOMAIN_ID", "151")]
     if a.gui or a.follow:
         cmd.append("--gui")
     if a.follow:

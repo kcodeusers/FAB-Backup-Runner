@@ -18,12 +18,15 @@ import sys
 NAV = Path(__file__).resolve().parents[1]
 ASSET = NAV.parents[1]/'isaacpjt/amr_arm'
 ROOT = NAV/'tests/nav_profile'
+JOB_ROS = ['bash', str(NAV.parents[1] / 'run/job_ros.sh')]
+ISAAC = Path(os.getenv('FAB_ISAAC_SIM', Path.home() / 'isaacsim'))
 
 
 def executor_command(profile, run, backend=False):
-    # Pass trailing mode switches through bash positional parameters intact.
-    return ['bash','-c','source /opt/ros/jazzy/setup.bash\nexec python3 -B "$1" --run-dir "$2" "${@:3}"',
-            'practice',str(profile/'executor.py'),str(run)]+(['--backend'] if backend else [])
+    if backend:
+        return [*JOB_ROS, '/usr/bin/python3', '-B', str(profile/'executor.py'), '--run-dir', str(run), '--backend']
+    return ['bash','-c','source /opt/ros/jazzy/setup.bash\nexec python3 -B "$1" --run-dir "$2"',
+            'practice',str(profile/'executor.py'),str(run)]
 
 
 def main():
@@ -66,6 +69,10 @@ def main():
         if a.low_speed_minimum:p.error('Historical differential minimum profile is unavailable for mecanum')
     if effective.get('test_mode')=='startup_only':p.error('Startup-only scene profile has no reviewed work stations; use the bounded navigation_base startup check')
     if not a.output:p.error('--output is required for execution')
+    if a.backend_bindings and subprocess.run([*JOB_ROS, '--check']).returncode:
+        p.error('Python fab_interfaces overlay를 확인하세요.')
+    if not (ISAAC / 'python.sh').is_file():
+        p.error('FAB_ISAAC_SIM에 Isaac Sim 경로를 지정하세요: ' + str(ISAAC))
     if a.trial_profile and a.low_speed_minimum: p.error('Select one trial profile')
     supplied=json.loads(a.trial_profile.read_text()) if a.trial_profile else {}
     if a.backend_bindings:
@@ -173,7 +180,7 @@ def main():
     simenv = env.copy()
     for key in ['AMENT_PREFIX_PATH','CMAKE_PREFIX_PATH','COLCON_PREFIX_PATH','PYTHONPATH','LD_LIBRARY_PATH']:
         simenv.pop(key,None)
-    simenv.update(ROS_DISTRO='jazzy', LD_LIBRARY_PATH='/home/rokey/isaacsim/exts/isaacsim.ros2.bridge/jazzy/lib')
+    simenv.update(ROS_DISTRO='jazzy', LD_LIBRARY_PATH=str(ISAAC / 'exts/isaacsim.ros2.bridge/jazzy/lib'))
     processes = []; handles = []
     def start(name, command, childenv):
         h = (run/f'{name}.log').open('w'); handles.append(h)
@@ -185,7 +192,7 @@ def main():
         raise KeyboardInterrupt(f'launcher signal {signum}')
     signal.signal(signal.SIGTERM, requested_shutdown)
     try:
-        sim_args=['/home/rokey/isaacsim/python.sh', '-B', str(NAV/'tests/navigation_base.py'),
+        sim_args=[str(ISAAC / 'python.sh'), '-B', str(NAV/'tests/navigation_base.py'),
                   '--ros','--team-root',str(a.team_root.resolve()),'--run-dir',str(run)]
         if a.gui:
             sim_args += ['--gui']
@@ -244,7 +251,7 @@ def main():
         ready=start('nav2_readiness',['bash','-c','source /opt/ros/jazzy/setup.bash\nexec python3 -B "$1" "${@:2}"',
                     'practice',str(NAV/'tests/wait_for_nav2.py')]+(['--with-wait'] if cfg.get('normal_planner_wait',{}).get('enabled',False) else [])+[cfg['robot_id']]+[p['robot_id'] for p in peer_trials],env)
         if ready.wait(timeout=30)!=0:raise RuntimeError('Nav2 servers not active before trial goals; inspect lifecycle/DDS logs')
-        exe = start('executor',executor_command(profile,run,bool(a.backend_bindings)),env)
+        exe = start('executor', executor_command(profile, run, bool(a.backend_bindings)), env)
         executors=[(exe,run)]
         for peer in peer_trials:
             if peer['cfg'].get('test_role')=='stationary':continue

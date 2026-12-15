@@ -28,7 +28,8 @@ NAV = Path(__file__).resolve().parents[2]/'navigation'
 DISPATCH = Path(__file__).resolve().parents[1]
 REPO = DISPATCH.parents[1]
 INTEG = Path(__file__).resolve().parent
-IFACE = REPO/'install'                       # colcon build (fab_interfaces: DeviceJob · LoadPods · UnloadPods)
+JOB_ROS = ['bash', str(REPO / 'run/job_ros.sh')]
+ISAAC = Path(os.getenv('FAB_ISAAC_SIM', Path.home() / 'isaacsim'))
 VISION = REPO/'src/vision/pod_vision'
 
 
@@ -80,9 +81,10 @@ ROOT = NAV/'tests/nav_profile'
 
 
 def executor_command(profile, run, backend=False):
-    # Pass trailing mode switches through bash positional parameters intact.
-    return ['bash','-c','source /opt/ros/jazzy/setup.bash\nexec python3 -B "$1" --run-dir "$2" "${@:3}"',
-            'practice',str(profile/'executor.py'),str(run)]+(['--backend'] if backend else [])
+    if backend:
+        return [*JOB_ROS, '/usr/bin/python3', '-B', str(profile/'executor.py'), '--run-dir', str(run), '--backend']
+    return ['bash','-c','source /opt/ros/jazzy/setup.bash\nexec python3 -B "$1" --run-dir "$2"',
+            'practice',str(profile/'executor.py'),str(run)]
 
 
 def main():
@@ -108,7 +110,7 @@ def main():
     p.add_argument('--grip-margin', type=float, default=None)
     p.add_argument('--shots', type=int, default=None, help='비전 다시 찍기 포함 최대 장수 (integrated_main 기본 3)')
     p.add_argument('--worker-block-prob', type=float, default=None)
-    p.add_argument('--vision-python', type=Path, default=VISION/'.venv_vision/bin/python')
+    p.add_argument('--vision-python', type=Path, default=Path(os.getenv('FAB_VISION_PYTHON', VISION/'.venv_vision/bin/python')))
     p.add_argument('--mock-arm', type=float, default=0.0, help='팔 없이 load_server --mock (Pod 하나 s). 관제 흐름만 시험')
     p.add_argument('--bridges', default='', help='관제 주소 (예: http://127.0.0.1:8000). 비우면 bridge 안 띄움')
     p.add_argument('--bridge-tokens', type=Path, help='JSON {amr_1: 토큰, amr_2: 토큰} (저장소 밖)')
@@ -122,6 +124,16 @@ def main():
             print(json.dumps(view,indent=2));return 2 if view['unconfirmed_backend_ports'] else 0
         if view['unconfirmed_backend_ports']:p.error('Unconfirmed backend ports: '+', '.join(view['unconfirmed_backend_ports']))
     if not a.output:p.error('--output is required for execution')
+    uses_jobs = a.fleet or a.integrated or a.mock_arm > 0 or a.bridges or a.backend_bindings
+    if uses_jobs and subprocess.run([*JOB_ROS, '--check']).returncode:
+        p.error('Python fab_interfaces overlay를 확인하세요.')
+    if not (ISAAC / 'python.sh').is_file():
+        p.error('FAB_ISAAC_SIM에 Isaac Sim 경로를 지정하세요: ' + str(ISAAC))
+    if a.integrated and not a.vision_python.is_file():
+        p.error('FAB_VISION_PYTHON에 비전 Python 경로를 지정하세요: ' + str(a.vision_python))
+    asset_root = a.team_root.resolve() / 'isaacpjt/amr_arm'
+    if a.integrated and json.loads((asset_root / 'config/robot.json').read_text())['base']['drive'] == 'mecanum_4wd':
+        p.error('기존 2-AMR 팔 실행기는 차동구동용입니다. --team-root에 해당 차동구동 장면·에셋이 있는 팀 저장소를 지정하세요.')
     if a.trial_profile and a.low_speed_minimum: p.error('Select one trial profile')
     supplied=json.loads(a.trial_profile.read_text()) if a.trial_profile else {}
     if a.backend_bindings:
@@ -147,6 +159,7 @@ def main():
         (out/'low_speed_comparison.json').write_text(json.dumps(dict(status='two_forward_workpoints_only_not_round_trip',max_linear_mps=.1,max_angular_rps=.1,actual_profile_sha256=hashlib.sha256(path.read_bytes()).hexdigest()),indent=2))
     shutil.copyfile(NAV/'scripts/navigation_bridge.py',profile/'bridge.py')
     shutil.copyfile(NAV/'scripts/motion_limiter.py',profile/'motion_limiter.py')
+    shutil.copyfile(NAV/'scripts/drive_contract.py',profile/'drive_contract.py')
     cfg = json.loads((ROOT/'config/smoke.json').read_text())
     cfg.update(status='actual_FABMOVER_practice_trial_not_team_contract',
         base='actual_FABMOVER_empty_pod_authored_candidate_pose',
@@ -186,7 +199,7 @@ def main():
         _,table=fleet_stations()
         (profile/'arm_stations.json').write_text(json.dumps(arm_stations_json(table,[x for x in a.arm_stops.split(',') if x]),indent=2))
     (profile/'config/smoke.json').write_text(json.dumps(cfg, indent=2))
-    inputs = ASSET.parent/'fab_scene/maps'
+    inputs = asset_root.parent/'fab_scene/maps'
     if a.map_yaml:
         import yaml
         map_yaml = a.map_yaml.absolute()
@@ -217,10 +230,10 @@ def main():
             peer_trials.append(dict(robot_id=ns,cfg=pcfg,profile=ppr,run=prun))
         (profile/'config/smoke.json').write_text(json.dumps(cfg,indent=2))
     sources=['tests/navigation_base.py','scripts/navigation_bridge.py','scripts/motion_limiter.py','scripts/wheel_angle_hold.py','tests/cylinder_contact_candidate.py','config/robot.json','tests/station_catalog.py','tests/docking_pose_check.py','scripts/native_lidar.py','scripts/native_scan_adapter.py','tests/lidar_probe.py','tests/run_navigation_trial.py','config/sensors.json','config/lidar_integration.rviz','tests/peer_robot_io.py','tests/trace_navigation.py','tests/runtime_envelope.py','tests/wait_for_nav2.py','scripts/stations.py']
-    hashes.update({name:hashlib.sha256(((ASSET if name in ['config/robot.json','config/sensors.json'] else NAV)/name).read_bytes()).hexdigest() for name in sources})
+    hashes.update({name:hashlib.sha256(((asset_root if name in ['config/robot.json','config/sensors.json'] else NAV)/name).read_bytes()).hexdigest() for name in sources})
     for name in sources:
-        source=(ASSET if name in ['config/robot.json','config/sensors.json'] else NAV)/name
-        dest=out/'source_snapshot'/('asset' if source.is_relative_to(ASSET) else 'navigation')/name
+        source=(asset_root if name in ['config/robot.json','config/sensors.json'] else NAV)/name
+        dest=out/'source_snapshot'/('asset' if source.is_relative_to(asset_root) else 'navigation')/name
         dest.parent.mkdir(parents=True,exist_ok=True);shutil.copyfile(source,dest)
     (out/'external_source_hashes.json').write_text(json.dumps(hashes, indent=2))
     env = os.environ.copy()
@@ -231,7 +244,7 @@ def main():
     simenv = env.copy()
     for key in ['AMENT_PREFIX_PATH','CMAKE_PREFIX_PATH','COLCON_PREFIX_PATH','PYTHONPATH','LD_LIBRARY_PATH']:
         simenv.pop(key,None)
-    simenv.update(ROS_DISTRO='jazzy', LD_LIBRARY_PATH='/home/rokey/isaacsim/exts/isaacsim.ros2.bridge/jazzy/lib', PYTHONUTF8='1')   # 비전 결과 JSON 한글 (Isaac 기본 ascii)
+    simenv.update(ROS_DISTRO='jazzy', LD_LIBRARY_PATH=str(ISAAC / 'exts/isaacsim.ros2.bridge/jazzy/lib'), PYTHONUTF8='1')   # 비전 결과 JSON 한글 (Isaac 기본 ascii)
     processes = []; handles = []
     def start(name, command, childenv):
         h = (run/f'{name}.log').open('w'); handles.append(h)
@@ -245,7 +258,6 @@ def main():
     try:
         ids=[cfg['robot_id']]+[p['robot_id'] for p in peer_trials]
         prims={cfg['robot_id']:'/World/FABMOVER_01',**{p['robot_id']:p['cfg']['robot_prim'] for p in peer_trials}}
-        rosx=f'source /opt/ros/jazzy/setup.bash\nsource {IFACE}/setup.bash\n'
         if a.integrated:
             vdirs={}
             for n in ids:                                     # 로봇마다 비전 서버 (요청 폴더 따로)
@@ -253,8 +265,8 @@ def main():
                 start(f'vision_{n}',['bash','-c','cd "$1"\nexec "$2" tools/pod_bench/vision_server.py --weights runs/bench_v2 --dir "$3" --warm "$4"',
                                      'x',str(VISION),str(a.vision_python),str(vd),a.method],env)
             for n in ids:                                     # 로봇마다 팔 Action 서버 (LoadPods · UnloadPods)
-                start(f'load_server_{n}',['bash','-c',rosx+'exec python3 -B "$1" --amr "$2"','x',str(REPO/'src/manipulation/load_server.py'),arm_name(n)],env)
-            sim_args=['/home/rokey/isaacsim/python.sh','-B',str(INTEG/'isaac/integrated_main_2amr.py'),
+                start(f'load_server_{n}',[*JOB_ROS, '/usr/bin/python3', '-B', str(REPO/'src/manipulation/load_server.py'), '--amr', arm_name(n)],env)
+            sim_args=[str(ISAAC / 'python.sh'),'-B',str(INTEG/'isaac/integrated_main_2amr.py'),
                       '--ros','--team-root',str(a.team_root.resolve()),'--run-dir',str(run),
                       '--robots',','.join(f'{n}:{prims[n]}:{arm_name(n)}:{vdirs[n]}' for n in ids),
                       '--arm-stations',str(profile/'arm_stations.json'),'--arm-log',str(run/'arm.log'),'--method',a.method,
@@ -262,8 +274,8 @@ def main():
         else:
             if a.mock_arm>0:
                 for n in ids:
-                    start(f'load_server_{n}',['bash','-c',rosx+'exec python3 -B "$1" --amr "$2" --mock "$3"','x',str(REPO/'src/manipulation/load_server.py'),arm_name(n),str(a.mock_arm)],env)
-            sim_args=['/home/rokey/isaacsim/python.sh', '-B', str(NAV/'tests/navigation_base.py'),
+                    start(f'load_server_{n}',[*JOB_ROS, '/usr/bin/python3', '-B', str(REPO/'src/manipulation/load_server.py'), '--amr', arm_name(n), '--mock', str(a.mock_arm)],env)
+            sim_args=[str(ISAAC / 'python.sh'), '-B', str(NAV/'tests/navigation_base.py'),
                       '--ros','--team-root',str(a.team_root.resolve()),'--run-dir',str(run)]
         if a.gui:
             sim_args += ['--gui']
@@ -324,12 +336,12 @@ def main():
                     'practice',str(NAV/'tests/wait_for_nav2.py')]+(['--with-wait'] if cfg.get('normal_planner_wait',{}).get('enabled',False) else [])+[cfg['robot_id']]+[p['robot_id'] for p in peer_trials],env)
         if ready.wait(timeout=30)!=0:raise RuntimeError('Nav2 servers not active before trial goals; inspect lifecycle/DDS logs')
         def fleet_exe(prof,rn,rid):
-            return ['bash','-c',rosx+'exec python3 -B "$1" --run-dir "$2" --profile "$3" --amr "$4"','x',
-                    str(INTEG/'executor_backend_2amr.py'),str(rn),str(prof),arm_name(rid)]
+            return [*JOB_ROS, '/usr/bin/python3', '-B', str(INTEG/'executor_backend_2amr.py'),
+                    '--run-dir', str(rn), '--profile', str(prof), '--amr', arm_name(rid)]
         if a.fleet:
             exe = start('executor',fleet_exe(profile,run,cfg['robot_id']),env)
         else:
-            exe = start('executor',executor_command(profile,run,bool(a.backend_bindings)),env)
+            exe = start('executor', executor_command(profile, run, bool(a.backend_bindings)), env)
         executors=[(exe,run)]
         for peer in peer_trials:
             if peer['cfg'].get('test_role')=='stationary':continue
@@ -340,7 +352,7 @@ def main():
             for i,n in enumerate(ids):
                 benv=env.copy();benv.update(FAB_FLEET='1',FAB_BRIDGE_AMRS=arm_name(n),FAB_AMRS=','.join(arm_name(x) for x in ids),
                                             FAB_URL=a.bridges,FAB_PUBLISH_STATE='1' if i==0 else '0',FAB_BRIDGE_TOKEN=tokens.get(arm_name(n),''))
-                start(f'bridge_{arm_name(n)}',['bash','-c',rosx+'cd "$1"\nexec python3 -B bridge.py','x',str(REPO/'app/backend')],benv)
+                start(f'bridge_{arm_name(n)}',[*JOB_ROS, '/usr/bin/python3', '-B', str(REPO/'app/backend/bridge.py')],benv)
         deadline = time.monotonic()+cfg.get('wall_watchdog_s',300)
         startup_deadline=time.monotonic()+30
         goal_started=set()

@@ -52,7 +52,8 @@ A, _ = ap.parse_known_args()
 os.environ["FAB_INSERT"] = "center"
 REPO = Path(__file__).resolve().parents[4]
 SEMI = REPO / "src/manipulation/arm_planner"           # 계획 입력 runs/stations/*.pkl 기준 폴더
-sys.path.insert(0, str(A.team_root / "src/navigation/tests"))
+# 실행 코드는 현재 체크아웃에서 읽고 --team-root는 승인된 레거시 장면·에셋을 선택하는 데 씁니다.
+sys.path.insert(0, str(REPO / "src/navigation/tests"))
 import navigation_base as NB  # noqa: E402  (여기서 SimulationApp 생성 · 팀 인자 해석)
 
 # 1차는 한 폴더(semi_fab/isaac)에 있던 모듈이 저장소에서는 셋으로 나뉨 (__init__.py 없는 이름공간 꾸러미라 합쳐짐)

@@ -63,8 +63,9 @@ from controllers.vision_loop_controller import D_CV, T_of, VisionLoopController 
 from tasks.practice_sector_task import FOUP_USD  # noqa: E402  비전이 학습한 Pod(foup_custom). nnfc 의 foup_200 을 쓰면 IO1 만 모양이 달라 YOLO 가 6 % 멀게 봄 (2026-12-13 run4~8)
 
 ROBOT = NB.ROBOT_PRIM if hasattr(NB,"ROBOT_PRIM") else "/World/FABMOVER_01"
-MANIP = f"{ROBOT}/Manipulator"
-GEM_RGB = f"{MANIP}/links/gripper_fixed/gemini2_mount/Gemini2/Orbbec_Gemini2/camera_rgb/camera_rgb/Stream_rgb"
+GEM_RGB_PATH = "links/gripper_fixed/gemini2_mount/Gemini2/Orbbec_Gemini2/camera_rgb/camera_rgb/Stream_rgb"
+PEERS = NB.trial_profile.get("test_robot_peers", [])
+ROBOT_ROOTS = [ROBOT, *(peer["robot_prim"] for peer in PEERS)]
 W_IMG, H_IMG = 960, 536
 K = [[W_IMG * 2.97 / 5.539, 0, W_IMG / 2], [0, W_IMG * 2.97 / 5.539, H_IMG / 2], [0, 0, 1]]
 RC.MARGIN_SELF = 0.010
@@ -93,18 +94,23 @@ def quat_yaw(y):
 
 
 class FromQ(RackShelfController):
-    Q0 = None
+    def __init__(self, *args, start_q, **kwargs):
+        self.start_q = np.asarray(start_q, float)
+        super().__init__(*args, **kwargs)
 
     def _home_sols(self):
-        return [np.asarray(FromQ.Q0, float)]
+        return [self.start_q]
 
 
 class Transit(RackShelfController):
-    Q0 = Q1 = None
+    def __init__(self, *args, start_q, goal_q, **kwargs):
+        self.start_q = np.asarray(start_q, float)
+        self.goal_q = np.asarray(goal_q, float)
+        super().__init__(*args, **kwargs)
 
     def _plan_all(self):
-        self.q_start = np.asarray(Transit.Q0, float)
-        self.segments = self._transit(self.q_start, np.asarray(Transit.Q1, float), G.Q_INSERT,
+        self.q_start = self.start_q
+        self.segments = self._transit(self.q_start, self.goal_q, G.Q_INSERT,
                                       self._ctx(None, self.foups0, False, 1), "팔 이동")
 
 
@@ -117,8 +123,25 @@ def empty_names():
     return {n for cfg in STATIONS.values() for n in cfg.get("empty", [])}
 
 
+def author_travel_posture(stage, robot_roots, posture):
+    # 에셋 기본 어깨 각도는 180°입니다. 두 로봇 모두 합의된 주행 자세로 물리를 시작하도록
+    # 새 시험 장면 레이어에서만 관절 초기 위치와 구동 목표를 함께 설정합니다.
+    # 실행 중 관절을 강제로 맞추지 않으며 출발 허가는 각 로봇 측정값으로 계속 확인합니다.
+    for root in robot_roots:
+        for name, radians in zip(posture["joint_names"], posture["positions_rad"], strict=True):
+            prim = stage.GetPrimAtPath(f"{root}/Manipulator/joints/{name}")
+            if not prim.IsValid():
+                raise ValueError(f"{root} 주행 자세 관절이 없습니다: {name}")
+            for key in ("state:angular:physics:position", "drive:angular:physics:targetPosition"):
+                attribute = prim.GetAttribute(key)
+                if not attribute.IsValid() or not attribute.Set(float(np.degrees(radians))):
+                    raise ValueError(f"{prim.GetPath()} 초기 자세 설정 실패: {key}")
+
+
 def prepare_stage():
     stage = _orig_prepare()
+    if NB.MECANUM and A.fab_tool_ports:
+        author_travel_posture(stage, ROBOT_ROOTS, NB.trial_profile["agreed_travel_posture"])
     EMPTY = empty_names()
     for st, cfg in STATIONS.items():
         D = pickle.load(open(SEMI / cfg["pkl"], "rb"))
@@ -131,18 +154,23 @@ def prepare_stage():
             if not stage.GetPrimAtPath(path).IsValid():
                 add_reference_to_stage(str(FOUP_USD), path)
             SingleXFormPrim(path, position=np.asarray(p, float) + [0, 0, 0.001], orientation=quat_yaw(y))
-    for s in ("S1", "S2", "S3", "S4"):
-        for pth in (f"{ROBOT}/links/carrier_{s}", f"{ROBOT}/joints/{s}_VIRTUAL_TRANSPORT_LOCK"):
-            if stage.GetPrimAtPath(pth).IsValid():
-                stage.GetPrimAtPath(pth).SetActive(False)
-    links = [c.GetPath() for c in stage.GetPrimAtPath(f"{MANIP}/links").GetChildren()]
-    for c in stage.GetPrimAtPath("/World/FOUPs").GetChildren():   # 붙인 Pod(kinematic)와 팔이 서로 밀지 않게 (fabmover_rack_task 와 같음)
-        UsdPhysics.FilteredPairsAPI.Apply(c).CreateFilteredPairsRel().SetTargets(links)
+    links = []
     far = ["gripper_fixed", "gripper_moving", "tool_adapter", "arm_wrist_3_link", "arm_wrist_2_link", "arm_wrist_1_link"]
     near = ["arm_base_link_inertia", "arm_shoulder_link", "arm_upper_arm_link", "arm_forearm_link"]
-    for n in far:
-        UsdPhysics.FilteredPairsAPI.Apply(stage.GetPrimAtPath(f"{MANIP}/links/{n}")).CreateFilteredPairsRel().SetTargets(
-            [f"{MANIP}/links/{m}" for m in near] + [f"{ROBOT}/links/base_link"])
+    for root in ROBOT_ROOTS:
+        manip = f"{root}/Manipulator"
+        for slot in ("S1", "S2", "S3", "S4"):
+            for path in (f"{root}/links/carrier_{slot}", f"{root}/joints/{slot}_VIRTUAL_TRANSPORT_LOCK"):
+                prim = stage.GetPrimAtPath(path)
+                if prim.IsValid():
+                    prim.SetActive(False)
+        links.extend(c.GetPath() for c in stage.GetPrimAtPath(f"{manip}/links").GetChildren())
+        for name in far:
+            prim = stage.GetPrimAtPath(f"{manip}/links/{name}")
+            UsdPhysics.FilteredPairsAPI.Apply(prim).CreateFilteredPairsRel().SetTargets(
+                [f"{manip}/links/{link}" for link in near] + [f"{root}/links/base_link"])
+    for pod in stage.GetPrimAtPath("/World/FOUPs").GetChildren():
+        UsdPhysics.FilteredPairsAPI.Apply(pod).CreateFilteredPairsRel().SetTargets(links)
     log(f"[통합] 장면 준비: 정차 {list(STATIONS)}")
     return stage
 
@@ -152,7 +180,7 @@ NB.PracticeTask.prepare_stage = staticmethod(prepare_stage)
 
 # ================= 정차 위치 하나의 계획 입력 =================
 class Station:
-    def __init__(self, name, cfg):
+    def __init__(self, name, cfg, vision_dir):
         self.name = name
         self.D = D = pickle.load(open(SEMI / cfg["pkl"], "rb"))
         ik = G.UrIK()
@@ -182,7 +210,7 @@ class Station:
                     self.templates[(tgt, dst)] = TemplateGrid(ik, dict(self.nominal), self.obst, self.arm_obst, self.home, tgt, GRID[tgt])
         up = SEMI / cfg["pkl"].replace(".pkl", "_unload.pkl")        # 하역 미리 계획 (tools/unload_plans.py)
         self.unload_plans = pickle.load(open(up, "rb")) if up.exists() else {}
-        self.vc = VisionLoopController(ik, A.vision_dir)
+        self.vc = VisionLoopController(ik, vision_dir)
         self.shot_q = {k: np.asarray(v, float) for k, v in (json.load(open(A.shot_poses)).get(name, {}) if A.shot_poses else {}).items()}
         self.exe = LoadExecutorController(name, D["picks"], self.slots)
         log(f"[통합] {name}: 집을 자리 {D['picks']}, 격자 {sorted(self.templates)}")
@@ -200,7 +228,12 @@ class ArmHook:
     supports_station_work_fixture=True
     supports_work_cycle_v5=True
 
-    def __init__(self):
+    def __init__(self, robot_id, robot_prim, amr, vision_dir, *, primary=False):
+        self.robot_id = robot_id
+        self.robot_prim = robot_prim
+        self.amr = amr
+        self.vision_dir = Path(vision_dir)
+        self.primary = primary
         self.ready = False
         self.mecanum=bool(getattr(NB,"MECANUM",False));self.pending_cycle_completion=None
         self.queue = []
@@ -209,6 +242,9 @@ class ArmHook:
         self.stations = {}
         self.tool_controller = None
         self.port_assets = {}
+        self.foups = {}
+        self.fleet_arms = (self,)
+        self.rack_slots = {}
         self.rack = {}            # FOUP 이름 -> 차체 기준 변환 (랙에 실린 것은 차체를 따라감)
         self.attached = {}        # FOUP 이름 -> 손목 기준 변환
 
@@ -218,7 +254,10 @@ class ArmHook:
         from rclpy.node import Node
         from std_msgs.msg import String
         self.String = String
-        self.world, self.robot = world, task.robot
+        self.world = world
+        self.robot = task.robot if self.primary else task.peer_robots[self.robot_id]
+        manip = f"{self.robot_prim}/Manipulator"
+        camera = f"{manip}/{GEM_RGB_PATH}"
         names = list(self.robot.dof_names)
         self.arm_idx = [names.index(n) for n in G.ARM_JOINTS]
         self.grip_idx = names.index(G.GRIP_JOINT)
@@ -227,31 +266,30 @@ class ArmHook:
         self.braked = False
         self.brake_pose = None
         self.dt = world.get_physics_dt()
-        rp = rep.create.render_product(GEM_RGB, (W_IMG, H_IMG))
+        rp = rep.create.render_product(camera, (W_IMG, H_IMG))
         self.a_rgb = rep.AnnotatorRegistry.get_annotator("rgb")
         self.a_dep = rep.AnnotatorRegistry.get_annotator("distance_to_image_plane")
         self.a_rgb.attach(rp)
         self.a_dep.attach(rp)
         stage = world.stage
         xc = UsdGeom.XformCache()
-        M = np.array(xc.ComputeRelativeTransform(stage.GetPrimAtPath(GEM_RGB), stage.GetPrimAtPath(f"{MANIP}/links/gripper_fixed"))[0]).T
+        M = np.array(xc.ComputeRelativeTransform(stage.GetPrimAtPath(camera), stage.GetPrimAtPath(f"{manip}/links/gripper_fixed"))[0]).T
         self.T_gf_cam = T_of(M[:3, 3], M[:3, :3] / np.linalg.norm(M[:3, :3], axis=0))
-        self.gfv = XFormPrim([f"{MANIP}/links/gripper_fixed"])
-        self.wrist = SingleXFormPrim(f"{MANIP}/links/arm_wrist_3_link")
-        self.inertia = SingleXFormPrim(f"{MANIP}/links/arm_base_link_inertia")
-        self.base = SingleXFormPrim(f"{ROBOT}/links/base_link")      # 움직이는 차체 (ROBOT Xform 자체는 (0,0) 그대로)
-        self.foups = {}
+        self.gfv = XFormPrim([f"{manip}/links/gripper_fixed"])
+        self.wrist = SingleXFormPrim(f"{manip}/links/arm_wrist_3_link")
+        self.inertia = SingleXFormPrim(f"{manip}/links/arm_base_link_inertia")
+        self.base = SingleXFormPrim(f"{self.robot_prim}/links/base_link")      # 움직이는 차체 (ROBOT Xform 자체는 (0,0) 그대로)
         EMPTY = empty_names()
         for st, cfg in STATIONS.items():
-            self.stations[st] = Station(st, cfg)
+            self.stations[st] = Station(st, cfg, self.vision_dir)
             for n in self.stations[st].D["foups"]:
-                if n not in EMPTY:
+                if n not in EMPTY and n not in self.foups:
                     self.foups[n] = SingleXFormPrim(f"/World/FOUPs/{n}")
             S = self.stations[st]
             S.exe.present = [n for n in S.exe.present if n not in EMPTY]
-        self.node = Node(f"{A.amr}_arm_executor", namespace="/fabflow")
-        self.pub = self.node.create_publisher(String, f"{A.amr}/arm/status", 10)
-        self.node.create_subscription(String, f"{A.amr}/arm/cmd", self.on_cmd, 10)
+        self.node = Node(f"{self.amr}_arm_executor", namespace="/fabflow")
+        self.pub = self.node.create_publisher(String, f"{self.amr}/arm/status", 10)
+        self.node.create_subscription(String, f"{self.amr}/arm/cmd", self.on_cmd, 10)
         # 주행 팔 자세: 팀 처음 자세 [180, -100, 70, -100, -90, 0] 는 장비 앞 후진 도킹 때 그리퍼 끝이 LP0 Pod 위에 걸림
         # (장비 점검 EOX10 · DOX10 '끝 자세가 닿음', 2026-12-13) -> 어깨만 125° 로: 스토커 · 장비 4곳 모두 안 닿고 그리퍼 끝이 차체 폭 안
         if self.mecanum:
@@ -263,7 +301,7 @@ class ArmHook:
             self.q_drive = np.radians([125.0, -100.0, 70.1, -100.0, -90.0, 0.0])
             self.apply(self.q_drive, G.Q_INSERT)  # preserved differential startup only
         self.last_S = None
-        if A.fab_tool_ports:
+        if A.fab_tool_ports and self.primary:
             from fab_tool_cycle import ToolController
             from fab_stocker_inventory import StockerScene
             # 정차 계획에 없는 FOUP도 배출 포트를 막을 수 있으므로 현재 장면에서 함께 추적합니다.
@@ -271,20 +309,20 @@ class ArmHook:
                 name = prim.GetName()
                 if name not in self.foups and UsdGeom.Xformable(prim):
                     self.foups[name] = SingleXFormPrim(str(prim.GetPath()))
-            self.port_assets = {name: name for station in self.stations.values()
-                                for name in station.exe.present}
-            stockers = StockerScene(self, FOUP_USD, MANIP)
+            self.port_assets.update((name, name) for station in self.stations.values()
+                                    for name in station.exe.present)
+            stockers = StockerScene(self, FOUP_USD, ROBOT_ROOTS)
             self.tool_controller = ToolController(self, A.fab_tool_ports, log, stockers)
-        if self.tool_controller:
+        if A.fab_tool_ports:
             from std_msgs.msg import Bool
             self.Bool = Bool
-            support_topic = f"/{NB.trial_profile['robot_id']}/payload_supported"
+            support_topic = f"/{self.robot_id}/payload_supported"
             if self.node.get_publishers_info_by_topic(support_topic):
                 raise ValueError("payload_supported already has an owner")
             self.payload_pub = self.node.create_publisher(Bool, support_topic, 10)
         self.ready = True
         log(f"[통합] 주행 팔 자세 {np.round(np.degrees(self.q_drive), 1).tolist()}")
-        log(f"[통합] 팔 실행기 준비: 명령 /fabflow/{A.amr}/arm/cmd, 비전 {A.method}")
+        log(f"[통합] 팔 실행기 준비: 명령 /fabflow/{self.amr}/arm/cmd, 비전 {A.method}")
 
     def on_cmd(self, msg):
         try:
@@ -422,7 +460,6 @@ class ArmHook:
         if bridge.travel_posture is not None:
             self.q_drive=np.asarray(bridge.travel_posture[1],float);self.travel_pose_confirmed=True
         if self.tool_controller:
-            self.tool_controller.service(float(world.current_time))
             # Simulation rack readback; not a force/contact measurement on physical hardware.
             supported = self.payload_is_supported()
             bridge.payload(self.Bool(data=supported))
@@ -465,8 +502,6 @@ class ArmHook:
             for name,relative in self.attached.items():
                 target=wrist@relative;self.foups[name].set_world_pose(target[:3,3],G.R_to_quat(target[:3,:3]))
 
-        if self.tool_controller:
-            self.tool_controller.apply_scene(float(world.current_time))
 
     # ---------- 매 프레임 ----------
     def __call__(self, world, task, controller, bridge):
@@ -501,10 +536,29 @@ class ArmHook:
         return None
 
     # ---------- 명령 시작 ----------
+    def at_work_station(self, name):
+        profile = NB.trial_profile
+        return any(station["station_id"] == self.bridge.station_id
+                   and station.get("arm", {}).get("station") == name
+                   for station in profile["stations"])
+
+    def sync_rack(self, station):
+        if self.tool_controller:
+            # 정차를 바꿔도 현재 로봇이 실제로 들고 있는 Pod와 랙 슬롯을 사용합니다.
+            station.exe.rack = self.rack_slots.copy()
+
+    def asset_in_use(self, asset):
+        return any(asset in arm.rack or asset in arm.attached
+                   or (arm.job is not None and arm.job.get("tgt") == asset and asset is not None)
+                   for arm in self.fleet_arms)
+
+    def arm_idle(self):
+        return self.job is None and not self.queue and self.pending_cycle_completion is None
+
     def start(self, cmd):
         self.require_work_guard()
         cid = cmd.get("id", "")
-        log(f"[통합] 명령 {cmd}")
+        log(f"[통합] {self.amr} 명령 {cmd}")
         op = cmd.get("op")
         if op == "load_one" and self.survey and cmd.get("station") == self.survey["station"]:
             sv, self.survey = self.survey, None                 # 한 번만: 조사 먼저, 적재 명령은 다시 큐 앞에
@@ -519,13 +573,16 @@ class ArmHook:
         S = self.stations.get(cmd.get("station")) or (next(iter(self.stations.values())) if not cmd.get("station") else None)
         if S is None:
             return self.reply(cid, ok=False, reason=f"모르는 정차 위치 {cmd.get('station')}")
+        if self.tool_controller and self.mecanum and not self.at_work_station(S.name):
+            return self.reply(cid, ok=False, reason="현재 도킹 위치와 팔 정차 명령이 다릅니다.")
+        self.sync_rack(S)
         if op == "unload_one":
             return self.start_unload(cid, S, cmd)
         why = S.exe.check(dict(cmd, station=S.name))
         source_port = S.exe.choose_pick(cmd.get("pod", "")) if not self.tool_controller else cmd.get("pod", "")
         tgt = source_port if not self.tool_controller else self.port_assets.get(source_port)
         dst = S.exe.choose_slot(cmd.get("slot", ""))
-        if self.tool_controller and (source_port not in S.D["picks"] or tgt in self.rack or tgt in self.attached):
+        if self.tool_controller and (source_port not in S.D["picks"] or self.asset_in_use(tgt)):
             tgt = None
         if why or tgt is None or dst is None:
             return self.reply(cid, ok=False, reason=why or ("집을 Pod 없음" if tgt is None else "랙 빈 칸 없음"))
@@ -575,6 +632,10 @@ class ArmHook:
         Dl = self.delta(S)
         pod = cmd.get("pod") or ""
         rack_req = (cmd.get("rack") or "").replace("RACK_", "")
+        if self.tool_controller and rack_req:
+            pod = self.rack_slots.get(f"RACK_{rack_req}")
+            if pod not in self.rack:
+                return self.reply(cid, ok=False, reason=f"랙 칸 {rack_req} 에 Pod 없음")
         if rack_req and pod not in self.rack:                      # 관제가 랙 칸을 정함 (UnloadPods.rack_slots): 그 칸에 실린 Pod
             if f"RACK_{rack_req}" not in S.slots:
                 return self.reply(cid, ok=False, reason=f"모르는 랙 칸 {rack_req}")
@@ -593,7 +654,9 @@ class ArmHook:
             pod = order[0]
         empty = self.empty_ports(S, Dl)
         port = cmd.get("port") or cmd.get("slot") or ""
-        if self.tool_controller and (not port or port not in empty):
+        reserved_port = any(arm is not self and arm.job and arm.job.get("port") == port
+                            for arm in self.fleet_arms)
+        if self.tool_controller and (not port or port not in empty or reserved_port):
             return self.reply(cid, ok=False, reason=f"지정 포트 {port} 가 비어 있지 않거나 없습니다.")
         if A.slot_check and not cmd.get("_checked"):
             # 자리 확인을 켜면 시뮬 정답(empty_ports)이 아니라 AI 가 판정: 요청한 칸부터, '차 있음'이면 다음 칸 (cmd['_occ'] = AI 가 차 있다고 한 칸)
@@ -648,11 +711,10 @@ class ArmHook:
         info.update(plan="현장 계획", rack=rk, rack_off_mm=round(off_mm, 1))
 
         def plan(q0=q0, foups=foups, pod=pod, port=port, dst=dst):
-            FromQ.Q0 = q0
             last = None
             for seed in range(3):
                 try:
-                    return FromQ(S.ik, [(pod, port, dst)], foups, S.obst, S.arm_obst, S.home, log=lambda *a: None, seed=seed)
+                    return FromQ(S.ik, [(pod, port, dst)], foups, S.obst, S.arm_obst, S.home, start_q=q0, log=lambda *a: None, seed=seed)
                 except PlanError as e:
                     last = e
             raise last
@@ -671,7 +733,7 @@ class ArmHook:
         if ok and self.tool_controller:
             port, asset = j["port"], j["tgt"]
             self.port_assets[port] = asset
-            self.tool_controller.remember_unload(S.name, port, asset)
+            self.tool_controller.remember_unload(S.name, port, asset, self)
             for station in self.stations.values():
                 station.exe.rack = {slot: pod for slot, pod in station.exe.rack.items() if pod != asset}
         self.finish(ok=ok, reason="" if ok else ("못 놓음" if j["placed"] is None else f"놓은 오차 {dxy:.1f} mm {dyaw:.1f}°"))
@@ -679,7 +741,7 @@ class ArmHook:
     def reply(self, cid, **r):
         self.idle_since = time.time()
         self.send(cid, done=True, **r)
-        log(f"[통합] 결과 {cid}: {r}")
+        log(f"[통합] {self.amr} 결과 {cid}: {r}")
 
     def finish(self, **r):
         j, self.job = self.job, None
@@ -712,8 +774,7 @@ class ArmHook:
             others = self.others(SS, self.delta(SS))
 
             def plan(q0=q0, qg=j["q_goal"], others=others, SS=SS):
-                Transit.Q0, Transit.Q1 = q0, qg
-                return Transit(SS.ik, [], others, SS.obst, SS.arm_obst, SS.home, log=lambda *a: None)
+                return Transit(SS.ik, [], others, SS.obst, SS.arm_obst, SS.home, start_q=q0, goal_q=qg, log=lambda *a: None)
             j["box"], j["stage"] = self.thread(plan), "wait_move_plan"
         elif st == "wait_move_plan":
             b = j["box"]
@@ -809,7 +870,7 @@ class ArmHook:
         P0, y0 = S.nominal[j["port"]]
         prior = D_CV @ np.linalg.inv(Tc) @ np.linalg.inv(j["Dl"]) @ T_of(P0, G.rotz(y0))      # 놓일 자리(Pod 바닥 가운데)의 카메라 좌표
         rid = f"{j['cid']}_slot_{j['port']}".replace(":", "_")
-        d = Path(A.vision_dir)
+        d = self.vision_dir
         np.savez(d / f"part_{rid}.npz", rgb=bgr, depth_mm=dep_mm.astype(np.float16), K=np.asarray(K), prior=prior, method="slot")
         (d / f"part_{rid}.npz").rename(d / f"req_{rid}.npz")
         img_dir = Path(A.arm_log).parent / "arm_images"
@@ -819,7 +880,7 @@ class ArmHook:
 
     def slot_poll(self):
         j = self.job
-        f = Path(A.vision_dir) / f"res_{j['rid']}.json"
+        f = self.vision_dir / f"res_{j['rid']}.json"
         if not f.exists():
             if time.time() - j["t_req"] > 60:
                 j.update(slot=dict(state="확인 못 함", why="비전 서버 응답 없음"), back=True, q_goal=self.q_drive.copy(), stage="plan_move")
@@ -911,7 +972,7 @@ class ArmHook:
         prior = D_CV @ np.linalg.inv(Tc) @ np.linalg.inv(j["Dl"]) @ T_of(P0, G.rotz(y0))
         import cv2
         rid = f"{j['cid']}_{j['shot']}".replace(":", "_")
-        d = Path(A.vision_dir)
+        d = self.vision_dir
         np.savez(d / f"part_{rid}.npz", rgb=cv2.cvtColor(rgb, cv2.COLOR_RGB2BGR), depth_mm=dep_mm.astype(np.float16), K=np.asarray(K),
                  prior=prior, method=A.method)
         (d / f"part_{rid}.npz").rename(d / f"req_{rid}.npz")
@@ -925,7 +986,7 @@ class ArmHook:
 
     def poll_vision(self):
         j = self.job
-        f = Path(A.vision_dir) / f"res_{j['rid']}.json"
+        f = self.vision_dir / f"res_{j['rid']}.json"
         if not f.exists():
             if time.time() - j["t_req"] > 60:
                 self.finish(ok=False, reason="비전 서버 응답 없음")
@@ -985,10 +1046,9 @@ class ArmHook:
                     return c
                 except PlanError:
                     pass
-            FromQ.Q0 = j["q_obs"]
             for seed in range(3):
                 try:
-                    c = FromQ(S.ik, jobs, foups, S.obst, S.arm_obst, S.home, log=lambda *a: None, seed=seed)
+                    c = FromQ(S.ik, jobs, foups, S.obst, S.arm_obst, S.home, start_q=j["q_obs"], log=lambda *a: None, seed=seed)
                     j["info"]["fallback"] = f"전체 계획 seed {seed}"
                     return c
                 except PlanError:
@@ -1067,6 +1127,7 @@ class ArmHook:
         dpx = float(np.dot(Ew[:3, 3] - np.asarray(pa), Ra[:, 0]))
         self.foups[n].set_world_pose(np.asarray(pa) + dpx * Ra[:, 0], quat_yaw(yaw_of(Ew)))
         self.kinematic(n, True)
+        self.rack_slots = {slot: pod for slot, pod in self.rack_slots.items() if pod != n}
         self.rack.pop(n, None)                                  # 하역: 랙 운반 끝 -> 손목을 따라감
         W = T_pose(*self.wrist.get_world_pose())
         self.attached[n] = np.linalg.inv(W) @ T_pose(*self.foups[n].get_world_pose())
@@ -1090,9 +1151,57 @@ class ArmHook:
             off = np.linalg.inv(T_pose(*self.base.get_world_pose())) @ Tw
             off[2, 3] += 0.003                                # 랙 받침 위 3 mm (운반 중 접촉으로 차체를 밀지 않게)
             self.rack[tgt] = off
+            self.rack_slots[dst] = tgt
         j["info"].update(place_mm=round(dxy, 1), place_z_mm=round(dz, 1), place_deg=round(dyaw, 2))
         self.finish(ok=ok, reason=why)
 
 
+class FleetArmHook:
+    supports_mecanum_work_permit = True
+    supports_station_work_fixture = True
+    supports_work_cycle_v5 = True
+
+    def __init__(self):
+        primary_id = NB.trial_profile.get("robot_id", "amr_01")
+        self.primary = ArmHook(primary_id, ROBOT, A.amr, A.vision_dir, primary=True)
+        self.arms = [self.primary]
+        for peer in PEERS:
+            robot_id = peer["robot_id"]
+            self.arms.append(ArmHook(robot_id, peer["robot_prim"], f"amr_{int(robot_id[4:])}",
+                                     self.primary.vision_dir.parent / f"vision_{robot_id}"))
+        # 포트·Pod는 한 장면의 자원입니다. 팔 계획, 랙, 비전 요청, ROS 응답은 로봇별로 유지합니다.
+        for arm in self.arms:
+            arm.fleet_arms = self.arms
+            arm.foups = self.primary.foups
+            arm.port_assets = self.primary.port_assets
+
+    def robot_io(self, task, controller, bridge):
+        yield self.primary, controller, bridge
+        for arm in self.arms[1:]:
+            peer = task.peer_io[arm.robot_id]
+            yield arm, peer.controller, peer.bridge
+
+    def prepare_frame(self, world, task, controller, bridge):
+        for arm, own_controller, own_bridge in self.robot_io(task, controller, bridge):
+            if not arm.primary:
+                arm.tool_controller = self.primary.tool_controller
+            arm.prepare_frame(world, task, own_controller, own_bridge)
+        if self.primary.tool_controller:
+            self.primary.tool_controller.service(float(world.current_time))
+
+    def step_frame(self, world, task, controller, bridge, now):
+        for arm, own_controller, own_bridge in self.robot_io(task, controller, bridge):
+            arm.step_frame(world, task, own_controller, own_bridge, now)
+
+    def post_physics(self, world, task, controller, bridge):
+        for arm, own_controller, own_bridge in self.robot_io(task, controller, bridge):
+            arm.post_physics(world, task, own_controller, own_bridge)
+        if self.primary.tool_controller:
+            self.primary.tool_controller.apply_scene(float(world.current_time))
+
+    def __call__(self, world, task, controller, bridge):
+        return self.primary(world, task, controller, bridge)
+
+
 if __name__ == "__main__":
-    NB.run(step_hook=ArmHook())
+    NB.run(step_hook=FleetArmHook())
