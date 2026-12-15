@@ -33,3 +33,50 @@ CREATE TABLE IF NOT EXISTS fleet_docks (
 CREATE TABLE IF NOT EXISTS database_mode (
     id INTEGER PRIMARY KEY CHECK (id = 1), mode TEXT NOT NULL
 );
+
+-- 공정 Pod는 배출이 확인될 때까지 장비 내부에서 관리합니다.
+CREATE TABLE IF NOT EXISTS fleet_tool_process (
+    facility TEXT PRIMARY KEY,
+    pod TEXT NOT NULL UNIQUE,
+    cycle_id TEXT NOT NULL UNIQUE,
+    phase TEXT NOT NULL CHECK (phase IN ('awaiting_intake', 'processing', 'awaiting_pickup')),
+    input_port TEXT NOT NULL,
+    output_port TEXT
+);
+
+-- Isaac 적용 확인 전에는 확정 재고와 배차를 바꾸지 않고 편집 요청을 DB에 보관합니다.
+CREATE TABLE IF NOT EXISTS fleet_stock_edits (
+    id TEXT PRIMARY KEY,
+    action TEXT NOT NULL CHECK (action IN ('add', 'remove')),
+    pod TEXT NOT NULL,
+    facility TEXT NOT NULL,
+    port TEXT NOT NULL,
+    station TEXT NOT NULL,
+    arm_port TEXT NOT NULL,
+    status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'applied', 'rejected')),
+    reason TEXT NOT NULL DEFAULT ''
+);
+CREATE UNIQUE INDEX IF NOT EXISTS fleet_stock_edits_facility_pending
+    ON fleet_stock_edits (facility) WHERE status = 'pending';
+CREATE UNIQUE INDEX IF NOT EXISTS fleet_stock_edits_pod_pending
+    ON fleet_stock_edits (pod) WHERE status = 'pending';
+
+
+-- Scene ownership is persistent and never expires into automatic takeover.
+CREATE TABLE IF NOT EXISTS fleet_scene_owner (
+    id INTEGER PRIMARY KEY CHECK (id=1), scene_id TEXT NOT NULL, seen_at REAL NOT NULL
+);
+CREATE TABLE IF NOT EXISTS fleet_scene_claims (
+    kind TEXT NOT NULL, operation_id TEXT NOT NULL, scene_id TEXT NOT NULL,
+    PRIMARY KEY (kind, operation_id)
+);
+CREATE TABLE IF NOT EXISTS fleet_stock_results (
+    edit_id TEXT PRIMARY KEY, scene_id TEXT NOT NULL, ok INTEGER NOT NULL, reason TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS fleet_tool_events (
+    cycle_id TEXT NOT NULL, event TEXT NOT NULL, facility TEXT NOT NULL,
+    pod TEXT NOT NULL, port TEXT NOT NULL, PRIMARY KEY (cycle_id, event)
+);
+CREATE TABLE IF NOT EXISTS fleet_scene_recovery (
+    id TEXT PRIMARY KEY, details TEXT NOT NULL
+);

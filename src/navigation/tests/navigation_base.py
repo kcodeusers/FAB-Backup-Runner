@@ -14,6 +14,7 @@ import time
 p = argparse.ArgumentParser()
 p.add_argument('--run-dir', type=Path, required=True)
 p.add_argument('--ros', action='store_true')
+p.add_argument('--scene', type=Path, help='Optional combined scene wrapper')
 p.add_argument('--runtime-candidate',type=Path)
 p.add_argument('--config-only',action='store_true')
 p.add_argument('--startup-smoke-steps',type=int,default=0)
@@ -33,10 +34,12 @@ sensor_sync_step=trial_profile.get('lidar',{}).get('synchronized_step',False)
 ASSET = TEAM / 'amr_arm'
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'scripts'))
 from drive_contract import effective_configuration,load_runtime
-from scene_contract import resolve_scene
+from scene_contract import resolve_scene, compose_scene
 control_profile=json.loads(a.control_profile.read_text()) if a.control_profile else {}
 candidate=a.runtime_candidate or (trial_profile.get('asset_runtime',{}).get('root') if (trial_profile.get('asset_runtime',{}).get('candidate') or trial_profile.get('asset_runtime',{}).get('source_snapshot')) else None)
 cfg,trial_profile=effective_configuration(ASSET,trial_profile,candidate)
+if a.scene:
+    trial_profile.setdefault('scene',{}).update(composition='wrapper',wrapper=str(a.scene.resolve(strict=True)))
 SCENE=resolve_scene(a.team_root,trial_profile);trial_profile['scene']=SCENE
 ROBOT_PRIM=SCENE['robot_prim'];trial_profile['floor_prim']=SCENE['floor_prim']
 MECANUM=cfg['base']['drive']=='mecanum_4wd'
@@ -79,7 +82,7 @@ class PracticeTask(BaseTask):
         ctx = omni.usd.get_context()
         ctx.new_stage()
         stage = ctx.get_stage()
-        stage.GetRootLayer().subLayerPaths = [SCENE['wrapper']]
+        compose_scene(stage, SCENE)
         for key in ('robot_prim','floor_prim'):
             if not stage.GetPrimAtPath(SCENE[key]).IsValid():raise ValueError('Scene prim missing: '+key+' '+SCENE[key])
         stage.SetEditTarget(stage.GetRootLayer())

@@ -1,4 +1,6 @@
 import sqlite3
+from contextlib import contextmanager
+from uuid import uuid4
 from pathlib import Path
 
 
@@ -45,8 +47,25 @@ class LineStorage:
         self.connection.close()
 
     # 호출자가 한 트랜잭션으로 묶을 범위를 정합니다. 연결 컨텍스트를 정상 종료하면 커밋하고 예외가 나면 롤백합니다.
+    @contextmanager
     def transaction(self):
-        return self.connection
+        nested = self.connection.in_transaction
+        name = "fleet_" + uuid4().hex
+        self.connection.execute("SAVEPOINT " + name if nested else "BEGIN")
+        try:
+            yield self.connection
+        except BaseException:
+            if nested:
+                self.connection.execute("ROLLBACK TO " + name)
+                self.connection.execute("RELEASE " + name)
+            else:
+                self.connection.rollback()
+            raise
+        else:
+            if nested:
+                self.connection.execute("RELEASE " + name)
+            else:
+                self.connection.commit()
 
     # 시험 장애 목록은 DB에 저장되므로 서버 재시작 이후에도 유지합니다.
     def faults(self):

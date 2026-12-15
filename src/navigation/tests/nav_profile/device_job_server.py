@@ -3,12 +3,14 @@
 LoadPods is intentionally owned by the manipulation node. No fleet policies.
 The adapter is opt-in and requires explicit, reviewed station/port bindings.
 """
+import json
 import math
 from rclpy.action import ActionServer, CancelResponse, GoalResponse
 from rclpy.callback_groups import ReentrantCallbackGroup
 from rclpy.task import Future
 from fab_interfaces.action import DeviceJob
-from safety import fresh
+from std_msgs.msg import String
+from safety import dock_ok, fresh, within
 
 
 class DeviceJobServer:
@@ -26,12 +28,40 @@ class DeviceJobServer:
         self.waiter = None
         self.payloads = {}
         self.completed = set()
+        self.docked_job_id = None
+        self.stowed_job_id = None
+        topic = cfg.get("arm_stow_status_topic")
+        self.arm_subscription = executor.create_subscription(String, topic, self.arm_status, 10) if topic else None
         if executor.get_publishers_info_by_topic(cfg['action_name']+'/_action/status'):
             raise ValueError('DeviceJob already owned by another server; stop mock_devices before real AMR')
         self.server = ActionServer(executor, DeviceJob, cfg['action_name'], self.execute,
             goal_callback=self.accept, cancel_callback=self.cancel,
             callback_group=ReentrantCallbackGroup())
         executor.state = 'IDLE'
+
+    def arm_status(self, message):
+        if not self.docked_job_id or self.executor.state != "DOCKED":
+            return
+        trip, _, phase = self.docked_job_id.rpartition(":")
+        expected = {"to_stocker": "loading", "to_tool": "unloading"}.get(phase)
+        if not expected:
+            return
+        try:
+            status = json.loads(message.data)
+        except ValueError:
+            return
+        if (isinstance(status, dict) and status.get("id") == f"{trip}:{expected}:stow"
+                and status.get("done") is True and status.get("ok") is True
+                and status.get("travel_posture") is True):
+            self.stowed_job_id = self.docked_job_id
+
+    def departure_confirmed(self, goal):
+        if not self.docked_job_id or self.stowed_job_id != self.docked_job_id:
+            return False
+        trip, _, phase = self.docked_job_id.rpartition(":")
+        next_trip, _, next_phase = goal.job_id.rpartition(":")
+        return ((phase == "to_stocker" and next_trip == trip and next_phase == "to_tool")
+                or (phase == "to_tool" and next_trip != trip and next_phase == "to_stocker"))
 
     def fingerprint(self, goal):
         return (goal.pod, goal.source, goal.destination, goal.seconds)
@@ -42,7 +72,8 @@ class DeviceJobServer:
         velocity_publishers = node.get_publishers_info_by_topic(f'/{node.cfg["robot_id"]}/cmd_vel')
         action_publishers = node.get_publishers_info_by_topic(node.cfg['backend']['action_name']+'/_action/status')
         departure_blocked = (node.state=='DOCKED' and goal.job_id not in self.completed
-                             and not node.cfg['backend'].get('empty_robot_trial',False))
+                             and not node.cfg['backend'].get('empty_robot_trial',False)
+                             and not self.departure_confirmed(goal))
         if departure_blocked:
             node.get_logger().warning('External arm travel-posture/load/departure contract is unconfirmed; holding dock')
         if (departure_blocked or len(velocity_publishers)>1 or len(action_publishers)>1 or not node.nav_active or not node.nav.server_is_ready() or not node.pose or
@@ -72,6 +103,29 @@ class DeviceJobServer:
         node.backend_target = self.stations[self.bindings[handle.request.destination]]
         # Reuse the original route/egress/dock controller; no competing Nav2 client.
         previous = node.cfg['stations'][min(node.leg, len(node.cfg['stations'])-1)]
+        if self.arm_subscription is not None and node.state == "DOCKED" and previous == node.backend_target:
+            # 완료품 회수 목표가 현재 도킹 지점이면 이동을 새로 만들지 않고 측정된 정차를 다시 확인합니다.
+            now = node.now_s()
+            dock_v, dock_w = node.dock_motion(now)
+            reservation = node.cfg["reservation"]
+            permitted = (node.now_s() <= reservation["valid_until_sim_s"]
+                         and within(node.pose, reservation["center_bounds_m"]))
+            completed = (not handle.is_cancel_requested and fresh(node.pose_stamp, node.now_s(), node.cfg["max_pose_age_s"])
+                         and dock_ok(node.pose, previous["dock"], dock_v, dock_w, permitted, node.cfg["dock"])
+                         and node.runtime_permit("arm_work_permit", now))
+            if completed:
+                self.stowed_job_id = None
+                self.docked_job_id = handle.request.job_id
+                self.completed.add(self.docked_job_id)
+                handle.succeed()
+            elif handle.is_cancel_requested:
+                handle.canceled()
+            else:
+                handle.abort()
+            self.busy = False
+            self.handle = self.waiter = None
+            return DeviceJob.Result(completed=completed)
+        self.stowed_job_id = None
         canceled_from = node.cancel_info.get('from_state') if node.state=='CANCELLED' else None
         resume_docking = canceled_from=='DOCKING' and previous==node.backend_target
         egress = (node.state=='DOCKED' or canceled_from in ('DOCKING','UNDOCKING')) and (previous!=node.backend_target or canceled_from=='UNDOCKING')
@@ -113,7 +167,8 @@ class DeviceJobServer:
             return  # A fault zero request is not proof of a measured stop.
         completed = node.state=='DOCKED'
         if completed:
-            self.completed.add(self.handle.request.job_id)
+            self.docked_job_id = self.handle.request.job_id
+            self.completed.add(self.docked_job_id)
             self.handle.succeed()
         elif node.state=='CANCELLED': self.handle.canceled()
         else: self.handle.abort()

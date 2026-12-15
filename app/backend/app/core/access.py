@@ -19,16 +19,20 @@ def valid_secret(value):
 class ControlAccess:
     operator: str
     bridges: dict[str, str]
+    runtime: str | None = None
 
     @classmethod
-    def from_env(cls, devices):
+    def from_env(cls, devices, require_runtime=False):
         operator = os.getenv("FAB_OPERATOR_PASSWORD")
         bridges = json.loads(os.getenv("FAB_BRIDGE_TOKENS", "{}"))
         if (not valid_secret(operator) or not isinstance(bridges, dict) or set(bridges) != set(devices)
                 or any(not valid_secret(token) for token in bridges.values())
                 or len(set(bridges.values()) | {operator}) != len(devices) + 1):
             raise ValueError("실물 운전에는 운영자 암호와 AMR별로 서로 다른 브리지 토큰이 필요합니다.")
-        return cls(operator, bridges)
+        runtime = os.getenv("FAB_SCENE_TOKEN")
+        if require_runtime and (not valid_secret(runtime) or runtime in {operator, *bridges.values()}):
+            raise ValueError("Isaac 완료 보고에는 운영자·AMR과 다른 FAB_SCENE_TOKEN이 필요합니다.")
+        return cls(operator, bridges, runtime if require_runtime else None)
 
 
 def operator_access(request: Request, credentials: HTTPBasicCredentials | None = Depends(operator_basic)):
@@ -49,4 +53,14 @@ async def check_bridge_access(request, amr):
     token = access.bridges.get(amr)
     if credentials is None or token is None or not compare_digest(credentials.credentials.encode(), token.encode()):
         raise HTTPException(401, "AMR 전용 브리지 인증이 필요합니다.",
+                            headers={"WWW-Authenticate": "Bearer"})
+
+
+async def runtime_access(request: Request):
+    """Scene observations cannot be submitted with an operator password or AMR token."""
+    access = request.app.state.control_access
+    credentials = await bridge_bearer(request)
+    if (access is None or access.runtime is None or credentials is None
+            or not compare_digest(credentials.credentials.encode(), access.runtime.encode())):
+        raise HTTPException(401, "Isaac 장면 전용 인증이 필요합니다.",
                             headers={"WWW-Authenticate": "Bearer"})

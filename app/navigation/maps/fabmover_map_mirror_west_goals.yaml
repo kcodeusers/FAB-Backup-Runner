@@ -1,0 +1,32 @@
+# 미러 실습맵(fabmover_map_mirror_west) 이름과 정지 자리. frame: map, 단위 m · rad. 2026-12-14
+# 이름: tool1~tool8 공정 장비 / s1~s8 미완(공정 전) 스토커 / d1~d5 완료(공정 후) 스토커 / c1~c4 무선 충전
+# x, y = 설비 가운데에서 1.25 m 앞의 로봇 가운데, yaw = 로봇 오른쪽이 설비를 보는 방향 (장면의 노란 표시와 같음)
+# 팔 작업용 도킹 자리(후진 도킹)는 팔 계획 파일의 robot_pose 를 씀 - 이 값과 다름
+map: fabmover_map_mirror_west.yaml
+start: {x: 0.0, y: 0.0, yaw: 1.5708}
+goals:
+  tool1: {x: -2.975, y: 13.250, yaw: -1.5708, kind: tool, prim: /World/Tools/EPR10, process_ports: {input: LP1, output: LP0}}
+  tool2: {x: -2.175, y: 9.850, yaw: -1.5708, kind: tool, prim: /World/Tools/EOX10, process_ports: {input: LP1, output: LP0}}
+  tool3: {x: -2.775, y: 6.300, yaw: -1.5708, kind: tool, prim: /World/Tools/LST10, process_ports: {input: LP1, output: LP0}}
+  tool4: {x: 0.975, y: -0.775, yaw: 1.5708, kind: tool, prim: /World/Tools/DOX10, process_ports: {input: LP1, output: LP0}}
+  tool5: {x: 3.775, y: 14.600, yaw: 1.5708, kind: tool, prim: /World/Stocker, process_ports: {input: IO1, output: IO0}}
+  tool6: {x: -11.025, y: 13.250, yaw: 1.5708, kind: tool, prim: /World/Tools/EPR10_B, process_ports: {input: LP1, output: LP0}}
+  tool7: {x: -11.825, y: 9.850, yaw: 1.5708, kind: tool, prim: /World/Tools/EOX10_B, process_ports: {input: LP1, output: LP0}}
+  tool8: {x: -11.225, y: 6.300, yaw: 1.5708, kind: tool, prim: /World/Tools/LST10_B, process_ports: {input: LP1, output: LP0}}
+  s1: {x: -1.200, y: 16.065, yaw: -3.1416, kind: todo, prim: /World/Shelves/N0}
+  s2: {x: 0.900, y: 16.065, yaw: -3.1416, kind: todo, prim: /World/Shelves/N1}
+  s3: {x: 3.000, y: 16.065, yaw: -3.1416, kind: todo, prim: /World/Shelves/N2}
+  s4: {x: 5.065, y: 10.900, yaw: 1.5708, kind: todo, prim: /World/Shelves/E4}
+  s5: {x: 5.065, y: 8.800, yaw: 1.5708, kind: todo, prim: /World/Shelves/E3}
+  s6: {x: 5.065, y: 6.700, yaw: 1.5708, kind: todo, prim: /World/Shelves/E2}
+  s7: {x: 5.065, y: 4.600, yaw: 1.5708, kind: todo, prim: /World/Shelves/E1}
+  s8: {x: 5.065, y: 2.500, yaw: 1.5708, kind: todo, prim: /World/Shelves/E0}
+  d1: {x: -19.065, y: 10.900, yaw: -1.5708, kind: done, prim: /World/Shelves/E4_B}
+  d2: {x: -19.065, y: 8.800, yaw: -1.5708, kind: done, prim: /World/Shelves/E3_B}
+  d3: {x: -19.065, y: 6.700, yaw: -1.5708, kind: done, prim: /World/Shelves/E2_B}
+  d4: {x: -19.065, y: 4.600, yaw: -1.5708, kind: done, prim: /World/Shelves/E1_B}
+  d5: {x: -19.065, y: 2.500, yaw: -1.5708, kind: done, prim: /World/Shelves/E0_B}
+  c1: {x: -18.000, y: 16.300, yaw: 1.5708, kind: charger, prim: /World/Room/Wireless0}
+  c2: {x: -16.000, y: 16.300, yaw: 1.5708, kind: charger, prim: /World/Room/Wireless1}
+  c3: {x: -14.000, y: 16.300, yaw: 1.5708, kind: charger, prim: /World/Room/Wireless2}
+  c4: {x: -12.000, y: 16.300, yaw: 1.5708, kind: charger, prim: /World/Room/Wireless3}

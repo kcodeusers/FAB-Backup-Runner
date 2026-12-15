@@ -3,6 +3,7 @@ from concurrent.futures import Future
 from collections import deque
 from nav_msgs.msg import Odometry
 import copy
+import asyncio
 import importlib.util
 import json
 from pathlib import Path
@@ -87,6 +88,52 @@ class ActionBoundaries(unittest.TestCase):
 
 
 class BackendStopBoundary(unittest.TestCase):
+    def test_departure_requires_same_dock_job_and_confirmed_arm_pose(self):
+        server = DeviceJobServer.__new__(DeviceJobServer)
+        server.executor = NS(state="DOCKED")
+        server.docked_job_id = "supply:to_stocker"
+        server.stowed_job_id = None
+        delivery = NS(job_id="supply:to_tool")
+
+        def report(command, posture):
+            server.arm_status(NS(data=json.dumps(dict(id=command, done=True, ok=True,
+                                                      travel_posture=posture))))
+
+        report("old:loading:stow", True)
+        report("supply:loading:stow", False)
+        self.assertFalse(server.departure_confirmed(delivery))
+        report("supply:loading:stow", True)
+        self.assertTrue(server.departure_confirmed(delivery))
+        self.assertFalse(server.departure_confirmed(NS(job_id="different:to_tool")))
+        server.docked_job_id = "supply:to_tool"
+        pickup = NS(job_id="recovery:to_stocker")
+        self.assertFalse(server.departure_confirmed(pickup))
+        report("supply:unloading:stow", True)
+        self.assertTrue(server.departure_confirmed(pickup))
+
+    def test_same_station_uses_fresh_work_permit_shared_stop_and_preserves_evidence_on_failure(self):
+        station = dict(station_id="dock", dock=[0., 0., 0.])
+        for label in ("expired_pose", "invalid_shared_stop", "no_work_permit", "cancel", "success"):
+            with self.subTest(label=label):
+                node = NS(state="DOCKED", cfg=dict(stations=[station], max_pose_age_s=.2,
+                    reservation=dict(valid_until_sim_s=20., center_bounds_m=[-1., 1., -1., 1.]),
+                    dock=dict(position_m=.02, yaw_rad=.02, linear_mps=.01, angular_rps=.01)),
+                    leg=0, now_s=lambda:10., pose=[0.,0.,0.], pose_stamp=1. if label=="expired_pose" else 10.,
+                    dock_motion=lambda now:(float("inf"), float("inf")) if label=="invalid_shared_stop" else (0.,0.),
+                    runtime_permit=lambda key,now:label!="no_work_permit")
+                server=DeviceJobServer.__new__(DeviceJobServer)
+                server.executor=node;server.completed=set();server.arm_subscription=object()
+                server.bindings={"tool":"dock"};server.stations={"dock":station}
+                server.docked_job_id=server.stowed_job_id="old:to_tool";server.busy=True
+                handle=NS(request=NS(job_id="new:to_stocker", destination="tool"),is_cancel_requested=label=="cancel",
+                          succeed=lambda:None,abort=lambda:None,canceled=lambda:None)
+                result=asyncio.run(server.execute(handle))
+                self.assertEqual(result.completed,label=="success")
+                if label=="success":
+                    self.assertEqual(server.docked_job_id,"new:to_stocker");self.assertIsNone(server.stowed_job_id)
+                else:
+                    self.assertEqual(server.docked_job_id,"old:to_tool");self.assertEqual(server.stowed_job_id,"old:to_tool")
+
     def test_fault_does_not_claim_stop_from_stale_zero_odometry(self):
         class Handle:
             def publish_feedback(self, message): pass

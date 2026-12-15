@@ -169,8 +169,9 @@ class LoadServer(Node):
             if goal.is_cancel_requested:
                 res.failed_pods += list(job.pods[i:])
                 res.reasons += ["취소됨"] * (len(job.pods) - i)
+                stowed = self._stow(job.job_id)
                 goal.canceled()
-                return self._finish(res)
+                return self._finish(res, stowed)
             slot = self.pick_slot(list(job.rack_slots), i)
             if slot is None:
                 res.failed_pods.append(pod)
@@ -195,9 +196,9 @@ class LoadServer(Node):
                 res.failed_pods.append(pod)
                 res.reasons.append(why or "실패")
             self.get_logger().info(f"{job.job_id} {pod} -> {slot if ok else '실패'} {why}")
-        self._stow(job.job_id)
+        stowed = self._stow(job.job_id)
         goal.succeed()                       # 일부 실패도 '작업은 끝남'. 성공 여부는 결과의 success 로
-        return self._finish(res)
+        return self._finish(res, stowed)
 
     def _stow(self, job_id):
         """다 실은(내린) 뒤 팔을 주행 자세로 접음 (팔을 편 채 차체가 움직이지 않게) -> 접혔는지"""
@@ -273,9 +274,11 @@ class LoadServer(Node):
         return res
 
     @staticmethod
-    def _finish(res):
+    def _finish(res, stowed):
         res.loaded = len(res.loaded_pods)
-        res.success = not res.failed_pods
+        if not stowed:
+            res.reasons.append("주행 자세 복귀 미확인")
+        res.success = stowed and not res.failed_pods
         return res
 
 

@@ -63,6 +63,9 @@ class Dispatch:
     def confirm_docking(self, job, route, phase):
         pass
 
+    def confirm_pickup(self, job, route):
+        pass
+
     def step(self, job, report):
         phase, load = self.trip(job)
         route = load.get("team_route")
@@ -88,6 +91,8 @@ class Dispatch:
                 load = {**load, "team_route": route, "bridge_id": binding}
             else:
                 valid = loaded == [job["pod"]] and len(slots) == 1 and slots[0] in {"S3", "S4"} and load.get("loaded") == 1
+            if valid:
+                self.confirm_pickup(job, route)
             # 결과가 실제 적재를 확인한 경우에만 출발합니다. 실패나 불명확한 결과는 예약을 유지하고 대기합니다.
             self.storage.set_practice_phase(job["id"], "to_tool" if valid else "load_failed",
                                             json.dumps(load, ensure_ascii=False))

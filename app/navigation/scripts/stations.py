@@ -23,12 +23,19 @@ class Station:
 
 
 def load_stations(path=DEFAULT_GOALS):
-    data = json.loads(Path(path).read_text(encoding="utf-8"))
+    path = Path(path)
+    if path.suffix in {".yaml", ".yml"}:
+        import yaml
+        data = yaml.safe_load(path.read_text(encoding="utf-8"))
+        # 팀 목표 YAML은 map의 설비 앞 이동 목표만 담습니다. 팔 도킹 계약으로 사용하지 않습니다.
+        data.setdefault("frame_id", "map")
+    else:
+        data = json.loads(path.read_text(encoding="utf-8"))
     if data.get("frame_id") != "map" or not data.get("goals"):
         raise ValueError("기물 좌표 파일에는 map 좌표계와 goals가 필요합니다.")
     stations = {}
     for name, pose in data["goals"].items():
-        values = [float(pose[key]) for key in ("x", "y", "yaw_rad")]
+        values = [float(pose["x"]), float(pose["y"]), float(pose["yaw_rad"] if "yaw_rad" in pose else pose["yaw"])]
         if not all(math.isfinite(value) for value in values):
             raise ValueError(f"유효하지 않은 좌표: {name}")
         stations[name] = Station(name, *values)
