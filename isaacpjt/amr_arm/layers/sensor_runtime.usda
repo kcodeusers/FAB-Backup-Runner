@@ -1,6 +1,6 @@
 #usda 1.0
 (
-    doc = "The camera asset IMUs are not used by the current sensor contract. Deactivate only their native IMU prims to avoid querying a non-rigid RSD455 container; camera frames and RGB/depth remain unchanged."
+    doc = "Use the original front and rear chassis cameras. Preserve the four corner mounts in the design layer."
 )
 
 over "FABMOVER"
@@ -9,69 +9,38 @@ over "FABMOVER"
     {
         over "base_link"
         {
+            over "navigation_camera_mounts" (
+                active = true
+            )
+            {
+            }
+
             over "manual_sensor_mounts"
             {
-                over "camera_front_plusY"
+                over "camera_front_plusY" (
+                    active = false
+                )
                 {
-                    over "D455"
-                    {
-                        over "RSD455"
-                        {
-                            over "Imu_Sensor" (
-                                active = false
-                            )
-                            {
-                            }
-                        }
-                    }
                 }
 
-                over "camera_front_minusY"
+                over "camera_front_minusY" (
+                    active = false
+                )
                 {
-                    over "D455"
-                    {
-                        over "RSD455"
-                        {
-                            over "Imu_Sensor" (
-                                active = false
-                            )
-                            {
-                            }
-                        }
-                    }
                 }
 
-                over "camera_rear_plusY"
+                over "camera_rear_plusY" (
+                    active = false
+                )
                 {
-                    over "D455"
-                    {
-                        over "RSD455"
-                        {
-                            over "Imu_Sensor" (
-                                active = false
-                            )
-                            {
-                            }
-                        }
-                    }
                 }
 
-                over "camera_rear_minusY"
+                over "camera_rear_minusY" (
+                    active = false
+                )
                 {
-                    over "D455"
-                    {
-                        over "RSD455"
-                        {
-                            over "Imu_Sensor" (
-                                active = false
-                            )
-                            {
-                            }
-                        }
-                    }
                 }
             }
         }
     }
 }
-

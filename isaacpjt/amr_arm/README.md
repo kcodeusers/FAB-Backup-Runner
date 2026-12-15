@@ -42,6 +42,19 @@ Isaac Sim에서 [fab_practice_fabmover_dual.usda](../fab_scene/fab_practice_fabm
 
 이 결과의 작업 종료와 지지 신호는 모의 입력이다. 동적 5 kg은 에셋 담당 시험 하중이고 팀 씬의 FOUP 기본 질량은 3.6 kg이다. 실제 tool3 → s1 전 과정, 단차, 다중 로봇 성능, 실물 제원은 이번 PR에서 검증하지 않았다.
 
+## 차체 카메라 구성
+
+차체의 기존 전방·후방 중앙 D455를 각각 한 대씩 사용한다. [센서 USD 레이어](layers/sensor_runtime.usda)가 원래 중앙 마운트를 활성화하고 네 모서리 대체 카메라를 비활성화한다. 센서별 RGB·깊이·광학 좌표는 [센서 설정](config/sensors.json)에, 발행 토픽은 [ROS 2 계약](config/ros2_contract.json)에 있다.
+
+| 센서 | 장착 위치 | 로봇 namespace 아래 토픽 접두사 |
+|---|---|---|
+| `camera_front` | 차체 전방 중앙 | `camera_front/color/`, `camera_front/depth/` |
+| `camera_rear` | 차체 후방 중앙 | `camera_rear/color/`, `camera_rear/depth/` |
+
+각 스트림은 기존 `image_raw`와 `camera_info` 이름을 사용한다. Nav2의 전·후 LiDAR 장애물 입력과 그리퍼의 Gemini2 구성은 유지한다. 네 모서리 깊이 토픽을 구독하는 별도 실행기는 이 두 중앙 카메라 토픽과 이름이 다르다.
+
+로봇 USD와 기본·dual 팹 장면의 정적 검사에서 활성 차체 카메라 두 대, RGB·깊이 경로와 광학 좌표를 확인했다. Isaac Sim PLAY와 실제 영상 발행은 미검증이다.
+
 <details>
 <summary>이전 차동구동 에셋 기록 — 현재 메카넘 실행 기준과 구분</summary>
 
