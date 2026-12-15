@@ -7,6 +7,7 @@ from fastapi.testclient import TestClient
 
 from app.core.access import ControlAccess
 from app.routers import control, devices
+from app.services.team_route import FACILITIES
 
 
 class EquipmentStatusTest(unittest.TestCase):
@@ -22,6 +23,8 @@ class EquipmentStatusTest(unittest.TestCase):
         app = FastAPI()
         app.state.control_access = ControlAccess("operator-password-123", {"amr_1": "bridge-token-12345"})
         app.state.line = SimpleNamespace(state=lambda: dict(snapshot))
+        app.state.facilities = FACILITIES
+        app.state.map_profile = "legacy"
         app.include_router(control.api)
         app.include_router(devices.api)
         with TestClient(app) as client:

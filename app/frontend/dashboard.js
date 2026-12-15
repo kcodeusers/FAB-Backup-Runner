@@ -3,7 +3,7 @@
 // 서버 위치 ID를 한국어 표시 이름으로 바꿉니다. API 응답의 ID 자체는 그대로 유지합니다.
 const locations = {stocker: "스토커 s3", tool_1: "장비 tool1"};
 const phases = {
-  to_stocker: "스토커 이동", loading: "적재", to_tool: "장비 이동",
+  to_stocker: "스토커 이동", loading: "적재", to_tool: "도착 설비 이동",
   arrived_loaded: "장비 도착 · 랙 적재 유지", load_failed: "적재 실패 · 확인 필요",
   unloading: "하역", unload_failed: "하역 실패 · 확인 필요",
   blocked: "이전 작업 · 확인 필요",
@@ -73,6 +73,7 @@ function addDevice(id) {
 function render(next) {
   // 전체 조회에 들어 있는 설비 목록을 제어 버튼의 단축 응답에서도 유지합니다.
   if (!next.facilities && state?.facilities) next.facilities = state.facilities;
+  if (!next.map_profile && state?.map_profile) next.map_profile = state.map_profile;
   state = next;
   const connected = Object.values(next.devices).filter(d => d.bridge_online).length;
   connection.textContent = next.paused ? "라인 보류 중" : next.fleet
@@ -121,7 +122,16 @@ function render(next) {
 
 const registration = document.querySelector("#pod-register");
 const trip = document.querySelector("#fleet-trip");
+const stockAdd = document.querySelector("#stock-add");
+const stockRemove = document.querySelector("#stock-remove");
+const stockOperations = document.querySelector("#stock-operations");
 const facilityCards = new Map();
+const processLabels = {
+  available: "투입 가능", awaiting_intake: "인수 대기", processing: "작업 중",
+  awaiting_pickup: "회수 대기", recovering: "회수 중", needs_confirmation: "공정 상태 확인 필요",
+  not_configured: "공정 미연동",
+};
+const facilityLabels = {stocker: "미완 스토커", process_tool: "공정 장비", done_stocker: "완료 스토커", charger: "충전 구역"};
 
 function setOptions(select, choices) {
   const previous = select.value;
@@ -143,39 +153,101 @@ function supportsFleetOperations(next) {
     }) && Object.values(next.devices).every(device => typeof device.ready_for_trip === "boolean");
 }
 
+function renderStockEdits(next) {
+  stockOperations.hidden = !next.fleet || !Array.isArray(next.stock_edits) || next.map_profile !== "mirror_west";
+  if (stockOperations.hidden) return;
+
+  const facilities = Object.entries(next.facility_status);
+  setOptions(stockAdd.elements.facility, facilities.filter(([, info]) => info.stock_add_ports.length)
+    .map(([id, info]) => [id, facilityLabels[info.kind] + " " + id]));
+  const target = next.facility_status[stockAdd.elements.facility.value];
+  setOptions(stockAdd.elements.port, (target?.stock_add_ports || []).map(port => [port, port]));
+  setOptions(stockRemove.elements.pod, facilities.flatMap(([id, info]) =>
+    info.stock_remove_pods.map(pod => [pod, pod + " · " + id + "/" + info.pods[pod]])));
+  const disabled = pending || !serverConnected || !next.stock_edit_online;
+  stockAdd.querySelector("button").disabled = disabled || !stockAdd.elements.port.value;
+  stockRemove.querySelector("button").disabled = disabled || !stockRemove.elements.pod.value;
+
+  const status = document.querySelector("#stock-status");
+  const latest = next.stock_edits[0];
+  const label = latest && (latest.pod + " · " + latest.facility + "/" + latest.port + " · "
+    + (latest.action === "add" ? "추가" : "제거"));
+  status.textContent = latest ? label + " " + ({
+    pending: "확인 대기", applied: "완료", rejected: "거부 · " + latest.reason,
+  })[latest.status] + (next.stock_edit_online ? "" : " · Isaac 재고 편집 연결 대기")
+    : next.stock_edit_online ? "" : "Isaac 재고 편집 연결 대기";
+}
+
 function renderOperations(next) {
   if (!next.facilities) return;
-  document.querySelector("#mode").textContent = next.fleet ? "ROS 2 · 다중 AMR 관제" : "ROS 2 · 모사 운전";
+  renderStockEdits(next);
+  document.querySelector("#mode").textContent = next.auto_dispatch ? "ROS 2 · 자동 공급·회수"
+    : next.fleet ? "ROS 2 · 다중 AMR 관제" : "ROS 2 · 모사 운전";
   document.querySelector("#legacy-help").hidden = Boolean(next.fleet);
   document.querySelector("#flow").hidden = Boolean(next.fleet);
   document.querySelector("#fleet-operations").hidden = false;
+  const mirror = next.map_profile === "mirror_west";
+  const mapImage = document.querySelector("#facility-map-image");
+  const mapSource = mirror ? "/fab_dual_ports.png" : "/fab_station_labels_v1.png";
+  if (mapImage.getAttribute("src") !== mapSource) {
+    mapImage.src = mapSource;
+    mapImage.alt = mirror ? "두 섹터 실습맵의 공정 장비와 투입·배출 포트" : "기존 실습맵의 스토커 및 장비 배치";
+    mapImage.width = mirror ? 1935 : 1530;
+    mapImage.height = mirror ? 954 : 2040;
+  }
+  mapImage.dataset.mapProfile = mirror ? "mirror_west" : "legacy";
   const compatible = Boolean(next.fleet && supportsFleetOperations(next));
-  const facilities = Object.entries(compatible ? next.facility_status : next.facilities).sort(([a], [b]) => a.localeCompare(b));
-  if (!facilityCards.size) {
-    const catalog = document.querySelector("#facility-catalog");
+  const order = {stocker: 0, process_tool: 1, done_stocker: 2, charger: 3};
+  const facilities = Object.entries(compatible ? next.facility_status : next.facilities).sort(([a, itemA], [b, itemB]) =>
+    (order[itemA.kind] ?? 4) - (order[itemB.kind] ?? 4) || a.localeCompare(b));
+  const catalog = document.querySelector("#facility-catalog");
+  const layout = JSON.stringify(facilities.map(([id, info]) => [id, info.kind]));
+  if (catalog.dataset.layout !== layout) {
+    catalog.dataset.layout = layout;
+    catalog.replaceChildren();
+    facilityCards.clear();
     for (const [id, item] of facilities) {
       const card = document.createElement("article");
       const heading = document.createElement("h3");
-      heading.textContent = (item.kind === "stocker" ? "스토커 " : "장비 ") + id;
+      heading.textContent = (facilityLabels[item.kind] || "설비") + " " + id;
       const availability = document.createElement("p");
       availability.className = "facility-status";
       const contents = document.createElement("span");
-      card.append(heading, availability, contents);
+      const ports = next.facilities[id].process_ports;
+      if (ports) {
+        const directions = document.createElement("p");
+        directions.textContent = `투입 ${ports.input} · 배출·회수 ${ports.output}`;
+        card.append(heading, directions, availability, contents);
+      } else {
+        card.append(heading, availability, contents);
+      }
       catalog.append(card);
       facilityCards.set(id, {availability, contents});
     }
   }
   for (const [id, {availability, contents}] of facilityCards) {
     const info = compatible ? next.facility_status[id] : null;
-    if (!info) {
-      availability.textContent = "설비 등록됨";
-      contents.textContent = "물리 칸 상태 미연동";
+    if (next.facilities[id].kind === "charger") {
+      availability.textContent = "충전 위치";
+      contents.textContent = "자동 충전 미연동";
       continue;
     }
-    const holds = [info.reserved_by && "예약 " + info.reserved_by, info.docked_by && "도킹 " + info.docked_by].filter(Boolean);
-    availability.textContent = holds.join(" · ") || (info.occupied ? "Pod 있음" : "비어 있음");
-    contents.textContent = Object.entries(info.pods).map(([pod, port]) => pod + " · " + port).join(" / ") ||
-      (info.occupied ? "이동 중 또는 위치 확인 필요" : "등록된 Pod 없음");
+    if (!info || info.arm_configured === false) {
+      availability.textContent = "설비 등록됨";
+      contents.textContent = mirror && !next.facilities[id].stops.length ? "팔 도킹·작업 칸 미등록" : "물리 칸 상태 미연동";
+      continue;
+    }
+    const holds = [info.reserved_by && "예약 " + info.reserved_by, info.docked_by && "도킹 " + info.docked_by,
+      info.stock_edit_pending && "재고 변경 확인 대기"].filter(Boolean);
+    const process = processLabels[info.process_status];
+    availability.textContent = [process, ...holds].filter(Boolean).join(" · ") ||
+      (info.occupied ? "Pod 있음" : "비어 있음");
+    contents.dataset.podStage = info.process_status === "awaiting_pickup" || info.kind === "done_stocker" ? "done"
+      : info.process_status === "awaiting_intake" || info.kind === "stocker" ? "raw" : "";
+    contents.textContent = info.process_status === "processing" && info.process
+      ? info.process.pod + " · 가공 중"
+      : Object.entries(info.pods).map(([pod, port]) => pod + " · " + port).join(" / ") ||
+        (info.occupied ? "이동 중 또는 위치 확인 필요" : "등록된 Pod 없음");
   }
   const choices = values => values.map(value => [value, value]);
   if (!next.fleet) {
@@ -196,7 +268,12 @@ function renderOperations(next) {
       "서버의 운반 응답 형식이 호환되지 않습니다. 서버에 맞는 화면을 다시 열어 주세요.";
     return;
   }
-  const ports = id => next.facility_status[id]?.ports || [];
+  const dropPorts = id => {
+    const info = next.facility_status[id];
+    if (!info) return {};
+    return info.drop_ports ?? (info.kind === "process_tool" && !info.occupied
+      ? Object.fromEntries(info.ports.map(port => [port, ["S1", "S2", "S3", "S4"]])) : {});
+  };
   const registerPorts = id => next.facility_status[id]?.register_ports || [];
   setOptions(registration.elements.facility, choices(facilities.filter(([, info]) => info.register_ports.length).map(([id]) => id)));
   setOptions(registration.elements.port, choices(registerPorts(registration.elements.facility.value)));
@@ -208,19 +285,25 @@ function renderOperations(next) {
     info.pickup_pods.map(pod => [pod, pod + " · " + id + "/" + info.pods[pod]])) : [];
   setOptions(trip.elements.pod, podChoices);
   const here = next.pod_slots[trip.elements.pod.value];
-  const destinations = here ? facilities.filter(available).filter(([id, info]) =>
-    info.kind === "process_tool" && id !== here.facility && !info.occupied).map(([id]) => id) : [];
-  setOptions(trip.elements.destination, choices(destinations));
-  setOptions(trip.elements.port, choices(ports(trip.elements.destination.value)));
   const pick = here && next.facilities[here.facility].stops.flatMap(stop => stop.picks)
     .find(p => p.team_port === here.port);
-  setOptions(trip.elements.rack_slot, choices(pick?.rack_slots || []));
+  const pickupRacks = pick?.rack_slots || [];
+  const allowedPorts = id => Object.entries(dropPorts(id)).filter(([, racks]) =>
+    racks.some(rack => pickupRacks.includes(rack)));
+  const destinations = here ? facilities.filter(available).filter(([id]) =>
+    id !== here.facility && allowedPorts(id).length).map(([id]) => id) : [];
+  setOptions(trip.elements.destination, choices(destinations));
+  setOptions(trip.elements.port, choices(allowedPorts(trip.elements.destination.value).map(([port]) => port)));
+  const deliveryRacks = dropPorts(trip.elements.destination.value)[trip.elements.port.value] || [];
+  setOptions(trip.elements.rack_slot, choices(pickupRacks.filter(rack => deliveryRacks.includes(rack))));
   const formHint = document.querySelector("#fleet-trip-hint");
-  formHint.textContent = next.paused ? "라인이 보류 중입니다."
+  formHint.textContent = mirror && !facilities.some(([, info]) => info.arm_configured)
+    ? "팀 팔 정차표를 등록하면 이 지도에서 물류 작업을 지시할 수 있습니다."
+    : next.paused ? "라인이 보류 중입니다."
     : !Object.values(next.devices).some(d => d.ready_for_trip) ? "운반 가능한 AMR이 없습니다."
     : !amr ? "작업을 맡길 AMR을 선택하세요."
     : !podChoices.length ? "이 AMR이 집을 수 있는 등록 Pod가 없습니다."
-    : here && !destinations.length ? "현재 배정할 수 있는 도착 장비가 없습니다." : "";
+    : here && !destinations.length ? "현재 배정할 수 있는 도착 설비가 없습니다." : "";
   registration.querySelector("button").disabled = pending || !serverConnected || !registration.elements.port.value;
   trip.querySelector("button").disabled = pending || !serverConnected || next.paused || !next.bridge_online ||
     [...trip.querySelectorAll("select")].some(select => !select.value);
@@ -232,6 +315,20 @@ for (const [form, path] of [[registration, "pods"], [trip, "trips"]]) {
     event.preventDefault();
     if (form.querySelector("button").disabled || !form.reportValidity()) return;
     await mutate("/api/control/fleet/" + path, "POST", Object.fromEntries(new FormData(form)));
+  });
+}
+
+for (const [form, action] of [[stockAdd, "add"], [stockRemove, "remove"]]) {
+  form.addEventListener("change", () => { if (state) renderStockEdits(state); });
+  form.addEventListener("submit", async event => {
+    event.preventDefault();
+    if (form.querySelector("button").disabled || !form.reportValidity()) return;
+    const fields = Object.fromEntries(new FormData(form));
+    const location = action === "add" ? fields : state.pod_slots[fields.pod];
+    if (!location) return;
+    await mutate("/api/control/fleet/stock-edits", "POST", {
+      action, pod: fields.pod, facility: location.facility, port: location.port,
+    });
   });
 }
 
@@ -297,6 +394,8 @@ async function poll() {
     for (const row of devices.values()) row.button.disabled = true;
     trip.querySelector("button").disabled = true;
     registration.querySelector("button").disabled = true;
+    stockAdd.querySelector("button").disabled = true;
+    stockRemove.querySelector("button").disabled = true;
     for (const card of flow.values()) card.add.disabled = card.remove.disabled = true;
   } finally {
     setTimeout(poll, 750);

@@ -87,6 +87,29 @@ class ActionBoundaries(unittest.TestCase):
 
 
 class BackendStopBoundary(unittest.TestCase):
+    def test_departure_requires_same_dock_job_and_confirmed_arm_pose(self):
+        server = DeviceJobServer.__new__(DeviceJobServer)
+        server.executor = NS(state="DOCKED")
+        server.docked_job_id = "supply:to_stocker"
+        server.stowed_job_id = None
+        delivery = NS(job_id="supply:to_tool")
+
+        def report(command, posture):
+            server.arm_status(NS(data=json.dumps(dict(id=command, done=True, ok=True,
+                                                      travel_posture=posture))))
+
+        report("old:loading:stow", True)
+        report("supply:loading:stow", False)
+        self.assertFalse(server.departure_confirmed(delivery))
+        report("supply:loading:stow", True)
+        self.assertTrue(server.departure_confirmed(delivery))
+        self.assertFalse(server.departure_confirmed(NS(job_id="different:to_tool")))
+        server.docked_job_id = "supply:to_tool"
+        pickup = NS(job_id="recovery:to_stocker")
+        self.assertFalse(server.departure_confirmed(pickup))
+        report("supply:unloading:stow", True)
+        self.assertTrue(server.departure_confirmed(pickup))
+
     def test_fault_does_not_claim_stop_from_stale_zero_odometry(self):
         class Handle:
             def publish_feedback(self, message): pass

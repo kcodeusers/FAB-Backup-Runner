@@ -14,6 +14,7 @@ from .database.connection import LineStorage
 from .routers import control, devices
 from .services.dispatch import Dispatch
 from .services.fleet import FleetDispatch
+from .services.map_profile import load_map_profile
 from .services.team_route import load_team_route
 
 
@@ -25,9 +26,17 @@ async def lifespan(app):
     settings = Settings.from_env()
     fleet = os.getenv("FAB_FLEET") == "1"
     route = load_team_route()
+    auto_dispatch = os.getenv("FAB_AUTO_DISPATCH") == "1"
+    if auto_dispatch and not fleet:
+        raise ValueError("FAB_AUTO_DISPATCH=1에는 다중 AMR 모드가 필요합니다.")
     if fleet and route:
         raise ValueError("다중 AMR 모드와 단일 팀 경로 모드를 함께 실행할 수 없습니다.")
     mode = "fleet" if fleet else "team" if route else "simulation"
+    map_profile, facilities = load_map_profile()
+    if route and map_profile != "legacy":
+        raise ValueError("기존 단일 팀 경로는 FAB_MAP_PROFILE=legacy에서만 실행합니다.")
+    app.state.map_profile = map_profile
+    app.state.facilities = facilities
     if mode != "simulation" and not os.getenv("FAB_DB"):
         raise ValueError("실물 운전에는 모사 운전과 분리한 전용 FAB_DB가 필요합니다.")
     devices_config = configured_amrs() if fleet else Dispatch.devices
@@ -42,8 +51,11 @@ async def lifespan(app):
             raise RuntimeError("이 FAB_DB를 사용하는 관제 서버가 이미 실행 중입니다. 워커를 한 개만 사용하세요.") from error
         storage = LineStorage(db)
         try:
-            storage.bind_mode(mode)
-            app.state.line = (FleetDispatch(storage, settings.simulation_speed, devices_config) if fleet
+            # 같은 설비 ID라도 다른 지도의 저장 재고·예약을 이어받지 않습니다.
+            storage.bind_mode("fleet:mirror_west" if fleet and map_profile == "mirror_west" else mode)
+            app.state.line = (FleetDispatch(storage, settings.simulation_speed, devices_config,
+                                            facilities=facilities, map_profile=map_profile,
+                                            auto_dispatch=auto_dispatch) if fleet
                               else Dispatch(storage, settings.simulation_speed, team_route=route))
             yield
         finally:

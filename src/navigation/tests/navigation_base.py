@@ -14,6 +14,7 @@ import time
 p = argparse.ArgumentParser()
 p.add_argument('--run-dir', type=Path, required=True)
 p.add_argument('--ros', action='store_true')
+p.add_argument('--scene', type=Path, help='현재 운용하는 Isaac 장면 USD 경로')
 p.add_argument('--control-profile',type=Path)
 p.add_argument('--follow-camera',action='store_true')
 p.add_argument('--gui', action='store_true')
@@ -64,7 +65,8 @@ class PracticeTask(BaseTask):
         ctx = omni.usd.get_context()
         ctx.new_stage()
         stage = ctx.get_stage()
-        stage.GetRootLayer().subLayerPaths = [str(TEAM / 'fab_scene/fab_practice_fabmover.usda')]
+        scene = a.scene.resolve(strict=True) if a.scene else TEAM / 'fab_scene/fab_practice_fabmover.usda'
+        stage.GetRootLayer().subLayerPaths = [str(scene)]
         stage.SetEditTarget(stage.GetRootLayer())
         if a.ros:
             trial=json.loads((a.run_dir.parent/'profile/config/smoke.json').read_text())
@@ -213,7 +215,7 @@ def run(step_hook=None):
     if trial_profile.get('viewport_view'):
         view=trial_profile['viewport_view']
         set_camera_view(eye=view['eye'],target=view['target'])
-    metadata = dict(asset=str(ASSET / 'robot.usda'), scene=str(TEAM / 'fab_scene/fab_practice_sector.usd'), wrapper=str(TEAM / 'fab_scene/fab_practice_fabmover.usda'), dof_names=names, wheel_indices=task.wi.tolist(), position_source='simulator_ground_truth', commanded_dofs=cfg['base']['drive_joint_names'], arm_gripper='authored USD drive targets unchanged', wheel_damping_sim_profile=500 if a.physics_candidate else None, runtime_wheel_damping=robot._articulation_view._physics_view.get_dof_dampings()[0][task.wi].tolist(), actual_asset_trial=True, sensors_localization_validated=False)
+    metadata = dict(asset=str(ASSET / 'robot.usda'), scene=str(TEAM / 'fab_scene/fab_practice_sector.usd'), wrapper=str(a.scene.resolve() if a.scene else TEAM / 'fab_scene/fab_practice_fabmover.usda'), dof_names=names, wheel_indices=task.wi.tolist(), position_source='simulator_ground_truth', commanded_dofs=cfg['base']['drive_joint_names'], arm_gripper='authored USD drive targets unchanged', wheel_damping_sim_profile=500 if a.physics_candidate else None, runtime_wheel_damping=robot._articulation_view._physics_view.get_dof_dampings()[0][task.wi].tolist(), actual_asset_trial=True, sensors_localization_validated=False)
     metadata['render_timing_before']=render_timing_before
     metadata['render_timing_effective']={key:render_settings.get(key) for key in render_timing_before}
     metadata['sensor_synchronized_step']=sensor_sync_step
