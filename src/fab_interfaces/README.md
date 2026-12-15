@@ -14,9 +14,10 @@
 | --- | --- | --- |
 | `/_fab_job/goal` | `rcl_interfaces/srv/SetParametersAtomically` | 작업 요청과 수락 여부. `fab_job` 문자열 값에 전송 ID와 목표 JSON을 전달한다. |
 | `/_fab_job/cancel` | `rcl_interfaces/srv/SetParametersAtomically` | 같은 전송 ID에 대한 취소 요청과 접수 여부 |
-| `/_fab_job/status` | `std_msgs/msg/String` | 전송 ID별 피드백과 최종 상태·결과 JSON |
+| `/_fab_job/status` | `std_msgs/msg/String` | 전송 ID별 피드백 JSON |
+| `/_fab_job/result` | `rcl_interfaces/srv/SetParametersAtomically` | 같은 전송 ID의 종료 결과 조회 |
 
-서비스는 표준 ROS 메시지 형식을 사용하며 ROS 파라미터를 변경하지 않는다. 취소 접수와 실제 종료는 각각 확인한다. 브리지와 주행·팔 서버는 이 작업 통신을 함께 사용해야 한다. Nav2의 `NavigateToPose`와 기존 Isaac 팔 명령·상태 토픽은 기존 연결을 사용한다.
+서비스는 표준 ROS 메시지 형식을 사용하며 ROS 파라미터를 변경하지 않는다. 취소 접수와 실제 종료는 각각 확인한다. 클라이언트는 목표 수락 응답의 확인 키로 종료 결과 서명을 검증한다. 조회 응답이 없으면 같은 전송 ID의 결과를 다시 요청하며 목표를 다시 실행하지 않는다. 서버는 살아 있는 동안 최근 종료 결과 256개를 보관한다. 브리지와 주행·팔 서버는 이 작업 통신을 함께 사용해야 한다. Nav2의 `NavigateToPose`와 기존 Isaac 팔 명령·상태 토픽은 기존 연결을 사용한다.
 
 ## 노트북에서 빌드
 
@@ -31,4 +32,4 @@ source "$FAB_IFACE/setup.bash"
 python3 -c 'from fab_interfaces.action import DeviceJob, LoadPods, UnloadPods'
 ```
 
-Isaac과 AMR 브리지 터미널에서 모두 동일한 `FAB_IFACE`와 ROS 도메인을 사용한다. 준비된 서비스와 토픽은 `ros2 service list`와 `ros2 topic list`에서 `_fab_job` 경로로 확인할 수 있다.
+Isaac과 AMR 브리지 터미널에서 모두 동일한 `FAB_IFACE`와 ROS 도메인을 사용한다. 준비된 서비스와 토픽은 `ros2 service list --include-hidden-services`와 `ros2 topic list --include-hidden-topics`에서 `_fab_job` 경로로 확인할 수 있다.

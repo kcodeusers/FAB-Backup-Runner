@@ -1,10 +1,12 @@
-"""표준 ROS 2 서비스로 작업·취소를 요청하고 토픽에서 피드백과 결과를 받습니다."""
+"""표준 ROS 2 서비스로 작업·취소·종료 결과를 처리하고 진행률을 토픽으로 보냅니다."""
 
-from collections import deque
+from collections import OrderedDict
 from dataclasses import asdict, fields
+from hmac import compare_digest, digest
 from inspect import isawaitable
 import json
 from math import isfinite
+from secrets import token_bytes
 from time import monotonic, sleep
 from types import SimpleNamespace
 from uuid import UUID, uuid4
@@ -14,8 +16,13 @@ from rcl_interfaces.msg import Parameter, ParameterType, ParameterValue
 from rcl_interfaces.srv import SetParametersAtomically
 from rclpy.action import CancelResponse, GoalResponse
 from rclpy.callback_groups import MutuallyExclusiveCallbackGroup
+from rclpy.clock import Clock, ClockType
 from rclpy.task import Future
 from std_msgs.msg import String
+
+RESULT_POLL_SECONDS = .25
+RESULT_REQUEST_TIMEOUT = 2.0
+RESULT_HISTORY_SIZE = 256
 
 
 def status_topic(name):
@@ -31,13 +38,25 @@ def request_message(payload):
     return SetParametersAtomically.Request(parameters=[Parameter(name="fab_job", value=value)])
 
 
+def read_json(data):
+    try:
+        return json.loads(data)
+    except RecursionError as error:
+        raise ValueError("JSON 중첩 한도를 넘었습니다.") from error
+
+
+def result_signature(key, record):
+    data = json.dumps(record, sort_keys=True, separators=(",", ":"), allow_nan=False).encode()
+    return digest(key, data, "sha256")
+
+
 def read_request(request):
     if len(request.parameters) != 1:
         raise ValueError("작업 서비스에는 한 개의 fab_job 요청이 필요합니다.")
     param = request.parameters[0]
     if param.name != "fab_job" or param.value.type != ParameterType.PARAMETER_STRING:
         raise ValueError("fab_job은 JSON 문자열이어야 합니다.")
-    payload = json.loads(param.value.string_value)
+    payload = read_json(param.value.string_value)
     if not isinstance(payload, dict):
         raise ValueError("fab_job은 JSON 객체여야 합니다.")
     goal_id = payload["goal_id"]
@@ -70,6 +89,9 @@ class ClientJob:
         self.accepted = False
         self.feedback_callback = feedback_callback
         self.result = Future()
+        self.result_key = None
+        self.result_request = None
+        self.requested_at = 0.0
 
     def get_result_async(self):
         return self.result
@@ -85,11 +107,14 @@ class JobClient:
         self.jobs = {}
         self.goal_client = node.create_client(SetParametersAtomically, service_name(name, "goal"), callback_group=callback_group)
         self.cancel_client = node.create_client(SetParametersAtomically, service_name(name, "cancel"), callback_group=callback_group)
+        self.result_client = node.create_client(SetParametersAtomically, service_name(name, "result"), callback_group=callback_group)
         self.status = node.create_subscription(String, status_topic(name), self.receive, 50, callback_group=callback_group)
+        # 시뮬레이션 시계가 멈춰도 종료 결과는 계속 조회합니다.
+        self.result_timer = node.create_timer(RESULT_POLL_SECONDS, self.poll_results, clock=Clock(clock_type=ClockType.STEADY_TIME))
 
     def server_is_ready(self):
         return (self.goal_client.service_is_ready() and self.cancel_client.service_is_ready()
-                and self.status.get_publisher_count() == 1)
+                and self.result_client.service_is_ready() and self.status.get_publisher_count() == 1)
 
     def wait_for_server(self, timeout_sec=None):
         deadline = monotonic() + timeout_sec if timeout_sec is not None else float("inf")
@@ -116,7 +141,13 @@ class JobClient:
 
     def acceptance(self, future, job, accepted):
         try:
-            job.accepted = future.result().result.successful
+            reply = future.result().result
+            if reply.successful:
+                key = bytes.fromhex(reply.reason)
+                if len(key) != 32:
+                    raise ValueError("작업 수락 응답에 올바른 결과 확인 키가 없습니다.")
+                job.result_key = key
+                job.accepted = True
         except Exception as error:
             self.jobs.pop(job.id, None)
             accepted.set_exception(error)
@@ -139,22 +170,56 @@ class JobClient:
         self.cancel_client.call_async(request).add_done_callback(done)
         return result
 
+    def poll_results(self):
+        now = monotonic()
+        for job in tuple(self.jobs.values()):
+            if job.result_key is None:
+                continue
+            pending = job.result_request
+            if pending is not None:
+                if pending.done():
+                    job.result_request = None
+                    self.read_result(job, pending)
+                elif now - job.requested_at >= RESULT_REQUEST_TIMEOUT:
+                    self.result_client.remove_pending_request(pending)
+                    job.result_request = None
+                continue
+            if self.result_client.service_is_ready():
+                try:
+                    job.result_request = self.result_client.call_async(request_message(dict(goal_id=job.id)))
+                    job.requested_at = now
+                except RuntimeError as error:
+                    self.node.get_logger().warning(f"FabFlow 결과 조회 재시도: {error}")
+
+    def read_result(self, job, future):
+        try:
+            reply = future.result().result
+            if not reply.successful:
+                return  # 서버가 아직 실행 중이면 같은 ID의 결과만 다시 조회합니다.
+            record = read_json(reply.reason)
+            if not isinstance(record, dict) or record.get("goal_id") != job.id:
+                raise ValueError("다른 작업의 종료 결과입니다.")
+            signature = bytes.fromhex(record.pop("signature"))
+            if not compare_digest(signature, result_signature(job.result_key, record)):
+                raise ValueError("이 작업을 수락한 서버의 결과 서명이 아닙니다.")
+            status = record["status"]
+            if status not in (GoalStatus.STATUS_SUCCEEDED, GoalStatus.STATUS_CANCELED, GoalStatus.STATUS_ABORTED):
+                raise ValueError("잘못된 작업 종료 상태입니다.")
+            value = decode(self.job_type.Result, record["data"])
+        except (KeyError, TypeError, RuntimeError, OverflowError, ValueError) as error:
+            self.node.get_logger().warning(f"FabFlow 종료 결과 확인 실패: {error}")
+            return
+        self.jobs.pop(job.id, None)
+        job.result.set_result(SimpleNamespace(status=status, result=value))
+
     def receive(self, message):
         try:
-            event = json.loads(message.data)
+            event = read_json(message.data)
             if not isinstance(event, dict) or not isinstance(event.get("goal_id"), str):
                 return
             job = self.jobs.get(event["goal_id"])
-            if job is None:
-                return
-            if event.get("kind") == "result":
-                status = event["status"]
-                if status not in (GoalStatus.STATUS_SUCCEEDED, GoalStatus.STATUS_CANCELED, GoalStatus.STATUS_ABORTED):
-                    raise ValueError("잘못된 작업 종료 상태입니다.")
-                value = decode(self.job_type.Result, event["data"])
-                self.jobs.pop(job.id, None)
-                job.result.set_result(SimpleNamespace(status=status, result=value))
-            elif event.get("kind") == "feedback" and job.feedback_callback is not None:
+            # 상태 토픽은 화면의 진행 정보에만 사용합니다. 재고를 확정하는 결과는 별도로 조회합니다.
+            if job is not None and event.get("kind") == "feedback" and job.feedback_callback is not None:
                 value = decode(self.job_type.Feedback, event["data"])
                 job.feedback_callback(SimpleNamespace(feedback=value))
         except (KeyError, OverflowError, ValueError) as error:
@@ -168,6 +233,7 @@ class ServerJob:
         self.goal_id = SimpleNamespace(uuid=UUID(hex=goal_id).bytes)
         self.request = request
         self.status = GoalStatus.STATUS_EXECUTING
+        self.result_key = token_bytes(32)
         self.is_cancel_requested = False
 
     def publish_feedback(self, feedback):
@@ -191,7 +257,7 @@ class JobServer:
         self.goal_callback = goal_callback
         self.cancel_callback = cancel_callback
         self.jobs = {}
-        self.finished_ids = deque(maxlen=256)
+        self.results = OrderedDict()
         self.topic = status_topic(name)
         if node.count_publishers(self.topic):
             raise ValueError(f"FabFlow 작업 서버가 이미 있습니다: {name}")
@@ -200,6 +266,10 @@ class JobServer:
         self.requests = MutuallyExclusiveCallbackGroup()
         self.goal_service = node.create_service(SetParametersAtomically, service_name(name, "goal"), self.goal, callback_group=self.requests)
         self.cancel_service = node.create_service(SetParametersAtomically, service_name(name, "cancel"), self.cancel, callback_group=self.requests)
+        self.result_service = node.create_service(SetParametersAtomically, service_name(name, "result"), self.result, callback_group=self.requests)
+
+    def register_goal_callback(self, goal_callback):
+        self.goal_callback = goal_callback
 
     def goal(self, request, response):
         try:
@@ -210,7 +280,7 @@ class JobServer:
             return response
         executor = self.node.executor
         if (executor is None or self.node.count_publishers(self.topic) != 1
-                or goal_id in self.jobs or goal_id in self.finished_ids):
+                or goal_id in self.jobs or goal_id in self.results):
             response.result.reason = "작업 서버 또는 요청 ID를 확인하세요."
             return response
         if self.goal_callback and self.goal_callback(job) != GoalResponse.ACCEPT:
@@ -219,6 +289,7 @@ class JobServer:
         self.jobs[goal_id] = handle
         executor.create_task(self.execute, handle)
         response.result.successful = True
+        response.result.reason = handle.result_key.hex()
         return response
 
     def cancel(self, request, response):
@@ -237,6 +308,18 @@ class JobServer:
         response.result.successful = True
         return response
 
+    def result(self, request, response):
+        try:
+            goal_id, _ = read_request(request)
+        except (KeyError, ValueError) as error:
+            response.result.reason = str(error)
+            return response
+        record = self.results.get(goal_id)
+        if record is not None:
+            response.result.successful = True
+            response.result.reason = record
+        return response
+
     async def execute(self, job):
         try:
             result = self.execute_callback(job)
@@ -244,15 +327,22 @@ class JobServer:
                 result = await result
             if job.status == GoalStatus.STATUS_EXECUTING:
                 job.abort()
-            self.publish(job.id, "result", result, status=job.status)
+            self.store_result(job, result)
         except Exception as error:
             self.node.get_logger().error(f"FabFlow 작업 실행 실패: {error}")
-            self.publish(job.id, "result", self.job_type.Result(), status=GoalStatus.STATUS_ABORTED)
+            job.abort()
+            self.store_result(job, self.job_type.Result())
         finally:
-            # 같은 전송 요청을 다시 받아도 이미 실행한 물류 동작을 반복하지 않습니다.
-            self.finished_ids.append(job.id)
             self.jobs.pop(job.id, None)
 
-    def publish(self, goal_id, kind, data, **fields):
-        self.status.publish(String(data=json.dumps(dict(goal_id=goal_id, kind=kind, data=asdict(data), **fields),
+    def store_result(self, job, result):
+        # 결과 조회 요청이 유실돼도 물류 동작을 다시 실행하지 않고 이 기록을 반환합니다.
+        record = dict(goal_id=job.id, status=job.status, data=asdict(result))
+        signature = result_signature(job.result_key, record).hex()
+        self.results[job.id] = json.dumps(dict(record, signature=signature), allow_nan=False)
+        if len(self.results) > RESULT_HISTORY_SIZE:
+            self.results.popitem(last=False)
+
+    def publish(self, goal_id, kind, data):
+        self.status.publish(String(data=json.dumps(dict(goal_id=goal_id, kind=kind, data=asdict(data)),
                                                  allow_nan=False)))

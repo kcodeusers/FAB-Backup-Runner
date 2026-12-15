@@ -61,7 +61,12 @@ class LoadExecutor(E.Executor):
                     g = UnloadPods.Goal(job_id=f"{self.out.parent.name}_leg{self.leg}", station=arm["station"],
                                         rack_slots=list(arm.get("rack_slots", []))[:n], ports=list(arm.get("ports", []))[:n])
                     self.event("arm_unload_requested")
-                    self.unload_ac.send_goal_async(g, feedback_callback=self.unload_fb).add_done_callback(self.unload_accepted)
+                    try:
+                        future = self.unload_ac.send_goal_async(g, feedback_callback=self.unload_fb)
+                    except (RuntimeError, ValueError) as error:
+                        self.fail(f"unload_goal_send_failed: {error}")
+                    else:
+                        future.add_done_callback(self.unload_accepted)
             elif arm.get("op") == "unload":
                 n = int(arm.get("count", 1))
                 ports = list(arm.get("ports", []))
@@ -77,7 +82,12 @@ class LoadExecutor(E.Executor):
                     g = LoadPods.Goal(job_id=f"{self.out.parent.name}_leg{self.leg}", station=arm["station"],
                                       pods=list(arm["pods"]), rack_slots=list(arm.get("rack_slots", [])))
                     self.event("arm_load_requested")
-                    self.load.send_goal_async(g, feedback_callback=self.load_fb).add_done_callback(self.load_accepted)
+                    try:
+                        future = self.load.send_goal_async(g, feedback_callback=self.load_fb)
+                    except (RuntimeError, ValueError) as error:
+                        self.fail(f"load_goal_send_failed: {error}")
+                    else:
+                        future.add_done_callback(self.load_accepted)
             else:
                 self.arm_done(dict(op="none"))
         super().tick()
@@ -114,7 +124,11 @@ class LoadExecutor(E.Executor):
         self.unload_next()
 
     def unload_accepted(self, f):
-        h = f.result()
+        try:
+            h = f.result()
+        except Exception as error:
+            self.fail(f"unload_goal_response_failed: {error}")
+            return
         if not h.accepted:
             self.fail("unload_goal_rejected")
             return
@@ -132,7 +146,11 @@ class LoadExecutor(E.Executor):
                            ports=list(r.ports), reasons=list(r.reasons), stowed=r.stowed))
 
     def load_accepted(self, f):
-        h = f.result()
+        try:
+            h = f.result()
+        except Exception as error:
+            self.fail(f"load_goal_response_failed: {error}")
+            return
         if not h.accepted:
             self.fail("load_goal_rejected")
             return
