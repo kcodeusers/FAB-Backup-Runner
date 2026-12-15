@@ -176,7 +176,7 @@ class PodRobotDataGen:
             self.lab_bad += 1
             return None
         face = v["T_w_pod"][:3, :3] @ np.array([0, -0.1121, 0.107]) + v["T_w_pod"][:3, 3]
-        gt = {"scene": scene, "kind": kind, "light": round(light, 3), "tint": [round(x, 3) for x in tint],
+        gt = {"scene": scene, "kind": kind, "pod_state": self.task.pod_state.get("TARGET", ""), "light": round(light, 3), "tint": [round(x, 3) for x in tint],
               "dist": round(float(np.linalg.norm(face - Tc[:3, 3])), 4), "q": [round(float(x), 5) for x in v["q"]],
               "cam_fk_err_mm": round(float(err * 1000), 3), "T_cam_pod": T_cv.tolist(), "T_w_pod": v["T_w_pod"].tolist(),
               "T_w_cam_usd": Tc.tolist(), **v["info"]}
@@ -246,7 +246,7 @@ class PodRobotDataGen:
             c = cols[i] if vis == 2 else (150, 150, 150)
             cv2.circle(im, (int(round(u)), int(round(v))), 4, c, -1 if vis == 2 else 1)
             cv2.putText(im, str(i), (int(u) + 5, int(v) - 5), cv2.FONT_HERSHEY_SIMPLEX, 0.45, c, 1)
-        cv2.putText(im, f"{gt['scene']} back {gt['back']:.2f} d {gt['dist']:.2f} s {gt['s']} L {gt['light']:.2f}",
+        cv2.putText(im, f"{gt['scene']} {gt.get('pod_state', '')} back {gt['back']:.2f} d {gt['dist']:.2f} s {gt['s']} L {gt['light']:.2f}",
                     (8, 22), cv2.FONT_HERSHEY_SIMPLEX, 0.6, (255, 255, 255), 2)
         cv2.imwrite(str(self.out / "overlay" / f"{name}_{fn}.jpg"), im)
 

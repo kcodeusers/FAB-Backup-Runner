@@ -16,6 +16,11 @@ JOBS = {
                 out=ROOT / "runs/bench_v3/weights", epochs=60),
     "slot": dict(init=ROOT / "runs/bench_v2/yolo11s-pose.pt", data=ROOT / "data/slot_robot/yolo/data.yaml",
                  out=ROOT / "runs/slot_v1/weights", epochs=100),
+    # 3차 (2026-12-14): 색 있는 Pod(공정 전 주황 / 후 초록) + 새 메카넘 로봇(빨간 손가락). 클래스가 바뀌어 처음(yolo11s-pose)부터
+    "pod_color": dict(init=ROOT / "runs/bench_v2/yolo11s-pose.pt", data=ROOT / "data/pod_color/yolo/data.yaml",
+                      out=ROOT / "runs/pod_color_v1/weights", epochs=100),
+    "slot_color": dict(init=ROOT / "runs/bench_v2/yolo11s-pose.pt", data=ROOT / "data/slot_color/yolo/data.yaml",
+                       out=ROOT / "runs/slot_color_v1/weights", epochs=100),
 }
 job = JOBS[sys.argv[1]]
 t0 = time.time()
