@@ -8,7 +8,8 @@ import time
 from types import SimpleNamespace as NS
 
 import rclpy
-from rclpy.action import ActionClient, ActionServer, CancelResponse
+from rclpy.action import ActionServer, CancelResponse
+from fab_interfaces.transport import JobClient
 from rclpy.callback_groups import ReentrantCallbackGroup
 from rclpy.executors import MultiThreadedExecutor
 from nav2_msgs.action import NavigateToPose
@@ -58,7 +59,7 @@ def main():
         goal.succeed();return NavigateToPose.Result()
     nav=ActionServer(fixture,NavigateToPose,'navigate_to_pose',navigate,
         cancel_callback=lambda _:CancelResponse.ACCEPT,callback_group=group)
-    client=ActionClient(fixture,DeviceJob,'/contract_test/run_job',callback_group=group)
+    client=JobClient(fixture,DeviceJob,'/contract_test/run_job',callback_group=group)
     executor=MultiThreadedExecutor(num_threads=4);executor.add_node(node);executor.add_node(fixture)
     def spin():
         try: executor.spin()

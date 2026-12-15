@@ -10,7 +10,7 @@ from uuid import uuid4
 import rclpy
 from fab_interfaces.action import DeviceJob, LoadPods
 from action_msgs.msg import GoalStatus
-from rclpy.action import ActionClient
+from fab_interfaces.transport import JobClient
 from rclpy.executors import ExternalShutdownException
 from rclpy.node import Node
 from std_msgs.msg import Empty, String
@@ -202,9 +202,9 @@ class Bridge(Node):
             from fab_interfaces.action import UnloadPods
             unload_type = UnloadPods
         self.devices = {
-            amr: Execution(ActionClient(self, DeviceJob, f"{amr}/run_job"),
-                           ActionClient(self, LoadPods, f"{amr}/load"), self.get_logger(),
-                           ActionClient(self, unload_type, f"{amr}/unload") if unload_type else None, unload_type)
+            amr: Execution(JobClient(self, DeviceJob, f"{amr}/run_job"),
+                           JobClient(self, LoadPods, f"{amr}/load"), self.get_logger(),
+                           JobClient(self, unload_type, f"{amr}/unload") if unload_type else None, unload_type)
         }
         self.isaac_seen = float("-inf")
         self.last_response = float("-inf")

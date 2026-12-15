@@ -25,7 +25,8 @@ try:
     from fab_interfaces.action import UnloadPods
 except ImportError:            # 인터페이스 빌드가 UnloadPods 추가(2026-12-14) 전이면 적재만 제공
     UnloadPods = None
-from rclpy.action import ActionServer, CancelResponse, GoalResponse
+from rclpy.action import CancelResponse, GoalResponse
+from fab_interfaces.transport import JobServer
 from rclpy.callback_groups import ReentrantCallbackGroup
 from rclpy.executors import ExternalShutdownException, MultiThreadedExecutor
 from rclpy.node import Node
@@ -126,13 +127,11 @@ class LoadServer(Node):
         group = ReentrantCallbackGroup()
         self.rack = {}                      # 칸 -> Pod. 내려놓기가 아직 없어서 이 노드가 실은 것만 기억
         self.arm = MockArm(mock_s, self.rack) if mock_s > 0 else ArmLink(self, amr, group)
-        ActionServer(self, LoadPods, f"{amr}/load", self.execute,
-                     goal_callback=self.accept, cancel_callback=lambda _: CancelResponse.ACCEPT,
-                     callback_group=group)
+        JobServer(self, LoadPods, f"{amr}/load", self.execute,
+                     goal_callback=self.accept, cancel_callback=lambda _: CancelResponse.ACCEPT)
         if UnloadPods is not None:
-            ActionServer(self, UnloadPods, f"{amr}/unload", self.execute_unload,
-                         goal_callback=self.accept_unload, cancel_callback=lambda _: CancelResponse.ACCEPT,
-                         callback_group=group)
+            JobServer(self, UnloadPods, f"{amr}/unload", self.execute_unload,
+                         goal_callback=self.accept_unload, cancel_callback=lambda _: CancelResponse.ACCEPT)
         self.get_logger().info(f"적재 서버 준비: /fabflow/{amr}/load ({'모사' if mock_s > 0 else 'Isaac 실행기'})")
         self.get_logger().info(f"하역 서버 준비: /fabflow/{amr}/unload" if UnloadPods is not None
                                else "하역 서버 없음: fab_interfaces 에 UnloadPods 가 없음 (colcon build 다시)")

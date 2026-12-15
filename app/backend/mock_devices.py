@@ -5,8 +5,8 @@ from time import monotonic, sleep
 
 import rclpy
 from fab_interfaces.action import DeviceJob, LoadPods
-from rclpy.action import ActionServer, CancelResponse, GoalResponse
-from rclpy.callback_groups import ReentrantCallbackGroup
+from rclpy.action import CancelResponse, GoalResponse
+from fab_interfaces.transport import JobServer
 from rclpy.executors import ExternalShutdownException, MultiThreadedExecutor
 from rclpy.node import Node
 from rclpy.signals import SignalHandlerOptions
@@ -22,10 +22,9 @@ class MockDevice:
         self.busy = False
         self.job_id = ""
         self.elapsed = 0.0
-        self.server = ActionServer(
+        self.server = JobServer(
             node, DeviceJob, f"{name}/run_job", self.execute,
             goal_callback=self.accept, cancel_callback=lambda _: CancelResponse.ACCEPT,
-            callback_group=ReentrantCallbackGroup(),
         )
 
     def accept(self, goal):
@@ -64,9 +63,9 @@ class MockDevice:
 
 class MockLoad:
     def __init__(self, node, name):
-        self.server = ActionServer(
+        self.server = JobServer(
             node, LoadPods, f"{name}/load", self.execute,
-            callback_group=ReentrantCallbackGroup(), cancel_callback=lambda _: CancelResponse.ACCEPT,
+            cancel_callback=lambda _: CancelResponse.ACCEPT,
         )
 
     def execute(self, goal):

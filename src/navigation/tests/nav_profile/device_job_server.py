@@ -5,8 +5,8 @@ The adapter is opt-in and requires explicit, reviewed station/port bindings.
 """
 import json
 import math
-from rclpy.action import ActionServer, CancelResponse, GoalResponse
-from rclpy.callback_groups import ReentrantCallbackGroup
+from rclpy.action import CancelResponse, GoalResponse
+from fab_interfaces.transport import JobServer, status_topic
 from rclpy.task import Future
 from fab_interfaces.action import DeviceJob
 from std_msgs.msg import String
@@ -32,11 +32,8 @@ class DeviceJobServer:
         self.stowed_job_id = None
         topic = cfg.get("arm_stow_status_topic")
         self.arm_subscription = executor.create_subscription(String, topic, self.arm_status, 10) if topic else None
-        if executor.get_publishers_info_by_topic(cfg['action_name']+'/_action/status'):
-            raise ValueError('DeviceJob already owned by another server; stop mock_devices before real AMR')
-        self.server = ActionServer(executor, DeviceJob, cfg['action_name'], self.execute,
-            goal_callback=self.accept, cancel_callback=self.cancel,
-            callback_group=ReentrantCallbackGroup())
+        self.server = JobServer(executor, DeviceJob, cfg['action_name'], self.execute,
+            goal_callback=self.accept, cancel_callback=self.cancel)
         executor.state = 'IDLE'
 
     def arm_status(self, message):
@@ -70,7 +67,7 @@ class DeviceJobServer:
         node = self.executor
         station = self.bindings.get(goal.destination)
         velocity_publishers = node.get_publishers_info_by_topic(f'/{node.cfg["robot_id"]}/cmd_vel')
-        action_publishers = node.get_publishers_info_by_topic(node.cfg['backend']['action_name']+'/_action/status')
+        action_publishers = node.get_publishers_info_by_topic(status_topic(node.cfg['backend']['action_name']))
         departure_blocked = (node.state=='DOCKED' and goal.job_id not in self.completed
                              and not node.cfg['backend'].get('empty_robot_trial',False)
                              and not self.departure_confirmed(goal))

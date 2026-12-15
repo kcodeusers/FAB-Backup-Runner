@@ -24,7 +24,7 @@ sys.path.insert(0, str(args.profile))
 
 import rclpy  # noqa: E402
 from geometry_msgs.msg import Twist  # noqa: E402
-from rclpy.action import ActionClient  # noqa: E402
+from fab_interfaces.transport import JobClient  # noqa: E402
 from std_msgs.msg import Bool, String  # noqa: E402
 
 import executor as E  # noqa: E402  (팀 파일을 run 폴더에 복사한 것)
@@ -38,12 +38,12 @@ except ImportError:                    # 인터페이스 빌드가 UnloadPods �
 class LoadExecutor(E.Executor):
     def __init__(self, out):
         super().__init__(out)
-        self.load = ActionClient(self, LoadPods, f"/fabflow/{args.amr}/load")
+        self.load = JobClient(self, LoadPods, f"/fabflow/{args.amr}/load")
         self._arm_for = None
         self.loads = []
         self._phase = ""
         # 하역: 팀 UnloadPods Action (2026-12-14 추가). 인터페이스가 옛 빌드라 없으면 예전처럼 팔 실행기 JSON 토픽으로 바로
-        self.unload_ac = ActionClient(self, UnloadPods, f"/fabflow/{args.amr}/unload") if UnloadPods else None
+        self.unload_ac = JobClient(self, UnloadPods, f"/fabflow/{args.amr}/unload") if UnloadPods else None
         self.arm_pub = self.create_publisher(String, f"/fabflow/{args.amr}/arm/cmd", 10)
         self.create_subscription(String, f"/fabflow/{args.amr}/arm/status", self.arm_status, 10)
         self.unload = None
