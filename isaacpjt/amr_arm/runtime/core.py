@@ -46,6 +46,13 @@ class StationaryWindow:
         self.samples = deque()
         self.latest = {'valid': False}
 
+    def rebase(self, position, quaternion):
+        """Rebase chassis samples to the fixture pose, retaining time and arm history."""
+        self.samples = deque(
+            (stamp, position.copy(), quaternion.copy(), joints)
+            for stamp, _, _, joints in self.samples
+        )
+
     def observe(self, now, position, quaternion, joints, raw_speeds):
         if self.samples and not 0 < now - self.samples[-1][0] <= 1.5 * self.dt:
             self.samples.clear()
@@ -343,10 +350,14 @@ class RobotRuntime:
                  and angular <= gate['body_angular_speed_rad_s'])
         if self.mode=='work' and self.work_fixture.enabled:
             q=np.asarray(self.robot.get_joint_positions())
+            was_active = self.work_fixture.active
             self.work_fixture.align_when_stopped(self.robot,
                 gate['body_linear_speed_m_s'], gate['body_angular_speed_rad_s'],
                 bool(np.max(abs(q[self.ai]-self.travel_posture))<.08), arm_speed > .01,
                 measured_stationary=still if self.stationary_window is not None else None)
+            if self.stationary_window is not None and self.work_fixture.active and not was_active:
+                position, quaternion = WorkPoseFixture.pose(*self.robot.get_world_pose())
+                self.stationary_window.rebase(position, quaternion)
         elif self.work_fixture.active:self.enforce_work_pose()
         needs_height_lock=self.cfg['base'].get('ride_height_policy',{}).get('travel_suspension_clamps_closed_required',False) and (not all(s=='closed' for s in self.io.state) or not self.io.travel)
         if (self.mode=='work' or needs_height_lock) and still:self._brake(True)

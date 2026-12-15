@@ -92,6 +92,41 @@ class FixtureRuntimeTests(unittest.TestCase):
         u,r=self.runtime();u.request_mode('work')
         with self.action_module():result=u.step(0.)
         self.assertFalse(result['arm_work_permit']);self.assertEqual(result['decision']['state'],'WAIT_WORK_REFERENCE');self.assertEqual(r.pose_writes,0)
+    def test_first_work_alignment_rebases_only_chassis_history(self):
+        runtime, robot = self.runtime()
+        target = np.array([1., 2., 0.])
+        robot.p = target + np.array([.007, 0., 0.])
+        robot.orientation = np.array([np.cos(.004), 0., 0., np.sin(.004)])
+        runtime.set_work_reference('existing_station', target, [1., 0., 0., 0.], 'software regression')
+        runtime.request_mode('work')
+        window = runtime.stationary_window
+        window_steps = round(window.span / runtime.dt)
+        arm_index = runtime.ai[0]
+        arm_drift = .001
+
+        with self.action_module():
+            for frame in range(window_steps + 1):
+                robot.q[arm_index] = runtime.travel_posture[0] + arm_drift * frame / window_steps
+                result = runtime.step(frame * runtime.dt)
+            self.assertTrue(runtime.work_fixture.active)
+            self.assertTrue(runtime.work_fixture.verified)
+            first_window = result['stationary_observation']
+
+            result = runtime.step((window_steps + 1) * runtime.dt)
+            observed = result['stationary_observation']
+            self.assertTrue(observed['valid'])
+            self.assertEqual(observed['sample_count'], first_window['sample_count'])
+            self.assertAlmostEqual(observed['sample_start_s'], runtime.dt)
+            self.assertAlmostEqual(observed['linear_speed_m_s'], 0.)
+            self.assertAlmostEqual(observed['angular_speed_rad_s'], 0.)
+            self.assertAlmostEqual(observed['arm_speed_rad_s'], arm_drift * (window_steps - 1) / window_steps / window.span)
+
+            robot.p[0] += .007
+            result = runtime.step((window_steps + 2) * runtime.dt)
+            observed = result['stationary_observation']
+            self.assertAlmostEqual(observed['linear_speed_m_s'], .007 / window.span)
+            self.assertFalse(observed['stationary'])
+
     def ready(self):
         u,r=self.runtime();u.set_work_reference('existing_station',[1.,2.,0.],[1.,0.,0.,0.],'team_station_file:entry');u.request_mode('work')
         with self.action_module():

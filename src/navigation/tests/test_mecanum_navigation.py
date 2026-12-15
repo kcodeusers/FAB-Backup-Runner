@@ -77,6 +77,44 @@ class HolonomicContracts(unittest.TestCase):
   self.assertEqual(n.state,'WAIT_WORK_PERMIT');self.assertIsNone(n.arm_started);self.assertNotIn('amr_arrived_docked',[e['event']for e in n.events])
   self.observe(n,2.+hold,target,work=True);self.assertEqual(n.state,'ARM_HOLD');self.assertIsNotNone(n.arm_started)
   self.observe(n,2.1+hold,target,work=False);self.assertEqual(n.state,'FAULT');self.assertEqual(self.last_cmd,(0.,0.,0.))
+ def test_work_hold_alignment_keeps_dock_waiting_for_permit(self):
+  from test_work_pose_integration import REFERENCE, RuntimeGlue
+
+  node = self.node()
+  adapter, robot, bridge, fixtures = RuntimeGlue().adapter()
+  robot.p = np.asarray(REFERENCE['position_m']) + [.007, 0., 0.]
+  bridge.mode = 'work'
+  node.state = 'WAIT_WORK_PERMIT'
+  node.cfg['stations'][0]['dock'] = [*REFERENCE['position_m'][:2], 0.]
+  dt = adapter.runtime.dt
+  window_steps = round(adapter.runtime.stationary_window.span / dt)
+
+  def tick_with_runtime_status(now):
+   status = dict(bridge.drive_status, stamp=now, robot_id=node.cfg['robot_id'])
+   node.runtime_status(N(data=json.dumps(status)))
+   node.odom_buffer.append((now, [*robot.p[:2], 0.], 0., 0., 0., 0.))
+   self.clock[0] = now
+   node.tick()
+
+  with fixtures.FixtureRuntimeTests.action_module(self):
+   for frame in range(window_steps + 2):
+    now = 1. + frame * dt
+    adapter.forward((0., 0., 0.), now, True, bridge)
+   self.assertTrue(adapter.runtime.work_fixture.active)
+   self.assertFalse(bridge.drive_status['arm_work_permit'])
+   tick_with_runtime_status(now)
+   self.assertEqual(node.state, 'WAIT_WORK_PERMIT')
+   self.assertEqual(self.last_cmd, (0., 0., 0.))
+
+   settle_steps = math.ceil(adapter.cfg['work_hold_candidate']['pose_gate_initial_proposals']['settle_s'] / dt)
+   for frame in range(window_steps + 2, window_steps + settle_steps + 3):
+    now = 1. + frame * dt
+    adapter.forward((0., 0., 0.), now, True, bridge)
+   self.assertTrue(bridge.drive_status['arm_work_permit'])
+   tick_with_runtime_status(now)
+   self.assertEqual(node.state, 'ARM_HOLD')
+   self.assertEqual(self.last_cmd, (0., 0., 0.))
+
  def test_backend_goal_waits_for_travel_permit_without_advancing_leg(self):
   n=self.node();n.cfg['egress_to_approach']=False;sent=[];n.send_navigation_pose=lambda *args:sent.append(args)
   n.send_goal();self.assertEqual(n.state,'WAIT_TRAVEL_PERMIT');self.assertEqual(sent,[])
