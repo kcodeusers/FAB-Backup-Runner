@@ -16,7 +16,8 @@ class Configuration(unittest.TestCase):
  def test_main_configuration_works_without_legacy_keys(self):
   cfg,p=effective_configuration(ASSET,{})
   self.assertNotIn('command_smoothing',cfg['base']);self.assertEqual(cfg['base']['drive_joint_names'],['FL_wheel_joint','FR_wheel_joint','RL_wheel_joint','RR_wheel_joint']);self.assertEqual(p['isaac_command_profile']['command_smoothing']['control_period_s'],1/240)
-  self.assertAlmostEqual(p['isaac_command_profile']['cmd_vel_limits']['linear_m_s'],.5/math.sqrt(2))
+  self.assertAlmostEqual(p['isaac_command_profile']['cmd_vel_limits']['linear_m_s'],.5)
+  self.assertEqual(p['translation_speed_policy'],'vector_norm')
  def test_local_v4_api_is_available_without_old_pr33(self):
   _,p=effective_configuration(ASSET,{})
   self.assertFalse(p['asset_runtime']['candidate'])
@@ -44,7 +45,18 @@ class HolonomicContracts(unittest.TestCase):
   root=tempfile.TemporaryDirectory();self.addCleanup(root.cleanup);path=Path(root.name);_,cfg=configuration();p=path/'config.json';p.write_text(json.dumps(cfg));n=Executor(path,config_path=p);self.addCleanup(n.destroy_node);self.addCleanup(n.log.close);self.clock=[1.];n.now_s=lambda:self.clock[0];n.cmd_pub=N(publish=lambda m:setattr(self,'last_cmd',(m.linear.x,m.linear.y,m.angular.z)));n.obstacle_guard=N(check=lambda *a:dict(blocked=False));n.navigation_speed_guard=None
   return n
  def observe(self,n,t,pose=None,vx=0.,vy=0.,w=0.,travel=False,work=False):
-  self.clock[0]=t;n.odom_buffer.append((t,pose or [0.,0.,0.],math.hypot(vx,vy),w,vx,vy));n.drive_status=dict(stamp=t,robot_id=n.cfg['robot_id'],travel_permit=travel,arm_work_permit=work);n.tick()
+  self.clock[0]=t;n.odom_buffer.append((t,pose or [0.,0.,0.],math.hypot(vx,vy),w,vx,vy));n.drive_status=dict(stamp=t,robot_id=n.cfg['robot_id'],travel_permit=travel,arm_work_permit=work)
+  n.stationary_buffer.append((t,dict(valid=True,frame_id='world',sample_end_s=t,
+                                     linear_speed_m_s=math.hypot(vx,vy),angular_speed_rad_s=abs(w))))
+  n.tick()
+ def test_docking_uses_current_window_sample_not_instantaneous_odom(self):
+  n=self.node(); n.v,n.w=.1,.05
+  n.stationary_buffer.append((1.,dict(valid=True,frame_id='world',sample_end_s=1.,
+                                      linear_speed_m_s=.001,angular_speed_rad_s=.001)))
+  n.stationary_buffer.append((1.1,dict(valid=False,frame_id='world',sample_end_s=1.1)))
+  self.assertEqual(n.dock_motion(1.05),(.001,.001))
+  self.assertEqual(n.dock_motion(1.1),(math.inf,math.inf))
+  self.assertEqual(n.dock_motion(10.),(math.inf,math.inf))
  def test_linear_y_bridge_and_executor_are_preserved(self):
   from navigation_bridge import AmrBridge
   from executor import Executor
@@ -140,7 +152,8 @@ class EvidenceAudit(unittest.TestCase):
   spec=importlib.util.spec_from_file_location('verify_mecanum',NAV/'tests/verify_empty_trial.py');m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m);_,cfg=configuration();profile=cfg['isaac_command_profile']
   def check(command):return m.command_envelope([dict(t=1+i/240,valid=True,shaped=list(command)) for i in range(5)],profile,True)
   metrics,ok=check((0.,.1,0.));self.assertTrue(ok);self.assertEqual(len(metrics['max_normal_command_acceleration']),3)
-  for command in [(0.,0.,.4),(0.,.4,0.),(0.,0.),(0.,float('nan'),0.)]:self.assertFalse(check(command)[1])
+  self.assertTrue(check((0.,.5,0.))[1])
+  for command in [(0.,0.,.4),(0.,.51,0.),(.4,.4,0.),(0.,0.),(0.,float('nan'),0.)]:self.assertFalse(check(command)[1])
 
 class OuterAction(unittest.TestCase):
  def test_selected_runtime_defers_wheel_action_and_fault_zero(self):

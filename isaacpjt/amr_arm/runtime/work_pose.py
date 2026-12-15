@@ -39,13 +39,15 @@ class WorkPoseFixture:
         measured=Rotation.from_quat(q[[1,2,3,0]])
         delta=(target.inv()*measured);angles=delta.as_euler('xyz')
         return dict(position=p-r['position'],angles=angles,angle=float(delta.magnitude()))
-    def align_when_stopped(self,robot,linear_limit,angular_limit,arm_stowed,arm_active):
+    def align_when_stopped(self,robot,linear_limit,angular_limit,arm_stowed,arm_active,*,measured_stationary=None):
         if not self.enabled:return self.report(robot)
         if self.active:return self.enforce(robot)
         if self.reference is None:self.state='WAIT_WORK_REFERENCE';return self.report(robot)
-        v=np.asarray(robot.get_linear_velocity(),float);w=np.asarray(robot.get_angular_velocity(),float)
-        if not np.all(np.isfinite(v)) or not np.all(np.isfinite(w)):raise RuntimeError('invalid base motion observation')
-        if np.linalg.norm(v)>linear_limit or np.linalg.norm(w)>angular_limit:self.state='WAIT_STOP';return self.report(robot)
+        if measured_stationary is None:
+            v=np.asarray(robot.get_linear_velocity(),float);w=np.asarray(robot.get_angular_velocity(),float)
+            if not np.all(np.isfinite(v)) or not np.all(np.isfinite(w)):raise RuntimeError('invalid base motion observation')
+            measured_stationary = np.linalg.norm(v) <= linear_limit and np.linalg.norm(w) <= angular_limit
+        if not measured_stationary:self.state='WAIT_STOP';return self.report(robot)
         if arm_active or not arm_stowed:self.state='WAIT_ARM_STOWED';return self.report(robot)
         e=self.errors(robot);lim=self.settings['entry_limits']
         if (np.linalg.norm(e['position'][:2])>lim['xy_m'] or abs(e['position'][2])>lim['z_m']

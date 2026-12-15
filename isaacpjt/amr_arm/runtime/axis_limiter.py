@@ -111,3 +111,62 @@ class MotionLimiter:
         self.linear.reset_command_state()
         self.angular.reset_command_state()
         return 0.0, 0.0
+
+
+class PlanarSpeedLimiter:
+    """Couple two existing jerk-limited axes at a shared speed boundary."""
+
+    def __init__(self, axes, max_speed):
+        self.axes = axes
+        self.max_speed = max_speed
+
+    def can_unwind(self):
+        envelope = []
+        for axis in self.axes:
+            distance = axis._velocity_to_unwind_acceleration(abs(axis.acceleration))
+            end = axis.velocity + math.copysign(distance, axis.acceleration)
+            envelope.append(max(abs(axis.velocity), abs(end)))
+        return math.hypot(*envelope) <= self.max_speed + 1e-12
+
+    def step(self, vx, vy):
+        length = math.hypot(vx, vy)
+        scale = min(1., self.max_speed / length) if length else 1.
+        previous = [(axis.velocity, axis.acceleration) for axis in self.axes]
+        unwind = []
+        for axis, target in zip(self.axes, (vx * scale, vy * scale)):
+            old = axis.acceleration
+            remaining = max(0., abs(old) - axis.limits.jerk * axis.period)
+            unwind.append(math.copysign(remaining, old))
+            axis.step(target)
+
+        planned = [axis.acceleration for axis in self.axes]
+
+        def next_motion(accelerations):
+            velocities, envelope = [], []
+            for axis, (velocity, old_acc), next_acc in zip(self.axes, previous, accelerations):
+                velocity += (old_acc + next_acc) * axis.period / 2
+                stop_delta = axis._velocity_to_unwind_acceleration(abs(next_acc))
+                reserved = velocity + math.copysign(stop_delta, next_acc)
+                # Each coordinate may unwind at a different rate. Bound every
+                # corner of that range, not only the eventual end of unwind.
+                envelope.append(max(abs(velocity), abs(reserved)))
+                velocities.append(velocity)
+            return velocities, math.hypot(*envelope)
+
+        velocities, envelope = next_motion(planned)
+        if envelope <= self.max_speed + 1e-12:
+            return velocities
+        lower, upper = 0., 1.
+        for _ in range(28):
+            weight = (lower + upper) / 2
+            candidate = [a + weight * (b - a) for a, b in zip(unwind, planned)]
+            if next_motion(candidate)[1] <= self.max_speed + 1e-12:
+                lower = weight
+            else:
+                upper = weight
+        actual = [a + lower * (b - a) for a, b in zip(unwind, planned)]
+        velocities, _ = next_motion(actual)
+        for axis, velocity, acceleration in zip(self.axes, velocities, actual):
+            axis.velocity = velocity
+            axis.acceleration = acceleration
+        return velocities

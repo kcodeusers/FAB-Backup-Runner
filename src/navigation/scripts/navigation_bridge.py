@@ -68,6 +68,9 @@ class AmrBridge:
         try:
             value=json.loads(msg.data)
             self.external_mode=value['state'];self.station_id=value.get('station_id')
+            target=value.get('current_target')
+            self.exit_complete=(self.external_mode=='COMPLETE' and isinstance(target,dict)
+                                and target.get('role')=='egress_only')
         except (ValueError,TypeError,KeyError):return
     def reference(self,msg):
         try:
@@ -82,7 +85,8 @@ class AmrBridge:
         state=getattr(self,'external_mode','STARTING')
         if state in ('FAULT','CANCELING','CANCELLED') and self.drive_status:
             return getattr(self,'last_mode','travel')
-        work=self.work_requested or state in ('WAIT_WORK_PERMIT','DOCKED','ARM_HOLD','WAIT_DEPARTURE','COMPLETE')
+        work=(self.work_requested or state in ('WAIT_WORK_PERMIT','DOCKED','ARM_HOLD','WAIT_DEPARTURE')
+              or (state=='COMPLETE' and not getattr(self,'exit_complete',False)))
         if work and getattr(self,'last_mode',None)!='work':self.payload_feedback=None
         mode='work' if work else 'travel'
         if getattr(self,'last_mode',mode)!=mode:self.latest=([0.,0.,0.] if self.holonomic else [0.,0.])+[-100.]
@@ -112,7 +116,7 @@ class AmrBridge:
     def invalidate(self, event):
         self.latest=([0.,0.,0.] if getattr(self,'holonomic',False) else [0.,0.])+[-100.]
         self.drive_status=None;self.payload_feedback=None;self.travel_posture=None;self.work_requested=False
-        self.station_id=None;self.reference_inputs={}
+        self.station_id=None;self.reference_inputs={};self.exit_complete=False
         self.finished = False
         self.reset_inhibit = True
         if event == 'reset':

@@ -2,7 +2,110 @@
 
 담당: 강승묵. **관제가 배정한 목적지로 AMR을 이동시키고, 접근·도킹·정차와 실제 관측 위치를 보고하는 영역**이다. 팔 제어·그리퍼·FOUP 파지/적재, 배차 정책과 전체 관제 구현은 담당 범위에 포함하지 않는다.
 
-## 현재 v5 로컬 통합 — 작업 사이클·dual-map
+## 현재 구성 · dual 팹에서 FOUP 한 개 운반
+
+[dual FOUP 시험 프로필](tests/config/dual_tool3_s1_one_foup.json)은 메카넘 AMR 한 대가 **tool3의 LP0에서 FOUP 한 개를 싣고, 랙 S4로 운반해 s1의 N0_L1_1에 내려놓은 뒤 이탈**할 때 사용하는 설정이다.
+
+| 파일 | 역할 |
+|---|---|
+| [fab_practice_fabmover_dual.usda](../../isaacpjt/fab_scene/fab_practice_fabmover_dual.usda) | Isaac Sim에서 여는 장면. 팹 본체와 FABMOVER 로봇을 함께 참조한다. |
+| [fab_practice_sector_dual.usd](../../isaacpjt/fab_scene/fab_practice_sector_dual.usd) | 장비, 선반, 바닥이 들어 있는 팹 본체 |
+| [fabmover_map_dual.yaml](../../isaacpjt/fab_scene/maps/fabmover_map_dual.yaml) | Nav2가 쓰는 지도와 PGM 연결 |
+| [fabmover_map_dual_goals.yaml](../../isaacpjt/fab_scene/maps/fabmover_map_dual_goals.yaml) | 설비 이름과 지도상 정지 자세. 팔 작업용 최종 도킹은 시험 프로필에 따로 정의한다. |
+| [FABMOVER 에셋 설정](../../isaacpjt/amr_arm/README.md) | 롤러 접촉, 모터 게인·토크, 정차 관측과 작업 고정 계약 |
+
+### 작업점과 완료 판정
+
+좌표는 미터 단위다. 접근·도킹은 `map`의 `[x, y, yaw]`를 사용한다. 팔 작업 고정은 같은 시험에서 별도로 정의한 `world`의 로봇 강체 위치와 방향을 사용한다. 이 프로필은 개발용으로 `map ↔ world`를 일치시키며, 작업용 XY·yaw는 기존 팔 계획에서, Z는 dual 팹 바닥의 명목값에서 가져왔다.
+
+| 작업 | 접근 XY (m) | 도킹 XY (m) 및 yaw | 팔 작업 입출력 |
+|---|---|---|---|
+| tool3 / LST10 | `(-1.575, 6.300)` | `(-2.775, 6.300)`, 0° | `LST10_LP0`의 FOUP 한 개 → 로봇 랙 `S4` |
+| s1 / N0_C1 | `(-1.200, 14.865)` | `(-1.200, 16.065)`, −90° | 랙 `S4` → 스토커 적재 위치 `N0_L1_1` |
+| s1 이탈 | s1 접근점으로 복귀 | 접근점에서 실측 정차 | 팔 요청 없이 주행 시험 종료 |
+
+1. Nav2가 접근점까지의 경로를 계획하고 추종한다. 도킹 단계에서는 기존 저속 제어기가 정렬·접근을 수행한다.
+2. 도킹 허용 위치·방향과 유지 시간을 확인한다. 차체 실제 관측 속도가 기준 이내이고 `arm_work_permit`이 들어오면 팔 실행기로 작업을 넘긴다.
+3. 팔 작업이 끝나면 수납 자세, 정차 및 FOUP 지지 상태까지 확인한다. `travel_permit`을 받은 뒤 이탈하며, 마지막 정차까지 확인되면 `s1_exit_only`에서 시험이 끝난다.
+
+Nav2 접근 성공, 도킹 완료, 팔 작업 완료, 이탈 후 전체 종료는 별도 기록이다. 포트 좌표는 이번 시험의 임시 입력이며, 실제 TCP와 목표 포트 간 정합은 통합 실행에서 확인해야 한다.
+
+### 적용하는 값
+
+| 항목 | 설정 |
+|---|---|
+| 에셋 병진 명령 상한 | 합성 `sqrt(vx² + vy²) ≤ 0.5 m/s`. 축 단독으로는 최대 0.5 m/s, 45° 대각 이동에서는 축당 약 0.354 m/s |
+| 이번 운반 시험 상한 | 일반 주행·회피 **0.20 m/s**, 장애물 근처·회전 중 병진 **0.10 m/s**, 최종 도킹 **0.04 m/s** |
+| 에셋 가감속·회전 | 병진 가감속 0.3 m/s², jerk 0.3 m/s³. 회전 속도 0.35 rad/s, 각가감속 0.20 rad/s², 각 jerk 0.40 rad/s³ |
+| 바퀴와 제동 | 주행 `Kp/Kd = 0/500`, 작업 제동 `250/10`, 이탈 시 `0/500` 복귀. 최대 토크는 모드에 관계없이 바퀴당 **22.9 Nm** |
+| 정차 판정 | 240 Hz 물리 시각 기준 **0.25초** 창의 누적 이동·회전으로 속도를 산출한다. 주행 실행기는 이 관측에 도킹 위치·방향·유지 시간 조건을 함께 적용한다. |
+
+이 값은 팀원 인계에 따른 **시뮬레이션 시험 설정**이다. 롤러 충돌은 `robot.usda`에 포함된 `layers/roller_contact_dual_trial.usda`에서 로드된다. 통합 런처는 현재 체크아웃의 런타임을 새 출력 폴더에 복사한다. 실행 시 예전 롤러 피팅, 임시 런타임 후보, 이전 실행 폴더는 지정하지 않는다.
+
+### 주행·센서 연결
+
+| 구간 | 이 프로필에서 사용하는 연결 |
+|---|---|
+| 경로·추종 | 기존 NavFn A*와 DWB. 메카넘은 DWB에서 양방향 횡이동을 샘플링하고 `linear.x`, `linear.y`, `angular.z`를 전달한다. |
+| 속도 명령 | Nav2 → `/<robot_id>/cmd_vel_nav` → 주행 실행기의 속도 제한·회피·도킹 판단 → `/<robot_id>/cmd_vel` → Isaac Bridge → 바퀴. 두 속도 토픽의 타입은 `geometry_msgs/msg/Twist`다. |
+| 장애물 | 전·후 native `lidar_front/scan`, `lidar_rear/scan`은 각각 20 Hz 설정이다. Nav2의 로컬·글로벌 obstacle layer가 두 스캔을 사용하도록 설정돼 있고, 도킹 제동 검사는 로컬 costmap과 차체 외곽을 사용한다. |
+| 위치·시각 | Isaac Bridge가 시뮬레이터에서 관측한 차체 위치를 `odom`으로 발행한다. TF는 `map → <robot_id>/odom → <robot_id>/base_link → LiDAR 프레임`이다. `/clock`은 씬에서 한 곳만 발행하고 Nav2는 `use_sim_time`을 사용한다. |
+| 정차·허가 | `drive_status.stationary_observation`의 물리 표본 시각과 관측 유효성을 확인한다. `arm_work_permit`은 작업 시작, `travel_permit`은 주행 재개의 허가다. |
+
+이 구성의 위치는 Isaac Sim의 GT 관측값이며, LiDAR는 장애물 입력에 사용한다. 실제 스캔 주기, costmap 변화와 회피 성능은 별도로 측정한다.
+
+### 실행 준비
+
+저장소 루트에서 아래 명령을 실행하면 프로필, 지도, 런타임 스냅샷, 팔 계획 파일 경로를 새 폴더에 정리한다. `--prepare-only`는 Isaac Sim이나 ROS 노드를 시작하지 않는다.
+
+```bash
+python3 -B isaacpjt/scenarios/integration_1st/tools/run_integrated_trial.py \
+  --trial src/navigation/tests/config/dual_tool3_s1_one_foup.json \
+  --output /tmp/fab-dual-foup-prepare-01 \
+  --prepare-only
+```
+
+출력 폴더는 새 경로여야 한다. 생성 파일에서 아래 항목을 확인한다.
+
+| 파일 | 확인할 내용 |
+|---|---|
+| `integration_readiness.json` | dual wrapper·본체·지도 경로, 작업 기준 누락 여부, 수납 자세 입력 유무 |
+| `profile/config/smoke.json`, `profile/control.json` | 현재 선택된 작업점·차체 설정과 최종 속도 제한 |
+| `profile/arm_stations.json` | tool3의 `tool_LST10_tb.pkl`, s1의 `shelf_N0_C1_tb.pkl` 경로 |
+| `run/map.yaml`, `runtime_source_hashes.json` | PGM 연결과 이번 출력에 복사한 런타임의 파일 해시 |
+
+준비 결과는 파일과 입력 구성을 확인한다. 이후 실제 실행에서는 TF 연결, 스캔·활성 costmap 갱신, 실측 도킹, 작업 허가·수납·지지 확인 및 이탈을 관측한다.
+
+### 통합 실행에 필요한 조건과 검증 범위
+
+에셋 담당자가 dual 씬 시작점에서 빈 로봇과 S4의 5 kg 적재 조건으로 작업 고정, 제동 해제, 저속 재출발을 확인했다. 0.04 m/s 횡명령을 1.25초 넣었을 때 차체는 각각 31.38 mm, 31.34 mm 이동했다. 팔 작업 종료와 지지 입력은 모의 신호였다. 이번 반영은 파일과 설정 대조까지다. **tool3 파지부터 s1 하역·이탈까지의 연속 시험은 미실행**이다.
+
+팔 연동에 필요한 입력은 합의된 시작·수납 자세와 적재물 지지 상태다. 시험 프로필의 첫 번째 수납 관절 `arm_shoulder_pan_joint`는 125°이고 원본 씬 시작값은 180°이므로, 실제 실행 시 팔 쪽에서 시작 자세를 맞춰야 주행 허가가 난다. 합의된 여섯 관절 입력을 별도 JSON으로 제공할 때는 `--travel-posture-file`을 사용한다. 기존 통합 런처를 사용할 경우 Isaac Sim 5.1, ROS 2 Jazzy의 `fab_interfaces` 빌드 환경, 기존 팔·비전 실행 환경이 필요하다. 동적 5 kg 하중은 에셋 담당 시험 조건이다. dual 씬의 기본 FOUP 질량은 3.6 kg이며 이 프로필은 질량을 덮어쓰지 않는다.
+
+실제 통합 실행은 시작 자세와 작업 피드백을 준비한 뒤 아래 명령으로 시작한다. 인터페이스 설치 위치가 다르면 `FAB_IFACE`에 팀 overlay의 `install` 경로를 지정하고, 비전 Python 경로가 기본값과 다르면 기존 비전 환경을 `--vision-python`으로 지정한다.
+
+```bash
+python3 -B isaacpjt/scenarios/integration_1st/tools/run_integrated_trial.py \
+  --trial src/navigation/tests/config/dual_tool3_s1_one_foup.json \
+  --output /tmp/fab-dual-foup-run-01 \
+  --gui
+```
+
+| 실행 기록 | 확인할 내용 |
+|---|---|
+| `run/nav2.yaml`, `run/nav2.log` | 실제 Nav2 설정, DWB 횡이동, 전·후 scan source의 활성 상태 |
+| `run/state.jsonl`, `run/asset_physics.jsonl` | 명령·목표·정차 상태 전이와 차체 물리 관측값 |
+| `run/arm.log`, `run/result.json` | 팔 작업·수납·지지 신호와 차량 도킹·이탈 완료를 각각 확인 |
+| `process_result.json` | 실행기·Isaac·Nav2 프로세스 종료 상태 |
+
+이번 구성으로 실제 tool3 파지, S4 운반, s1 하역·이탈과 장애물 감속·회피, Stop→Play, 여러 대의 부하는 재시험하지 않았다.
+
+주행 쪽은 접근·도킹·정차·이탈과 위치 상태를 담당한다. 팔 실행기가 제공하는 수납·지지·완료 상태를 기존 인터페이스로 받는다.
+
+<details>
+<summary>이전 메카넘 v5·v4·v2 및 차동 구동 기록</summary>
+
+## 이전 v5 로컬 통합 — 작업 사이클·dual-map
 
 최신 main **8a80a1c(PR34)**와 동기화하고 에셋 **19파일**을 기존 주행 수정과 같은 로컬 변경 묶음으로 통합했다. PR34 지도/장면5파일·팔 계획·CV 구현은 보존했다. PR33은 재개하지 않았다.
 
@@ -272,3 +375,5 @@ python3 -B -m unittest discover \
 [최신 main 동기화 후 게시 검사](docs/publication_checks_20261214.md): 자동 검사101개와 모의 Nav2/오도메트리를 사용한 실제 DDS Action 계약 검사에 통과했다.
 
 실행 출력·rosbag·DB·build/install/log·캐시는 Git에 올리지 않는다. `docs/evidence`에는 검토용 소규모 측정 요약과 화면만 둔다. 이전 문서의 절대 경로·해시는 당시 실행 이력으로 보존한다. 새 배포는 [Git 규칙](../../docs/git-rules.md)에 따라 최신 main의 전용 기능 브랜치에서 검사 후 PR로 요청하며, 사용자 승인 없이 게시하거나 자동 merge하지 않는다.
+
+</details>

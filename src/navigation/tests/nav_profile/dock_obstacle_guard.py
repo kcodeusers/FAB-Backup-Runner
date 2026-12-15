@@ -15,7 +15,7 @@ if 'motion_limiter' not in sys.modules:
     for root in [Path(__file__).resolve().parents[2]/'scripts']:
         if root.is_dir(): sys.path.insert(0, str(root))
 from motion_limiter import AxisLimits, JerkLimitedAxis
-from drive_contract import twist3
+from drive_contract import twist3, load_runtime
 
 
 def polygon_hits_box(polygon, lo, hi):
@@ -77,6 +77,19 @@ class DockObstacleGuard:
         expected=self.base['command_smoothing'].get('control_period_s',1/120)
         if not math.isclose(self.period,expected,abs_tol=1e-12): raise ValueError('Guard period must match selected Isaac runtime')
         self.footprint = node.cfg['footprint_m']
+        self.vector_shaper = None
+        if node.cfg.get('translation_speed_policy') == 'vector_norm':
+            _, runtime = load_runtime(node.cfg['asset_runtime']['root'])
+            axis_limits = self.base['cmd_vel_limits']
+            shaping = self.base['command_smoothing']
+            self.vector_shaper = lambda: runtime.command_shaper_type(
+                {'translation_speed_policy': 'vector_norm',
+                 'limits': dict(translation_speed_m_s=axis_limits['translation_m_s'],
+                                translation_accel_m_s2=shaping['linear_accel_decel_m_s2'] * math.sqrt(2),
+                                translation_jerk_m_s3=shaping['linear_jerk_m_s3'] * math.sqrt(2),
+                                yaw_speed_rad_s=axis_limits['angular_rad_s'],
+                                yaw_accel_rad_s2=shaping['angular_accel_decel_rad_s2'],
+                                yaw_jerk_rad_s3=shaping['angular_jerk_rad_s3'])}, self.period)
         qos = QoSProfile(depth=1,reliability=ReliabilityPolicy.RELIABLE,durability=DurabilityPolicy.TRANSIENT_LOCAL)
         self.subscription = node.create_subscription(Costmap, 'local_costmap/costmap_raw', self.receive, qos)
 
@@ -106,10 +119,18 @@ class DockObstacleGuard:
                 AxisLimits(cap['angular_rad_s'],shape['angular_accel_decel_rad_s2'],shape['angular_jerk_rad_s3'])]
         radius=max(math.hypot(x,y) for x,y in self.footprint);steps=0
         starts={measured,requested3}
+        vector_shaper = getattr(self, 'vector_shaper', None)
+        vectors = (False, True) if vector_shaper else (False,)
         for initial in starts:
-            for signs in itertools.product((-1,1),(-1,1) if holo else (0,),(-1,1)):
+            signs_all = itertools.product((-1,1),(-1,1) if holo else (0,),(-1,1))
+            for signs, use_vector in itertools.product(signs_all, vectors):
+                shaper = vector_shaper() if use_vector else None
                 axes=[JerkLimitedAxis(l,self.period) for l in limits]
+                if shaper is not None:
+                    axes = shaper.axes
                 for axis,v,sign in zip(axes,initial,signs):axis.velocity=v;axis.acceleration=sign*axis.limits.acceleration
+                if shaper is not None and not shaper.planar.can_unwind():
+                    continue  # this synthetic starting state is covered by the independent-axis sweep
                 x,y,yaw=node.pose;t=0.
                 horizon=delay+sum(4*l.speed/l.acceleration+4*l.acceleration/l.jerk for l in limits)
                 while t<=horizon:
@@ -119,7 +140,7 @@ class DockObstacleGuard:
                     if self.grid.collides(polygon,margin):
                         return dict(blocked=True,reason='occupied_braking_sweep',map_stamp=self.grid.stamp,delay_s=delay,predicted_collision_pose=[x,y,yaw],sweep_elapsed_s=t,initial_motion=list(initial),initial_acceleration_signs=list(signs))
                     target=requested3 if t<delay else (0.,0.,0.)
-                    vx,vy,w=[axis.step(v) for axis,v in zip(axes,target)]
+                    vx,vy,w=shaper.step(target) if shaper else [axis.step(v) for axis,v in zip(axes,target)]
                     mid=yaw+w*self.period/2;c,z=math.cos(mid),math.sin(mid)
                     x+=(vx*c-vy*z)*self.period;y+=(vx*z+vy*c)*self.period;yaw+=w*self.period;t+=self.period;steps+=1
                     if t>=delay and all(abs(a.velocity)<1e-8 and abs(a.acceleration)<1e-8 for a in axes):break

@@ -1,0 +1,172 @@
+{
+  "scene": {
+    "wrapper": "isaacpjt/fab_scene/fab_practice_fabmover_dual.usda",
+    "environment": "isaacpjt/fab_scene/fab_practice_sector_dual.usd",
+    "map_yaml": "isaacpjt/fab_scene/maps/fabmover_map_dual.yaml",
+    "goals_yaml": "isaacpjt/fab_scene/maps/fabmover_map_dual_goals.yaml",
+    "robot_prim": "/World/FABMOVER_01",
+    "floor_prim": "/World/Floor/Slab",
+    "map_world_transform": "identity_GT_development"
+  },
+  "stations": [
+    {
+      "station_id": "tool3_LST10",
+      "frame_id": "map",
+      "approach": [
+        -1.575,
+        6.3,
+        0.0
+      ],
+      "dock": [
+        -2.775,
+        6.3,
+        0.0
+      ],
+      "dock_direction": -1,
+      "arm": {
+        "op": "load",
+        "station": "tool_LST10",
+        "pods": [
+          "LST10_LP0"
+        ],
+        "rack_slots": [
+          "S4"
+        ]
+      }
+    },
+    {
+      "station_id": "s1_N0_C1",
+      "frame_id": "map",
+      "approach": [
+        -1.1999999999999997,
+        14.865000000000002,
+        -1.5707963267948966
+      ],
+      "dock": [
+        -1.1999999999999997,
+        16.065,
+        -1.5707963267948966
+      ],
+      "dock_direction": -1,
+      "arm": {
+        "op": "unload",
+        "station": "shelf_N0_C1",
+        "count": 1,
+        "ports": [
+          "N0_L1_1"
+        ],
+        "rack_slots": [
+          "S4"
+        ]
+      }
+    },
+    {
+      "station_id": "s1_exit_only",
+      "role": "egress_only",
+      "frame_id": "map",
+      "approach": [
+        -1.1999999999999997,
+        14.865000000000002,
+        -1.5707963267948966
+      ],
+      "dock": [
+        -1.1999999999999997,
+        14.865000000000002,
+        -1.5707963267948966
+      ]
+    }
+  ],
+  "work_references": {
+    "tool3_LST10": {
+      "station_id": "tool3_LST10",
+      "frame_id": "world",
+      "body_frame": "root_body",
+      "position_m": [
+        -2.775,
+        6.3,
+        0.0
+      ],
+      "orientation_wxyz": [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "source": "temporary: tool_LST10_tb.pkl robot_pose XY/yaw; dual floor nominal root Z=0"
+    },
+    "s1_N0_C1": {
+      "station_id": "s1_N0_C1",
+      "frame_id": "world",
+      "body_frame": "root_body",
+      "position_m": [
+        -1.1999999999999997,
+        16.065,
+        0.0
+      ],
+      "orientation_wxyz": [
+        0.7071067811865476,
+        0.0,
+        0.0,
+        -0.7071067811865475
+      ],
+      "source": "temporary: shelf_N0_C1_tb.pkl robot_pose XY/yaw; dual floor nominal root Z=0"
+    }
+  },
+  "agreed_travel_posture": {
+    "joint_names": [
+      "arm_shoulder_pan_joint",
+      "arm_shoulder_lift_joint",
+      "arm_elbow_joint",
+      "arm_wrist_1_joint",
+      "arm_wrist_2_joint",
+      "arm_wrist_3_joint"
+    ],
+    "positions_rad": [
+      2.181661564992912,
+      -1.7453292519943295,
+      1.2234758056480248,
+      -1.7453292519943295,
+      -1.5707963267948966,
+      0.0
+    ],
+    "source": "temporary: shelf_N0_C1_tb_unload.pkl (RACK_S4,N0_L1_1) q_start"
+  },
+  "egress_to_approach": true,
+  "initial_empty": true,
+  "reservation": {
+    "center_bounds_m": [
+      -3.6,
+      4.4,
+      -0.6,
+      16.45
+    ],
+    "valid_until_sim_s": 700.0
+  },
+  "timeout_sim_s": 650.0,
+  "mock_arm_duration_s": 1000000.0,
+  "physics_log_stride": 24,
+  "post_completion_observe_sim_s": 1.0,
+  "_arm_empty": {
+    "shelf_N0_C1": [
+      "N0_L1_1"
+    ]
+  },
+  "mecanum_limits": {
+    "translation_speed_m_s": 0.2
+  },
+  "navigation_speed_control": {
+    "enabled": true,
+    "turn_angular_rps": 0.35,
+    "turn_threshold_rps": 0.1,
+    "clearance_margin_m": 0.3,
+    "stage_cruise_mps": 0.2,
+    "avoidance_cruise_mps": 0.2,
+    "near_obstacle_mps": 0.1,
+    "turn_linear_mps": 0.1
+  },
+  "dock_control": {
+    "min_angular_rps": 0.1,
+    "align_before_translation": true,
+    "max_linear_mps": 0.04
+  }
+}

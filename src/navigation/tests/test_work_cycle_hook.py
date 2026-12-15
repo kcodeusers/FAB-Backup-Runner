@@ -19,12 +19,14 @@ def hook_class():
 class HookGuard(unittest.TestCase):
  def ready(self):
   adapter,robot,bridge,fixture=pose_tests.RuntimeGlue().adapter();bridge.mode='work'
+  # A fresh window is also needed after the fixture moves to the reference.
+  ready_tick=round((2*adapter.runtime.stationary_window.span+.5)/adapter.runtime.dt)+8
   with fixture.FixtureRuntimeTests.action_module(self):
-   for i in range(1,160):adapter.forward((0.,0.,0.),i*adapter.runtime.dt,True,bridge)
+   for i in range(1,ready_tick):adapter.forward((0.,0.,0.),i*adapter.runtime.dt,True,bridge)
   self.assertTrue(adapter.runtime.io.arm)
   bridge.arm_work_permitted=lambda now:adapter.runtime.io.arm
   hook=hook_class()();hook.ready=True;hook.adapter=adapter;hook.runtime=adapter.runtime;hook.bridge=bridge;hook.travel_pose_confirmed=True;hook.q_drive=adapter.runtime.travel_posture.copy();hook.send=lambda *a,**k:None
-  return hook,adapter,robot,bridge,fixture,160
+  return hook,adapter,robot,bridge,fixture,ready_tick
  def frame(self,hook,a,b,f,i):
   now=i*a.runtime.dt
   with f.FixtureRuntimeTests.action_module(self):a.forward((0.,0.,0.),now,True,b);hook.step_frame(None,None,None,b,now)
