@@ -90,6 +90,20 @@ class SpeedControl(unittest.TestCase):
         for value in [float('nan'),float('inf'),-.1,.1,1.6]:
             g,n,guard=self.setup_guard();n.cfg['navigation_speed_control']['avoidance_cruise_mps']=value
             with self.assertRaises(ValueError):NavigationSpeedGuard(n,guard)
+    def test_forward_only_maximum_keeps_lateral_turn_and_near_obstacle_caps(self):
+        _, node, braking_guard = self.setup_guard()
+        node.cfg['drive_model'] = 'mecanum_4wd'
+        node.cfg['isaac_command_profile']['cmd_vel_limits'].update(
+            translation_m_s=1., lateral_m_s=1., forward_only_m_s=1.5
+        )
+        guard = NavigationSpeedGuard(node, braking_guard)
+        guard.corridor_distance = lambda _: 20.
+        self.assertEqual(guard.forward((1.5, 0., 0.), 0.), (1.5, 0., 0.))
+        self.assertEqual(guard.forward((0., 1.5, 0.), 0.), (0., 1., 0.))
+        self.assertEqual(guard.forward((1.5, 0., .1), 0.), (.2, 0., .1))
+        node.pose = [0., 19.9, 0.]
+        self.assertEqual(guard.forward((1.5, 0., 0.), 0.), (.2, 0., 0.))
+
     def test_invalid_caps_rejected(self):
         g,n,guard=self.setup_guard();n.cfg['navigation_speed_control']['stage_cruise_mps']=-1
         with self.assertRaises(ValueError):NavigationSpeedGuard(n,guard)

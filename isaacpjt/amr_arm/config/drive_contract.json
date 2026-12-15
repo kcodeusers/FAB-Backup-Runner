@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "source_config": "config/robot.json",
-  "source_sha256": "60de9af06c2bd18ebfdadae7c71da2c23b0e4916df2fabae40852274c78c51d3",
+  "source_sha256": "ce52f771ca8d7012aeaac75f0b85ed65895001e9989d315ac11668713fe14c45",
   "drive": "mecanum_4wd",
   "axes": "+X forward,+Y left,+Z up",
   "twist_order": [
@@ -46,14 +46,15 @@
   ],
   "inverse_method": "numpy.linalg.pinv(J), measured four wheel rates; wheel estimate is not localization ground truth",
   "limits": {
-    "translation_speed_m_s": 0.5,
+    "translation_speed_m_s": 1.0,
+    "forward_only_speed_m_s": 1.5,
     "translation_accel_m_s2": 0.3,
     "translation_jerk_m_s3": 0.3,
     "yaw_speed_rad_s": 0.35,
     "yaw_accel_rad_s2": 0.2,
     "yaw_jerk_rad_s3": 0.4
   },
-  "translation_axis_budget": "X/Y share the translation speed norm; each axis uses 1/sqrt(2) of the acceleration and jerk vector limits",
+  "translation_axis_budget": "Straight forward only: 1.5 m/s. Other motion: 1.0 m/s shared XY norm. X/Y each use 1/sqrt(2) of the acceleration and jerk vector limits.",
   "stationary_observation_window_s": 0.25,
   "physics_dt_s": 0.004166666666666667,
   "wheel_max_rad_s": 20.0,

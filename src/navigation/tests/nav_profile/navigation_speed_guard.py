@@ -22,7 +22,8 @@ class NavigationSpeedGuard:
         self.node, self.guard = node, guard
         self.settings=node.cfg['navigation_speed_control']
         limits=node.cfg['isaac_command_profile']['cmd_vel_limits']
-        self.maximum=float(limits.get('translation_m_s',limits['linear_m_s']))
+        self.maneuver_maximum = float(limits.get('translation_m_s', limits['linear_m_s']))
+        self.maximum = float(limits.get('forward_only_m_s', self.maneuver_maximum))
         self.axis_caps=(float(limits['linear_m_s']),float(limits.get('lateral_m_s',limits['linear_m_s'])))
         self.angular_maximum=float(limits['angular_rad_s'])
         self.stage=min(float(self.settings['stage_cruise_mps']),self.maximum)
@@ -31,6 +32,7 @@ class NavigationSpeedGuard:
         self.turn=float(self.settings['turn_linear_mps'])
         self.turn_w=float(self.settings['turn_angular_rps'])
         if (not all(math.isfinite(x) for x in [self.maximum,self.angular_maximum,self.stage,self.slow,self.avoidance,self.turn,self.turn_w])
+                or not 0 < self.maneuver_maximum <= self.maximum
                 or not 0<self.slow<=self.stage<=self.maximum
                 or not self.slow<=self.avoidance<=self.stage
                 or not 0<self.turn<=self.maximum or not 0<self.turn_w<=self.angular_maximum):
@@ -103,7 +105,12 @@ class NavigationSpeedGuard:
         # Compute context distance at that actual permitted ceiling, while the
         # independent guard still sweeps measured AND requested motion.
         cruise=min(self.stage,self.avoidance) if self.phase=='AVOIDING' else self.stage
-        lookahead=self.stopping_bound(cruise)+delay*cruise+self.settings['clearance_margin_m']
+        lookahead_speed = cruise
+        if self.maximum > self.maneuver_maximum:
+            if rx <= 0. or ry != 0. or rw != 0.:
+                cruise = min(cruise, self.maneuver_maximum)
+            lookahead_speed = max(cruise, n.v)
+        lookahead=self.stopping_bound(lookahead_speed)+delay*lookahead_speed+self.settings['clearance_margin_m']
         target=n.cfg['stations'][n.leg]['approach']
         distance=math.hypot(target[0]-n.pose[0],target[1]-n.pose[1])
         sensor_range=n.cfg['lidar']['obstacle_range_m']['value']

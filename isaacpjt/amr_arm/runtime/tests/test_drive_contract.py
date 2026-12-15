@@ -75,7 +75,7 @@ class ContractTests(unittest.TestCase):
     def test_vector_shaper_bounds_and_malformed_input(self):
         s=VectorShaper(CFG['runtime'],CFG['runtime']['physics_dt_s']);last=np.zeros(3)
         for _ in range(700):
-            v=s.step((10.,10.,10.));self.assertLessEqual(np.linalg.norm(v[:2]),.5+1e-9)
+            v=s.step((10.,10.,10.));self.assertLessEqual(np.linalg.norm(v[:2]),CFG['runtime']['limits']['translation_speed_m_s']+1e-9)
             acc=np.array([a.acceleration for a in s.axes]);self.assertLessEqual(np.linalg.norm(acc[:2]),.3+1e-9)
             self.assertLessEqual(np.linalg.norm((acc-last)[:2])/CFG['runtime']['physics_dt_s'],.3+1e-9);last=acc
         with self.assertRaises(ValueError):s.step((1.,2.))
@@ -112,7 +112,10 @@ class ContractTests(unittest.TestCase):
 
     def test_vector_norm_reaches_cardinal_limit_and_preserves_envelope_at_direction_changes(self):
         dt = CFG['runtime']['physics_dt_s']
-        shaper = VectorShaper(CFG['runtime'], dt)
+        runtime = copy.deepcopy(CFG['runtime'])
+        runtime['limits'].pop('forward_only_speed_m_s', None)
+        runtime['limits']['translation_speed_m_s'] = .5
+        shaper = VectorShaper(runtime, dt)
         last_acc = np.zeros(2)
         for target, expected in (((.5, 0., 0.), (.5, 0.)),
                                  ((0., .5, .35), (0., .5)),
@@ -126,6 +129,33 @@ class ContractTests(unittest.TestCase):
                 self.assertLessEqual(np.linalg.norm(acc-last_acc)/dt, .3+1e-9)
                 last_acc = acc
             np.testing.assert_allclose(velocity[:2], expected, atol=1e-7)
+
+    def test_forward_speed_and_maneuver_limit_survive_direction_changes(self):
+        dt = CFG['runtime']['physics_dt_s']
+        shaper = VectorShaper(CFG['runtime'], dt)
+        drive = DriveModel(CFG['base'])
+        last_acceleration = np.zeros(3)
+        diagonal = 1. / math.sqrt(2)
+        for request, expected in (
+            ((1.5, 0., 0.), (1.5, 0., 0.)),
+            ((1., 1., 0.), (diagonal, diagonal, 0.)),
+            ((1.5, 0., 0.), (1.5, 0., 0.)),
+            ((1.5, 0., .35), (1., 0., .35)),
+            ((0., -1.5, 0.), (0., -1., 0.)),
+            ((-1.5, 0., 0.), (-1., 0., 0.)),
+            ((0., 0., 0.), (0., 0., 0.)),
+        ):
+            for _ in range(4000):
+                output = shaper.step(request)
+                vx, vy, yaw = output
+                maximum = 1.5 if vx > 0. and vy == 0. and yaw == 0. else 1.
+                self.assertLessEqual(math.hypot(vx, vy), maximum + 1e-9)
+                self.assertLessEqual(max(abs(drive.wheel_rates(output))), CFG['runtime']['wheel_max_rad_s'])
+                acceleration = np.array([axis.acceleration for axis in shaper.axes])
+                self.assertLessEqual(np.linalg.norm(acceleration[:2]), .3 + 1e-9)
+                self.assertLessEqual(np.linalg.norm(acceleration[:2] - last_acceleration[:2]) / dt, .3 + 1e-9)
+                last_acceleration = acceleration
+            np.testing.assert_allclose(output, expected, atol=1e-7)
 
     def test_stationary_window_rejects_returning_motion_and_expires_on_gap(self):
         dt = 1/240

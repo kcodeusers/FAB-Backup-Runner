@@ -16,7 +16,11 @@ class Configuration(unittest.TestCase):
  def test_main_configuration_works_without_legacy_keys(self):
   cfg,p=effective_configuration(ASSET,{})
   self.assertNotIn('command_smoothing',cfg['base']);self.assertEqual(cfg['base']['drive_joint_names'],['FL_wheel_joint','FR_wheel_joint','RL_wheel_joint','RR_wheel_joint']);self.assertEqual(p['isaac_command_profile']['command_smoothing']['control_period_s'],1/240)
-  self.assertAlmostEqual(p['isaac_command_profile']['cmd_vel_limits']['linear_m_s'],.5)
+  limits = p['isaac_command_profile']['cmd_vel_limits']
+  self.assertAlmostEqual(limits['forward_only_m_s'], 1.5)
+  self.assertAlmostEqual(limits['linear_m_s'], 1.5)
+  self.assertAlmostEqual(limits['lateral_m_s'], 1.0)
+  self.assertAlmostEqual(limits['translation_m_s'], 1.0)
   self.assertEqual(p['translation_speed_policy'],'vector_norm')
  def test_local_v4_api_is_available_without_old_pr33(self):
   _,p=effective_configuration(ASSET,{})
@@ -25,6 +29,16 @@ class Configuration(unittest.TestCase):
  def test_old_contact_candidate_rejected_and_limits_cannot_increase(self):
   with self.assertRaises(ValueError):effective_configuration(ASSET,{'physics_candidate':'cylinder_mesh_d500'})
   with self.assertRaises(ValueError):effective_configuration(ASSET,{'mecanum_limits':{'translation_speed_m_s':1.5}})
+  with self.assertRaises(ValueError):effective_configuration(ASSET,{'mecanum_limits':{'forward_only_speed_m_s':1.6}})
+ def test_dual_foup_profile_keeps_lower_forward_and_maneuver_limits(self):
+  base = json.loads((NAV/'tests/config/mecanum_local_ports.json').read_text())
+  base.update(json.loads((NAV/'tests/config/dual_tool3_s1_one_foup.json').read_text()))
+  _, profile = effective_configuration(ASSET, base)
+  self.assertEqual(profile['isaac_command_profile']['cmd_vel_limits']['linear_m_s'], .2)
+  self.assertEqual(profile['isaac_command_profile']['cmd_vel_limits']['translation_m_s'], .2)
+  self.assertEqual(profile['navigation']['controller']['max_vel_x'], .2)
+  self.assertEqual(profile['navigation']['local_costmap']['width'], 6)
+  self.assertEqual(profile['dock_control']['max_linear_mps'], .04)
  def test_lateral_dwb_and_effective_limits(self):
   _,p=configuration();c=p['navigation']['controller'];self.assertLess(c['min_vel_y'],0);self.assertGreater(c['max_vel_y'],0);self.assertGreater(c['acc_lim_y'],0);self.assertLess(c['decel_lim_y'],0);self.assertGreater(c['vy_samples'],1);self.assertLessEqual(c['max_vel_theta'],.35)
  @unittest.skipUnless(CANDIDATE,'Set MECANUM_CANDIDATE_ROOT to explicitly review PR33 source')
@@ -171,7 +185,10 @@ class AdditionalBoundaries(unittest.TestCase):
  def test_dispatch_geometry_reader_uses_runtime_without_policy_changes(self):
   sys.path.insert(0,str(NAV.parents[0]/'dispatch'))
   from fbr_nav.robot_model import load_robot
-  m=load_robot();self.assertLessEqual(m.v_max,.5);self.assertEqual(m.w_max,.35);self.assertEqual(m.acc_w,.2)
+  m = load_robot()
+  limits = json.loads((ASSET/'config/robot.json').read_text())['runtime']['limits']
+  self.assertLessEqual(m.v_max, limits['translation_speed_m_s'])
+  self.assertEqual(m.w_max, .35);self.assertEqual(m.acc_w, .2)
  def test_legacy_arm_hook_is_blocked_before_stage_or_arm_init(self):
   tree=ast.parse((NAV/'tests/navigation_base.py').read_text());fn=next(x for x in tree.body if isinstance(x,ast.FunctionDef) and x.name=='run')
   with tempfile.TemporaryDirectory() as d:
@@ -190,8 +207,9 @@ class EvidenceAudit(unittest.TestCase):
   spec=importlib.util.spec_from_file_location('verify_mecanum',NAV/'tests/verify_empty_trial.py');m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m);_,cfg=configuration();profile=cfg['isaac_command_profile']
   def check(command):return m.command_envelope([dict(t=1+i/240,valid=True,shaped=list(command)) for i in range(5)],profile,True)
   metrics,ok=check((0.,.1,0.));self.assertTrue(ok);self.assertEqual(len(metrics['max_normal_command_acceleration']),3)
-  self.assertTrue(check((0.,.5,0.))[1])
-  for command in [(0.,0.,.4),(0.,.51,0.),(.4,.4,0.),(0.,0.),(0.,float('nan'),0.)]:self.assertFalse(check(command)[1])
+  self.assertTrue(check((0.,1.,0.))[1])
+  self.assertTrue(check((1.5,0.,0.))[1])
+  for command in [(0.,0.,.4),(0.,1.01,0.),(.8,.8,0.),(1.5,0.,.01),(-1.1,0.,0.),(0.,0.),(0.,float('nan'),0.)]:self.assertFalse(check(command)[1])
 
 class OuterAction(unittest.TestCase):
  def test_selected_runtime_defers_wheel_action_and_fault_zero(self):

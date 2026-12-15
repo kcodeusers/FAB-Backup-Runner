@@ -52,6 +52,9 @@ def effective_configuration(asset,profile=None,candidate_root=None):
     for key,value in requested.items():
         if not math.isfinite(value) or not 0<value<=limits[key]:raise ValueError('Profile cannot raise runtime limit: '+key)
         limits[key]=float(value)
+    if 'translation_speed_m_s' in requested and 'forward_only_speed_m_s' in limits and 'forward_only_speed_m_s' not in requested:
+        # Existing profiles that lower the overall speed must still lower straight travel.
+        limits['forward_only_speed_m_s'] = limits['translation_speed_m_s']
     dt=float(cfg['runtime']['physics_dt_s'])
     if not math.isclose(dt,1/240,abs_tol=1e-12):raise ValueError('Reviewed mecanum runtime requires 240 Hz')
     v=limits['translation_speed_m_s'];a=limits['translation_accel_m_s2'];j=limits['translation_jerk_m_s3'];w=limits['yaw_speed_rad_s'];wa=limits['yaw_accel_rad_s2'];wj=limits['yaw_jerk_rad_s3']
@@ -62,22 +65,36 @@ def effective_configuration(asset,profile=None,candidate_root=None):
         raise ValueError('unknown runtime translation speed policy')
     if speed_policy == 'vector_norm':
         axis_v = v
+    forward = limits.get('forward_only_speed_m_s', v)
+    if not math.isfinite(forward) or forward < v or (forward > v and speed_policy != 'vector_norm'):
+        raise ValueError('Invalid forward-only speed limit')
+    axis_x = forward if forward > v else axis_v
     p['translation_speed_policy'] = speed_policy
     p['shared_stationary_observation'] = cfg['runtime'].get('stationary_window_s') is not None
     p['drive_model']='mecanum_4wd';p['require_work_permit']=True;p['require_travel_permit']=True
     p['work_references']={key:work_reference(value,key) for key,value in p.get('work_references',{}).items()}
     agreed=p.get('agreed_travel_posture')
     if agreed and (agreed.get('joint_names')!=cfg['arm']['joint_names'] or len(agreed.get('positions_rad',[]))!=6 or not all(math.isfinite(float(v)) for v in agreed['positions_rad']) or not agreed.get('source')):raise ValueError('Agreed travel posture requires configured six joints,finite SI angles and source')
-    p['isaac_command_profile']={'status':'derived_from_selected_mecanum_runtime_not_hardware_validation','cmd_vel_limits':{'linear_m_s':axis_v,'lateral_m_s':axis_v,'translation_m_s':v,'angular_rad_s':w},'command_smoothing':{'control_period_s':dt,'linear_accel_decel_m_s2':axis_a,'linear_jerk_m_s3':axis_j,'lateral_accel_decel_m_s2':axis_a,'lateral_jerk_m_s3':axis_j,'angular_accel_decel_rad_s2':wa,'angular_jerk_rad_s3':wj}}
+    p['isaac_command_profile']={'status':'derived_from_selected_mecanum_runtime_not_hardware_validation','cmd_vel_limits':{'linear_m_s':axis_x,'lateral_m_s':axis_v,'translation_m_s':v,'angular_rad_s':w},'command_smoothing':{'control_period_s':dt,'linear_accel_decel_m_s2':axis_a,'linear_jerk_m_s3':axis_j,'lateral_accel_decel_m_s2':axis_a,'lateral_jerk_m_s3':axis_j,'angular_accel_decel_rad_s2':wa,'angular_jerk_rad_s3':wj}}
+    if forward > v:
+        p['isaac_command_profile']['cmd_vel_limits']['forward_only_m_s'] = forward
     nav=p.setdefault('navigation',{}).setdefault('controller',{})
     nav.update(min_vel_y=-axis_v,max_vel_y=axis_v,acc_lim_y=axis_a,decel_lim_y=-axis_a,vy_samples=max(5,int(nav.get('vy_samples',5))))
-    for key,value in {'max_vel_x':axis_v,'max_speed_xy':v,'max_vel_theta':w,'acc_lim_x':axis_a,'decel_lim_x':-axis_a,'acc_lim_theta':wa,'decel_lim_theta':-wa}.items():
+    for key,value in {'max_vel_x':axis_x,'max_speed_xy':forward,'max_vel_theta':w,'acc_lim_x':axis_a,'decel_lim_x':-axis_a,'acc_lim_theta':wa,'decel_lim_theta':-wa}.items():
         old=nav.get(key,value)
         nav[key]=max(float(old),value) if key.startswith('decel') else min(float(old),value)
     guard=p.setdefault('dock_obstacle_guard',{});guard['limiter_period_s']=dt
     speed=p.get('navigation_speed_control')
     if speed:
-        for key in ['stage_cruise_mps','near_obstacle_mps','avoidance_cruise_mps','turn_linear_mps']:
+        if 'stage_cruise_mps' in speed:
+            speed['stage_cruise_mps'] = min(float(speed['stage_cruise_mps']), forward)
+            if speed['stage_cruise_mps'] > v and 'straight_costmap_size_m' in speed:
+                size = speed['straight_costmap_size_m']
+                if not math.isfinite(size) or size <= 0:
+                    raise ValueError('High-speed braking costmap size must be finite and positive')
+                costmap = p['navigation'].setdefault('local_costmap', {})
+                costmap.update(width=size, height=size)
+        for key in ['near_obstacle_mps','avoidance_cruise_mps','turn_linear_mps']:
             if key in speed:speed[key]=min(float(speed[key]),v)
         speed['turn_angular_rps']=min(float(speed['turn_angular_rps']),w)
     if p.get('physics_candidate'):raise ValueError('cylinder_mesh_d500 is differential-only; select a mecanum profile')
