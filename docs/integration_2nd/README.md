@@ -11,7 +11,7 @@ AMR 2대가 관제 자동 배차를 받아 Pod 를 운반한다. 팀 주행 실�
 |---|---|---|
 | OS · GPU | Ubuntu 24.04, RTX 5080 Laptop, 드라이버 580.196.07 | 595 드라이버에서는 Isaac Sim 5.1 이 죽음 |
 | ROS 2 | Jazzy (`/opt/ros/jazzy`) | |
-| Isaac Sim | 5.1, **`~/isaacsim`** (`/home/rokey/isaacsim/python.sh`) | 런처에 경로가 박혀 있음 → 다른 곳이면 `integ/run_fbr_trial.py` 의 `python.sh` 경로를 바꿔야 함 |
+| Isaac Sim | 5.1, **`~/isaacsim`** | 다른 위치는 `FAB_ISAAC_SIM`에 지정 |
 | Isaac ROS 브리지 | `~/isaacsim/exts/isaacsim.ros2.bridge/jazzy/lib` | 런처가 `LD_LIBRARY_PATH` 로 넣음 |
 | uv | 관제 백엔드 실행 (`uv run uvicorn`) | `app/backend/.venv` 는 `uv sync` 로 만듦 |
 
@@ -20,7 +20,8 @@ AMR 2대가 관제 자동 배차를 받아 Pod 를 운반한다. 팀 주행 실�
 ```bash
 cd <저장소 루트>
 source /opt/ros/jazzy/setup.bash
-colcon build --packages-select fab_interfaces
+colcon --log-base log-python build --base-paths src --packages-select fab_interfaces \
+  --build-base build-python --install-base install-python --symlink-install
 ```
 
 `install/` · `build/` · `log/` 는 커밋하지 않는다 (`.gitignore`).
@@ -183,7 +184,7 @@ flowchart LR
 
 | 이름 | 종류 | 누가 → 누구 |
 |---|---|---|
-| `/fabflow/amr_N/run_job` | 액션 `fab_interfaces/DeviceJob` | bridge → executor (팀 DeviceJobServer) |
+| `/fabflow/amr_N/run_job/_fab_job/{goal,cancel,result}` | ROS 2 작업 서비스 | bridge → executor (팀 DeviceJobServer) |
 | `/fabflow/amr_N/load`, `/fabflow/amr_N/unload` | 액션 `LoadPods` / `UnloadPods` | bridge → load_server |
 | `/fabflow/amr_N/arm/cmd` → `/fabflow/amr_N/arm/status` | `std_msgs/String` (JSON) | load_server ↔ Isaac 팔 실행기 |
 | `/fabflow/amr_N/alert` | `std_msgs/String` (JSON) | executor → (관제 쪽은 아직 안 받음, 아래 한계) |
@@ -298,3 +299,5 @@ nice python3 -m sim.continuous --minutes 20 --seeds 1 2 3 --jobs 3 --workers 1 -
 - **주행 감지는 라이다만**: 차체 깊이 카메라는 구독만 되고 Isaac 이 내보내지 않는다 (§6 아래 '주행 감지 센서'). 켜려면 Isaac 통합 복사본에서 카메라 출력을 켜야 한다. 2대면 카메라 8개가 늘어 지금(실시간 0.3배)보다 느려질 수 있다. 아직 켜지 않았다 (사용자 결정 대기).
 - **경로가 박혀 있음**: Isaac 경로 `/home/rokey/isaacsim` 이 런처에 박혀 있다.
 - **작업자 모델**: 규칙 기반이다 (걷기 ↔ 점검, 시드로 재현). 사건 기반(알람이나 점검이 있을 때만 장비로 감)은 아직 아니다.
+
+기존 2-AMR 팔 실행은 차동구동용이다. 현재 메카넘 장면은 별도 작업 자세 제어 계약이 필요하다. 기존 차동구동 물리 시험을 재현하려면 검토된 차동구동 장면·로봇 에셋이 들어 있는 팀 체크아웃을 `--team-root`에 지정하고, 이 브랜치의 Python 인터페이스는 `FAB_IFACE` 또는 `install-python`으로 공급한다.

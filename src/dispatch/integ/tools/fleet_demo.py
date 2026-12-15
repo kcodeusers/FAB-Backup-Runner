@@ -60,9 +60,13 @@ def main():
         return 0
     sec = json.loads(a.secrets_file.read_text())
     if a.cmd == "api":
-        env = dict(os.environ, FAB_FLEET="1", FAB_AMRS=",".join(sec["tokens"]), FAB_DB=str(a.db),
+        env = dict(os.environ, FAB_FLEET="1", FAB_MAP_PROFILE="legacy", FAB_AUTO_DISPATCH="0",
+                   FAB_AMRS=",".join(sec["tokens"]), FAB_DB=str(a.db),
                    FAB_OPERATOR_PASSWORD=sec["operator"], FAB_BRIDGE_TOKENS=json.dumps(sec["tokens"]))
-        return subprocess.call(["uv", "run", "uvicorn", "app.main:app", "--host", "127.0.0.1", "--port", str(a.port)],
+        env.pop("FAB_STATIONS", None)
+        env.pop("FAB_MIRROR_STATIONS", None)
+        env.pop("FAB_TEAM_ROUTE", None)
+        return subprocess.call(["uv", "run", "--with", "PyYAML", "uvicorn", "app.main:app", "--host", "127.0.0.1", "--port", str(a.port)],
                                cwd=BACKEND, env=env)
     if a.cmd == "trips":
         for t in a.trip:

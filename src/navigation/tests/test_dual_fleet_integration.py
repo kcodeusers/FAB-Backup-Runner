@@ -133,6 +133,96 @@ class DualFleetConfiguration(unittest.TestCase):
             self.assertEqual(prepared["map_profile"], "dual")
             self.assertTrue(prepared["asset_runtime"]["source_snapshot"])
 
+    def test_prepared_two_robot_profiles_share_docks_but_not_motion_or_stow_topics(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            output = Path(tmp) / "robot_run"
+            subprocess.run([sys.executable, str(REPO / "run/dual_trial.py"), "isaac", "--amrs", "2",
+                            "--output", str(output), "--prepare-only"], check=True, capture_output=True)
+            primary = json.loads((output / "profile/config/smoke.json").read_text())
+            peer_run = output / "peers/amr_02"
+            peer = json.loads((peer_run / "profile/config/smoke.json").read_text())
+            self.assertEqual(peer["robot_id"], "amr_02")
+            self.assertEqual(peer["stations"], primary["stations"])
+            self.assertEqual(peer["work_references"], primary["work_references"])
+            self.assertEqual(peer["agreed_travel_posture"], primary["agreed_travel_posture"])
+            self.assertEqual(peer["backend"]["action_name"], "/fabflow/amr_2/run_job")
+            self.assertEqual(peer["backend"]["arm_stow_status_topic"], "/fabflow/amr_2/arm/status")
+            self.assertEqual(primary["backend"]["arm_stow_status_topic"], "/fabflow/amr_1/arm/status")
+            self.assertTrue(primary["publish_clock"])
+            self.assertFalse(peer["publish_clock"])
+            self.assertEqual((peer_run / "run/map.yaml").read_bytes(), (output / "run/map.yaml").read_bytes())
+
+
+class DualArmFrames(unittest.TestCase):
+    def test_both_robots_use_agreed_startup_angles_and_drive_targets(self):
+        path = REPO / "isaacpjt/scenarios/integration_1st/isaac/integrated_main.py"
+        code = ast.parse(path.read_text())
+        function = next(node for node in code.body if isinstance(node, ast.FunctionDef)
+                        and node.name == "author_travel_posture")
+        scope = {"np": np}
+        exec(compile(ast.Module(body=[function], type_ignores=[]), str(path), "exec"), scope)
+        authored = {}
+        def get_prim(path):
+            def attribute(key):
+                def set_value(value):
+                    authored[path, key] = value
+                    return True
+                return N(IsValid=lambda: True, Set=set_value)
+            return N(IsValid=lambda: True, GetAttribute=attribute)
+        roots = ["/World/FABMOVER_01", "/World/FABMOVER_02"]
+        scope["author_travel_posture"](N(GetPrimAtPath=get_prim), roots,
+                                       {"joint_names": ["arm_shoulder_pan_joint"],
+                                        "positions_rad": [math.radians(125)]})
+        for root in roots:
+            path = f"{root}/Manipulator/joints/arm_shoulder_pan_joint"
+            self.assertAlmostEqual(authored[path, "state:angular:physics:position"], 125.0)
+            self.assertAlmostEqual(authored[path, "drive:angular:physics:targetPosition"], 125.0)
+
+    def test_only_permitted_robot_runs_and_replies_after_its_own_stow_readback(self):
+        path = REPO / "isaacpjt/scenarios/integration_1st/isaac/integrated_main.py"
+        code = ast.parse(path.read_text())
+        classes = [node for node in code.body if isinstance(node, ast.ClassDef)
+                   and node.name in {"ArmHook", "FleetArmHook"}]
+        scope = {}
+        exec(compile(ast.Module(body=classes, type_ignores=[]), str(path), "exec"), scope)
+        coordinator = object.__new__(scope["FleetArmHook"])
+        arm1, arm2 = (object.__new__(scope["ArmHook"]) for _ in range(2))
+        coordinator.primary, coordinator.arms = arm1, [arm1, arm2]
+        arm1.robot_id, arm2.robot_id = "amr_01", "amr_02"
+        replies, arm_steps = [], []
+
+        def wire(arm, permitted):
+            status = N(arm_stowed=False, arm_active=False)
+            bridge = N(arm_work_permitted=lambda now: permitted, current_payload_feedback=lambda: True)
+            runtime = N(work_cycle_active=True, read_observation=lambda: status)
+            arm.runtime = runtime
+            arm.adapter = N(
+                execute_arm_step=lambda phase, work, now, owner: (
+                    self.assertIs(owner, bridge), arm_steps.append(arm.robot_id), work()),
+                complete_work_cycle=lambda now, owner: self.assertIs(owner, bridge))
+            arm.ready = arm.travel_pose_confirmed = True
+            arm.attached, arm.queue = {}, []
+            arm.tool_controller = object()
+            arm.job = {"op": "stow", "stage": "after_move"}
+            arm.pending_cycle_completion = None
+            def stow():
+                arm.job = None
+                arm.pending_cycle_completion = {"cid": f"{arm.robot_id}:loading:stow", "result": {"ok": True}}
+            arm.step = stow
+            arm.reply = lambda cid, **result: replies.append((cid, result))
+            return bridge, status
+
+        primary_bridge, _ = wire(arm1, False)
+        peer_bridge, peer_status = wire(arm2, True)
+        task = N(peer_io={"amr_02": N(controller=object(), bridge=peer_bridge)})
+        coordinator.step_frame(None, task, object(), primary_bridge, 1.0)
+        self.assertEqual(arm_steps, ["amr_02"])
+        self.assertEqual(replies, [])
+        peer_status.arm_stowed = True
+        coordinator.step_frame(None, task, object(), primary_bridge, 1.1)
+        self.assertEqual(replies, [("amr_02:loading:stow", {"ok": True, "travel_posture": True})])
+        self.assertIsNotNone(arm1.job)
+
 
 class ProcessPhysicsHandoff(unittest.TestCase):
     def controller(self):
@@ -220,6 +310,7 @@ class ProcessPhysicsHandoff(unittest.TestCase):
         prim = N()
         c.hidden = set()
         c.hook.rack = {}; c.hook.attached = {}
+        c.hook.asset_in_use = lambda asset: asset in c.hook.rack or asset in c.hook.attached
         c.hook.world = N(stage=N(GetPrimAtPath=lambda path: prim))
         c.hook.kinematic = lambda *args: self.fail("Equipment called guarded arm mutation")
         pxr = N(Usd=N(PrimRange=lambda p: []),
@@ -231,6 +322,29 @@ class ProcessPhysicsHandoff(unittest.TestCase):
             c.hook.rack["p1"] = object()
             with self.assertRaisesRegex(ValueError, "운반·파지"):
                 c.park("p1")
+
+    def test_intake_waits_for_robot_that_actually_unloaded(self):
+        _, c = self.controller()
+        c.hook.port_assets = {"input": "asset"}
+        c.hook.stations = {"station": N(nominal={"input": (np.zeros(3), 0.0),
+                                                 "output": (np.ones(3), 0.0)})}
+        c.placed = {}
+        c.at_pose = c.is_visible = lambda *args: True
+        c.park = lambda asset: []
+        ready = False
+        arm2 = N(arm_idle=lambda: True, pod_is_stowed=lambda: ready)
+        c.hook.pod_is_stowed = lambda: self.fail("장면 관리자 AMR의 팔 접힘을 확인함")
+        c.remember_unload("station", "input", "asset", arm2)
+        records = {"tool8": {"phase": "awaiting_intake", "cycle_id": "cycle", "pod": "p", "input_port": "LP1"}}
+        bindings = {"tool8": {
+            "input": {"port": "LP1", "station": "station", "arm_port": "input"},
+            "output": {"port": "LP0", "station": "station", "arm_port": "output"},
+        }}
+        c.observe(records, bindings, 1.0)
+        self.assertEqual(c.cycles, {})
+        ready = True
+        c.observe(records, bindings, 2.0)
+        self.assertEqual(c.cycles["tool8", "cycle"].asset, "asset")
 
     def test_mismatched_api_map_or_time_reset_stops_scene_mutation(self):
         _, c = self.controller()

@@ -6,10 +6,10 @@ from fab_tool_cycle import color_pod
 
 
 class StockerScene:
-    def __init__(self, hook, asset_path, arm_root):
+    def __init__(self, hook, asset_path, robot_roots):
         self.hook = hook
         self.asset_path = asset_path
-        self.arm_links = f"{arm_root}/links"
+        self.arm_link_roots = [f"{root}/Manipulator/links" for root in robot_roots]
         self.scene_id = uuid4().hex
         self.slots = {name: [port for port in station.D["picks"] if port in station.nominal]
                       for name, station in hook.stations.items()}
@@ -38,7 +38,7 @@ class StockerScene:
             return
         if self.verify is not None:
             self.confirm_scene()
-        elif self.hook.job is None and not self.hook.queue and self.hook.pending_cycle_completion is None:
+        elif all(arm.arm_idle() for arm in self.hook.fleet_arms):
             self.edit_scene()
 
     def edit_scene(self):
@@ -61,7 +61,7 @@ class StockerScene:
                 return
         else:
             asset = self.hook.port_assets.get(port)
-            if (asset is None or asset in self.hook.rack or asset in self.hook.attached
+            if (asset is None or self.hook.asset_in_use(asset)
                     or asset in self.hook.tool_controller.hidden or not self.at_slot(asset, position)):
                 self.finish(False, "Isaac 장면에서 해당 칸의 Pod를 확인할 수 없습니다.")
                 return
@@ -86,7 +86,7 @@ class StockerScene:
         if not stage.GetPrimAtPath(path).IsValid():
             add_reference_to_stage(str(self.asset_path), path)
         prim = stage.GetPrimAtPath(path)
-        links = stage.GetPrimAtPath(self.arm_links).GetChildren()
+        links = [link for root in self.arm_link_roots for link in stage.GetPrimAtPath(root).GetChildren()]
         UsdPhysics.FilteredPairsAPI.Apply(prim).CreateFilteredPairsRel().SetTargets([link.GetPath() for link in links])
         obj = SingleXFormPrim(path, position=position + np.array([0., 0., .001]),
                               orientation=np.array([cos(yaw / 2), 0., 0., sin(yaw / 2)]))

@@ -1,4 +1,4 @@
-"""Run the repository's s1 -> tool3 -> d1 wired-laptop trial."""
+"""Run the dual mecanum scene with one or two AMRs."""
 
 import argparse
 import json
@@ -12,7 +12,7 @@ REPO = Path(__file__).resolve().parents[1]
 PLANS = REPO / "src/manipulation/arm_planner/runs/stations"
 
 
-def write_trial(directory):
+def write_trial(directory, amrs=1):
     import yaml
 
     goals = yaml.safe_load(
@@ -26,8 +26,6 @@ def write_trial(directory):
     source = stations["s1_N0_C1"]
     tool = stations["tool3_LST10"]
     source_port = source["arm"]["ports"][0]
-
-    # d1 is the reflected E4 shelf. Match the same upper C1 slot.
     slot = next(
         point["team_port"]
         for stop in legacy["s1"]["stops"]
@@ -35,42 +33,58 @@ def write_trial(directory):
         for point in stop["picks"]
         if point["pick"] == source_port
     )
-    done_asset = goals["d1"]["prim"].rsplit("/", 1)[-1]
-    done_arm = f"shelf_{done_asset}_C1"
-    done_port = f"{done_asset}_L1_1"
-    done_id = f"d1_{done_asset}_C1"
-    done_plan = PLANS / f"{done_arm}_tb.pkl"
-    # Read the dock pose from the trusted plan in this checkout.
-    x, y, yaw = pickle.loads(done_plan.read_bytes())["robot_pose"]
+
     approach_distance = math.dist(source["approach"][:2], source["dock"][:2])
-    done = dict(
-        station_id=done_id, frame_id="map", dock_direction=source["dock_direction"],
-        dock=[x, y, yaw],
-        approach=[x + approach_distance * math.cos(yaw), y + approach_distance * math.sin(yaw), yaw],
-        arm={"station": done_arm},
-    )
-    trial["work_references"][done_id] = dict(
-        station_id=done_id, frame_id="world", body_frame="root_body",
-        position_m=[x, y, trial["work_references"][source["station_id"]]["position_m"][2]],
-        orientation_wxyz=[math.cos(yaw / 2), 0.0, 0.0, math.sin(yaw / 2)],
-        source=f"trial: {done_plan.name} robot_pose; approach distance and floor Z from s1 profile",
-    )
-    trial["stations"] = [source, tool, done]
-    trial["reservation"]["center_bounds_m"][0] = -20.5  # Extend into the west sector for d1.
+    floor_z = trial["work_references"][source["station_id"]]["position_m"][2]
+
+    def plan_station(station_id, arm_name):
+        # 도킹 XY·yaw는 지도 그림의 정지 마커 대신 저장소의 해당 팔 계획에서 읽습니다.
+        plan = PLANS / f"{arm_name}_tb.pkl"
+        x, y, yaw = pickle.loads(plan.read_bytes())["robot_pose"]
+        trial["work_references"][station_id] = dict(
+            station_id=station_id, frame_id="world", body_frame="root_body",
+            position_m=[x, y, floor_z], orientation_wxyz=[math.cos(yaw / 2), 0., 0., math.sin(yaw / 2)],
+            source=f"trial: {plan.name} robot_pose; floor Z from s1 profile",
+        )
+        return dict(station_id=station_id, frame_id="map", dock_direction=-1, dock=[x, y, yaw],
+                    approach=[x + approach_distance * math.cos(yaw), y + approach_distance * math.sin(yaw), yaw],
+                    arm={"station": arm_name})
+
+    def shelf_stop(facility, pickup):
+        asset = goals[facility]["prim"].rsplit("/", 1)[-1]
+        station = plan_station(f"{facility}_{asset}_C1", f"shelf_{asset}_C1")
+        return facility, station, {slot: (f"{asset}_L1_1", pickup)}
+
+    def tool_stop(facility, station):
+        return facility, station, {"LP1": (goals[facility]["place"], False),
+                                   "LP0": (goals[facility]["pick"], True)}
+
+    stops = [
+        ("s1", source, {slot: (source_port, True)}),
+        tool_stop("tool3", tool),
+        shelf_stop("d1", False),
+    ]
+    trial["reservation"]["center_bounds_m"][0] = -20.5
+    if amrs == 2:
+        stops += [
+            shelf_stop("s3", True),
+            tool_stop("tool8", plan_station("tool8_LST10_B", "tool_LST10_B")),
+            shelf_stop("d3", False),
+        ]
+        # 남측 통로의 두 번째 시작점과 서쪽 장비를 같은 Nav2 지도와 예약 범위에 포함합니다.
+        trial["test_robot_peers"] = [
+            dict(robot_id="amr_02", robot_prim="/World/FABMOVER_02", initial_pose=[-6.0, 0.5, math.pi / 2]),
+        ]
+    trial["stations"] = [station for _, station, _ in stops]
     ids = [station["station_id"] for station in trial["stations"]]
     trial["backend"] = dict(
         action_name="/fabflow/amr_1/run_job", empty_robot_trial=False,
         station_bindings={station_id: station_id for station_id in ids}, required_destinations=ids,
     )
 
-    tool_roles = {"LP1": goals["tool3"]["place"], "LP0": goals["tool3"]["pick"]}
-    stops = [
-        ("s1", source, {slot: (source_port, True)}),
-        ("tool3", tool, {port: (physical, port == "LP0") for port, physical in tool_roles.items()}),
-        ("d1", done, {slot: (done_port, False)}),
-    ]
     facilities = {}
     arms = {}
+    tool_ports = {}
     for facility, station, ports in stops:
         arm_name = station["arm"]["station"]
         station["arm"] = {"station": arm_name}
@@ -87,21 +101,19 @@ def write_trial(directory):
         plan = (PLANS / f"{arm_name}_tb.pkl").resolve(strict=True)
         template = (PLANS / f"{arm_name}_tb_grid.pkl").resolve(strict=True)
         arm = dict(pkl=str(plan), templates={"RACK_S4": str(template)})
-        if facility != "s1":
+        if facility != "s1" or amrs == 2:
+            # 두 대 시험은 DB·Isaac에 동시에 등록되는 UI 재고 추가로 시작할 수 있도록 지정 칸을 비웁니다.
             arm["empty"] = [physical for physical, _ in ports.values()]
         arms[arm_name] = arm
+        if facility.startswith("tool"):
+            tool_ports[facility] = {port: dict(station=arm_name, arm_port=physical)
+                                    for port, (physical, _) in ports.items()}
 
     files = {
         "FAB_STATIONS": ("stations.json", dict(map_profile="dual", facilities=facilities)),
         "FAB_FLEET_TRIAL": ("trial.json", trial),
         "FAB_ARM_STATIONS": ("arms.json", arms),
-        "FAB_TOOL_PORTS": (
-            "tool_ports.json",
-            dict(map_profile="dual", tools={"tool3": {
-                port: dict(station=tool["arm"]["station"], arm_port=physical)
-                for port, physical in tool_roles.items()
-            }}),
-        ),
+        "FAB_TOOL_PORTS": ("tool_ports.json", dict(map_profile="dual", tools=tool_ports)),
     }
     paths = {}
     for variable, (name, config) in files.items():
@@ -116,25 +128,30 @@ def main():
     parser.add_argument("mode", choices=("api", "bridge", "isaac"))
     parser.add_argument("--output", type=Path, help="Isaac run output directory")
     parser.add_argument("--prepare-only", action="store_true", help="Validate Isaac inputs without starting it")
+    parser.add_argument("--amrs", type=int, choices=(1, 2), default=1)
+    parser.add_argument("--amr", choices=("amr_1", "amr_2"), help="AMR owned by this bridge process")
     options = parser.parse_args()
+    fleet = tuple(f"amr_{index}" for index in range(1, options.amrs + 1))
+    if options.amr and (options.mode != "bridge" or options.amr not in fleet):
+        parser.error("--amr must identify one of the configured AMRs and applies to bridge")
     if options.mode != "isaac" and (options.output or options.prepare_only):
         parser.error("--output and --prepare-only apply to isaac")
 
     env = os.environ.copy()
-    env.setdefault("FAB_IFACE", str(REPO / "install-python"))
     env.setdefault("ROS_DOMAIN_ID", "150")
     env.setdefault("ROS_AUTOMATIC_DISCOVERY_RANGE", "LOCALHOST")
     env.setdefault("RMW_IMPLEMENTATION", "rmw_fastrtps_cpp")
     env.setdefault("FASTDDS_BUILTIN_TRANSPORTS", "UDPv4")
-    env["FAB_AMRS"] = "amr_1"
+    env["FAB_AMRS"] = ",".join(fleet)
     scripts = REPO / "run"
 
     if options.mode == "bridge":
-        env.update(FAB_FLEET="1", FAB_BRIDGE_AMRS="amr_1")
+        amr = options.amr or "amr_1"
+        env.update(FAB_FLEET="1", FAB_BRIDGE_AMRS=amr, FAB_PUBLISH_STATE="1" if amr == "amr_1" else "0")
         command = ["bash", str(scripts / "bridge.sh")]
     else:
-        directory = Path(tempfile.mkdtemp(prefix="fab-s1-tool3-d1-"))
-        env.update(write_trial(directory))
+        directory = Path(tempfile.mkdtemp(prefix="fab-dual-trial-"))
+        env.update(write_trial(directory, options.amrs))
         if options.mode == "api":
             env.setdefault("FAB_DB", str(directory / "trial.sqlite3"))
             command = ["bash", str(scripts / "auto_api.sh")]

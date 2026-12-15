@@ -7,10 +7,10 @@
 """
 import argparse
 import json
+import math
 import hashlib
 import sys
 import os
-import shlex
 import signal
 import shutil
 import subprocess
@@ -29,8 +29,7 @@ from drive_contract import effective_configuration,load_runtime
 from scene_contract import resolve_scene
 from fleet_integration import configure_fleet, validate_fleet_inputs
 ISAAC = Path(os.getenv("FAB_ISAAC_SIM", HOME / "isaacsim"))
-_TEAM_INSTALL = TEAM / "install"      # 팀 저장소에서 colcon build 한 것 (UnloadPods 포함, 2026-12-14)
-IFACE = Path(os.environ.get("FAB_IFACE", _TEAM_INSTALL))
+JOB_ROS = ["bash", str(TEAM / "run/job_ros.sh")]
 
 
 def main():
@@ -87,6 +86,20 @@ def main():
     cfg.update(team)
     cfg.update({k: v for k, v in json.loads(a.trial.read_text()).items() if not k.startswith("_")})
     cfg = configure_fleet(TEAM, cfg, a, fleet_runtime)
+    peers = cfg.get("test_robot_peers", [])
+    if peers and (not fleet_runtime or model["base"]["drive"] != "mecanum_4wd"):
+        p.error("다중 AMR 팔 실행은 메카넘 fleet 프로필에서 지원합니다.")
+    if peers:
+        if (cfg["robot_id"] != "amr_01" or len(peers) != 1
+                or peers[0].get("robot_id") != "amr_02"
+                or peers[0].get("robot_prim") != "/World/FABMOVER_02"
+                or set(peers[0]) != {"robot_id", "robot_prim", "initial_pose"}):
+            p.error("2대 운전에는 amr_01과 amr_02의 독립 프림 및 시작 자세가 필요합니다.")
+        pose = peers[0]["initial_pose"]
+        if len(pose) != 3 or not all(math.isfinite(value) for value in pose):
+            p.error("amr_02 initial_pose에 유효한 x, y, yaw를 지정하세요.")
+        cfg["peer_robot_ids"] = ["amr_02"]
+        cfg["publish_clock"] = True
     if a.travel_posture_file:cfg['agreed_travel_posture']=json.loads(a.travel_posture_file.read_text())
     _,cfg=effective_configuration(TEAM / 'isaacpjt/amr_arm',cfg)
     cfg['scene']=resolve_scene(TEAM,cfg)
@@ -125,18 +138,37 @@ def main():
         for st, names in trial.get("_arm_empty", {}).items():            # 하역 시험: 처음부터 비워 둘 포트 {정차: [Pod 이름]}
             stations[st]["empty"] = names
         (profile / "arm_stations.json").write_text(json.dumps(stations, indent=2))
+    robots = [(cfg["robot_id"], "amr_1", profile, run)]
+    for spec in peers:
+        robot_id = spec["robot_id"]
+        base = out / "peers" / robot_id
+        peer_profile, peer_run = base / "profile", base / "run"
+        shutil.copytree(profile, peer_profile)
+        peer_run.mkdir()
+        shutil.copyfile(run / "map.yaml", peer_run / "map.yaml")
+        # 지도·도킹·자세 기준은 공유하고, 상태 토픽과 작업 서버, 시간 발행 책임만 로봇별로 구분합니다.
+        peer_cfg = dict(cfg, **spec, test_robot_peers=[], peer_robot_ids=[cfg["robot_id"]], publish_clock=False)
+        peer_cfg["backend"] = dict(cfg["backend"], action_name="/fabflow/amr_2/run_job",
+                                   arm_stow_status_topic="/fabflow/amr_2/arm/status")
+        (peer_profile / "config/smoke.json").write_text(json.dumps(peer_cfg, indent=2, ensure_ascii=False))
+        robots.append((robot_id, "amr_2", peer_profile, peer_run))
     fleet_readiness = validate_fleet_inputs(TEAM, cfg, profile / "arm_stations.json", a.fab_tool_ports, a.fleet_stations) if fleet_runtime else {}
     readiness=dict(scope='preparation_only_no_arm_or_CV',scene=cfg['scene'],missing_work_references=[s['station_id']for s in cfg['stations']if s.get('arm') and s['station_id']not in cfg.get('work_references',{})],agreed_travel_posture=bool(cfg.get('agreed_travel_posture')))
     readiness.update(fleet_readiness)
+    readiness['robots'] = [amr for _, amr, _, _ in robots]
     (out/'integration_readiness.json').write_text(json.dumps(readiness,indent=2))
     if a.prepare_only:
         print(json.dumps(readiness,indent=2));return 0
     if readiness['missing_work_references'] or not readiness['agreed_travel_posture']:p.error('Confirmed root work references and agreed travel posture required;see integration_readiness.json')
     if not (ISAAC / "python.sh").is_file():p.error("Isaac Sim missing; set FAB_ISAAC_SIM to its installation")
     if not a.vision_python.is_file():p.error('Existing vision Python missing;provide --vision-python from CV owner')
-    if not (IFACE/'setup.bash').is_file():p.error('Team fab_interfaces overlay missing: '+str(IFACE))
+    if subprocess.run([*JOB_ROS, "--check"]).returncode:
+        p.error("Python fab_interfaces overlay를 확인하세요.")
     vdir = run / "vision"
-    vdir.mkdir()
+    vision_dirs = [vdir if amr == "amr_1" else run / f"vision_{robot_id}"
+                   for robot_id, amr, _, _ in robots]
+    for directory in vision_dirs:
+        directory.mkdir()
 
     env = os.environ.copy()
     env.pop("ROS_DISCOVERY_SERVER", None)
@@ -147,20 +179,24 @@ def main():
     for k in ["AMENT_PREFIX_PATH", "CMAKE_PREFIX_PATH", "COLCON_PREFIX_PATH", "PYTHONPATH", "LD_LIBRARY_PATH", "PYTHONHOME"]:
         simenv.pop(k, None)
     simenv.update(ROS_DISTRO="jazzy", LD_LIBRARY_PATH=str(ISAAC / "exts/isaacsim.ros2.bridge/jazzy/lib"))
-    ros = f"source /opt/ros/jazzy/setup.bash\nsource {shlex.quote(str(IFACE / 'setup.bash'))}\n"
     procs, handles = [], []
 
-    def start(name, cmd, e, cwd=None):
-        h = (run / f"{name}.log").open("w")
+    def start(name, cmd, e, cwd=None, log_dir=run):
+        h = (log_dir / f"{name}.log").open("w")
         handles.append(h)
         pr = subprocess.Popen(cmd, env=e, stdout=h, stderr=subprocess.STDOUT, start_new_session=True, cwd=cwd)
         procs.append(pr)
         return pr
 
     try:
-        start("vision", [str(a.vision_python), str(VISION / "tools/pod_bench/vision_server.py"), "--weights",
-                         str(VISION / a.weights), "--dir", str(vdir), "--warm", a.method], env, cwd=SEMI)
-        start("load_server", ["bash", "-c", ros + 'exec python3 -B "$1"', "x", str(TEAM / "src/manipulation/load_server.py")], env)
+        for (_, amr, _, robot_run), directory in zip(robots, vision_dirs):
+            robot_env = dict(env, ROS_LOG_DIR=str(robot_run / "ros_logs"))
+            start("vision", [str(a.vision_python), str(VISION / "tools/pod_bench/vision_server.py"),
+                             "--weights", str(VISION / a.weights), "--dir", str(directory), "--warm", a.method],
+                  robot_env, cwd=SEMI, log_dir=robot_run)
+            start("load_server", [*JOB_ROS, "/usr/bin/python3", "-B",
+                                  str(TEAM / "src/manipulation/load_server.py"), "--amr", amr],
+                  robot_env, log_dir=robot_run)
         sim_args = [str(ISAAC / "python.sh"), "-B", str(SEMI / "isaac/integrated_main.py"), "--ros", "--team-root", str(TEAM),
                     "--run-dir", str(run), "--control-profile", str(profile / "control.json"),
                     "--arm-stations", str(profile / "arm_stations.json"), "--vision-dir", str(vdir), "--arm-log", str(run / "arm.log"), "--method", a.method]
@@ -187,34 +223,48 @@ def main():
             time.sleep(0.2)
         else:
             raise RuntimeError("Isaac 첫 관측 시간 초과")
-        nav = start("nav2", ["bash", "-c", 'source /opt/ros/jazzy/setup.bash\nexec ros2 launch "$1"', "x", str(profile / "navigation.launch.py")], env)
-        start("observer", ["bash", "-c", 'source /opt/ros/jazzy/setup.bash\nexec python3 -B "$1" --run-dir "$2"', "x", str(profile / "observe.py"), str(run)], env)
-        start("nav_trace", ["bash", "-c", 'source /opt/ros/jazzy/setup.bash\nexec python3 -B "$1" "$2"', "x", str(NAV / "tests/trace_navigation.py"), str(run)], env)
-        chk = start("tf_readiness", ["bash", "-c", 'source /opt/ros/jazzy/setup.bash\nexec python3 -B "$1" "$2"', "x", str(NAV / "tests/wait_for_tf.py"), cfg["robot_id"]], env)
-        if chk.wait(timeout=30) != 0:
-            raise RuntimeError("TF 준비 안 됨")
-        if fleet_runtime:
-            exe = start("executor", ["bash", "-c", ros + 'exec python3 -B "$1" --run-dir "$2" --backend', "x",
-                                     str(profile / "executor.py"), str(run)], env)
-        else:
-            exe = start("executor", ["bash", "-c", ros + 'exec python3 -B "$1" --run-dir "$2" --profile "$3"', "x",
-                                     str(SEMI / "integration/executor_load.py"), str(run), str(profile)], env)
+        navigators = []
+        executors = []
+        ros_command = ["bash", "-c", 'source /opt/ros/jazzy/setup.bash\nexec "$@"', "ros"]
+        for robot_id, amr, robot_profile, robot_run in robots:
+            robot_env = dict(env, AMR_RUN_DIR=str(robot_run), ROS_LOG_DIR=str(robot_run / "ros_logs"))
+            navigators.append(start("nav2", [*ros_command, "ros2", "launch", str(robot_profile / "navigation.launch.py")],
+                                    robot_env, log_dir=robot_run))
+            start("observer", [*ros_command, "python3", "-B", str(robot_profile / "observe.py"),
+                                     "--run-dir", str(robot_run)], robot_env, log_dir=robot_run)
+            start("nav_trace", [*ros_command, "python3", "-B", str(NAV / "tests/trace_navigation.py"),
+                                      str(robot_run)], robot_env, log_dir=robot_run)
+            check = start("tf_readiness", [*ros_command, "python3", "-B",
+                                                  str(NAV / "tests/wait_for_tf.py"), robot_id], robot_env, log_dir=robot_run)
+            if check.wait(timeout=30) != 0:
+                raise RuntimeError(f"{amr} TF 준비 안 됨")
+            if fleet_runtime:
+                command = [str(robot_profile / "executor.py"), "--run-dir", str(robot_run), "--backend"]
+            else:
+                command = [str(SEMI / "integration/executor_load.py"), "--run-dir", str(robot_run),
+                           "--profile", str(robot_profile)]
+            executors.append(start("executor", [*JOB_ROS, "/usr/bin/python3", "-B", *command], robot_env, log_dir=robot_run))
         deadline = time.monotonic() + cfg["wall_watchdog_s"]
-        while exe.poll() is None and time.monotonic() < deadline:
-            if sim.poll() is not None or nav.poll() is not None:
+        while all(exe.poll() is None for exe in executors) and time.monotonic() < deadline:
+            if sim.poll() is not None or any(nav.poll() is not None for nav in navigators):
                 break
             time.sleep(0.5)
-        if exe.poll() is not None:
+        if all(exe.poll() is not None for exe in executors):
             try:
                 sim.wait(timeout=15)
             except subprocess.TimeoutExpired:
                 pass
-        summary = dict(output=str(out), executor_exit=exe.poll(), isaac_exit=sim.poll(), nav2_exit=nav.poll())
+        summary = dict(output=str(out), isaac_exit=sim.poll(),
+                       executor_exit=executors[0].poll(), nav2_exit=navigators[0].poll(),
+                       robots={amr: dict(executor_exit=exe.poll(), nav2_exit=nav.poll())
+                               for (_, amr, _, _), exe, nav in zip(robots, executors, navigators)})
         (out / "process_result.json").write_text(json.dumps(summary, indent=2))
         print(json.dumps(summary, indent=2))
-        return 0 if exe.poll()==0 and sim.poll()==0 and nav.poll() in (None,0) else 1
+        return 0 if all(exe.poll() == 0 for exe in executors) and sim.poll() == 0 and all(
+            nav.poll() in (None, 0) for nav in navigators) else 1
     finally:
-        (vdir / "stop").write_text("stop")
+        for directory in vision_dirs:
+            (directory / "stop").write_text("stop")
         for pr in reversed(procs):
             if pr.poll() is None:
                 os.killpg(pr.pid, signal.SIGINT)

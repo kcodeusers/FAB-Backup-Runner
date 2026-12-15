@@ -326,6 +326,8 @@ def run(step_hook=None):
             for spec in profile['test_robot_peers']:
                 peer_out=a.run_dir.parent/'peers'/spec['robot_id']/'run'
                 peers.append(PeerRobotIO(task,spec,stage,ASSET,peer_out,PracticeController,cfg['base']['drive_joint_names']))
+    # 같은 물리 루프에서 각 팔에 해당 AMR의 컨트롤러와 ROS 입출력을 전달합니다.
+    task.peer_io = {peer.cfg['robot_id']: peer for peer in peers}
     envelope_logger=None
     if trial_profile.get('measure_runtime_envelope',False):
         from runtime_envelope import RuntimeEnvelope

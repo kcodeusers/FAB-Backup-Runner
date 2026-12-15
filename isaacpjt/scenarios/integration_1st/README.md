@@ -43,3 +43,34 @@
 - 이 위치에서 실행되도록 경로 정리
 - Isaac 을 띄워 둔 채 관제가 계속 명령하는 구성
 - 관제 bridge 에서 `UnloadPods` 호출
+
+## 기존 명령줄 적재·하역 시험
+
+`tools/fab_cmd.py --list`로 예전 설비명과 선반 칸을 조회한다. `--dry-run`으로 선택한 작업의 정차 ID를 확인할 수 있다. 실제 실행에는 같은 정차 ID에 대한 루트 작업 기준 자세와 합의된 주행 자세 JSON을 `--work-profile`로 전달한다. 팔 계획은 저장소의 arm_planner에서 읽고, ROS 작업 통신은 공통 `install-python` 또는 `FAB_IFACE`를 사용한다.
+
+## 메카넘 dual 장면에서 AMR 2대 시험
+
+관제와 Isaac에서 같은 체크아웃의 `run/dual_trial.py`를 사용한다. `--amrs 2`는 `s1`, `s3`, `tool3`, `tool8`, `d1`, `d3`의 팔 정차점을 등록한다. 장면 시작 후 관제의 **Isaac 재고 추가**에서 `s1/Slot_5`와 `s3/Slot_5`에 각각 Pod를 넣으면 자동 배차가 빈 장비로 공급하고, 배출이 확인된 Pod를 완료 스토커로 회수한다. 관제가 두 대에 같은 설비를 동시에 배정하지 않으며, 실행 가능한 설비와 로봇 상태에 따라 목적지를 정한다.
+
+관제 PC의 저장소에서 실행한다.
+
+```bash
+FAB_API_HOST=0.0.0.0 python3 run/dual_trial.py api --amrs 2
+```
+
+Isaac PC의 저장소에서 아래 초기화를 각각의 터미널에 적용한다. `FAB_URL`에는 관제 PC의 실제 LAN 주소를 입력한다. `FAB_IFACE`는 Jazzy에서 빌드된 `ament_python` 인터페이스의 설치 폴더이며, 기본 `install-python`을 쓰면 생략할 수 있다.
+
+```bash
+export ROS_DOMAIN_ID=150
+export FAB_URL=http://192.168.1.20:8000
+```
+
+Isaac PC의 세 터미널에서 실행한다.
+
+```bash
+python3 run/dual_trial.py isaac --amrs 2
+python3 run/dual_trial.py bridge --amrs 2 --amr amr_1
+python3 run/dual_trial.py bridge --amrs 2 --amr amr_2
+```
+
+Isaac 명령에 `--prepare-only`를 붙이면 장면을 시작하기 전에 양쪽 Nav2 프로필, 팔 계획과 포트 바인딩을 검사할 수 있다. 런처가 안내한 경로의 `integration_readiness.json`에 준비 결과가 있고, 실행 로그는 첫 로봇의 `run/`과 두 번째 로봇의 `peers/amr_02/run/`에 기록된다. 두 AMR은 각자 이동·적재·하역 서버와 팔 접힘 상태 토픽을 사용하고, Isaac의 물리 시간과 재고·가공 상태를 공유한다.
