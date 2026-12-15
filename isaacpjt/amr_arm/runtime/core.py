@@ -16,13 +16,33 @@ class VectorShaper:
         if policy not in ('axis_budget', 'vector_norm'):
             raise ValueError('unknown translation speed policy')
         speed = l['translation_speed_m_s']
+        self.forward_speed = l.get('forward_only_speed_m_s', speed)
+        if (not math.isfinite(self.forward_speed) or self.forward_speed < speed
+                or (self.forward_speed > speed and policy != 'vector_norm')):
+            raise ValueError('Forward-only limit requires vector shaping and must cover the maneuver limit')
+        self.split_limit = self.forward_speed > speed
         axis_speed = speed if policy == 'vector_norm' else speed / math.sqrt(2)
-        axis = AxisLimits(axis_speed, l['translation_accel_m_s2'] / math.sqrt(2),
-                          l['translation_jerk_m_s3'] / math.sqrt(2))
-        self.axes = [JerkLimitedAxis(axis, dt) for _ in range(2)]
+        acceleration = l['translation_accel_m_s2'] / math.sqrt(2)
+        jerk = l['translation_jerk_m_s3'] / math.sqrt(2)
+        self.axes = [
+            JerkLimitedAxis(AxisLimits(self.forward_speed if self.split_limit else axis_speed, acceleration, jerk), dt),
+            JerkLimitedAxis(AxisLimits(axis_speed, acceleration, jerk), dt),
+        ]
         self.axes.append(JerkLimitedAxis(AxisLimits(l['yaw_speed_rad_s'],
                                                   l['yaw_accel_rad_s2'], l['yaw_jerk_rad_s3']), dt))
         self.planar = PlanarSpeedLimiter(self.axes[:2], speed) if policy == 'vector_norm' else None
+    def _straight_state(self):
+        return all(abs(axis.velocity) <= 1e-10 and abs(axis.acceleration) <= 1e-10
+                   for axis in self.axes[1:])
+
+    def can_unwind(self):
+        if self.split_limit and self._straight_state():
+            x = self.axes[0]
+            remaining = x._velocity_to_unwind_acceleration(abs(x.acceleration))
+            end = x.velocity + math.copysign(remaining, x.acceleration)
+            return max(x.velocity, end) <= self.forward_speed + 1e-12 and min(x.velocity, end) >= -self.planar.max_speed - 1e-12
+        return self.planar.can_unwind()
+
     def step(self,command,fault=False):
         command=np.asarray(command,float)
         if command.shape!=(3,) or not np.all(np.isfinite(command)):
@@ -31,6 +51,16 @@ class VectorShaper:
         if fault:
             for a in self.axes:a.reset_command_state()
             return np.zeros(3)
+        if self.split_limit and self._straight_state():
+            vx, vy, yaw = command
+            forward_only = vx > 0. and vy == 0. and yaw == 0.
+            if forward_only or not self.planar.can_unwind():
+                # Finish the straight-line deceleration before enabling lateral
+                # or yaw commands. Reserve room to unwind the current acceleration.
+                target = vx if forward_only else np.clip(vx, -self.planar.max_speed, self.planar.max_speed)
+                for axis in self.axes[1:]:
+                    axis.reset_command_state()
+                return np.array([self.axes[0].step(target), 0., 0.])
         if self.planar is not None:
             return np.array([*self.planar.step(*command[:2]), self.axes[2].step(command[2])])
         return np.array([a.step(v) for a,v in zip(self.axes,command)])

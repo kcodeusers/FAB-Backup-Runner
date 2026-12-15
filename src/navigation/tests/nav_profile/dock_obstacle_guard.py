@@ -82,14 +82,16 @@ class DockObstacleGuard:
             _, runtime = load_runtime(node.cfg['asset_runtime']['root'])
             axis_limits = self.base['cmd_vel_limits']
             shaping = self.base['command_smoothing']
+            limits = dict(translation_speed_m_s=axis_limits['translation_m_s'],
+                          translation_accel_m_s2=shaping['linear_accel_decel_m_s2'] * math.sqrt(2),
+                          translation_jerk_m_s3=shaping['linear_jerk_m_s3'] * math.sqrt(2),
+                          yaw_speed_rad_s=axis_limits['angular_rad_s'],
+                          yaw_accel_rad_s2=shaping['angular_accel_decel_rad_s2'],
+                          yaw_jerk_rad_s3=shaping['angular_jerk_rad_s3'])
+            if 'forward_only_m_s' in axis_limits:
+                limits['forward_only_speed_m_s'] = axis_limits['forward_only_m_s']
             self.vector_shaper = lambda: runtime.command_shaper_type(
-                {'translation_speed_policy': 'vector_norm',
-                 'limits': dict(translation_speed_m_s=axis_limits['translation_m_s'],
-                                translation_accel_m_s2=shaping['linear_accel_decel_m_s2'] * math.sqrt(2),
-                                translation_jerk_m_s3=shaping['linear_jerk_m_s3'] * math.sqrt(2),
-                                yaw_speed_rad_s=axis_limits['angular_rad_s'],
-                                yaw_accel_rad_s2=shaping['angular_accel_decel_rad_s2'],
-                                yaw_jerk_rad_s3=shaping['angular_jerk_rad_s3'])}, self.period)
+                {'translation_speed_policy': 'vector_norm', 'limits': limits}, self.period)
         qos = QoSProfile(depth=1,reliability=ReliabilityPolicy.RELIABLE,durability=DurabilityPolicy.TRANSIENT_LOCAL)
         self.subscription = node.create_subscription(Costmap, 'local_costmap/costmap_raw', self.receive, qos)
 
@@ -126,10 +128,17 @@ class DockObstacleGuard:
             for signs, use_vector in itertools.product(signs_all, vectors):
                 shaper = vector_shaper() if use_vector else None
                 axes=[JerkLimitedAxis(l,self.period) for l in limits]
+                motion, directions = initial, signs
                 if shaper is not None:
                     axes = shaper.axes
-                for axis,v,sign in zip(axes,initial,signs):axis.velocity=v;axis.acceleration=sign*axis.limits.acceleration
-                if shaper is not None and not shaper.planar.can_unwind():
+                    if shaper.split_limit and initial[0] > shaper.planar.max_speed:
+                        # Also sweep the realizable high-speed straight state, which
+                        # delays turning. Independent axes still cover measured drift.
+                        if signs[1:] != (1, 1):
+                            continue
+                        motion, directions = (initial[0], 0., 0.), (signs[0], 0, 0)
+                for axis,v,sign in zip(axes,motion,directions):axis.velocity=v;axis.acceleration=sign*axis.limits.acceleration
+                if shaper is not None and not shaper.can_unwind():
                     continue  # this synthetic starting state is covered by the independent-axis sweep
                 x,y,yaw=node.pose;t=0.
                 horizon=delay+sum(4*l.speed/l.acceleration+4*l.acceleration/l.jerk for l in limits)

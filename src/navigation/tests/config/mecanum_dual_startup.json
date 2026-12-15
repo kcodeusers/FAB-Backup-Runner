@@ -108,6 +108,9 @@
     "latency_basis": "existing commissioning delay assumption;not newly measured",
     "limiter_period_s": 0.004166666666666667
   },
+  "mecanum_limits": {
+    "translation_speed_m_s": 0.5
+  },
   "navigation_speed_control": {
     "enabled": true,
     "stage_cruise_mps": 0.5,

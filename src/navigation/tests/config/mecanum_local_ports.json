@@ -78,8 +78,8 @@
   },
   "navigation": {
     "controller": {
-      "max_vel_x": 0.2,
-      "max_speed_xy": 0.2,
+      "max_vel_x": 1.5,
+      "max_speed_xy": 1.5,
       "max_vel_theta": 0.4,
       "acc_lim_x": 0.3,
       "decel_lim_x": -0.3,
@@ -132,7 +132,7 @@
   "lidar": {
     "enabled": true,
     "design_per_sensor_hz": 20,
-    "straight_design_mps": 0.5,
+    "straight_design_mps": 1.5,
     "obstacle_range_m": {
       "value": 12.0,
       "status": "test proposal: 2x4.08m measured single stop plus latency margin; native range64m setting not hardware specification"
@@ -150,7 +150,7 @@
     "hold_one_native_cycle": false,
     "after_render_snapshot": false,
     "synchronize_cuda_readback": true,
-    "straight_design_basis": "selected mecanum runtime translation norm limit;old1.5m/s is historical only"
+    "straight_design_basis": "Forward-only mecanum command cap. The 24m rolling costmap spans twice the 12m LiDAR observation range for the existing braking sweep."
   },
   "dock_obstacle_guard": {
     "enabled": true,
@@ -160,7 +160,8 @@
   },
   "navigation_speed_control": {
     "enabled": true,
-    "stage_cruise_mps": 0.5,
+    "stage_cruise_mps": 1.5,
+    "straight_costmap_size_m": 24,
     "near_obstacle_mps": 0.2,
     "avoidance_cruise_mps": 0.2,
     "turn_linear_mps": 0.2,

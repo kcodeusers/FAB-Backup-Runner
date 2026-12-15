@@ -32,7 +32,11 @@ def command_envelope(commands, profile, holonomic=False):
  limits.append(cap['angular_rad_s']);accelerations.append(shape['angular_accel_decel_rad_s2']);jerks.append(shape['angular_jerk_rad_s3'])
  valid=[r for r in commands if r['valid']]
  ok=bool(pairs and triples) and all(max(abs(r['shaped'][j]) for r in valid)<=limits[j]+1e-4 and metrics['max_normal_command_acceleration'][j]<=accelerations[j]+1e-4 and metrics['max_normal_command_jerk'][j]<=jerks[j]+1e-4 for j in range(count))
- if holonomic:ok=ok and all(math.hypot(*r['shaped'][:2])<=cap['translation_m_s']+1e-4 for r in valid)
+ if holonomic:
+  for row in valid:
+   vx, vy, yaw = row['shaped']
+   speed_cap = cap.get('forward_only_m_s', cap['translation_m_s']) if vx > 0. and vy == 0. and yaw == 0. else cap['translation_m_s']
+   ok = ok and math.hypot(vx, vy) <= speed_cap + 1e-4
  return metrics,ok
 
 def verify(root):

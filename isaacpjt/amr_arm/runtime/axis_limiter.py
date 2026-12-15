@@ -156,15 +156,24 @@ class PlanarSpeedLimiter:
         velocities, envelope = next_motion(planned)
         if envelope <= self.max_speed + 1e-12:
             return velocities
+        # When the bound blocks acceleration on one axis, retain a feasible
+        # deceleration on the other. Scaling both together can stall a turn
+        # at the speed boundary because the slowing axis also stops changing.
+        feasible = unwind.copy()
+        for index, acceleration in enumerate(planned):
+            candidate = feasible.copy()
+            candidate[index] = acceleration
+            if next_motion(candidate)[1] <= self.max_speed + 1e-12:
+                feasible = candidate
         lower, upper = 0., 1.
         for _ in range(28):
             weight = (lower + upper) / 2
-            candidate = [a + weight * (b - a) for a, b in zip(unwind, planned)]
+            candidate = [a + weight * (b - a) for a, b in zip(feasible, planned)]
             if next_motion(candidate)[1] <= self.max_speed + 1e-12:
                 lower = weight
             else:
                 upper = weight
-        actual = [a + lower * (b - a) for a, b in zip(unwind, planned)]
+        actual = [a + lower * (b - a) for a, b in zip(feasible, planned)]
         velocities, _ = next_motion(actual)
         for axis, velocity, acceleration in zip(self.axes, velocities, actual):
             axis.velocity = velocity
