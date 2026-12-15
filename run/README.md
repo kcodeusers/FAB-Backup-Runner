@@ -35,3 +35,34 @@
 ```bash
 cd src/dispatch && python3 -m sim.isaac_replay --legs 3 --t0 2 4 6 8   # avoid_test 3구간을 명령 시각별로
 ```
+
+## D. 유선 연결로 dual 자동 운반 한 건 시험하기
+
+두 PC에서 같은 커밋을 사용한다. 아래의 `10.10.0.3`은 관제 PC의 유선 IP다.
+`dual_trial.py`가 각 체크아웃의 지도·관제·주행·팔 입력을 읽어
+`s1 / Slot_5 → tool3 → d1 / Slot_5` 시험 설정을 생성한다.
+두 PC의 실행용 `python3`에 PyYAML과 NumPy가 필요하다.
+
+관제 PC에서 실행한다.
+
+```bash
+FAB_API_HOST=10.10.0.3 python3 -B run/dual_trial.py api
+```
+
+Isaac PC에서는 [Python ROS 인터페이스](../src/fab_interfaces/README.md#노트북에서-빌드)를
+`install-python`에 빌드하고 [비전 환경](../src/vision/pod_vision/ENV.md#만드는-법)을 준비한다.
+두 실행 명령은 각각 새 터미널에서 실행한다. `FAB_ISAAC_SIM`의 기본값은 `~/isaacsim`이다.
+
+```bash
+curl -fsS http://10.10.0.3:8000/api/control/overview
+FAB_URL=http://10.10.0.3:8000 python3 -B run/dual_trial.py bridge
+```
+
+```bash
+FAB_URL=http://10.10.0.3:8000 python3 -B run/dual_trial.py isaac --prepare-only
+FAB_URL=http://10.10.0.3:8000 python3 -B run/dual_trial.py isaac
+```
+
+Isaac과 브리지의 기본 ROS 도메인은 150이다. 관제에 AMR과 재고 편집이 연결되면
+`s1 / Slot_5`에 시험 Pod를 하나 등록한다. `d1` 접근점은 기존 후진 도킹 거리를 적용한
+시험값이다. 실제 도킹과 하역은 Isaac에서 확인한다.
