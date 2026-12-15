@@ -3,4 +3,5 @@
 source "$(dirname "$0")/env.sh"
 export FAB_DB="${FAB_DB:-$(mktemp --suffix=.sqlite3)}"
 echo "DB: $FAB_DB  policy: ${FAB_POLICY:-rule}"
-cd app/backend && exec uv run fastapi dev --port 8000
+# 두 PC로 실행할 때는 FAB_API_HOST에 관제 PC의 유선 IP를 지정합니다.
+cd app/backend && exec uv run --with PyYAML uvicorn app.main:app --host "${FAB_API_HOST:-127.0.0.1}" --port 8000

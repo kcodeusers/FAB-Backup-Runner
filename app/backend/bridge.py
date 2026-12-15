@@ -196,9 +196,8 @@ class Bridge(Node):
         self.headers = {"Content-Type": "application/json"}
         if os.getenv("FAB_TEAM_ROUTE") or fleet:
             token = os.getenv("FAB_BRIDGE_TOKEN")
-            if not token:
-                raise ValueError("실물 운전 브리지에는 담당 AMR의 FAB_BRIDGE_TOKEN이 필요합니다.")
-            self.headers["Authorization"] = f"Bearer {token}"
+            if token:
+                self.headers["Authorization"] = f"Bearer {token}"
             # 모사 운전은 이전 ROS 인터페이스 빌드로도 실행할 수 있습니다.
             from fab_interfaces.action import UnloadPods
             unload_type = UnloadPods

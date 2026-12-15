@@ -57,15 +57,22 @@
 
 ## 실행
 
-저장소 루트에서 네 입력 파일의 실제 절대 경로를 위 환경변수에 설정한다. API와 Isaac에서 같은 `FAB_STATIONS`, `FAB_URL`을 사용한다. API와 Isaac에는 동일한 별도 `FAB_SCENE_TOKEN`을 설정하며 운영자 암호와 AMR 토큰과는 서로 달라야 한다. 인증값은 코드나 Git에 저장하지 않는다.
+저장소 루트에서 네 입력 파일의 실제 절대 경로를 위 환경변수에 설정한다. 관제 PC와 Isaac 노트북은 내용이 같은 `FAB_STATIONS`를 사용한다. 같은 LAN에서는 관제 PC의 유선 IP를 `FAB_API_HOST`로 지정하고, 노트북의 Isaac과 브리지 두 프로세스에 동일한 `FAB_URL=http://<관제PC_IP>:8000`을 전달한다. 기본 실행은 앱 인증값을 요구하지 않는다.
 
-터미널 1: 전용 DB, 운영자 암호, AMR별 토큰, 별도 `FAB_SCENE_TOKEN`을 설정한 뒤 자동 관제를 시작한다.
+관제 PC에서는 dual 전용 DB와 유선 IP를 지정하고 시작한다.
 
 ```bash
-bash run/auto_api.sh
+FAB_API_HOST=192.168.1.20 FAB_DB="$PWD/fab-dual-test.sqlite3" bash run/auto_api.sh
 ```
 
-터미널 2: 기존 `run/bridge.sh`에 필요한 ROS 인터페이스와 AMR별 브리지 토큰을 설정하고 실행한다. 한 브리지는 AMR 한 대만 담당한다. 첫 통합은 `FAB_BRIDGE_AMRS=amr_1`이다. `FAB_FLEET=1`과 `FAB_BRIDGE_TOKEN`도 지정한다.
+Isaac 노트북에서 ROS 인터페이스를 빌드한 뒤 브리지를 실행한다. 위 IP는 관제 PC의 실제 유선 IP로 바꾼다.
+
+```bash
+source /opt/ros/jazzy/setup.bash
+colcon build --base-paths src --packages-select fab_interfaces --symlink-install
+export ROS_DOMAIN_ID=151 FAB_URL=http://192.168.1.20:8000
+FAB_FLEET=1 FAB_BRIDGE_AMRS=amr_1 bash run/bridge.sh
+```
 
 터미널 3: 자식 프로세스 없이 입력 조합을 먼저 확인한다.
 
@@ -92,7 +99,7 @@ bash run/auto_fleet.sh --output /tmp/fab-dual-auto-run1 --gui
 
 기존 수동 실행의 지도 기본값은 `legacy`다. `run/auto_api.sh`만 dual과 자동 배차를 명시한다. 잘못된 자동 배차/지도 조합은 DB에 모드를 쓰기 전에 거부한다.
 
-운영자는 Basic 인증으로 편집·운반을 요청한다. 장면의 완료 보고인 `/api/control/fleet/tool-runtime/poll`과 `/api/control/fleet/tools/{facility}/events`는 `FAB_SCENE_TOKEN` Bearer 인증만 받는다. 운영자 암호나 AMR 토큰으로 장면 보고를 보낼 수 없다. `FAB_URL`은 HTTPS 또는 루프백 HTTP만 허용하며 자격증명을 포함한 요청의 HTTP redirect는 따르지 않는다.
+기본 실행은 같은 LAN에서 앱 인증 없이 접근한다. 관제 PC를 공유 네트워크에 열면 해당 주소에 접근 가능한 클라이언트가 명령을 제출할 수 있다. 인증이 필요한 구성은 기존 `FAB_OPERATOR_PASSWORD`, `FAB_BRIDGE_TOKENS`, `FAB_SCENE_TOKEN`을 함께 설정한다. 이 구성에서 운영자는 Basic 인증을 사용하고, 장면 보고는 `FAB_SCENE_TOKEN` Bearer 인증을 사용한다. Isaac이 장면 토큰을 전송하는 주소는 HTTPS 또는 루프백 HTTP여야 하며 HTTP 리다이렉트는 따르지 않는다.
 
 모든 장면 보고는 `scene_id`를 포함한다. 재고 보고의 scene_id와 장비 보고의 scene_id도 일치해야 한다. API는 최초 장면 소유권과 그 장면에 전달한 편집·공정 ID를 DB에 보관한다. API 재시작 또는 보고 만료만으로 다른 장면에 작업을 자동 인계하지 않는다. 폴링이 승인된 뒤에만 편집 가능 슬롯과 장비 준비 상태를 갱신한다. 응답을 받지 못한 경우에도 동일 장면·동일 편집의 동일 결과만 재확인한다.
 

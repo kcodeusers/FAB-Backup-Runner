@@ -146,6 +146,18 @@ class Recovery(unittest.TestCase):
             event_url = "/api/control/fleet/tools/tool1/events"
             self.assertEqual(client.post(event_url, json={}, auth=("operator", "operator-password-123")).status_code, 401)
 
+    def test_default_fleet_lan_accepts_scene_reports_without_a_token(self):
+        app = FastAPI()
+        app.include_router(control.runtime_api)
+        with patch.dict(os.environ, {}, clear=True):
+            app.state.control_access = ControlAccess.from_env(("amr_1",), require_runtime=True)
+        app.state.line = self.line
+        data = dict(scene_id=SCENE, ports=self.ports, bindings=self.bindings)
+        with patch.object(self.line, "tool_runtime_poll", return_value={"scene_id": SCENE}) as poll, TestClient(app) as client:
+            response = client.post("/api/control/fleet/tool-runtime/poll", json=data)
+            self.assertEqual(response.status_code, 200, response.text)
+            poll.assert_called_once()
+
     def test_nested_transactions_rollback_all_report_changes(self):
         with self.assertRaises(ValueError):
             with self.db.transaction():
