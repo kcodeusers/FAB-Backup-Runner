@@ -45,7 +45,9 @@ if A.fab_tool_ports and not NB.SCENE.get("environment"):
     ap.error("공정 연동에는 확인된 환경·지도 설정이 필요합니다.")
 sys.path.insert(0, str(SEMI / "isaac"))
 # Reuse the team modules moved to src/; no copied arm/CV implementation.
-sys.path.insert(0,str(A.team_root / "src/manipulation/arm_planner/isaac"))
+arm_planner = A.team_root / "src/manipulation/arm_planner"
+sys.path.insert(0, str(arm_planner / "tools"))  # grasp_tolerance used by VisionLoopController
+sys.path.insert(0, str(arm_planner / "isaac"))
 sys.path.insert(0,str(A.team_root / "src/vision/pod_vision/isaac"))
 import numpy as np  # noqa: E402
 import omni.replicator.core as rep  # noqa: E402

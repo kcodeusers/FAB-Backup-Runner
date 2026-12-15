@@ -66,3 +66,50 @@ FAB_URL=http://10.10.0.3:8000 python3 -B run/dual_trial.py isaac
 Isaac과 브리지의 기본 ROS 도메인은 150이다. 관제에 AMR과 재고 편집이 연결되면
 `s1 / Slot_5`에 시험 Pod를 하나 등록한다. `d1` 접근점은 기존 후진 도킹 거리를 적용한
 시험값이다. 실제 도킹과 하역은 Isaac에서 확인한다.
+
+
+## E. 듀얼 팹 전체 자동 운반 시험
+
+`--full-site`는 미완 스토커 `s1~s8`, 공정 장비 `tool1~tool8`, 완료 스토커 `d1~d5`를
+각각 한 작업 정차점으로 연결한다. 좌표는 각 팔 계획의 `robot_pose`와 기존 1.2m 접근 거리에서 가져오며
+정차점과 포트 번호를 관제·Nav2·Isaac 입력에 함께 기록한다. `s5`와 `d2`는 아래층 `Slot_1`을
+사용한다. `tool5`의 투입·배출은 각각 `IO1`, `IO0`이다.
+
+관제와 Isaac 실행에 같은 커밋, `--full-site`, `--amrs 2`를 사용한다.
+새 시험에서는 전용 DB와 빈 장면을 함께 시작한 뒤 관제의 재고 편집으로 Pod를 추가한다.
+
+```bash
+# 관제 PC (현재 가동 중인 DB와 별도의 경로를 사용)
+FAB_DB="$PWD/fab-dual-full-test.sqlite3" FAB_API_HOST=10.10.0.3 \
+  python3 -B run/dual_trial.py api --amrs 2 --full-site
+```
+
+```bash
+# Isaac PC의 첫 번째 브리지 터미널
+FAB_IFACE="$PWD/install-python" FAB_URL=http://10.10.0.3:8000 \
+  python3 -B run/dual_trial.py bridge --amrs 2 --amr amr_1
+```
+
+```bash
+# Isaac PC의 두 번째 브리지 터미널
+FAB_IFACE="$PWD/install-python" FAB_URL=http://10.10.0.3:8000 \
+  python3 -B run/dual_trial.py bridge --amrs 2 --amr amr_2
+```
+
+```bash
+# Isaac PC의 Isaac 터미널
+FAB_IFACE="$PWD/install-python" FAB_URL=http://10.10.0.3:8000 \
+  python3 -B run/dual_trial.py isaac --amrs 2 --full-site --prepare-only
+FAB_IFACE="$PWD/install-python" FAB_URL=http://10.10.0.3:8000 \
+  python3 -B run/dual_trial.py isaac --amrs 2 --full-site
+```
+
+AMR 두 대와 장비 8곳, 재고 편집이 온라인으로 표시되면 서로 다른 미완 스토커에 시험 Pod를 하나씩 추가한다.
+관제가 가용 장비와 완료 스토커를 선택한다. 투입 후 배출 이벤트와 회수 작업 ID를 확인하고,
+완료 스토커의 실제 하역 확인 뒤 관제에서 해당 Pod의 최종 칸을 확인한다.
+
+전체 설정의 Isaac 검증은 S1 접근까지 진행됐다. 후진 도킹 중 기존 LiDAR 제동 검사가
+점유 셀을 감지해 목표 약 0.445m 앞에서 정지했다. 기존 주행 외곽을 최종 도킹 자세에
+적용한 정적 지도 검사에서도 정차점 21곳 가운데 20곳에서 점유 셀과 외곽이 겹쳤다.
+전체 설정을 운용하기 전에 팔 작업이 가능한 도킹 자세와 로봇 외곽·설비 간격을 함께
+확인해야 한다. 기존 제동 검사는 유지한다.
