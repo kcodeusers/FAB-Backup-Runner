@@ -21,8 +21,16 @@ class StockerInventory:
             "SELECT * FROM fleet_stock_edits WHERE status='pending'")}
 
     def recent(self):
-        return [dict(row) for row in self.db.execute(
+        rows = [dict(row) for row in self.db.execute(
             "SELECT * FROM fleet_stock_edits ORDER BY rowid DESC LIMIT 12")]
+        for row in rows:
+            try:
+                row["binding_changed"] = self.binding(row["facility"], row["port"]) != (row["station"], row["arm_port"])
+            except ValueError:
+                row["binding_changed"] = True
+            owner = self.db.execute("SELECT scene_id FROM fleet_scene_claims WHERE kind='stock' AND operation_id=?", (row["id"],)).fetchone()
+            row["scene_id"] = owner[0] if owner else None
+        return rows
 
     def binding(self, facility, port):
         if self.line.facilities.get(facility, {}).get("kind") not in self.kinds:
@@ -68,27 +76,39 @@ class StockerInventory:
                 "VALUES (?, ?, ?, ?, ?, ?, ?)", (uuid4().hex, action, pod, facility, port, station, arm_port))
 
     def poll(self, scene_id, slots, result):
-        now = monotonic()
-        if now < self.runtime_until and self.runtime_id != scene_id:
-            raise ValueError("다른 Isaac 장면이 스토커 재고 편집을 처리 중입니다.")
-        self.runtime_id = scene_id
-        self.slots = slots
-        self.runtime_until = now + 3.0
+        self.line.scenes.check(scene_id)
         acknowledged = None
         if result:
             with self.line.storage.transaction():
                 row = self.db.execute("SELECT * FROM fleet_stock_edits WHERE id=?", (result["id"],)).fetchone()
                 if row is None:
                     raise ValueError("재고 변경 요청을 찾을 수 없습니다.")
-                if row["status"] == "pending":
+                self.line.scenes.operation("stock", row["id"], scene_id)
+                saved = self.db.execute("SELECT * FROM fleet_stock_results WHERE edit_id=?", (row["id"],)).fetchone()
+                if saved:
+                    if (saved["scene_id"] != scene_id or bool(saved["ok"]) != result["ok"] or saved["reason"] != result["reason"]):
+                        raise ValueError("최초 확정된 재고 편집 결과와 다릅니다. 장면 대조가 필요합니다.")
+                else:
+                    if row["status"] != "pending":
+                        raise ValueError("결과 증거가 없는 종료된 편집입니다. 장면 대조가 필요합니다.")
                     if (not self.supported(slots, row["station"], row["arm_port"]) or
                             self.binding(row["facility"], row["port"]) != (row["station"], row["arm_port"])):
                         raise ValueError("편집 결과의 스토커 칸이 현재 정차표와 일치하지 않습니다.")
                     self.confirm(row, result)
+                    self.db.execute("INSERT INTO fleet_stock_results VALUES (?, ?, ?, ?)",
+                                    (row["id"], scene_id, int(result["ok"]), result["reason"]))
                 acknowledged = row["id"]
-        edit = next((row for row in self.pending().values()
-                     if self.supported(slots, row["station"], row["arm_port"])
-                     and self.binding(row["facility"], row["port"]) == (row["station"], row["arm_port"])), None)
+        edit = None
+        for row in self.pending().values():
+            try:
+                valid = (self.supported(slots, row["station"], row["arm_port"]) and
+                         self.binding(row["facility"], row["port"]) == (row["station"], row["arm_port"]))
+            except ValueError:
+                valid = False
+            if valid:
+                self.line.scenes.claim("stock", row["id"], scene_id)
+                edit = dict(row, scene_id=scene_id)
+                break
         return {"stock_edit": edit, "stock_ack": acknowledged}
 
     def confirm(self, row, result):

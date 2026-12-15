@@ -3,12 +3,17 @@ import ast
 import copy
 import importlib.util
 import json
+import io
+from http.client import IncompleteRead
+import subprocess
+import os
 import math
 from pathlib import Path
 import pickle
 from queue import Queue
 import sys
 import tempfile
+import time
 from types import SimpleNamespace as N
 import unittest
 from unittest.mock import patch
@@ -133,6 +138,7 @@ class ProcessPhysicsHandoff(unittest.TestCase):
     def controller(self):
         module = load_module("test_dual_tool_cycle", REPO / "isaacpjt/scenarios/integration_1st/isaac/fab_tool_cycle.py")
         c = object.__new__(module.ToolController)
+        c.scene_id = "a" * 32; c.lease_until = float("inf"); c.pending_sent = time.monotonic()
         c.map_profile = "dual"; c.hook = N(job=None, queue=[], pending_cycle_completion=None)
         c.last_time = None; c.faulted = False; c.pending = "poll"; c.replies = Queue()
         c.requests = Queue(); c.cycles = {}; c.retry_after = {}; c.next_poll = float("inf")
@@ -140,11 +146,54 @@ class ProcessPhysicsHandoff(unittest.TestCase):
         c.ports = {}; c.tools = {}; c.reported_errors = set()
         return module, c
 
+    def test_runtime_url_requires_tls_except_loopback_and_rejects_credentials(self):
+        module, _ = self.controller()
+        for url in ("http://127.0.0.1:8000", "http://localhost:8000", "http://[::1]:8000", "https://api.example.org"):
+            self.assertEqual(module.validated_url(url), url)
+        for url in ("http://api.example.org", "ftp://localhost", "http://user:pass@localhost", "https://api.example.org?x=1"):
+            with self.assertRaises(ValueError): module.validated_url(url)
+
+    def test_incomplete_http_response_is_queued_and_worker_handles_next_request(self):
+        _, c = self.controller()
+        c.url="http://127.0.0.1:8000";c.headers={}
+        class BrokenResponse:
+            def __enter__(self):return self
+            def __exit__(self,*args):return False
+            def read(self):raise IncompleteRead(b"partial",5)
+        responses=[BrokenResponse(),io.StringIO('{"ok":true}')]
+        def open_request(*args,**kwargs):
+            item=responses.pop(0)
+            if isinstance(item,Exception):raise item
+            return item
+        c.opener=N(open=open_request)
+        for key in ("first","second"):c.requests.put((key,"/poll",{}))
+        c.requests.put(None);c.http_worker()
+        first=c.replies.get();second=c.replies.get()
+        self.assertEqual(first[0],"first");self.assertIsNotNone(first[2])
+        self.assertEqual(second,("second",{"ok":True},None))
+
+    def test_delayed_response_and_expired_lease_cannot_execute_cached_scene_change(self):
+        _, c = self.controller()
+        c.pending_sent=time.monotonic()-10.
+        c.replies.put(("poll", {"map_profile":"dual","scene_id":c.scene_id,"lease_s":2.,"tools":{},"bindings":{}}, None))
+        c.service(1.)
+        self.assertFalse(c.lease_valid())
+        c.observe=lambda *args:self.fail("Expired scene changed USD")
+        c.apply_scene(1.)
+
+    def test_ros_domain_default_and_explicit_value_are_shared(self):
+        for supplied,expected in ((None,"151"),("152","152")):
+            env=dict(os.environ)
+            if supplied is None:env.pop("ROS_DOMAIN_ID",None)
+            else:env["ROS_DOMAIN_ID"]=supplied
+            result=subprocess.run(["bash","-c",'source "$1"; printf "%s" "$ROS_DOMAIN_ID"',"test",str(REPO/"run/env.sh")],env=env,capture_output=True,text=True,check=True)
+            self.assertEqual(result.stdout,expected)
+
     def test_http_poll_never_mutates_scene_and_postphysics_does(self):
         _, c = self.controller()
         called = []
         c.observe = lambda *args: called.append(args)
-        c.replies.put(("poll", {"map_profile": "dual", "tools": {}, "bindings": {}}, None))
+        c.replies.put(("poll", {"map_profile": "dual", "scene_id": "a" * 32, "lease_s": 2., "tools": {}, "bindings": {}}, None))
         c.service(1.)
         self.assertEqual(called, [])
         c.apply_scene(1.)

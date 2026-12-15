@@ -72,8 +72,9 @@ function addDevice(id) {
 // 서버 스냅샷을 화면 상태의 기준으로 사용합니다. 제어 버튼은 브리지 연결 여부와 요청 진행 상태를 반영합니다.
 function render(next) {
   // 전체 조회에 들어 있는 설비 목록을 제어 버튼의 단축 응답에서도 유지합니다.
-  if (!next.facilities && state?.facilities) next.facilities = state.facilities;
-  if (!next.map_profile && state?.map_profile) next.map_profile = state.map_profile;
+  const compact = !next.facilities;
+  if (compact && state?.facilities) next.facilities = state.facilities;
+  if (!next.map_profile) next.map_profile = compact ? (state?.map_profile || "legacy") : "legacy";
   state = next;
   const connected = Object.values(next.devices).filter(d => d.bridge_online).length;
   connection.textContent = next.paused ? "라인 보류 중" : next.fleet
@@ -178,7 +179,9 @@ function renderStockEdits(next) {
   const latest = next.stock_edits[0];
   const label = latest && (latest.pod + " · " + latest.facility + "/" + latest.port + " · "
     + (latest.action === "add" ? "추가" : "제거"));
-  status.textContent = latest ? label + " " + ({
+  status.textContent = latest?.binding_changed && latest.status === "pending"
+    ? label + " · 정차표 변경: 장면 대조 후 복구가 필요합니다."
+    : latest ? label + " " + ({
     pending: "확인 대기", applied: "완료", rejected: "거부 · " + latest.reason,
   })[latest.status] + (next.stock_edit_online ? "" : " · Isaac 재고 편집 연결 대기")
     : next.stock_edit_online ? "" : "Isaac 재고 편집 연결 대기";
@@ -297,7 +300,7 @@ function renderOperations(next) {
   const allowedPorts = id => Object.entries(dropPorts(id)).filter(([, racks]) =>
     racks.some(rack => pickupRacks.includes(rack)));
   const destinations = here ? facilities.filter(available).filter(([id]) =>
-    id !== here.facility && allowedPorts(id).length).map(([id]) => id) : [];
+    id !== here.facility && !(mirror && next.facilities[here.facility].kind === "stocker" && next.facilities[id].kind === "done_stocker") && allowedPorts(id).length).map(([id]) => id) : [];
   setOptions(trip.elements.destination, choices(destinations));
   setOptions(trip.elements.port, choices(allowedPorts(trip.elements.destination.value).map(([port]) => port)));
   const deliveryRacks = dropPorts(trip.elements.destination.value)[trip.elements.port.value] || [];

@@ -1,11 +1,12 @@
 from fastapi import APIRouter, Depends, HTTPException, Request
 
-from ..core.access import operator_access
-from ..schemas.control import FleetTrip, InventoryChange, PodRegistration, StockEdit, Toggle, ToolEvent, ToolRuntimePoll
+from ..core.access import operator_access, runtime_access
+from ..schemas.control import SceneReconciliation, FleetTrip, InventoryChange, PodRegistration, StockEdit, Toggle, ToolEvent, ToolRuntimePoll
 from ..services.dispatch import ROUTE
 from ..services.fleet import FleetDispatch
 
 api = APIRouter(prefix="/api", dependencies=[Depends(operator_access)])
+runtime_api = APIRouter(prefix="/api", dependencies=[Depends(runtime_access)])
 
 
 # 대시보드가 재고, 장치, 브리지 상태를 한 요청으로 읽을 수 있도록 통합 스냅샷을 반환합니다.
@@ -83,7 +84,7 @@ async def create_trip(request: Request, body: FleetTrip):
     except ValueError as error:
         raise HTTPException(409, str(error)) from error
 
-@api.post("/control/fleet/tools/{facility}/events", tags=["공정 장비"])
+@runtime_api.post("/control/fleet/tools/{facility}/events", tags=["공정 장비"])
 async def report_tool_event(request: Request, facility: str, body: ToolEvent):
     line = request.app.state.line
     if not isinstance(line, FleetDispatch):
@@ -93,12 +94,23 @@ async def report_tool_event(request: Request, facility: str, body: ToolEvent):
     except ValueError as error:
         raise HTTPException(409, str(error)) from error
 
-@api.post("/control/fleet/tool-runtime/poll", tags=["공정 장비"])
+@runtime_api.post("/control/fleet/tool-runtime/poll", tags=["공정 장비"])
 async def poll_tool_runtime(request: Request, body: ToolRuntimePoll):
     line = request.app.state.line
     if not isinstance(line, FleetDispatch):
         raise HTTPException(409, "다중 AMR 모드를 켜야 합니다.")
     try:
         return line.tool_runtime_poll(**body.model_dump())
+    except ValueError as error:
+        raise HTTPException(409, str(error)) from error
+
+
+@api.post("/control/fleet/scene-reconciliation", tags=["장면 복구"])
+async def reconcile_scene(request: Request, body: SceneReconciliation):
+    line = request.app.state.line
+    if not isinstance(line, FleetDispatch) or not line.scenes:
+        raise HTTPException(409, "장면 복구는 공정 연동 Fleet 모드에서 사용합니다.")
+    try:
+        return line.scenes.reconcile(**body.model_dump())
     except ValueError as error:
         raise HTTPException(409, str(error)) from error

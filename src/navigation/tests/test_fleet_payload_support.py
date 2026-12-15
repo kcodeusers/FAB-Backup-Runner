@@ -23,7 +23,11 @@ class FleetPayloadSupport(unittest.TestCase):
         h.foups={'p1':N(get_world_pose=lambda:(actual,None))}
         self.assertTrue(h.payload_is_supported())
         actual[0,3]=.02;self.assertFalse(h.payload_is_supported())
-        actual[0,3]=0.;actual[:3,:3]=[[0.,-1.,0.],[1.,0.,0.],[0.,0.,1.]]
+        actual[0,3]=float('nan');self.assertFalse(h.payload_is_supported())
+        actual[0,3]=float('inf');self.assertFalse(h.payload_is_supported())
+        actual[0,3]=0.;h.rack['p1'][1,3]=float('nan');self.assertFalse(h.payload_is_supported())
+        h.rack['p1']=np.eye(4)
+        actual[:3,:3]=[[0.,-1.,0.],[1.,0.,0.],[0.,0.,1.]]
         self.assertFalse(h.payload_is_supported())
 
 if __name__=='__main__':unittest.main(verbosity=2)

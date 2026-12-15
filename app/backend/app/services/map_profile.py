@@ -15,7 +15,7 @@ RACKS = {"S1", "S2", "S3", "S4"}
 
 
 def load_map_profile():
-    profile = os.getenv("FAB_MAP_PROFILE", "dual")
+    profile = os.getenv("FAB_MAP_PROFILE", "legacy")
     bindings = os.getenv("FAB_STATIONS") or os.getenv("FAB_MIRROR_STATIONS")
     if profile == "legacy":
         if bindings:
@@ -50,6 +50,7 @@ def apply_mirror_stops(facilities, contract, profile="mirror_west"):
     if not isinstance(bindings, dict) or not bindings:
         raise ValueError("팔 작업이 확인된 facilities를 입력하세요.")
     stop_ids = set()
+    physical_ports = set()
     for name, binding in bindings.items():
         if name not in facilities or facilities[name]["kind"] == "charger":
             raise ValueError(f"물류 설비가 아닙니다: {name}")
@@ -69,6 +70,10 @@ def apply_mirror_stops(facilities, contract, profile="mirror_west"):
                 validate_port(name, point)
                 if point["team_port"] in ports:
                     raise ValueError(f"중복 작업 칸: {name}/{point['team_port']}")
+                physical = (stop["arm_station"], point["pick"])
+                if physical in physical_ports:
+                    raise ValueError("서로 다른 논리 칸이 같은 물리 칸을 가리킵니다: " + str(physical))
+                physical_ports.add(physical)
                 ports.add(point["team_port"])
         facility["stops"] = stops
 

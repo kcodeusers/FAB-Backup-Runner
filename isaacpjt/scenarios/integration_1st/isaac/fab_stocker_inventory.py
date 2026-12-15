@@ -24,14 +24,17 @@ class StockerScene:
         if self.result and reply.get("stock_ack") == self.result["id"]:
             self.command = self.result = None
         if self.command is None:
-            self.command = reply.get("stock_edit")
+            command = reply.get("stock_edit")
+            if command and command.get("scene_id") != self.scene_id:
+                raise ValueError("다른 Isaac 장면의 편집 명령입니다.")
+            self.command = command
 
     def finish(self, ok, reason=""):
         self.result = {"id": self.command["id"], "ok": ok, "reason": reason}
         self.verify = None
 
     def tick(self):
-        if not self.command or self.result:
+        if not self.hook.tool_controller.lease_valid() or not self.command or self.result:
             return
         if self.verify is not None:
             self.confirm_scene()

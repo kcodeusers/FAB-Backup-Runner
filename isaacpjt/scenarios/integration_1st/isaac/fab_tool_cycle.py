@@ -1,5 +1,6 @@
 """Isaac 장비 공정 실행기. 물리 스레드는 USD만, 별도 스레드는 관제 HTTP만 처리합니다."""
-from base64 import b64encode
+from http.client import HTTPException
+from ipaddress import ip_address
 from dataclasses import dataclass
 import json
 import os
@@ -7,9 +8,29 @@ from pathlib import Path
 from queue import Empty, Queue
 from threading import Thread
 from time import monotonic
-from urllib.request import Request, urlopen
+from urllib.parse import urlsplit
+from urllib.request import HTTPRedirectHandler, Request, build_opener
+from uuid import uuid4
 
 PROCESS_SECONDS = 5.0
+
+
+def validated_url(value):
+    parsed = urlsplit(value)
+    try:
+        loopback = parsed.hostname == "localhost" or ip_address(parsed.hostname or "").is_loopback
+    except ValueError:
+        loopback = False
+    if (not parsed.hostname or parsed.username or parsed.password or parsed.query or parsed.fragment
+            or parsed.scheme not in {"http", "https"} or (parsed.scheme == "http" and not loopback)):
+        raise ValueError("FAB_URL은 HTTPS 또는 루프백 HTTP 주소여야 합니다.")
+    return value.rstrip("/")
+
+
+class NoCredentialRedirect(HTTPRedirectHandler):
+    def redirect_request(self, request, fp, code, msg, headers, newurl):
+        # Machine credentials are bound to the configured API endpoint.
+        return None
 
 
 def color_pod(stage, prim, processed):
@@ -43,6 +64,10 @@ class ToolController:
     def __init__(self, hook, config_path, log, stockers=None):
         self.hook, self.log = hook, log
         self.stockers = stockers
+        self.scene_id = stockers.scene_id if stockers else uuid4().hex
+        self.log(f"Isaac scene_id={self.scene_id}")
+        self.lease_until = 0.0
+        self.pending_sent = 0.0
         config = json.loads(Path(config_path).read_text(encoding="utf-8"))
         if config.get("map_profile") not in {"dual", "mirror_west"} or not config.get("tools"):
             raise ValueError("실습 장면에서 확인된 투입·배출 포트 쌍이 필요합니다.")
@@ -76,12 +101,12 @@ class ToolController:
                     raise ValueError(f"팔 정차표에 없는 포트: {tool}/{port}")
                 bound_ports.add(binding)
                 self.ports[tool].append(port)
-        password = os.environ["FAB_OPERATOR_PASSWORD"]
-        self.headers = {
-            "Authorization": "Basic " + b64encode(("operator:" + password).encode()).decode(),
-            "Content-Type": "application/json",
-        }
-        self.url = os.getenv("FAB_URL", "http://127.0.0.1:8000").rstrip("/")
+        token = os.environ.get("FAB_SCENE_TOKEN", "")
+        if len(token) < 16 or not token.isascii() or any(c.isspace() for c in token):
+            raise ValueError("Isaac 완료 보고에는 별도 FAB_SCENE_TOKEN이 필요합니다.")
+        self.headers = {"Authorization": "Bearer " + token, "Content-Type": "application/json"}
+        self.url = validated_url(os.getenv("FAB_URL", "http://127.0.0.1:8000"))
+        self.opener = build_opener(NoCredentialRedirect())
         Thread(target=self.http_worker, daemon=True).start()
 
     def remember_unload(self, station, arm_port, asset):
@@ -90,22 +115,26 @@ class ToolController:
 
     def http_worker(self):
         while True:
-            kind, path, body = self.requests.get()
+            item = self.requests.get()
+            if item is None:
+                return
+            kind, path, body = item
             try:
                 request = Request(self.url + path, data=json.dumps(body).encode(), headers=self.headers)
-                with urlopen(request, timeout=0.8) as response:
+                with self.opener.open(request, timeout=0.8) as response:
                     self.replies.put((kind, json.load(response), None))
-            except (OSError, ValueError) as error:
+            except (OSError, ValueError, HTTPException) as error:
                 self.replies.put((kind, None, str(error)))
 
     def send(self, key, path, body):
         self.pending = key
+        self.pending_sent = monotonic()
         self.requests.put((key, path, body))
 
     def submit(self, tool, cycle_id, cycle):
         port = cycle.input_port if cycle.stage == "intake" else cycle.output_port
         self.send((tool, cycle_id, cycle.stage), f"/api/control/fleet/tools/{tool}/events",
-                  dict(cycle_id=cycle_id, pod=cycle.pod, event=cycle.stage, port=port))
+                  dict(scene_id=self.scene_id, cycle_id=cycle_id, pod=cycle.pod, event=cycle.stage, port=port))
 
     def note(self, key, message):
         if key not in self.reported_errors:
@@ -134,10 +163,17 @@ class ToolController:
                     self.retry_after[key] = wall_now + .5
                     self.note(key, f"공정 통신 재시도: {error}")
                 elif key == "poll":
-                    if data.get("map_profile") != self.map_profile:
+                    if data.get("map_profile") != self.map_profile or data.get("scene_id") != self.scene_id:
                         self.faulted = True
                         self.log("관제와 Isaac의 지도 프로필이 다릅니다. 장면 변경을 중단합니다.")
                         return
+                    lease_s = data.get("lease_s")
+                    if type(lease_s) not in (int, float) or not 0 < lease_s <= 2.0:
+                        self.faulted = True
+                        self.log("Isaac 실행 임대가 유효하지 않습니다.")
+                        return
+                    # Count from request submission, not response arrival, so delayed replies cannot extend a lease.
+                    self.lease_until = self.pending_sent + lease_s
                     if self.stockers:
                         self.stockers.receive(data)
                     self.observed = (data["tools"], data["bindings"])
@@ -156,7 +192,7 @@ class ToolController:
             return
         if self.pending is not None:
             return
-        for (tool, cycle_id), cycle in list(self.cycles.items()):
+        for (tool, cycle_id), cycle in list(self.cycles.items()) if self.lease_valid() else []:
             if cycle.stage in {"intake", "ejected"}:
                 key = (tool, cycle_id, cycle.stage)
                 if wall_now >= self.retry_after.get(key, 0.0):
@@ -164,14 +200,17 @@ class ToolController:
                     return
         if wall_now >= max(self.next_poll, self.retry_after.get("poll", 0.0)):
             self.next_poll = wall_now + .5
-            payload = {"ports": self.ports, "bindings": self.tools}
+            payload = {"scene_id": self.scene_id, "ports": self.ports, "bindings": self.tools}
             if self.stockers:
                 payload["stock"] = self.stockers.payload()
             self.send("poll", "/api/control/fleet/tool-runtime/poll", payload)
 
+    def lease_valid(self):
+        return not self.faulted and monotonic() < self.lease_until
+
     def apply_scene(self, now):
         """Run once after physics/rack sync. Confirmation therefore observes a later physical frame."""
-        if self.faulted:
+        if not self.lease_valid():
             return
         if self.observed is not None:
             records, bindings = self.observed

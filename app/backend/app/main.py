@@ -33,6 +33,8 @@ async def lifespan(app):
         raise ValueError("다중 AMR 모드와 단일 팀 경로 모드를 함께 실행할 수 없습니다.")
     mode = "fleet" if fleet else "team" if route else "simulation"
     map_profile, facilities = load_map_profile()
+    if auto_dispatch and map_profile not in {"dual", "mirror_west"}:
+        raise ValueError("자동 배차는 dual 또는 mirror_west 프로필에서만 사용합니다.")
     if route and map_profile != "legacy":
         raise ValueError("기존 단일 팀 경로는 FAB_MAP_PROFILE=legacy에서만 실행합니다.")
     app.state.map_profile = map_profile
@@ -40,7 +42,7 @@ async def lifespan(app):
     if mode != "simulation" and not os.getenv("FAB_DB"):
         raise ValueError("실물 운전에는 모사 운전과 분리한 전용 FAB_DB가 필요합니다.")
     devices_config = configured_amrs() if fleet else Dispatch.devices
-    app.state.control_access = ControlAccess.from_env(devices_config) if mode != "simulation" else None
+    app.state.control_access = ControlAccess.from_env(devices_config, require_runtime=fleet and map_profile in {"dual", "mirror_west"}) if mode != "simulation" else None
     db = settings.database_path.resolve()
     db.parent.mkdir(parents=True, exist_ok=True)
     # 작업 검사와 배정은 단일 API 프로세스에서 직렬로 처리합니다. 같은 DB의 두 번째 워커는 시작을 거부합니다.
@@ -71,6 +73,7 @@ async def dashboard():
 
 
 app.include_router(control.api)
+app.include_router(control.runtime_api)
 app.include_router(devices.api)
 # 루트에 정적 화면을 연결하면 하위 경로도 처리하므로 API 라우터를 먼저 등록합니다. 화면과 API는 같은 포트에서 응답합니다.
 app.mount("/", StaticFiles(directory=FRONTEND, html=True))

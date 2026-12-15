@@ -2,7 +2,7 @@
 
 # 미러 실습맵 관제
 
-관제 API의 기본 `FAB_MAP_PROFILE`은 `mirror_west`다. 설비 목록과 이동 목표는 `app/navigation/maps/fabmover_map_mirror_west_goals.yaml`에서 읽는다. 미완 스토커 s1~s8, 장비 tool1~tool8, 완료 스토커 d1~d5, 충전 위치 c1~c4를 표시한다.
+프로필을 생략한 기존 수동 실행은 `legacy`다. 이 문서의 관제 API 호환 모드는 `FAB_MAP_PROFILE=mirror_west`를 명시한다. 자동 실행 스크립트는 `dual`을 명시한다. 설비 목록과 이동 목표는 `app/navigation/maps/fabmover_map_mirror_west_goals.yaml`에서 읽는다. 미완 스토커 s1~s8, 장비 tool1~tool8, 완료 스토커 d1~d5, 충전 위치 c1~c4를 표시한다.
 
 ## 지도와 이동 목표
 
@@ -44,7 +44,7 @@ YAML의 목표는 장비 앞에서 로봇 측면을 정렬하는 이동 목표�
 
 미러 지도 Fleet에서 공정 장비의 투입 포트에 하역이 확인되거나 해당 포트에 미완 Pod를 등록하면 공정 ID가 발급되고 상태는 `인수 대기`가 된다. `GET /api/control/overview`의 `facility_status[tool].process`에서 `cycle_id`, `pod`, `input_port`, `output_port`를 확인할 수 있다. 기존 예약과 도킹 점유는 별도로 표시한다.
 
-장비 연동 프로그램은 운영자 인증으로 `POST /api/control/fleet/tools/{facility}/events`에 아래 필드를 보낸다.
+장비 연동 프로그램은 별도 `FAB_SCENE_TOKEN` Bearer 인증과 `scene_id`로 `POST /api/control/fleet/tools/{facility}/events`에 아래 필드를 보낸다.
 
 | 필드 | 의미 |
 |---|---|
@@ -64,7 +64,9 @@ YAML의 목표는 장비 앞에서 로봇 측면을 정렬하는 이동 목표�
 3. 장비 투입 포트에 하역이 확인되면 Isaac은 같은 USD Pod를 숨기고 충돌을 끈 뒤 인수 신호를 보낸다. 시뮬레이션 시간 5초가 지난 뒤 빈 배출 포트의 팔 계획 좌표에 같은 Pod를 재배치해 초록 재질을 적용하고 충돌을 복원한다. 배출 포트가 차 있으면 기다린다.
 4. 다음 물리 프레임에서도 초록색 Pod가 배출 포트에 놓여 있으면 Isaac이 `ejected`를 보낸다. 관제가 `회수 대기`로 바꾸고, 완료 스토커의 빈 호환 칸과 AMR이 확보될 때 회수를 배차한다.
 
-통합 시험 실행기에는 `--trial`과 `--output` 외에 `--scene`으로 미러 USD, `--map-yaml`로 미러 Nav2 YAML, `--arm-stations`로 해당 장면의 정차·팔 계획 JSON, `--fab-tool-ports`로 아래 형식의 장비 설정을 전달한다. 로컬 Isaac Sim 경로와 비전 Python은 각각 `FAB_ISAAC_SIM`과 `FAB_VISION_PYTHON`으로 지정한다. Isaac과 브리지에서 사용하는 `FAB_URL`을 같은 관제에 맞추고 Isaac에 기존 `FAB_OPERATOR_PASSWORD`를 전달한다. 브리지와 통합 시험의 ROS 도메인도 일치시킨다.
+**현재 통합 런처는 dual 전용이다. 아래 항목은 mirror_west 관제 API의 입력 계약 설명이며, 현재 런처로 mirror_west 실행을 지원한다는 의미가 아니다. 실제 통합 실행은 [dual 안내](dual-auto-control.md)를 따른다.**
+
+공정 연동에 필요한 입력 계약은 `--trial`과 `--output` 외에 `--scene`으로 미러 USD, `--map-yaml`로 미러 Nav2 YAML, `--arm-stations`로 해당 장면의 정차·팔 계획 JSON, `--fab-tool-ports`로 아래 형식의 장비 설정을 전달한다. 로컬 Isaac Sim 경로와 비전 Python은 각각 `FAB_ISAAC_SIM`과 `FAB_VISION_PYTHON`으로 지정한다. Isaac과 브리지에서 사용하는 `FAB_URL`을 같은 관제에 맞추고 Isaac에는 운영자 암호 대신 별도 `FAB_SCENE_TOKEN`을 전달한다. 브리지와 통합 시험의 ROS 도메인도 일치시킨다.
 
 ```json
 {
@@ -86,7 +88,7 @@ YAML의 목표는 장비 앞에서 로봇 측면을 정렬하는 이동 목표�
 
 설정의 장비 ID와 관제 포트 키는 `FAB_MIRROR_STATIONS`와 일치해야 한다. 각 포트의 `station`은 정차표의 `arm_station`과, `arm_port`는 `pick`과 각각 일치해야 한다. 배출 XYZ 및 회전은 `--arm-stations`에 등록된 팔 계획에서 읽으므로 장비 내부 USD 마커 없이 실행한다. 시작할 때 기존 Pod가 올라간 배출 포트는 비워 두고, 미완 Pod 재고는 Isaac 장면의 슬롯과 일치하게 등록한다. 이 통합 시험 실행기는 `amr_1`에 연결한다.
 
-장비 연결에는 운영자 인증을 쓰는 기존 `POST /api/control/fleet/tool-runtime/poll`을 사용한다. 자동 운전 요청에는 포트별 `bindings`가 필요하며, 응답은 인수·배출 역할별 확인된 바인딩을 제공한다. 공정 인수·배출 신호와 운반은 기존 HTTP 이벤트 및 ROS 2 Action을 사용한다. 기존 팔 상태 토픽의 JSON 결과에 `travel_posture`가 추가됐으며 통합 실행기는 현재 도킹 작업의 팔 접힘 성공을 확인한 뒤 출발한다.
+장비 연결에는 Isaac 전용 Bearer 인증을 쓰는 `POST /api/control/fleet/tool-runtime/poll`을 사용한다. 자동 운전 요청에는 포트별 `bindings`가 필요하며, 응답은 인수·배출 역할별 확인된 바인딩을 제공한다. 공정 인수·배출 신호와 운반은 Isaac 전용 인증의 HTTP 이벤트 및 기존 ROS 2 Action을 사용한다. 기존 팔 상태 토픽의 JSON 결과에 `travel_posture`가 추가됐으며 통합 실행기는 현재 도킹 작업의 팔 접힘 성공을 확인한 뒤 출발한다.
 
 ## 스토커 Pod 추가와 제거
 

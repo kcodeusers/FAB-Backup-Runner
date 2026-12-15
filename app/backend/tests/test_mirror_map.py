@@ -13,13 +13,29 @@ from app.services.map_profile import load_map_profile
 
 class MirrorMapTest(unittest.TestCase):
     def test_default_dual_profile_uses_dual_goals_without_inventing_arm_stops(self):
-        with patch.dict(os.environ, {}, clear=True):
+        with patch.dict(os.environ, {"FAB_MAP_PROFILE": "dual"}, clear=True):
             profile, facilities = load_map_profile()
         self.assertEqual(profile, "dual")
         self.assertEqual(len(facilities), 25)
         self.assertTrue(all(not f["stops"] for f in facilities.values()))
         self.assertEqual(facilities["tool5"]["process_ports"], {"input": "IO1", "output": "IO0"})
         self.assertEqual(facilities["tool8"]["navigation_goal"]["x"], -11.225)
+
+    def report(self, line, *args):
+        advertised = {}
+        bindings = {}
+        for name, info in line.facilities.items():
+            if info["kind"] != "process_tool":
+                continue
+            if not set(info["process_ports"].values()) <= set(line.picks(name)):
+                continue
+            advertised[name] = list(info["process_ports"].values())
+            bindings[name] = {}
+            for port in advertised[name]:
+                stop, point = line.picks(name)[port]
+                bindings[name][port] = dict(station=stop["arm_station"], arm_port=point["pick"])
+        line.tool_runtime_poll(advertised, bindings, scene_id="a" * 32)
+        return line.report_tool_event(*args, scene_id="a" * 32)
 
     def test_map_displays_all_facilities_but_does_not_invent_arm_ports(self):
         with patch.dict(os.environ, {"FAB_MAP_PROFILE": "mirror_west"}, clear=True):
@@ -122,12 +138,12 @@ class MirrorMapTest(unittest.TestCase):
             state = finish_trip(state)
             self.assertFalse(storage.jobs())
             cycle = state["facility_status"]["tool8"]["process"]
-            line.report_tool_event("tool8", cycle["cycle_id"], cycle["pod"], "intake", "LP1")
+            self.report(line, "tool8", cycle["cycle_id"], cycle["pod"], "intake", "LP1")
             exchange()
             self.assertFalse(storage.jobs())  # 시간이나 AMR 보고만으로는 회수하지 않습니다.
             with self.assertRaisesRegex(ValueError, "회수 가능한 배출 포트"):
-                line.report_tool_event("tool8", cycle["cycle_id"], cycle["pod"], "ejected", "LP1")
-            state = line.report_tool_event("tool8", cycle["cycle_id"], cycle["pod"], "ejected", "LP0")
+                self.report(line, "tool8", cycle["cycle_id"], cycle["pod"], "ejected", "LP1")
+            state = self.report(line, "tool8", cycle["cycle_id"], cycle["pod"], "ejected", "LP0")
             self.assertEqual(state["facility_status"]["tool8"]["pods"], {cycle["pod"]: "LP0"})
             self.assertEqual(state["devices"]["amr_1"]["destination"], "d1")
             state = finish_trip(state)
@@ -193,17 +209,17 @@ class MirrorMapTest(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "회수 대기"):
                 line.request_trip("amr_1", "p1", "d1", "P0", "S4")
             with self.assertRaisesRegex(ValueError, "작업 중"):
-                line.report_tool_event("tool8", cycle, "p1", "ejected", "LP0")
-            state = line.report_tool_event("tool8", cycle, "p1", "intake", "LP1")
+                self.report(line, "tool8", cycle, "p1", "ejected", "LP0")
+            state = self.report(line, "tool8", cycle, "p1", "intake", "LP1")
             self.assertEqual(state["facility_status"]["tool8"]["process_status"], "processing")
             self.assertEqual(state["facility_status"]["tool8"]["pods"], {})
             self.assertEqual(state["facility_status"]["tool8"]["drop_ports"], {})
-            with self.assertRaisesRegex(ValueError, "일치"):
-                line.report_tool_event("tool8", "previous-cycle", "p1", "ejected", "LP0")
-            state = line.report_tool_event("tool8", cycle, "p1", "ejected", "LP0")
+            with self.assertRaisesRegex(ValueError, "일치|전달된"):
+                self.report(line, "tool8", "previous-cycle", "p1", "ejected", "LP0")
+            state = self.report(line, "tool8", cycle, "p1", "ejected", "LP0")
             self.assertEqual(state["facility_status"]["tool8"]["process_status"], "awaiting_pickup")
             self.assertEqual(state["facility_status"]["tool8"]["pickup_pods"], ["p1"])
-            line.report_tool_event("tool8", cycle, "p1", "ejected", "LP0")  # 동일 완료 보고는 안전하게 재전송 가능
+            self.report(line, "tool8", cycle, "p1", "ejected", "LP0")  # 동일 완료 보고는 안전하게 재전송 가능
             with self.assertRaisesRegex(ValueError, "확인된"):
                 line.request_trip("amr_1", "p1", "tool7", "P0", "S4")
             self.assertEqual(line.state()["facility_status"]["d1"]["drop_ports"], {"P0": ["S4"]})

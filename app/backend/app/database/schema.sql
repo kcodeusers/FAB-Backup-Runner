@@ -60,3 +60,23 @@ CREATE UNIQUE INDEX IF NOT EXISTS fleet_stock_edits_facility_pending
     ON fleet_stock_edits (facility) WHERE status = 'pending';
 CREATE UNIQUE INDEX IF NOT EXISTS fleet_stock_edits_pod_pending
     ON fleet_stock_edits (pod) WHERE status = 'pending';
+
+
+-- Scene ownership is persistent and never expires into automatic takeover.
+CREATE TABLE IF NOT EXISTS fleet_scene_owner (
+    id INTEGER PRIMARY KEY CHECK (id=1), scene_id TEXT NOT NULL, seen_at REAL NOT NULL
+);
+CREATE TABLE IF NOT EXISTS fleet_scene_claims (
+    kind TEXT NOT NULL, operation_id TEXT NOT NULL, scene_id TEXT NOT NULL,
+    PRIMARY KEY (kind, operation_id)
+);
+CREATE TABLE IF NOT EXISTS fleet_stock_results (
+    edit_id TEXT PRIMARY KEY, scene_id TEXT NOT NULL, ok INTEGER NOT NULL, reason TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS fleet_tool_events (
+    cycle_id TEXT NOT NULL, event TEXT NOT NULL, facility TEXT NOT NULL,
+    pod TEXT NOT NULL, port TEXT NOT NULL, PRIMARY KEY (cycle_id, event)
+);
+CREATE TABLE IF NOT EXISTS fleet_scene_recovery (
+    id TEXT PRIMARY KEY, details TEXT NOT NULL
+);

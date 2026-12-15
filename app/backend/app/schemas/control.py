@@ -27,6 +27,7 @@ class FleetTrip(BaseModel):
 
 
 class ToolEvent(BaseModel):
+    scene_id: str = Field(pattern=r"^[a-f0-9]{32}$")
     cycle_id: str = Field(pattern=r"^[a-f0-9]{32}$")
     pod: str = Field(min_length=1, max_length=64, pattern=r"^[A-Za-z0-9_-]+$")
     event: Literal["intake", "ejected"]
@@ -55,6 +56,27 @@ class StockRuntime(BaseModel):
 
 
 class ToolRuntimePoll(BaseModel):
+    scene_id: str = Field(pattern=r"^[a-f0-9]{32}$")
     ports: dict[str, list[str]] = Field(min_length=1)
     bindings: dict[str, dict[str, ToolRuntimePort]] | None = None
     stock: StockRuntime | None = None
+
+
+class ReconciledEdit(BaseModel):
+    ok: bool
+    reason: str = Field(min_length=1, max_length=250)
+
+
+class ReconciledTool(BaseModel):
+    cycle_id: str
+    pod: str
+    port: str
+
+
+class SceneReconciliation(BaseModel):
+    previous_scene_id: str | None = None
+    scene_id: str = Field(pattern=r"^[a-f0-9]{32}$")
+    previous_scene_stopped: bool
+    inventory: dict[str, dict[str, str]]
+    edits: dict[str, ReconciledEdit]
+    tools: dict[str, ReconciledTool]

@@ -26,6 +26,7 @@ class Element {
 
 const facilities = {
   s3: {kind: 'stocker', stops: [{picks: [{team_port: 'Slot_4', rack_slots: ['S4']}]}]},
+  d1: {kind: 'done_stocker', stops: [{picks: [{team_port: 'D0', rack_slots: ['S4']}]}]},
   tool1: {kind: 'process_tool', stops: [{picks: [{team_port: 'LP0'}]}]},
 };
 function snapshot() {
@@ -34,6 +35,8 @@ function snapshot() {
     devices: {amr_1: {online: true, bridge_online: true, unload_ready: true,
       ready_for_trip: true, fault: false, job_id: '', progress: 0}},
     facility_status: {
+      d1: {kind: 'done_stocker', ports: ['D0'], register_ports: ['D0'], pickup_pods: [], pods: {}, occupied: false,
+        drop_ports: {D0: ['S4']}, stock_add_ports: [], stock_remove_pods: [], arm_configured: true},
       s3: {kind: 'stocker', ports: ['Slot_4'], register_ports: [], pickup_pods: ['p1'], pods: {p1: 'Slot_4'}, occupied: true, stock_add_ports: [], stock_remove_pods: [], arm_configured: true},
       tool1: {kind: 'process_tool', ports: ['LP0'], register_ports: ['LP0'], pickup_pods: [], pods: {}, occupied: false, stock_add_ports: [], stock_remove_pods: [], arm_configured: true},
     }};
@@ -73,8 +76,18 @@ test('new → old/incomplete → new server keeps common controls and recovers f
   commonControlsWork();
   assert.equal(get('#facility-map-image').src, '/fab_dual_ports.png');
   assert.equal(get('#stock-operations').hidden, false);
+  assert.equal(get('#fleet-trip').elements.destination.children.some(x => x.value === 'd1'), false);
+  response.facility_status.s3.kind = 'process_tool';
+  response.facilities.s3.kind = 'process_tool';
+  await refresh();
+  chooseTrip();
+  assert.equal(get('#fleet-trip').elements.destination.children.some(x => x.value === 'd1'), true);
+  response.facilities.s3.kind = 'stocker';
+  response = snapshot();
+  await refresh();
 
   const old = snapshot();
+  delete old.map_profile;
   delete old.facility_status;
   delete old.stock_edits;
   delete old.devices.amr_1.ready_for_trip;
@@ -84,6 +97,7 @@ test('new → old/incomplete → new server keeps common controls and recovers f
     response = legacy;
     await refresh();
     commonControlsWork();
+    if (!legacy.map_profile) assert.equal(get('#facility-map-image').src, '/fab_station_labels_v1.png');
     assert.equal(get('#fleet-trip').button.disabled, true);
     assert.equal(get('#pod-register').button.disabled, true);
     assert.equal(get('#fleet-trip').elements.device.value, '');

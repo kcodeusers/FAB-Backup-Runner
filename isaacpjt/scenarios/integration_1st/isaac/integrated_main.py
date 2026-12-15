@@ -307,6 +307,8 @@ class ArmHook:
                 return False
             expected = base @ relative
             actual = T_pose(*self.foups[name].get_world_pose())
+            if not np.isfinite(actual).all() or not np.isfinite(expected).all():
+                return False
             rotation = expected[:3, :3].T @ actual[:3, :3]
             angle = np.arccos(np.clip((np.trace(rotation) - 1.) / 2., -1., 1.))
             if np.linalg.norm(actual[:3, 3] - expected[:3, 3]) > .005 or angle > .02:

@@ -57,8 +57,8 @@ def main():
     a = p.parse_args()
     if a.scene and a.environment:p.error("Use --scene or --environment, not both")
     fleet_runtime = a.fab_tool_ports is not None
-    if fleet_runtime and (not a.arm_stations or (not a.prepare_only and not os.getenv("FAB_OPERATOR_PASSWORD"))):
-        p.error("Fleet operation requires --arm-stations and FAB_OPERATOR_PASSWORD (password not needed for --prepare-only)")
+    if fleet_runtime and (not a.arm_stations or (not a.prepare_only and not os.getenv("FAB_SCENE_TOKEN"))):
+        p.error("Fleet operation requires --arm-stations and FAB_SCENE_TOKEN (token not needed for --prepare-only)")
     for selected in (a.scene, a.environment, a.map_yaml, a.arm_stations, a.fab_tool_ports, a.fleet_stations):
         if selected and not selected.is_file():p.error("Input file missing: " + str(selected))
     if not a.trial.is_file():p.error("Trial file missing: "+str(a.trial))

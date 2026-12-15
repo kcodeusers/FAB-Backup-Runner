@@ -8,6 +8,7 @@ from .dispatch import Dispatch
 from .team_route import FACILITIES
 from .tool_process import ToolProcesses
 from .stocker_inventory import StockerInventory
+from .scene_session import SceneSession
 
 
 class FleetDispatch(Dispatch):
@@ -22,6 +23,7 @@ class FleetDispatch(Dispatch):
         self.auto_dispatch = auto_dispatch
         self.tool_runtime_until = {}
         self.stockers = StockerInventory(self) if self.tool_processes else None
+        self.scenes = SceneSession(self) if self.tool_processes else None
         self.owners = {}
         self.report_times = {}
         self.isaac_times = {}
@@ -105,10 +107,15 @@ class FleetDispatch(Dispatch):
                 for point in stop["picks"] if operation is None or (
                     point.get(operation, True) and (role not in roles or point["team_port"] == roles[role]))}
 
-    def report_tool_event(self, facility, cycle_id, pod, event, port):
+    def report_tool_event(self, facility, cycle_id, pod, event, port, scene_id=None):
         if not self.tool_processes or self.facilities.get(facility, {}).get("kind") != "process_tool":
             raise ValueError("미러 지도에 등록된 공정 장비만 공정 이벤트를 받을 수 있습니다.")
+        self.scenes.operation("tool", cycle_id, scene_id)
+        if port not in self.runtime_ports(facility):
+            raise ValueError("장비의 실시간 포트 연결이 만료되었습니다.")
         with self.storage.transaction():
+            if self.tool_processes.received(facility, cycle_id, pod, event, port):
+                return self.state()
             record = self.tool_processes.load().get(facility)
             if not record or record["cycle_id"] != cycle_id or record["pod"] != pod:
                 raise ValueError("현재 공정 작업의 ID 또는 Pod가 일치하지 않습니다.")
@@ -121,7 +128,7 @@ class FleetDispatch(Dispatch):
         self.dispatch_automatic()
         return self.state()
 
-    def tool_runtime_poll(self, ports, bindings=None, stock=None):
+    def tool_runtime_poll(self, ports, bindings=None, stock=None, scene_id=None):
         if not self.tool_processes:
             raise ValueError("미러 지도 다중 AMR 모드가 필요합니다.")
         # Isaac이 자신의 장면에서 확인한 포트만 자동 투입 대상으로 잠깐 활성화합니다.
@@ -146,14 +153,30 @@ class FleetDispatch(Dispatch):
                 physical[name][port] = binding
         if (self.auto_dispatch or bindings is not None) and bindings != physical:
             raise ValueError("장비의 투입·배출 팔 바인딩이 관제 정차표와 다릅니다.")
-        stock_reply = self.stockers.poll(**stock) if stock else {}
+        scene_id = scene_id or (stock or {}).get("scene_id")
+        if not scene_id:
+            raise ValueError("Isaac 장면 ID가 필요합니다.")
+        if stock and stock["scene_id"] != scene_id:
+            raise ValueError("재고와 장비 보고의 장면 ID가 다릅니다.")
+        with self.storage.transaction():
+            self.scenes.renew(scene_id)
+            stock_reply = self.stockers.poll(**stock) if stock else {}
+            processes = self.tool_processes.load()
+            for name in ports:
+                if processes.get(name):
+                    self.scenes.claim("tool", processes[name]["cycle_id"], scene_id)
+        # Publish volatile readiness only after every report and result has passed validation.
+        if stock:
+            self.stockers.runtime_id = scene_id
+            self.stockers.slots = stock["slots"]
+            self.stockers.runtime_until = monotonic() + 3.0
         until = monotonic() + 3.0
         for name, known_ports in ports.items():
             self.tool_runtime_until[name] = (until, set(known_ports))
         if stock_reply.get("stock_ack"):
             self.dispatch_automatic()
-        processes = self.tool_processes.load()
-        return {"map_profile": self.map_profile, "tools": {name: processes.get(name) for name in ports},
+        return {"map_profile": self.map_profile, "scene_id": scene_id,
+                "lease_s": self.scenes.lease_s, "tools": {name: processes.get(name) for name in ports},
                 "bindings": resolved, **stock_reply}
 
     def runtime_ports(self, name):
@@ -169,7 +192,11 @@ class FleetDispatch(Dispatch):
                 continue
             candidate = self.next_automatic_trip(amr, snapshot["facility_status"])
             if candidate is not None:
-                self.request_trip(amr, *candidate)
+                try:
+                    self.request_trip(amr, *candidate)
+                except ValueError:
+                    # Candidates can expire between the snapshot and assignment. The triggering report is committed.
+                    continue
                 snapshot = self.state()  # 방금 잡은 설비와 Pod 예약을 다음 AMR에 즉시 반영
 
     def next_automatic_trip(self, amr, facilities):
@@ -180,6 +207,8 @@ class FleetDispatch(Dispatch):
         for source_kind, destination_kind in (("process_tool", "done_stocker"), ("stocker", "process_tool")):
             for source, info in facilities.items():
                 if info["kind"] != source_kind or not available(info):
+                    continue
+                if source_kind == "process_tool" and not self.runtime_ports(source):
                     continue
                 for pod in info["pickup_pods"]:
                     _, pick = self.picks(source, "can_pick")[info["pods"][pod]]
@@ -267,6 +296,8 @@ class FleetDispatch(Dispatch):
                     raise ValueError("장비에서 배출이 확인된 회수 대기 Pod만 운반할 수 있습니다.")
                 if self.facilities[destination]["kind"] == "done_stocker" and self.facilities[source]["kind"] == "stocker":
                     raise ValueError("미완 스토커의 Pod는 완료 스토커로 직접 옮길 수 없습니다.")
+            if self.tool_processes and self.facilities[source]["kind"] == "process_tool" and source_port not in self.runtime_ports(source):
+                raise ValueError("회수 원본 장비의 연결이 만료되었습니다.")
             if source == destination:
                 raise ValueError("출발 설비와 도착 설비가 같습니다.")
             jobs = self.storage.jobs()
@@ -316,7 +347,8 @@ class FleetDispatch(Dispatch):
                                         (route["delivery_facility"], route["delivery_display_port"], job["pod"]))
         if self.tool_processes and self.facilities[route["delivery_facility"]]["kind"] == "process_tool":
             self.tool_processes.placed(route["delivery_facility"], job["pod"], route["delivery_display_port"])
-        super().finish_delivery(job, route)
+        completed = self.facilities[route["delivery_facility"]]["kind"] == "done_stocker"
+        self.storage.finish(job, job["destination"], processed=completed)
 
     def change_inventory(self, location, delta):
         raise ValueError("다중 AMR 모드에서는 물리 칸별 재고 등록을 사용하세요.")
@@ -388,7 +420,7 @@ class FleetDispatch(Dispatch):
                 "stock_edit_pending": name in editing,
                 "stock_add_ports": [port for port in editable if port not in stored.values()],
                 "stock_remove_pods": [pod for pod, port in confirmed.items() if port in editable and pod not in busy_pods],
-                "register_ports": [] if name in reserved or name in docks or name in editing else
+                "register_ports": [] if name in reserved or name in docks or name in editing or (is_tool and self.tool_processes and stored) else
                     [port for port in ports if port not in stored.values() and (not roles or port in target)],
                 "occupied": bool(stored), "reserved_by": reserved.get(name), "docked_by": docks.get(name),
                 "pickup_pods": [] if name in editing else pickups,
@@ -405,6 +437,7 @@ class FleetDispatch(Dispatch):
             "isaac_online": any(now - ts < 3 for ts in self.isaac_times.values()),
             "devices": devices, "pods": pods, "pod_slots": slots, "facilities": self.facilities, "map_profile": self.map_profile,
             "inventory": {}, "facility_status": facility_status,
+            "scene_owner": self.scenes.owner() if self.scenes else None,
             "stock_edit_online": bool(self.stockers and self.stockers.active_slots()),
             "stock_edits": self.stockers.recent() if self.stockers else [],
         }

@@ -97,7 +97,6 @@ class DeviceJobServer:
             self.busy = False
             return DeviceJob.Result(completed=completed)
         self.handle = handle
-        self.stowed_job_id = None
         self.waiter = Future()
         node = self.executor
         node.backend_job = handle.request
@@ -106,12 +105,16 @@ class DeviceJobServer:
         previous = node.cfg['stations'][min(node.leg, len(node.cfg['stations'])-1)]
         if self.arm_subscription is not None and node.state == "DOCKED" and previous == node.backend_target:
             # 완료품 회수 목표가 현재 도킹 지점이면 이동을 새로 만들지 않고 측정된 정차를 다시 확인합니다.
+            now = node.now_s()
+            dock_v, dock_w = node.dock_motion(now)
             reservation = node.cfg["reservation"]
             permitted = (node.now_s() <= reservation["valid_until_sim_s"]
                          and within(node.pose, reservation["center_bounds_m"]))
             completed = (not handle.is_cancel_requested and fresh(node.pose_stamp, node.now_s(), node.cfg["max_pose_age_s"])
-                         and dock_ok(node.pose, previous["dock"], node.v, node.w, permitted, node.cfg["dock"]))
+                         and dock_ok(node.pose, previous["dock"], dock_v, dock_w, permitted, node.cfg["dock"])
+                         and node.runtime_permit("arm_work_permit", now))
             if completed:
+                self.stowed_job_id = None
                 self.docked_job_id = handle.request.job_id
                 self.completed.add(self.docked_job_id)
                 handle.succeed()
@@ -122,6 +125,7 @@ class DeviceJobServer:
             self.busy = False
             self.handle = self.waiter = None
             return DeviceJob.Result(completed=completed)
+        self.stowed_job_id = None
         canceled_from = node.cancel_info.get('from_state') if node.state=='CANCELLED' else None
         resume_docking = canceled_from=='DOCKING' and previous==node.backend_target
         egress = (node.state=='DOCKED' or canceled_from in ('DOCKING','UNDOCKING')) and (previous!=node.backend_target or canceled_from=='UNDOCKING')
