@@ -1,0 +1,350 @@
+{
+  "status": "fbr_nav_dual_mecanum_4amr_smoke_not_team_contract",
+  "stations": [
+    {
+      "station_id": "tool3_tool_LST10",
+      "frame_id": "map",
+      "approach": [
+        -1.575,
+        6.3,
+        0.0
+      ],
+      "dock": [
+        -2.787,
+        6.3,
+        0.0
+      ],
+      "dock_direction": -1
+    },
+    {
+      "station_id": "s1_shelf_N0_C1",
+      "frame_id": "map",
+      "approach": [
+        -1.2,
+        14.865,
+        -1.570796
+      ],
+      "dock": [
+        -1.2,
+        16.077,
+        -1.570796
+      ],
+      "dock_direction": -1
+    }
+  ],
+  "timeout_sim_s": 900.0,
+  "reservation": {
+    "center_bounds_m": [
+      -20.4,
+      6.4,
+      -0.6,
+      16.9
+    ],
+    "valid_until_sim_s": 1200.0
+  },
+  "navigation": {
+    "controller": {
+      "max_vel_x": 0.2,
+      "max_speed_xy": 0.2,
+      "max_vel_theta": 0.4,
+      "acc_lim_x": 0.3,
+      "decel_lim_x": -0.3,
+      "acc_lim_theta": 0.8,
+      "decel_lim_theta": -0.8,
+      "vtheta_samples": 25,
+      "sim_time": 5.0,
+      "RotateToGoal.lookahead_time": 0.5
+    },
+    "full_footprint": true,
+    "local_costmap": {
+      "rolling_window": true,
+      "width": 6,
+      "height": 6,
+      "resolution": 0.05
+    },
+    "approach_goal_checker": {
+      "yaw_goal_tolerance": 3.141592653589793
+    },
+    "bt_navigator": {
+      "default_server_timeout": 2000,
+      "bt_loop_duration": 50
+    }
+  },
+  "dock_control": {
+    "min_angular_rps": 0.1,
+    "align_before_translation": true,
+    "max_linear_mps": 0.04
+  },
+  "dock_entry": {
+    "position_m": 0.015,
+    "yaw_rad": 0.025,
+    "linear_mps": 0.005,
+    "angular_rps": 0.01,
+    "hold_s": 1.0
+  },
+  "approach_orientation_policy": "position buffer arrival only; final full pose verified by docking controller",
+  "egress_to_approach": true,
+  "docking_scope": "synthetic opposite-end test points within actual FAB central aisle; not station ports or arm TCP contract",
+  "lidar": {
+    "enabled": true,
+    "design_per_sensor_hz": 20,
+    "straight_design_mps": 0.5,
+    "obstacle_range_m": {
+      "value": 12.0,
+      "status": "test proposal: 2x4.08m measured single stop plus latency margin; native range64m setting not hardware specification"
+    },
+    "synchronized_step": false,
+    "disable_async_rendering": true,
+    "derive_valid_azimuth_from_emitters": false,
+    "restore_world_timing_after_attach": true,
+    "block_on_render": true,
+    "gmo_audit": true,
+    "scan_backend": "gmo_completed_scan",
+    "flat_reference": false,
+    "motion_bvh": false,
+    "cpu_lidar_buffer": false,
+    "hold_one_native_cycle": false,
+    "after_render_snapshot": false,
+    "synchronize_cuda_readback": true,
+    "straight_design_basis": "selected mecanum runtime translation norm limit;old1.5m/s is historical only"
+  },
+  "footprint_m": [
+    [
+      0.619,
+      0.384
+    ],
+    [
+      0.619,
+      -0.384
+    ],
+    [
+      -1.192,
+      -0.384
+    ],
+    [
+      -1.192,
+      0.384
+    ]
+  ],
+  "footprint_status": "previous full travel-envelope candidate;new mecanum physical clearance not yet validated",
+  "dock_entry_status": "comparison margin for sampled stop gate; evaluate physical 120Hz last1s against prior .005mps/.01rps; not arm-approved",
+  "measure_runtime_envelope": true,
+  "physics_log_stride": 24,
+  "rviz": false,
+  "record_bag": false,
+  "test_fixtures": [],
+  "fixture_contacts_only": false,
+  "robot_pair_contacts_only": false,
+  "contact_scope": "all robot rigid body reports; offline exclude floor/self to inspect environment contact; no new stop policy",
+  "initial_pose": [
+    -18.0,
+    16.3,
+    -1.570793
+  ],
+  "start_scope": "dual charger pads c1–c4 (fabmover_map_dual_goals.yaml), yaw as goals",
+  "approach_goal_checker_status": "original coarse Nav2 handoff retained; existing low-speed docking controller refines full approach pose in buffer, then final dock using unchanged final gate; not arm contract",
+  "normal_planner_wait": {
+    "enabled": false
+  },
+  "trace_candidates": true,
+  "wall_watchdog_s": 3000.0,
+  "post_completion_observe_sim_s": 20.0,
+  "test_scope": "two FABMOVER, team executor docking/safety unchanged, Nav2 planning/control replaced by fbr_nav (NavigateToPose + cmd_vel_nav); native LiDAR; no arm/backend",
+  "dock_obstacle_guard": {
+    "enabled": true,
+    "additional_latency_s": 0.5,
+    "latency_basis": "existing commissioning delay assumption;not newly measured",
+    "limiter_period_s": 0.004166666666666667
+  },
+  "navigation_speed_control": {
+    "enabled": false,
+    "turn_angular_rps": 0.35,
+    "turn_threshold_rps": 0.1,
+    "clearance_margin_m": 0.3,
+    "stage_cruise_mps": 0.2,
+    "avoidance_cruise_mps": 0.2,
+    "near_obstacle_mps": 0.1,
+    "turn_linear_mps": 0.1,
+    "status": "needs Nav2 plan topic; fbr_nav DWA handles speed near obstacles"
+  },
+  "fixture_runway_scope": "no synthetic fixtures; opposing physical robot is the obstacle",
+  "test_robot_peers": [
+    {
+      "robot_id": "amr_02",
+      "robot_prim": "/World/FABMOVER_02",
+      "initial_pose": [
+        -16.0,
+        16.3,
+        -1.570793
+      ],
+      "stations": [
+        {
+          "station_id": "tool7_tool_EOX10_B",
+          "frame_id": "map",
+          "approach": [
+            -13.025,
+            9.85,
+            -3.141593
+          ],
+          "dock": [
+            -11.825,
+            9.85,
+            -3.141593
+          ],
+          "dock_direction": -1
+        },
+        {
+          "station_id": "d4_shelf_E1_B_C1",
+          "frame_id": "map",
+          "approach": [
+            -17.865,
+            4.6,
+            0.0
+          ],
+          "dock": [
+            -19.065,
+            4.6,
+            0.0
+          ],
+          "dock_direction": -1
+        }
+      ]
+    },
+    {
+      "robot_id": "amr_03",
+      "robot_prim": "/World/FABMOVER_03",
+      "initial_pose": [
+        -14.0,
+        16.3,
+        -1.570793
+      ],
+      "stations": [
+        {
+          "station_id": "tool6_tool_EPR10_B",
+          "frame_id": "map",
+          "approach": [
+            -12.225,
+            13.25,
+            -3.141593
+          ],
+          "dock": [
+            -11.025,
+            13.25,
+            -3.141593
+          ],
+          "dock_direction": -1
+        },
+        {
+          "station_id": "d1_shelf_E4_B_C1",
+          "frame_id": "map",
+          "approach": [
+            -17.865,
+            10.9,
+            0.0
+          ],
+          "dock": [
+            -19.065,
+            10.9,
+            0.0
+          ],
+          "dock_direction": -1
+        }
+      ]
+    },
+    {
+      "robot_id": "amr_04",
+      "robot_prim": "/World/FABMOVER_04",
+      "initial_pose": [
+        -12.0,
+        16.3,
+        -1.570793
+      ],
+      "stations": [
+        {
+          "station_id": "tool5_stocker",
+          "frame_id": "map",
+          "approach": [
+            2.575,
+            14.6,
+            -3.141593
+          ],
+          "dock": [
+            3.787,
+            14.6,
+            -3.141593
+          ],
+          "dock_direction": -1
+        },
+        {
+          "station_id": "s3_shelf_N2_C1",
+          "frame_id": "map",
+          "approach": [
+            3.0,
+            14.865,
+            -1.570796
+          ],
+          "dock": [
+            3.0,
+            16.077,
+            -1.570796
+          ],
+          "dock_direction": -1
+        }
+      ]
+    }
+  ],
+  "scenario": "fbr_dual_4amr_smoke",
+  "test_endpoint_status": "South endpoint offset1m from other start path; same initial centreline, nominal paths still have overlapping full footprints near crossing; no prescribed detour/lanes/yield policy",
+  "right_hand_preference": {
+    "enabled": false,
+    "status": "needs Nav2 ComputePathToPose/FollowPath; fbr_nav traffic manager handles passing"
+  },
+  "viewport_view": {
+    "eye": [
+      -7.0,
+      8.0,
+      34.0
+    ],
+    "target": [
+      -7.0,
+      8.0,
+      0.6
+    ]
+  },
+  "scene": {
+    "wrapper": "isaacpjt/fab_scene/fab_practice_fabmover_dual.usda",
+    "environment": "isaacpjt/fab_scene/fab_practice_sector_dual.usd",
+    "map_yaml": "isaacpjt/fab_scene/maps/fabmover_map_dual.yaml",
+    "robot_prim": "/World/FABMOVER_01",
+    "floor_prim": "/World/Floor/Slab",
+    "map_world_transform": "identity_GT_development",
+    "goals_yaml": "isaacpjt/fab_scene/maps/fabmover_map_dual_goals.yaml"
+  },
+  "drive_model": "mecanum_4wd",
+  "initial_empty": true,
+  "floor_prim": "/World/Floor/Slab",
+  "floor_z_m": 0.0,
+  "mecanum_limits": {
+    "translation_speed_m_s": 0.2
+  },
+  "agreed_travel_posture": {
+    "joint_names": [
+      "arm_shoulder_pan_joint",
+      "arm_shoulder_lift_joint",
+      "arm_elbow_joint",
+      "arm_wrist_1_joint",
+      "arm_wrist_2_joint",
+      "arm_wrist_3_joint"
+    ],
+    "positions_rad": [
+      2.181661564992912,
+      -1.7453292519943295,
+      1.2234758056480248,
+      -1.7453292519943295,
+      -1.5707963267948966,
+      0.0
+    ],
+    "source": "temporary: shelf_N0_C1_tb_unload.pkl (RACK_S4,N0_L1_1) q_start"
+  },
+  "robot_id": "amr_01"
+}

@@ -160,6 +160,12 @@ def _los(blocked, grid, a, b):
 
 def stop_footprints(robot=None):
     """AMR 정차칸 몸 자리 (정차 자세의 외곽 꼭짓점)."""
+    from fbr_nav.site import profile
+    if profile() == "dual":
+        from isaac_control.dual_site import DualSite
+        robot = robot or load_robot()
+        return {k: robot.corners((st.dock[0], st.dock[1], math.radians(st.dock[2])))
+                for k, st in DualSite().stops.items()}
     from isaac_control.practice_map import PracticeMap
     pm = PracticeMap()
     robot = robot or load_robot()
@@ -170,8 +176,39 @@ def stop_footprints(robot=None):
     return out
 
 
+def work_spots_dual(grid: StaticGrid, foot):
+    """dual 맵: 장비 · 선반 · 스토커 상자의 네 면 앞 0.4 m 중, 빈 바닥이고 AMR 정차칸(몸 자리)에서 2.5 m 안인 곳
+    (설비 뒤 · 두 섹터 사이 장비 벽 틈처럼 AMR 이 안 가는 곳은 빼고, 작업자가 실제로 일하는 면만)."""
+    cen = {s: np.asarray(c).mean(0) for s, c in foot.items()}
+    spots = []
+    for b in grid.boxes:
+        n = b["name"]
+        if not n.startswith(("Tools/", "Shelves/", "Stocker/Body")):
+            continue
+        (x0, y0), (x1, y1) = b["min"][:2], b["max"][:2]
+        faces = [(x1 + 0.4, y) for y in np.arange(y0 - 0.2, y1 + 0.21, 0.3)] + \
+                [(x0 - 0.4, y) for y in np.arange(y0 - 0.2, y1 + 0.21, 0.3)] + \
+                [(x, y1 + 0.4) for x in np.arange(x0 - 0.2, x1 + 0.21, 0.3)] + \
+                [(x, y0 - 0.4) for x in np.arange(x0 - 0.2, x1 + 0.21, 0.3)]
+        for p in faces:
+            if not grid.free(*p, 0.25):
+                continue
+            if min(math.dist(p, c) for c in cen.values()) > 2.5:
+                continue
+            blk = None
+            for s, c in foot.items():
+                if rect_mask(grid.occ.shape, grid, c, 0.3)[grid.idx(*p)]:
+                    blk = s
+                    break
+            spots.append((tuple(map(float, p)), blk))
+    return spots
+
+
 def work_spots(grid: StaticGrid, foot):
     """작업자가 머무는 자리: 장비·선반·스토커 면 앞 0.4 m. (자리, 막는 정차칸 or None)"""
+    from fbr_nav.site import profile
+    if profile() == "dual":
+        return work_spots_dual(grid, foot)
     spots = []
     for b in grid.boxes:
         n = b["name"]
@@ -526,8 +563,19 @@ class ClutterManager(Mover):
             return
 
 
-def make_workers(seed=0, n=2, clutter=True, robot=None):
-    """작업자 n 명 + (선택) 카트·트레이 관리자. 반환: movers 목록 (NavFleet/World 에 그대로)."""
+ZONE_X = -7.0      # dual 맵 두 섹터 경계 (x > −7 동쪽)
+
+
+def zone_of(xy):
+    return "east" if xy[0] > ZONE_X else "west"
+
+
+def make_workers(seed=0, n=2, clutter=True, robot=None, zoned=None):
+    """작업자 n 명 + (선택) 카트·트레이 관리자. 반환: movers 목록 (NavFleet/World 에 그대로).
+    zoned: 작업자를 구역에 묶음 (dual 맵 기본: 작업자 k 는 동쪽 · 서쪽 번갈아, 구역마다 1명 — 형님 2026-12-15)."""
+    from fbr_nav.site import profile
+    if zoned is None:
+        zoned = profile() == "dual"
     rng = np.random.default_rng(seed)
     robot = robot or load_robot()
     grid = StaticGrid.get()
@@ -535,7 +583,12 @@ def make_workers(seed=0, n=2, clutter=True, robot=None):
     spots = work_spots(grid, foot)
     out = []
     for k in range(n):
-        w = Worker(f"worker{k}", np.random.default_rng(rng.integers(1 << 31)), None, robot, spots)
+        mine = spots
+        if zoned:
+            z = ("east", "west")[k % 2]
+            mine = [sp for sp in spots if zone_of(sp[0]) == z]
+        w = Worker(f"worker{k}", np.random.default_rng(rng.integers(1 << 31)), None, robot, mine)
+        w.zone = z if zoned else None
         out.append(w)
     if clutter:
         cm = ClutterManager(np.random.default_rng(rng.integers(1 << 31)), foot, robot=robot)

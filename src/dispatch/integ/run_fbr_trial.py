@@ -37,10 +37,50 @@ def arm_name(robot_id):
     return 'amr_'+str(int(robot_id.split('_')[1]))
 
 
+RESERVATION_BOUNDS={'practice':[-5.8,6.8,-0.6,16.6],'dual':[-20.4,6.4,-0.6,16.9]}   # 로봇 중심이 다닐 수 있는 바닥 (벽 안쪽)
+
+
+def map_profile():
+    """FBR_MAP=practice(1 섹터) | dual(최종 두 섹터, 2026-12-15). fbr_nav · 정차표 · 팀 장면이 같은 지도를 본다."""
+    return os.environ.get('FBR_MAP','practice')
+
+
+def station_table():
+    if map_profile()=='dual':
+        sys.path.insert(0,str(DISPATCH))
+        from isaac_control.dual_site import DualSite
+        return DualSite().table_json()
+    return json.loads((REPO/'app/backend/app/services/station_table.json').read_text())
+
+
+def work_references(stations):
+    """메카넘 작업 고정 기준(팀 drive_contract: world/root_body). 팀 dual_tool3_s1_one_foup.json 과 같은 방법:
+    팔 계획 입력(runs/stations/<팔 정차>_tb.pkl)의 robot_pose XY · yaw, 바닥 Z=0. 팔 계획이 없는 자리는 도킹 자세 (임시)."""
+    import pickle
+    table={x['station_id']:x for v in station_table().values() for x in v['stops']}
+    out={}
+    for st in stations:
+        sid=st['station_id'];row=table.get(sid,{});arm=row.get('arm_station')
+        f=REPO/'src/manipulation/arm_planner/runs/stations'/f'{arm}_tb.pkl' if arm else None
+        if f is not None and f.exists():
+            x,y,yaw=[float(v) for v in pickle.load(open(f,'rb'))['robot_pose']];src=f'temporary: {f.name} robot_pose XY/yaw; dual floor nominal root Z=0'
+        else:
+            x,y,yaw=st['dock'];src='temporary: dual dock pose (no arm plan for this stop); floor nominal root Z=0'
+        out[sid]=dict(station_id=sid,frame_id='world',body_frame='root_body',position_m=[x,y,0.0],
+                      orientation_wxyz=[math.cos(yaw/2),0.0,0.0,math.sin(yaw/2)],source=src)
+    return out
+
+
 def fleet_stations():
-    table=json.loads((REPO/'app/backend/app/services/station_table.json').read_text())
-    return [dict(station_id=s['station_id'],frame_id='map',approach=s['approach'],dock=s['dock'],dock_direction=s['dock_direction'])
-            for team in table.values() for s in team['stops']], table
+    table=station_table()
+    out=[dict(station_id=s['station_id'],frame_id='map',approach=s['approach'],dock=s['dock'],dock_direction=s['dock_direction'])
+         for team in table.values() for s in team['stops']]
+    if map_profile()=='dual':      # 충전 패드 c1–c4 도 주행 목적지 (팔 작업 없음) — 3대 운행 + 1대 충전 교대 (integ/tools/dual_driver.py)
+        from isaac_control.dual_site import DualSite
+        for c in DualSite().chargers():
+            out.append(dict(station_id=c.station_id,frame_id='map',approach=[c.approach[0],c.approach[1],math.radians(c.approach[2])],
+                            dock=[c.dock[0],c.dock[1],math.radians(c.dock[2])],dock_direction=c.dock_direction))
+    return out, table
 
 
 def backend_cfg(robot_id, stations):
@@ -95,13 +135,16 @@ def main():
     p.add_argument('--domain-id', type=int, default=157)
     p.add_argument('--team-root', type=Path, default=ASSET.parents[1])
     p.add_argument('--gui', action='store_true')
+    p.add_argument('--runtime-candidate',type=Path,help='Explicit local unmerged asset runtime root; never auto-select PR33')
     p.add_argument('--trial-profile',type=Path)
+    p.add_argument('--prepare-only',action='store_true',help='프로필 · 정차표 · 팔 정차 · 작업 기준만 만들고 끝 (Isaac · ROS 안 띄움)')
+    p.add_argument('--map',choices=['practice','dual'],help='지도 (기본: 환경 변수 FBR_MAP, 없으면 practice)')
     p.add_argument('--contacts',action='store_true')
     p.add_argument('--physics-candidate', choices=['cylinder_mesh_d500'])
     p.add_argument('--low-speed-minimum', action='store_true')
     p.add_argument('--fleet', action='store_true')
     p.add_argument('--integrated', action='store_true')
-    p.add_argument('--arm-stops', default='s1,s2,s3,tool1,tool2,tool3,tool4')
+    p.add_argument('--arm-stops', default=None, help='기본: practice s1,s2,s3,tool1–4 / dual 동·서 장비 6대 + s1–s3 + d1 (tool4 는 새 자리 팔 계획 없음)')
     p.add_argument('--method', default='H2G:yolo11s_pose')
     p.add_argument('--workers', type=int, default=0, help='--integrated: 작업자 수 (Isaac 장면에 움직이는 사람)')
     p.add_argument('--worker-seed', type=int, default=1)
@@ -113,14 +156,33 @@ def main():
     p.add_argument('--bridges', default='', help='관제 주소 (예: http://127.0.0.1:8000). 비우면 bridge 안 띄움')
     p.add_argument('--bridge-tokens', type=Path, help='JSON {amr_1: 토큰, amr_2: 토큰} (저장소 밖)')
     a = p.parse_args()
+    if a.arm_stops is None:
+        a.arm_stops = ('tool1,tool2,tool3,tool5,tool6,tool7,tool8,s1,s2,s3,d1' if (a.map or os.environ.get('FBR_MAP')) == 'dual'
+                       else 's1,s2,s3,tool1,tool2,tool3,tool4')
+    if a.map:os.environ['FBR_MAP']=a.map
     sys.path.insert(0,str(NAV/'scripts'))
     from stations import load_profile, describe
-    if a.list or a.dry_run or a.backend_bindings:
-        checked=load_profile(a.trial_profile or NAV/'tests/config/empty_robot_ports.json',a.backend_bindings)
-        view=describe(checked)
+    from drive_contract import effective_configuration
+    from scene_contract import resolve_scene
+    checked=load_profile(a.trial_profile or NAV/'tests/config/empty_robot_ports.json',a.backend_bindings)
+    original_view=describe(checked)
+    if original_view['unconfirmed_backend_ports']:
         if a.list or a.dry_run:
-            print(json.dumps(view,indent=2));return 2 if view['unconfirmed_backend_ports'] else 0
-        if view['unconfirmed_backend_ports']:p.error('Unconfirmed backend ports: '+', '.join(view['unconfirmed_backend_ports']))
+            print(json.dumps(original_view,indent=2));return 2
+        p.error('Unconfirmed backend ports: '+', '.join(original_view['unconfirmed_backend_ports']))
+    try:
+        checked['scene']=resolve_scene(a.team_root,checked)
+        if a.map_yaml:checked['scene']['map_yaml']=str(a.map_yaml.resolve(strict=True))
+        _,effective=effective_configuration(ASSET,checked,a.runtime_candidate)
+    except (ValueError,KeyError,TypeError) as error:p.error(str(error))
+    if a.list or a.dry_run:
+        print(json.dumps(describe(effective),indent=2));return 0
+    if effective.get('drive_model')=='mecanum_4wd':
+        from drive_contract import load_runtime
+        try:load_runtime(effective['asset_runtime']['root'])
+        except (ValueError,ImportError) as error:p.error(str(error))
+        if a.low_speed_minimum:p.error('Historical differential minimum profile is unavailable for mecanum')
+    if effective.get('test_mode')=='startup_only':p.error('Startup-only scene profile has no reviewed work stations; use the bounded navigation_base startup check')
     if not a.output:p.error('--output is required for execution')
     if a.trial_profile and a.low_speed_minimum: p.error('Select one trial profile')
     supplied=json.loads(a.trial_profile.read_text()) if a.trial_profile else {}
@@ -147,6 +209,7 @@ def main():
         (out/'low_speed_comparison.json').write_text(json.dumps(dict(status='two_forward_workpoints_only_not_round_trip',max_linear_mps=.1,max_angular_rps=.1,actual_profile_sha256=hashlib.sha256(path.read_bytes()).hexdigest()),indent=2))
     shutil.copyfile(NAV/'scripts/navigation_bridge.py',profile/'bridge.py')
     shutil.copyfile(NAV/'scripts/motion_limiter.py',profile/'motion_limiter.py')
+    shutil.copyfile(NAV/'scripts/drive_contract.py',profile/'drive_contract.py')
     cfg = json.loads((ROOT/'config/smoke.json').read_text())
     cfg.update(status='actual_FABMOVER_practice_trial_not_team_contract',
         base='actual_FABMOVER_empty_pod_authored_candidate_pose',
@@ -163,9 +226,22 @@ def main():
         cfg['stations']=stations
         cfg['backend']=backend_cfg(cfg['robot_id'],stations)
         cfg['timeout_sim_s']=1e7;cfg['wall_watchdog_s']=1e7
-        cfg['reservation']=dict(center_bounds_m=[-5.8,6.8,-0.6,16.6],valid_until_sim_s=1e7)
+        cfg['reservation']=dict(center_bounds_m=RESERVATION_BOUNDS[map_profile()],valid_until_sim_s=1e7)
         for spec in cfg.get('test_robot_peers',[]):
             spec['stations']=stations;spec['backend']=backend_cfg(spec['robot_id'],stations)
+    if map_profile()=='dual' and cfg.get('drive_model','mecanum_4wd')=='mecanum_4wd':
+        allst={x['station_id']:x for x in cfg['stations']+[y for sp in cfg.get('test_robot_peers',[]) for y in sp.get('stations',[])]}
+        cfg['work_references']={**work_references(list(allst.values())),**cfg.get('work_references',{})}
+    cfg['scene']=resolve_scene(a.team_root,cfg)
+    if a.map_yaml:cfg['scene']['map_yaml']=str(a.map_yaml.resolve(strict=True))
+    asset_cfg,cfg=effective_configuration(ASSET,cfg,a.runtime_candidate)
+    if cfg.get('drive_model')=='mecanum_4wd':
+        root=Path(cfg['asset_runtime']['root']);frozen=out/'runtime_source_snapshot';(frozen/'runtime').mkdir(parents=True);(frozen/'config').mkdir()
+        for file in (root/'runtime').glob('*.py'):shutil.copyfile(file,frozen/'runtime'/file.name)
+        shutil.copyfile(root/'config/robot.json',frozen/'config/robot.json')
+        runtime_hashes={str(f.relative_to(frozen)):hashlib.sha256(f.read_bytes()).hexdigest() for f in frozen.rglob('*') if f.is_file()}
+        (out/'runtime_source_hashes.json').write_text(json.dumps(runtime_hashes,indent=2))
+        cfg['asset_runtime']['upstream_root']=str(root);cfg['asset_runtime']['root']=str(frozen);cfg['asset_runtime']['source_snapshot']=True
     # Validate the actual merged profile before creating runtime processes.
     validation=out/'validated_input.json';validation.write_text(json.dumps(cfg))
     load_profile(validation)
@@ -187,9 +263,9 @@ def main():
         (profile/'arm_stations.json').write_text(json.dumps(arm_stations_json(table,[x for x in a.arm_stops.split(',') if x]),indent=2))
     (profile/'config/smoke.json').write_text(json.dumps(cfg, indent=2))
     inputs = ASSET.parent/'fab_scene/maps'
-    if a.map_yaml:
+    if a.map_yaml or Path(cfg['scene']['map_yaml']).resolve()!=(inputs/'fabmover_map.yaml').resolve():
         import yaml
-        map_yaml = a.map_yaml.absolute()
+        map_yaml = (a.map_yaml or Path(cfg['scene']['map_yaml'])).absolute()
         map_spec = yaml.safe_load(map_yaml.read_text())
         image = (map_yaml.parent / map_spec['image']).resolve(strict=True)
         # YAML을 실행 폴더로 옮겨도 팀이 사용한 원본 PGM을 그대로 읽도록 절대 경로를 유지합니다.
@@ -216,13 +292,20 @@ def main():
                 shutil.copyfile(run/'fabmover_map.pgm',prun/'fabmover_map.pgm')
             peer_trials.append(dict(robot_id=ns,cfg=pcfg,profile=ppr,run=prun))
         (profile/'config/smoke.json').write_text(json.dumps(cfg,indent=2))
-    sources=['tests/navigation_base.py','scripts/navigation_bridge.py','scripts/motion_limiter.py','scripts/wheel_angle_hold.py','tests/cylinder_contact_candidate.py','config/robot.json','tests/station_catalog.py','tests/docking_pose_check.py','scripts/native_lidar.py','scripts/native_scan_adapter.py','tests/lidar_probe.py','tests/run_navigation_trial.py','config/sensors.json','config/lidar_integration.rviz','tests/peer_robot_io.py','tests/trace_navigation.py','tests/runtime_envelope.py','tests/wait_for_nav2.py','scripts/stations.py']
+    sources=['tests/navigation_base.py','scripts/navigation_bridge.py','scripts/motion_limiter.py','scripts/wheel_angle_hold.py','scripts/drive_contract.py','scripts/mecanum_runtime_adapter.py','scripts/scene_contract.py','tests/cylinder_contact_candidate.py','config/robot.json','tests/station_catalog.py','tests/docking_pose_check.py','scripts/native_lidar.py','scripts/native_scan_adapter.py','tests/lidar_probe.py','tests/run_navigation_trial.py','config/sensors.json','config/lidar_integration.rviz','tests/peer_robot_io.py','tests/trace_navigation.py','tests/runtime_envelope.py','tests/wait_for_nav2.py','scripts/stations.py']
     hashes.update({name:hashlib.sha256(((ASSET if name in ['config/robot.json','config/sensors.json'] else NAV)/name).read_bytes()).hexdigest() for name in sources})
     for name in sources:
         source=(ASSET if name in ['config/robot.json','config/sensors.json'] else NAV)/name
         dest=out/'source_snapshot'/('asset' if source.is_relative_to(ASSET) else 'navigation')/name
         dest.parent.mkdir(parents=True,exist_ok=True);shutil.copyfile(source,dest)
     (out/'external_source_hashes.json').write_text(json.dumps(hashes, indent=2))
+    if cfg.get('drive_model')=='mecanum_4wd':          # fbr_nav 예측 속도 = 에셋 런타임이 실제로 내는 상한
+        os.environ['FBR_VMAX']=str(cfg['asset_runtime']['limits']['translation_speed_m_s'])
+    if a.prepare_only:
+        print(json.dumps(dict(output=str(out),map=map_profile(),robots=[cfg['robot_id']]+[p['robot_id'] for p in peer_trials],
+                              stations=len(cfg['stations']),work_references=len(cfg.get('work_references',{})),
+                              drive_model=cfg.get('drive_model'),scene=cfg['scene'].get('environment')),indent=2,ensure_ascii=False))
+        return 0
     env = os.environ.copy()
     env.update(ROS_DOMAIN_ID=str(a.domain_id), ROS_AUTOMATIC_DISCOVERY_RANGE='LOCALHOST',
                RMW_IMPLEMENTATION='rmw_fastrtps_cpp', AMR_RUN_DIR=str(run), PYTHONUNBUFFERED='1',
@@ -369,7 +452,7 @@ def main():
         summary = dict(output=str(out),executor_exit=exe.poll(),isaac_exit=sim.poll(),nav2_exit=nav.poll(),peer_results={str(p):x.poll() for x,p in executors[1:]},termination_reason=termination_reason)
         (out/'process_result.json').write_text(json.dumps(summary,indent=2))
         print(json.dumps(summary,indent=2))
-        return 0 if all(x.poll()==0 for x,_ in executors) and not post_incomplete else 1
+        return 0 if all(x.poll()==0 for x,_ in executors) and not post_incomplete and sim.poll()==0 and nav.poll() in (None,0) and all(peer['nav'].poll() in (None,0) for peer in peer_trials) else 1
     except (Exception,KeyboardInterrupt) as exc:
         (out/'test_interruption.json').write_text(json.dumps(dict(status='test_run_incomplete',error_type=type(exc).__name__,reason=str(exc),sensor_fault_classified=False),indent=2))
         raise

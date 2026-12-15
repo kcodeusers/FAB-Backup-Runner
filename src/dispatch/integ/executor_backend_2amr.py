@@ -153,7 +153,9 @@ class BackendExecutor(E.Executor):
         """도킹 중 사람 쪽으로 가는 움직임이면 막는 이유, 아니면 None."""
         if self.state != "DOCKING" or self.pose is None:
             return None
-        v, w = output
+        v, w = (output[0], output[-1]) if len(output) in (2, 3) else (0.0, 0.0)   # 메카넘은 (x, y, w) — 옆 성분 0 (fbr_nav 는 전진 · 회전만)
+        if len(output) == 3 and abs(output[1]) > 1e-6 and self._lane():
+            return "person_in_dock_lane_lateral"
         st = self._station()
         lane = self._lane()
         self.lane_info = [[round(a, 2) for a in p[:2]] + [round(p[3], 2)] for p in lane] or None

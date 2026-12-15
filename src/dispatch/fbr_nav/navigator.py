@@ -32,11 +32,20 @@ from .perception import Perception
 from .planner import GlobalPlanner, corridor_cost
 from .robot_model import RobotModel, load_robot
 from .traffic import Shared, TrafficManager, predict
+from . import holonomic as HOLO
+from . import split_speed as SPLIT
 
 
 def wrap(a):
     return (a + math.pi) % (2 * math.pi) - math.pi
 
+
+# 전역 경로 벽 근접 가중 (칸 비용 1 + W_PROX·근접²). 시험용 덮어쓰기 FBR_WPROX
+W_PROX = float(os.environ.get("FBR_WPROX", "3.0"))
+
+# 지역 회피의 기준 방향: 경로 위 당근점(CARROT_M 앞) 쪽 (FBR_REF=plan 이면 예전: 계획 시작점 → 다음 점 방향)
+REF_CARROT = os.environ.get("FBR_REF", "plan") == "carrot"   # 당근점은 시험용: 방향 오차 거의 안 줄고(12°→11°) 연습 맵 시험이 해시 시드 따라 실패
+CARROT_M = float(os.environ.get("FBR_CARROT", "1.5"))
 
 class Navigator:
     def __init__(self, name: str, mode: str = "fusion", robot: RobotModel | None = None,
@@ -48,7 +57,7 @@ class Navigator:
         self.payload_kg = 0.0
         self.cm = CostMap(robot_height=self.robot.height)
         self.perception = Perception(self.robot, mode, self.cm)
-        self.gp = GlobalPlanner(self.cm, r_hard=self.robot.half_w + 0.10)
+        self.gp = GlobalPlanner(self.cm, r_hard=self.robot.half_w + 0.10, w_prox=W_PROX)
         self.lp = LocalPlanner(self.robot, self.cm, self.gp)
         self.traffic = traffic
         self.replan_period = replan_period
@@ -181,7 +190,11 @@ class Navigator:
         plan = list(self.plan)
         if self.state in ("DOCK", "ALIGN", "APPROACH") and self.goal:
             plan = [pose[:2], self.goal[:2]]
-        sh = Shared(self.name, tuple(pose), v, plan, self.hot, self.loaded, rem, st)
+        vy = getattr(self, "vy", 0.0)
+        holo = HOLO.ON and st == "DRIVE" and self.state == "DRIVE" and abs(vy) > 0.05
+        if holo:                                     # 병진 중: 예측 속도 = 속도 벡터 크기, 몸 방향 고정 (traffic.predict)
+            v = math.hypot(v, vy)
+        sh = Shared(self.name, tuple(pose), v, plan, self.hot, self.loaded, rem, st, holo=holo)
         sh.leaving = self.state in ("UNDOCK", "DRIVE", "RETREAT", "BACKUP") and self.depart is not None \
             and math.dist(pose[:2], self.depart) < 3.0
         return sh
@@ -191,6 +204,38 @@ class Navigator:
         if self.state == "RETREAT" and self.retreat_goal:
             return self.retreat_goal
         return self.approach
+
+    def _carrot_heading(self, pose, ahead=CARROT_M):
+        """경로 위 '당근' 방향: 지금 자리를 경로(꺾은선)에 투영한 점에서 경로를 따라 ahead m 앞 점 쪽.
+        예전 기준(계획 시작점 → 다음 점 방향)은 로봇이 선에서 비켜나 있어도 평행하게만 가게 해서, 곧은 길에서도
+        차 방향이 경로와 계속 어긋나고(중앙 12°) 순수 직진(1.5 m/s) 조건이 거의 안 나왔다 (dual 2026-12-15)."""
+        x, y = pose[0], pose[1]
+        pts = [tuple(p[:2]) for p in self.plan]
+        best, bi, bu = 1e9, 0, 0.0
+        for i, (a, b) in enumerate(zip(pts[:-1], pts[1:])):
+            dx, dy = b[0] - a[0], b[1] - a[1]
+            L2 = dx * dx + dy * dy
+            u = 0.0 if L2 < 1e-12 else max(0.0, min(1.0, ((x - a[0]) * dx + (y - a[1]) * dy) / L2))
+            d = math.hypot(a[0] + u * dx - x, a[1] + u * dy - y)
+            if d < best:
+                best, bi, bu = d, i, u
+        rem = ahead
+        a, b = pts[bi], pts[bi + 1]
+        px, py = a[0] + bu * (b[0] - a[0]), a[1] + bu * (b[1] - a[1])
+        i = bi
+        while True:
+            b = pts[i + 1]
+            seg = math.hypot(b[0] - px, b[1] - py)
+            if seg >= rem or i + 2 >= len(pts):
+                u = 1.0 if seg < 1e-9 else min(1.0, rem / seg)
+                cx, cy = px + (b[0] - px) * u, py + (b[1] - py) * u
+                break
+            rem -= seg
+            px, py = b
+            i += 1
+        if math.hypot(cx - x, cy - y) < 0.05:
+            return pose[2]
+        return math.atan2(cy - y, cx - x)
 
     def _replan(self, t, pose, force=False):
         target = self._target()
@@ -406,8 +451,19 @@ class Navigator:
                 else:
                     mem.append([t, tr.x, tr.y])
         mem[:] = [m for m in mem if t - m[0] < self.PEOPLE_MEM_S and m[0] <= t + 1.0]
+        if self.PERSON_ANY_SMALL:
+            return [tr for tr in self.perception.tracks if not tr.moving and tr.r <= self.PERSON_R_ANY]
         return [tr for tr in self.perception.tracks if not tr.moving and tr.r <= 0.35 and     # 사람 크기만 (큰 덩어리 = 물체)
                 any(math.hypot(m[1] - tr.x, m[2] - tr.y) < self.PEOPLE_JOIN_M for m in mem)]
+
+    # 지도에 없는 사람 크기 덩어리(반경 0.35 m 이하)는 걷는 걸 본 적 없어도 사람으로 (STAND_PAD 여유).
+    # dual 맵은 장애물이 작업자뿐(형님 결정)이라 카트 · 탁자 다리 오인 걱정이 없다. 작업대 앞에 계속 서 있던 작업자를
+    # 처음 보는 로봇이 '물체'로 보고 0.06 m 여유로 0.09 m 앞까지 붙던 문제 (dual 시뮬 2026-12-15, tool7 접근점).
+    # 실제 로봇에선 카메라 사람 인식이 이 역할. practice 맵(카트·탁자 있음)은 기존대로 꺼 둠.
+    # 서 있는 작업자(0.5 × 0.4 m) 추적 반경이 보는 면에 따라 0.36–0.37 로 나와 0.35 기준에서 빠지던 문제
+    # (dual 기준 시드 1 t=428: 사람 판정 안 돼 사람 여유 없이 차체 뒤끝이 0.09 m 까지, 2026-12-15) → dual 0.45
+    PERSON_R_ANY = float(os.environ.get("FBR_PERSON_R", "0.45" if os.environ.get("FBR_MAP") == "dual" else "0.35"))
+    PERSON_ANY_SMALL = os.environ.get("FBR_PERSON_ANY", "1" if os.environ.get("FBR_MAP") == "dual" else "0") == "1"
 
     # 기본 0.2 m (2026-12-15 결정: 안전 우선). 멈춘 사람 옆을 지나야 하는 자리에서는 그 사람이 비킬 때까지 기다린다
     # (person_blocked() 가 True → 실행기 blocked_by_person 알림). 여유를 자동으로 줄이지 않음.
@@ -416,6 +472,7 @@ class Navigator:
 
     MOVER_PAD = 0.3
     REDOCK = True
+    DOCK_V = 0.3                   # 도킹 직선 최고 속도 (m/s). 팀 실행기 최종 도킹은 0.04 — dual 시뮬은 그 값을 넣어 시간 현실화
     DIRECT_DOCK = True
     APPROACH_DIST_W = 0.15
 
@@ -454,6 +511,10 @@ class Navigator:
                 k = s0 + ("_정지_" + self._why if abs(out[0]) < 0.02 and abs(out[1]) < 0.02 else "_회전" if abs(out[0]) < 0.02 else "_이동")
                 ss[k] = ss.get(k, 0.0) + dt
         out = self._guard(pose, v, w, out, dt)
+        if HOLO.ON:                                   # 메카넘 병진(옆·대각) 모드 — 오프라인 비교용
+            out = HOLO.apply(self, t, pose, v, w, out, dt)
+        if SPLIT.active(self):                        # 순수 직진만 1.5 m/s, 그 밖은 1.0 (guard → holo → split)
+            out = SPLIT.apply(self, t, pose, v, w, out, dt)
         if out != o0 and abs(out[0]) < abs(o0[0]) - 1e-3:
             self._why = "guard"
         self._kpi(out, v, dt)
@@ -559,7 +620,7 @@ class Navigator:
             # 양보: 다시 짠 경로로도 시간상 겹치면 대기
             if self.traffic and self.state == "DRIVE" and self.name in self.traffic.yield_to:
                 me = Shared(self.name, pose, v, self.plan, state="DRIVE")
-                mp = predict(me, self.traffic.n, self.traffic.dt, self.robot.v_max, self.robot.acc, self.robot.w_max)
+                mp = predict(me, self.traffic.n, self.traffic.dt, SPLIT.v_pred(self.robot), self.robot.acc, self.robot.w_max)
                 if self.traffic.must_hold(self.name, mp):
                     self.stats["yield_s"] += dt
                     self.info = {"yield": True}
@@ -568,9 +629,12 @@ class Navigator:
             self.holding = False
             ref = None
             if len(self.plan) >= 2:
-                a = self.plan[0]
-                b = self.plan[1]
-                ref = math.atan2(b[1] - a[1], b[0] - a[0])
+                if REF_CARROT:
+                    ref = self._carrot_heading(pose)
+                else:
+                    a = self.plan[0]
+                    b = self.plan[1]
+                    ref = math.atan2(b[1] - a[1], b[0] - a[0])
             cap = max(0.25, min(self.robot.v_max, math.sqrt(2 * self.robot.acc * max(dist - 0.1, 0.0)) + 0.05))
             # 속도 구역: 움직이는 물체(사람·카트)가 3 m 안이면 0.5 m/s 로 (갑자기 방향 바꿔도 설 수 있게)
             # 단, 멀어지는 물체는 제외 (지나간 사람 뒤로 빨리 건너가야 다음에 돌아오기 전에 띠를 벗어난다)
@@ -646,7 +710,15 @@ class Navigator:
                 self._why = "직진막힘"
                 self.stats["blocked_s"] += dt
                 return self.lp._brake(v, w)
-            return self._ramp(v, w, vt, max(-self.robot.w_max, min(self.robot.w_max, 1.5 * err)), dt)
+            wt = max(-self.robot.w_max, min(self.robot.w_max, 1.5 * err))
+            # 접근점 마지막 저속 구간은 지역 회피(DWA)를 안 거쳐 사람 여유(STAND_PAD · MOVER_PAD)를 안 봤다
+            # → 접근점에 선 작업자 몸 0.16 m 앞까지 0.07 m/s 로 밀고 들어감 (dual 시뮬 2026-12-15, tool7 앞)
+            if self._creep_hits_people(pose, vt, wt, d, movers):
+                self._why = "직진막힘_사람"
+                self.stats["blocked_s"] += dt
+                self.dyn_wait_t = t
+                return self.lp._brake(v, w)
+            return self._ramp(v, w, vt, wt, dt)
 
         if self.state == "ALIGN":
             err = wrap(self.goal[2] - th)
@@ -694,12 +766,12 @@ class Navigator:
             # 줄에 맞게 섰고(옆 5 cm, 각 5° 안) 아직 1 m 넘게 남았고 주변 1.5 m 에 감지 물체가 없으면 0.6 m/s 까지
             # (접근점이 2–4 m 뒤라 0.3 m/s 고정이면 도킹만 운반당 7 s 넘게 걸림). 끝은 sqrt 감속으로 똑같이 들어간다.
             # 정차점 0.5 m 앞에서는 평소 도킹 속도 0.3 m/s 가 되도록 같은 감속(acc)으로 내려온다 (위치·각 정밀도).
-            vcap = 0.3
-            if along > 0.5 and abs(cross) < 0.05 and abs(wrap(th - gyaw)) < math.radians(5) \
+            vcap = self.DOCK_V
+            if self.DOCK_V >= 0.3 and along > 0.5 and abs(cross) < 0.05 and abs(wrap(th - gyaw)) < math.radians(5) \
                     and self._dyn_near(pose, 1.5) > 1.5:
                 vcap = min(0.6 * self.robot.v_max, math.sqrt(0.09 + 2 * self.robot.acc * (along - 0.5)))
                 vcap = max(0.3, vcap)
-            vt = math.copysign(min(vcap, math.sqrt(2 * self.robot.acc * abs(along)) + 0.02), along)
+            vt = math.copysign(min(vcap, math.sqrt(2 * self.robot.acc * abs(along)) + min(0.02, vcap)), along)
             # 목표 직선 위 앞쪽 점을 따라감(pure pursuit) → 접근점이 옆으로 비켜 있어도 부드럽게 줄에 붙는다
             look = min(0.8, max(0.3, abs(along)))
             px, py = gx - c * max(abs(along) - look, 0.0) * math.copysign(1, along), gy - s * max(abs(along) - look, 0.0) * math.copysign(1, along)
@@ -853,6 +925,24 @@ class Navigator:
                 mx, my = m.x + m.vx * tk, m.y + m.vy * tk
                 if (np.hypot(R[..., 0] - mx, R[..., 1] - my) - m.r).min() < self.PERSON_MARGIN:
                     return True
+        return False
+
+    def _creep_hits_people(self, pose, vt, wt, d, movers=()):
+        """접근점까지 저속 직진·호(vt, wt)로 남은 거리 d(+정지 여유)를 가는 동안 차체가 사람 원(반경에 여유 포함)에
+        PERSON_MARGIN 보다 가까워지는지. 지금보다 멀어지는 경우(사람이 이미 붙어 있음)는 막지 않는다."""
+        if not movers or abs(vt) < 1e-3:
+            return False
+        x, y, th = pose
+        T = (d + 0.15) / max(abs(vt), 0.05)
+        tt = np.linspace(0.0, min(T, 3.0), 10)
+        ths = th + wt * tt
+        u = np.minimum(np.abs(vt) * tt, d + 0.15) * math.copysign(1, vt)
+        P = np.stack([x + u * np.cos(ths), y + u * np.sin(ths), ths], -1)
+        R = self.lp.rect_world(P)
+        for m in movers:
+            dd = np.hypot(R[..., 0] - m.x, R[..., 1] - m.y).min(axis=1) - m.r
+            if dd.min() < self.PERSON_MARGIN and dd.min() < dd[0] - 0.01:
+                return True
         return False
 
     def _sweep_hits_dyn_only(self, pose, err):

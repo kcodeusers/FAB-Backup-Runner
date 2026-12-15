@@ -68,8 +68,10 @@ class NavFleet:
         return 0.99 if nav.state == "ARRIVED" else max(0.0, min(0.98, 1 - rem / L))
 
     # ---- 매 프레임 -------------------------------------------------------------
-    def tick(self, t, poses_deg: dict, moving: set):
-        """poses_deg: {name: (x, y, yaw°)}. moving: MOVE 중인 로봇. 반환 {name: (x, y, yaw°)} 새 자세."""
+    def tick(self, t, poses_deg: dict, moving: set, sense: set | None = None):
+        """poses_deg: {name: (x, y, yaw°)}. moving: MOVE 중인 로봇. 반환 {name: (x, y, yaw°)} 새 자세.
+        sense: 주행은 안 해도 센서·추적은 돌릴 로봇 (도킹 · 작업 중). 실제 로봇은 센서가 늘 돈다 → 도킹에서 빠져나와
+        주행을 시작하는 순간 추적이 비어 있어 걸어오는 작업자를 사람으로 못 보던 문제 (dual 시뮬 2026-12-15)."""
         poses = {n: (p[0], p[1], math.radians(p[2])) for n, p in poses_deg.items()}
         for m in self.actors:                       # 작업자·카트 관리자 (규칙 기반, AMR 자세를 본다)
             m.update(t, poses)
@@ -84,7 +86,7 @@ class NavFleet:
                 if due[S.name]:
                     nt += 1.0 / S.hz
                     self.next_sensor[S.name] = nt if nt > t else t + 1.0 / S.hz   # 프레임이 느리면 밀린 만큼 건너뜀
-            for n in moving:
+            for n in set(moving) | set(sense or ()):
                 nav = self.navs[n]
                 for L in self.robot.lidars:
                     if due[L.name]:
@@ -108,6 +110,10 @@ class NavFleet:
             for n in moving:
                 v, w = self.vel[n]
                 self.vel[n] = self.navs[n].step(t, poses[n], v, w)
+            for n in set(sense or ()) - set(moving):
+                self.navs[n].perception.update(t)          # 추적만 이어 감 (속도 추정 · 사람 기억)
+                self.navs[n].t_last = t
+                self.navs[n].movers()
             self._dt = dt
         dt = getattr(self, "_last_t", None)
         dt = 0.0 if dt is None else max(0.0, min(0.1, t - dt))
@@ -116,10 +122,14 @@ class NavFleet:
             v, w = self.vel[n]
             x, y, th = poses[n]
             mid = th + w * dt / 2
-            x, y, th = x + v * math.cos(mid) * dt, y + v * math.sin(mid) * dt, th + w * dt
+            vy = getattr(self.navs[n], "vy", 0.0)                 # 메카넘 병진 모드(FBR_HOLO)면 차체 옆 속도
+            x = x + (v * math.cos(mid) - vy * math.sin(mid)) * dt
+            y = y + (v * math.sin(mid) + vy * math.cos(mid)) * dt
+            th = th + w * dt
             out[n] = (x, y, math.degrees((th + math.pi) % (2 * math.pi) - math.pi))
         for n in set(self.navs) - set(moving):
             self.vel[n] = (0.0, 0.0)
+            self.navs[n].vy = 0.0
         return out
 
     def safety_check(self, t, poses_deg):
@@ -314,7 +324,12 @@ class RosSensorBridge:
     def _depth(self, n, C, m):
         if n in self.pose and m.encoding == "32FC1":
             img = np.frombuffer(bytes(m.data), np.float32).reshape(m.height, m.width)
-            self.fleet.navs[n].perception.depth(C, self.pose[n], img, self.now())
+            K = None
+            if (m.width, m.height) != (C.width, C.height):     # 축소 영상(Isaac nav_cameras 320x180): 같은 화각 → K 비례 축소
+                K = C.K.copy()
+                K[0] *= m.width / C.width
+                K[1] *= m.height / C.height
+            self.fleet.navs[n].perception.depth(C, self.pose[n], img, self.now(), K)
 
 
 def worker_movers(seed=0, n=2, clutter=True):
