@@ -342,13 +342,8 @@ class Navigator:
             if tr.moving:
                 out.append(Moving(tr.x, tr.y, tr.vx, tr.vy, tr.r + self.MOVER_PAD))
         if self.STAND_PAD > 0:
-            pose = getattr(self, "_pose_now", None)
-            for tr in self.standing_people():
-                pad = self.STAND_PAD
-                if pose is not None:
-                    # 이미 여유 안에 들어와 있으면 그만큼만 (여유를 다 주면 빠져나가는 움직임까지 막혀 제자리에 갇힘)
-                    pad = min(pad, max(0.0, self._foot_dist(pose, tr.x, tr.y) - tr.r - 0.05))
-                out.append(Moving(tr.x, tr.y, 0.0, 0.0, tr.r + pad))
+            for tr in self.standing_people():                 # 여유를 자동으로 줄이지 않음 (2026-12-15 결정)
+                out.append(Moving(tr.x, tr.y, 0.0, 0.0, tr.r + self.STAND_PAD))
         return out
 
     # 사람 기억: 움직이던 추적의 마지막 자리 (모든 로봇이 같이 씀: fbr_nav 노드 한 프로세스에 로봇 여럿).
@@ -356,6 +351,12 @@ class Navigator:
     # (Isaac 연속 10회차: 작업자가 걸어와 선 것을 이 로봇은 못 봐 그냥 물체로 보고 도킹 줄 옆 3 cm 로 지나감)
     PEOPLE_MEM_S = 600.0
     PEOPLE_JOIN_M = 0.5
+
+    def person_blocked(self, pose, near=0.3):
+        """도착 못 한 채 멈춘 사람 여유(STAND_PAD) 근처에 서 있으면 True — 사람 때문에 기다리는 중 (알림용)."""
+        if self.state in ("ARRIVED", "IDLE"):
+            return False
+        return any(self._foot_dist(pose, tr.x, tr.y) < tr.r + self.STAND_PAD + near for tr in self.standing_people())
 
     PEOPLE_MIN_TRAVEL_M = 0.5    # 14회차: 0.7 m 걸어 도킹 뒤에 선 작업자를 못 잡아 1.9 cm 까지 후진
 
@@ -408,9 +409,10 @@ class Navigator:
         return [tr for tr in self.perception.tracks if not tr.moving and tr.r <= 0.35 and     # 사람 크기만 (큰 덩어리 = 물체)
                 any(math.hypot(m[1] - tr.x, m[2] - tr.y) < self.PEOPLE_JOIN_M for m in mem)]
 
-    # 기본 0: 주행 계획에 멈춘 사람 여유를 넣으면 사람 옆에서 빠져나가지 못하고 갇히는 경우가 생김 (test_isaac_fleet_glue,
-    # 해시 시드에 따라). 멈춘 사람 여유는 팀 도킹 검사용 costmap_raw(fbr_nav_node --person-pad)에만 씀
-    STAND_PAD = float(os.environ.get("FBR_STAND_PAD", "0.0"))
+    # 기본 0.2 m (2026-12-15 결정: 안전 우선). 멈춘 사람 옆을 지나야 하는 자리에서는 그 사람이 비킬 때까지 기다린다
+    # (person_blocked() 가 True → 실행기 blocked_by_person 알림). 여유를 자동으로 줄이지 않음.
+    # 오프라인 3시드 × 20분: 끔 대비 사람 0.3 m 안 (주행 중) 32 → 22, 운반 101 → 104, 충돌 0
+    STAND_PAD = float(os.environ.get("FBR_STAND_PAD", "0.2"))
 
     MOVER_PAD = 0.3
     REDOCK = True
