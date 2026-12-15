@@ -44,6 +44,7 @@ def base_pred(name, W):
                 return None
             i = int(p.boxes.conf.argmax())
             k = p.keypoints.data[i].cpu().numpy()
+            _M["last_cls"] = (str(m.names[int(p.boxes.cls[i])]), float(p.boxes.conf[i]))      # 색(상태) 판정: pod_before(미완) / pod_after(완성). 화면 · 기록용
             return B.kp_result(k[:, :2], k[:, 2] > 0.5, r, p.boxes.xyxy[i].cpu().numpy().round().astype(int).tolist())
     elif name == "two_stage_yolo":
         from ultralytics import YOLO
@@ -136,20 +137,53 @@ def base_pred(name, W):
     return f
 
 
-def slot_pred(img, W):
+def slot_pred(img, W, K=None, dep=None, skind=""):
     """빈 칸 AI (runs/slot_v1/colab/best.pt, 클래스 slot_empty / slot_occupied, 키포인트 5 = 놓일 자리 모서리 4 + 가운데)
     -> [{state, conf, box, center}] 사진 안의 칸 전부"""
     if "slot" not in _M:
         from ultralytics import YOLO
-        _M["slot"] = YOLO(str(W.parent / "slot_v1/colab/best.pt"), task="pose")
+        import os                                                 # FAB_SLOT_WEIGHTS: 색 Pod 로 다시 학습한 모델(runs/slot_color_v1/...) 등
+        _M["slot"] = YOLO(os.environ.get("FAB_SLOT_WEIGHTS") or str(W.parent / "slot_v1/colab/best.pt"), task="pose")
     m = _M["slot"]
     p = m.predict(img, verbose=False, imgsz=960, conf=0.25)[0]
     out = []
     for i in range(len(p.boxes)):
         k = p.keypoints.data[i].cpu().numpy()
-        out.append(dict(state=m.names[int(p.boxes.cls[i])].replace("slot_", ""), conf=round(float(p.boxes.conf[i]), 3),
+        nm = m.names[int(p.boxes.cls[i])].replace("slot_", "")     # 새 모델: empty / before(미완, 주황) / after(완성, 초록) -> 찬 칸은 occupied + kind
+        out.append(dict(state="occupied" if nm in ("before", "after") else nm, kind=nm, conf=round(float(p.boxes.conf[i]), 3),
                         box=[int(v) for v in p.boxes.xyxy[i].cpu().numpy().round()], center=[round(float(k[4, 0]), 1), round(float(k[4, 1]), 1)]))
+        if K is not None and nm == "empty":                      # 빈 칸의 자세(카메라 기준): 키포인트 PnP -> 깊이 평면으로 다듬기 (tools/eval_slot_depth.py, 12-15). 기록용
+            try:
+                out[-1].update(slot_pose(k[:, :2].astype(np.float64), K, dep, skind))
+            except Exception as e:  # noqa: BLE001
+                out[-1]["pose_why"] = f"오류 {e!r}"
     return out
+
+
+SLOT_OFF = {"port": 0.00153, "shelf": -0.0074, "stocker": 0.00147}     # 보이는 판과 칸 기준면의 높이 차 (val 에서 잰 값, runs/eval_slot_depth/summary.json)
+
+
+def slot_pose(k, K, dep, skind):
+    import cv2
+    import sys
+    if "esd" not in _M:
+        sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+        import eval_slot_depth
+        _M["esd"] = eval_slot_depth
+    E = _M["esd"]
+    ok, rv, tv = cv2.solvePnP(E.SLOT3D, k, np.asarray(K, float), None, flags=cv2.SOLVEPNP_IPPE)
+    if not ok:
+        return dict(pose_why="PnP 실패")
+    T0 = np.eye(4)
+    T0[:3, :3], T0[:3, 3] = cv2.Rodrigues(rv)[0], tv.ravel()
+    res = dict(T_pnp=T0.tolist(), T=T0.tolist(), pose_src="pnp")
+    if dep is not None:
+        _, Tc, info = E.refine(k, K, dep, T0, off=SLOT_OFF.get(skind, 0.0))
+        if Tc is not None:
+            res.update(T=Tc.tolist(), pose_src="depth")
+        else:
+            res["pose_why"] = info.get("why", "")
+    return res
 
 
 def run(method, img, r, W):
@@ -265,9 +299,10 @@ def main():
                  "depth_z": noisy_depth(dep, f"loop/{rid}")}
             t0 = time.perf_counter()
             slots = None
+            _M.pop("last_cls", None)
             try:
                 if method == "slot":                    # 빈 칸 확인 (하역 전 자리 확인, 2026-12-14)
-                    slots, T = slot_pred(img, W), None
+                    slots, T = slot_pred(img, W, K, dep, str(z["skind"]) if "skind" in z.files else ""), None
                     note = "칸 " + ", ".join(f"{x['state']} {x['conf']:.2f}" for x in slots) if slots else "칸 없음"
                 else:
                     T, note = run(method, img, r, W)
@@ -279,7 +314,8 @@ def main():
                                       ensure_ascii=False))
             tmp.rename(D / f"res_{rid}.json")
             q.unlink()
-            print(f"[VS] {rid} {method} {'자세' if T is not None else '없음'} {ms:.0f} ms {note}", flush=True)
+            cls = _M.get("last_cls")
+            print(f"[VS] {rid} {method} {'자세' if T is not None else '없음'} {ms:.0f} ms {note}" + (f" | 색 {cls[0]} {cls[1]:.2f}" if cls else ""), flush=True)
 
 
 if __name__ == "__main__":

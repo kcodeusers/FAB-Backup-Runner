@@ -21,6 +21,9 @@ from tasks.fabmover_rack_task import MANIP, ROBOT, ROBOT_Z, FabmoverRackTask
 CAM = f"{MANIP}/links/gripper_fixed/gemini2_mount/Gemini2/Orbbec_Gemini2/camera_rgb/camera_rgb/Stream_rgb"
 IMG_W, IMG_H = 960, 536            # 가로 조리개 5.539 / 세로 3.092 = 1.791 과 같은 비율
 HIDDEN = np.array([0.0, 0.0, -50.0])
+import os as _os  # noqa: E402
+POD_COLORS = _os.environ.get("FAB_POD_COLORS", "") not in ("", "0")   # Pod 몸통을 상태 색으로 (공정 전 = 주황, 공정 후 = 초록) 무작위 + 라벨
+POD_COLOR = {"before": (0.92, 0.28, 0.00), "after": (0.00, 0.38, 0.06)}   # practice_sector_task.FOUP_COLOR 와 같음 (2026-12-14 확정)
 FACE_Y, FACE_ZC = -0.1121, 0.107   # Pod 앞면(로컬 y), 앞면 가운데 높이
 
 
@@ -62,6 +65,26 @@ class PodRobotDataTask(FabmoverRackTask):
         self.bg_home = {n: x.get_world_pose() for n, x in self.bg.items()}
         self.rack_foups = {n: SingleXFormPrim(f"/World/FOUPs/{n}") for n in ("RACK_S1", "RACK_S2", "RACK_S3", "RACK_S4")}
         self.target = SingleXFormPrim("/World/FOUPs/TARGET")
+        self.shell = {p.GetName(): UsdGeom.Gprim(st.GetPrimAtPath(f"{p.GetPath()}/Shell")).GetDisplayColorAttr()
+                      for p in st.GetPrimAtPath("/World/FOUPs").GetChildren() if st.GetPrimAtPath(f"{p.GetPath()}/Shell").IsValid()}
+        self.pod_state = {}
+        if POD_COLORS:                                         # 장면이 처음부터 놓아 둔 Pod(선반 · 포트)는 몸통에 재질(/World/Looks/plastic_*)이 붙어 있어
+            from pxr import UsdShade                           # 색 값(displayColor)이 무시되고 회색으로 남음 -> 몸통 재질을 뗌 (2026-12-14 미리보기에서 발견)
+            for n in self.shell:
+                sp = st.GetPrimAtPath(f"/World/FOUPs/{n}/Shell")
+                UsdShade.MaterialBindingAPI(sp).UnbindAllBindings()
+                if UsdShade.MaterialBindingAPI(sp).ComputeBoundMaterial()[0]:
+                    print(f"[DATA] 경고: {n} 몸통 재질이 안 떼어짐", flush=True)
+        if _os.environ.get("FAB_POD_DEBUG"):
+            from pxr import UsdShade
+            for n in ("N2_L1_1", "RACK_S1", "TARGET"):
+                pr = st.GetPrimAtPath(f"/World/FOUPs/{n}")
+                print("[DBG]", n, pr.IsValid(), pr.IsInstance(), [c.GetName() for c in pr.GetChildren()], flush=True)
+                for q in Usd.PrimRange(pr):
+                    if q.IsA(UsdGeom.Gprim):
+                        mb = UsdShade.MaterialBindingAPI(q).ComputeBoundMaterial()[0]
+                        print("[DBG]   ", q.GetPath(), UsdGeom.Gprim(q).GetDisplayColorAttr().Get(), "재질", mb.GetPath() if mb else None, "proxy", q.IsInstanceProxy(), flush=True)
+            print("[DBG] shell 수", len(self.shell), "FOUP 수", len(st.GetPrimAtPath("/World/FOUPs").GetChildren()), flush=True)
         self.lights = []
         for p in st.GetPrimAtPath("/World/Lights").GetChildren():
             a, c = p.GetAttribute("inputs:intensity"), p.GetAttribute("inputs:color")
@@ -167,6 +190,13 @@ class PodRobotDataTask(FabmoverRackTask):
     def set_scene(self, rng, rp, target, bg_p, rack_p, light, tint):
         """대상 Pod · 배경 FOUP · 랙 FOUP · 조명. target = (xyz, yaw, 랙 칸 이름 or None)"""
         tp, tyaw, rack_slot = target
+        if POD_COLORS:                                         # 모든 Pod 에 상태 색을 무작위로 (색 값은 조금 흔듦: 실제 색 · 조명 차이)
+            from pxr import Gf
+            for n, attr in self.shell.items():
+                s_ = "before" if rng.random() < 0.5 else "after"
+                c_ = np.clip(np.asarray(POD_COLOR[s_]) * rng.uniform(0.85, 1.15, 3) + rng.uniform(-0.02, 0.02, 3), 0, 1)
+                attr.Set([Gf.Vec3f(*[float(x) for x in c_])])
+                self.pod_state[n] = s_
         self.target.set_world_pose(tp, yaw_q(tyaw))
         for n, x in self.bg.items():
             hp, hq = self.bg_home[n]

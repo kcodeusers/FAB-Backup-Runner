@@ -82,7 +82,7 @@ class SlotDataGen(PRD.PodRobotDataGen):
         self.n_state[state] += 1
         if sum(self.n_state.values()) % 100 == 0:
             print(f"[SLOT] 칸 상태 {self.n_state}", flush=True)
-        gt = {"scene": pl[0], "kind": pl[1], "state": state, "light": round(light, 3), "tint": [round(x, 3) for x in tint],
+        gt = {"scene": pl[0], "kind": pl[1], "state": state, "pod_state": self.task.pod_state.get("TARGET", "") if state == "occupied" else "", "light": round(light, 3), "tint": [round(x, 3) for x in tint],
               "dist": round(float(np.linalg.norm(T_slot[:3, 3] - Tc[:3, 3])), 4), "q": [round(float(x), 5) for x in v["q"]],
               "cam_fk_err_mm": round(float(err * 1000), 3), "T_cam_slot": T_cv.tolist(), "T_w_slot": T_slot.tolist(),
               "T_cam_pod": T_cv.tolist(), "T_w_cam_usd": Tc.tolist(), **v["info"]}
@@ -122,7 +122,7 @@ class SlotDataGen(PRD.PodRobotDataGen):
         for i, (u, v, vis) in enumerate(lab["kps"]):
             if vis:
                 cv2.circle(im, (int(round(u)), int(round(v))), 4, c if vis == 2 else (150, 150, 150), -1 if vis == 2 else 1)
-        cv2.putText(im, f"{gt['scene']} {gt['state']} d {gt['dist']:.2f} L {gt['light']:.2f}", (8, 22),
+        cv2.putText(im, f"{gt['scene']} {gt['state']} {gt.get('pod_state', '')} d {gt['dist']:.2f} L {gt['light']:.2f}", (8, 22),
                     cv2.FONT_HERSHEY_SIMPLEX, 0.6, (255, 255, 255), 2)
         cv2.imwrite(str(self.out / "overlay" / f"{name}_{fn}.jpg"), im)
 

@@ -34,6 +34,18 @@ def use_slot():
     CLS_OF = lambda r: 1 if r.get("state") == "occupied" else 0  # noqa: E731
 
 
+def use_states(kind):
+    """Pod 상태 색(공정 전 = 주황 / 공정 후 = 초록)을 클래스로: meta 의 pod_state (FAB_POD_COLORS=1 로 만든 데이터, 2026-12-14)
+    pod: pod_before 0 / pod_after 1,  slot: slot_empty 0 / slot_before 1 / slot_after 2"""
+    global CLASSES, CLS_OF
+    if kind == "slot":
+        CLASSES = ["slot_empty", "slot_before", "slot_after"]
+        CLS_OF = lambda r: 0 if r.get("state") != "occupied" else {"before": 1, "after": 2}[r["pod_state"]]  # noqa: E731
+    else:
+        CLASSES = ["pod_before", "pod_after"]
+        CLS_OF = lambda r: {"before": 0, "after": 1}[r["pod_state"]]  # noqa: E731
+
+
 def link(src, dst):
     dst.parent.mkdir(parents=True, exist_ok=True)
     if not dst.exists():
@@ -64,9 +76,12 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--data", required=True)
     ap.add_argument("--kind", choices=["pod", "slot"], default="pod")
+    ap.add_argument("--states", action="store_true", help="Pod 상태(공정 전 / 후)를 클래스로 나눔")
     a = ap.parse_args()
     if a.kind == "slot":
         use_slot()
+    if a.states:
+        use_states(a.kind)
     data = Path(a.data).resolve()
     splits = sorted(p.stem for p in (data / "meta").glob("*.jsonl"))
     (data / "coco").mkdir(exist_ok=True)
