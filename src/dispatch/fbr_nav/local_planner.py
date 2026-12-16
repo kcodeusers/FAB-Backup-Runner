@@ -15,11 +15,16 @@ from __future__ import annotations
 import math
 from dataclasses import dataclass
 
+import os
+
 import numpy as np
 
 from .costmap import CostMap
 from .planner import GlobalPlanner
 from .robot_model import RobotModel
+
+
+RECT_PEOPLE = os.environ.get("FBR_RECT_PEOPLE", "1") == "1"   # 서 있는 사람은 차체 외곽 둘레로 거리 계산
 
 
 @dataclass
@@ -109,6 +114,17 @@ class LocalPlanner:
             oy = m.y + m.vy * tk
             dd = np.hypot(C[..., 0] - ox[None, :, None], C[..., 1] - oy[None, :, None]) - self.cr - m.r
             dmin_t = np.minimum(dmin_t, dd.min(axis=2))
+        # 서 있는 사람: 원 근사는 차체 사각형 모서리(특히 돌 때 휘는 뒤끝, 랙 포함 1.77 m)를 0.1 m 쯤 덜 봄 →
+        # 외곽 둘레 점으로 다시 잼 (dual 시드 1: 도킹에서 나오며 돌 때 뒤끝이 서 있는 작업자 0.16 m 까지, 2026-12-15)
+        still = [m for m in movers if abs(m.vx) + abs(m.vy) < 1e-6]
+        if still and RECT_PEOPLE:
+            R = self.rect_world(P)                                      # (N, n, K, 2)
+            for m in still:
+                near = (np.abs(P[:, 0, 0] - m.x) < 3.0) & (np.abs(P[:, 0, 1] - m.y) < 3.0)
+                if not near.any():
+                    continue
+                dd = np.hypot(R[..., 0] - m.x, R[..., 1] - m.y).min(axis=2) - m.r
+                dmin_t = np.minimum(dmin_t, dd)
         # 다른 AMR: 원 6개 vs 원 6개. 그 시각 속도로 '안전정지해도 더 가는 거리'만큼 더 띄운다
         # (마지막 충돌 방지가 요구하는 간격과 맞춤 — 안 맞추면 지역 회피가 0.36 m 로 스치려다 급정지)
         vstop = V[:, :, 0] ** 2 / (2 * self.r.e_stop_dec) + np.abs(V[:, :, 0]) * 0.1

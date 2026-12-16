@@ -1,5 +1,7 @@
 """실습 섹터 USD → 주행용 정적 장애물 지도(fbr_nav/nav_map.json).
 
+    dual 맵: python3 tools/extract_nav_map.py ../../isaacpjt/fab_scene/fab_practice_sector_dual.usd fbr_nav/nav_map_dual.json
+
     pip install usd-core   (Isaac 파이썬이면 이미 있음)
     python3 tools/extract_nav_map.py ../../isaacpjt/fab_scene/fab_practice_sector.usd fbr_nav/nav_map.json
 
@@ -13,7 +15,8 @@ from pxr import Usd, UsdGeom
 
 # (경로 접두어, 자식 단위로 쪼갤지)
 GROUPS = [("/World/Walls", True), ("/World/Door", True), ("/World/Tools", True), ("/World/Shelves", True),
-          ("/World/Stocker", True), ("/World/Room/Charger", False)]
+          ("/World/Stocker", True), ("/World/Room/Charger", False),
+          ("/World/Room/Charger_B", False)]   # dual 맵 서쪽 벽 충전기 (2026-12-15)
 SKIP_WORDS = ("Band", "Glass", "Bar", "_Mark", "_Collide", "Window", "Header", "S_Top")
 
 

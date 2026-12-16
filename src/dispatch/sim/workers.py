@@ -160,6 +160,12 @@ def _los(blocked, grid, a, b):
 
 def stop_footprints(robot=None):
     """AMR 정차칸 몸 자리 (정차 자세의 외곽 꼭짓점)."""
+    from fbr_nav.site import profile
+    if profile() == "dual":
+        from isaac_control.dual_site import DualSite
+        robot = robot or load_robot()
+        return {k: robot.corners((st.dock[0], st.dock[1], math.radians(st.dock[2])))
+                for k, st in DualSite().stops.items()}
     from isaac_control.practice_map import PracticeMap
     pm = PracticeMap()
     robot = robot or load_robot()
@@ -170,8 +176,39 @@ def stop_footprints(robot=None):
     return out
 
 
+def work_spots_dual(grid: StaticGrid, foot):
+    """dual 맵: 장비 · 선반 · 스토커 상자의 네 면 앞 0.4 m 중, 빈 바닥이고 AMR 정차칸(몸 자리)에서 2.5 m 안인 곳
+    (설비 뒤 · 두 섹터 사이 장비 벽 틈처럼 AMR 이 안 가는 곳은 빼고, 작업자가 실제로 일하는 면만)."""
+    cen = {s: np.asarray(c).mean(0) for s, c in foot.items()}
+    spots = []
+    for b in grid.boxes:
+        n = b["name"]
+        if not n.startswith(("Tools/", "Shelves/", "Stocker/Body")):
+            continue
+        (x0, y0), (x1, y1) = b["min"][:2], b["max"][:2]
+        faces = [(x1 + 0.4, y) for y in np.arange(y0 - 0.2, y1 + 0.21, 0.3)] + \
+                [(x0 - 0.4, y) for y in np.arange(y0 - 0.2, y1 + 0.21, 0.3)] + \
+                [(x, y1 + 0.4) for x in np.arange(x0 - 0.2, x1 + 0.21, 0.3)] + \
+                [(x, y0 - 0.4) for x in np.arange(x0 - 0.2, x1 + 0.21, 0.3)]
+        for p in faces:
+            if not grid.free(*p, 0.25):
+                continue
+            if min(math.dist(p, c) for c in cen.values()) > 2.5:
+                continue
+            blk = None
+            for s, c in foot.items():
+                if rect_mask(grid.occ.shape, grid, c, 0.3)[grid.idx(*p)]:
+                    blk = s
+                    break
+            spots.append((tuple(map(float, p)), blk))
+    return spots
+
+
 def work_spots(grid: StaticGrid, foot):
     """작업자가 머무는 자리: 장비·선반·스토커 면 앞 0.4 m. (자리, 막는 정차칸 or None)"""
+    from fbr_nav.site import profile
+    if profile() == "dual":
+        return work_spots_dual(grid, foot)
     spots = []
     for b in grid.boxes:
         n = b["name"]
@@ -246,7 +283,8 @@ class Worker(Mover):
         return Box(x + math.cos(th) * cxl, y + math.sin(th) * cxl, th, (r.x_max - r.x_min) / 2, r.half_w, 0.0,
                    r.height, "amr", "robot")
 
-    INATTENTIVE_P = 0.1
+    INATTENTIVE_P = float(os.environ.get("FBR_WORKER_INATT", "0.1"))   # AMR 신경 안 쓰고 걷는 확률 (시험용 덮어쓰기)
+    STEP_IN_GAP = float(os.environ.get("FBR_WORKER_GAP", "0.5"))   # 움직이는 AMR 앞에서 멈추는 여유 (0.5 유지, 2026-12-16 형님 결정)
 
     def _amr_vel(self, poses):
         """AMR 속도 추정 (직전 프레임 자세와 비교). {이름: (v, w)}"""
@@ -262,8 +300,29 @@ class Worker(Mover):
                           math.atan2(math.sin(p[2] - q[2]), math.cos(p[2] - q[2])) / self._amr_dt)
         return out
 
+    # 작업자도 AMR 앞에서 서지 않고 옆으로 비켜 지나감 (실험, FBR_WORKER_DODGE=1). 서로 반씩 피함(ORCA 개념, REFERENCES.md)
+    DODGE = os.environ.get("FBR_WORKER_DODGE", "1" if os.environ.get("FBR_MAP") == "dual" else "0") == "1"   # dual 기본 켬 (12-16)
+
+    def _dodge_step(self, u, step, poses, vel):
+        """AMR 1 s 앞 자리를 피하는 옆 · 대각 반걸음. AMR 이 왼쪽에 있으면 오른쪽부터."""
+        near = min(poses.values(), key=lambda p: math.hypot(p[0] - self.pos[0], p[1] - self.pos[1]))
+        cross = u[0] * (near[1] - self.pos[1]) - u[1] * (near[0] - self.pos[0])
+        first = -1 if cross > 0 else 1
+        for k in (1, 0.5, 1.5):
+            for sgn in (first, -first):
+                a = sgn * k * math.pi / 2
+                c, s_ = math.cos(a), math.sin(a)
+                dv = np.array([c * u[0] - s_ * u[1], s_ * u[0] + c * u[1]])
+                cand = self.pos + dv * step
+                if not self.grid.free(float(cand[0]), float(cand[1]), 0.25):
+                    continue
+                if self._steps_into_moving_amr(cand, poses, vel) or self._hits_amr(cand, poses):
+                    continue
+                return cand
+        return None
+
     def _steps_into_moving_amr(self, xy, poses, vel):
-        """한 걸음이 움직이는 AMR 의 1 s 안 지나갈 자리(0.5 m 여유)로 다가가면 True — 보통 사람은 멈춰 기다린다."""
+        """한 걸음이 움직이는 AMR 의 1 s 안 지나갈 자리(STEP_IN_GAP 여유)로 다가가면 True — 보통 사람은 멈춰 기다린다."""
         me = Box(xy[0], xy[1], self.heading, 0.25, 0.2, 0.0, 1.75)
         cur = Box(self.pos[0], self.pos[1], self.parts[0].yaw, 0.25, 0.2, 0.0, 1.75)
         for n, p in poses.items():
@@ -275,7 +334,7 @@ class Worker(Mover):
                 q = (p[0] + v * tk * math.cos(p[2] + w * tk / 2), p[1] + v * tk * math.sin(p[2] + w * tk / 2), th)
                 rb = self._rbox(q)
                 cn, cc = World.clearance(World, me, rb), World.clearance(World, cur, rb)
-                if cn < 0.5 and cn < cc + 1e-4:
+                if cn < self.STEP_IN_GAP and cn < cc + 1e-4:
                     return True
         return False
 
@@ -309,6 +368,10 @@ class Worker(Mover):
         self.blocked_s = 0.0
         self.log.append((round(t, 1), f"WALK → ({spot[0]:.1f},{spot[1]:.1f}) {self.speed:.1f} m/s"
                          + (f" [정차칸 {blk} 막음]" if blk else "")))
+
+    def _clear(self, xy):
+        i, j = self.grid.idx(float(xy[0]), float(xy[1]))
+        return float(self.grid.dist[i, j]) if 0 <= i < self.grid.W and 0 <= j < self.grid.H else 0.0
 
     def _replan_around(self, poses):
         extra = np.zeros(self.grid.occ.shape, bool)
@@ -377,6 +440,14 @@ class Worker(Mover):
                 self.next_shuffle = t + float(self.rng.uniform(3, 10))
                 self.log.append((round(t, 1), f"INSPECT {self.until - t:.0f}s"))
                 return
+            if getattr(self, "_dodged", False) and not self._steps_into_moving_amr(self.pos, poses, vel):
+                self._dodged = False
+                if not self._replan_around(poses):
+                    path = astar(self.grid, tuple(self.pos), self.target)
+                    if path:
+                        self.wp = path[1:]
+                if not self.wp:
+                    return
             goal = np.array(self.wp[0])
             d = goal - self.pos
             L = float(np.linalg.norm(d))
@@ -385,8 +456,25 @@ class Worker(Mover):
                 return
             step = min(L, self.speed * dt)
             nxt = self.pos + d / L * step
+            if self._clear(nxt) < 0.2 and self._clear(nxt) < self._clear(self.pos) - 1e-3:
+                # 장비 · 벽 쪽으로 들어가는 걸음은 하지 않고 길을 다시 짬 (작업자가 장비를 통과해 보이던 문제, 12-16)
+                path = astar(self.grid, tuple(self.pos), self.target)
+                if path and len(path) > 1:
+                    self.wp = path[1:]
+                return
             self.heading = math.atan2(d[1], d[0])
             if getattr(self, "attentive", True) and self._steps_into_moving_amr(nxt, poses, vel):
+                if self.DODGE:
+                    alt = self._dodge_step(d / L, step, poses, vel)
+                    if alt is not None:                   # 서지 않고 반걸음 옆으로 비켜 계속 걸음 (다음 걸음은 다시 목표 쪽)
+                        if t - getattr(self, "_dodge_last_t", -9.0) > 1.0:
+                            print(f"[작업자비킴] t={t:.1f} {self.name} ({self.pos[0]:.1f},{self.pos[1]:.1f})", flush=True)
+                        self._dodge_last_t = t
+                        self.dodge_total = getattr(self, "dodge_total", 0.0) + dt
+                        self.pos = alt
+                        self._dodged = True               # 다음 걸음에서 지금 자리부터 길을 다시 짬 (옆으로 비킨 자리에서 직선으로 가다 장비 모서리를 가로지르지 않게)
+                        return
+                self.wait_total = getattr(self, "wait_total", 0.0) + dt
                 # 지나갈 때까지 잠깐 선다. 10 s 넘으면 다른 곳으로 (제자리에서 조금씩 도는 AMR 을 '움직이는 AMR'로 보고
                 # 서로 기다림: Isaac 연속 12회차 tool2, 2026-12-15)
                 self.yield_s = getattr(self, "yield_s", 0.0) + dt
@@ -448,7 +536,9 @@ class Worker(Mover):
                 self.shuffle_to = None
             else:
                 nxt = self.pos + d / L * min(L, 0.3 * dt)
-                if not self._hits_amr(nxt, poses):
+                if self._clear(nxt) < 0.25 and self._clear(nxt) < self._clear(self.pos) - 1e-3:
+                    self.shuffle_to = None          # 장비 · 벽 쪽으로 파고드는 걸음은 안 함 (Isaac 시드 4 22분: 검사 중 작업자가 장비를 통과해 보임, 12-16)
+                elif not self._hits_amr(nxt, poses):
                     self.pos = nxt
 
 
@@ -526,8 +616,19 @@ class ClutterManager(Mover):
             return
 
 
-def make_workers(seed=0, n=2, clutter=True, robot=None):
-    """작업자 n 명 + (선택) 카트·트레이 관리자. 반환: movers 목록 (NavFleet/World 에 그대로)."""
+ZONE_X = -7.0      # dual 맵 두 섹터 경계 (x > −7 동쪽)
+
+
+def zone_of(xy):
+    return "east" if xy[0] > ZONE_X else "west"
+
+
+def make_workers(seed=0, n=2, clutter=True, robot=None, zoned=None):
+    """작업자 n 명 + (선택) 카트·트레이 관리자. 반환: movers 목록 (NavFleet/World 에 그대로).
+    zoned: 작업자를 구역에 묶음 (dual 맵 기본: 작업자 k 는 동쪽 · 서쪽 번갈아, 구역마다 1명 — 형님 2026-12-15)."""
+    from fbr_nav.site import profile
+    if zoned is None:
+        zoned = profile() == "dual"
     rng = np.random.default_rng(seed)
     robot = robot or load_robot()
     grid = StaticGrid.get()
@@ -535,7 +636,12 @@ def make_workers(seed=0, n=2, clutter=True, robot=None):
     spots = work_spots(grid, foot)
     out = []
     for k in range(n):
-        w = Worker(f"worker{k}", np.random.default_rng(rng.integers(1 << 31)), None, robot, spots)
+        mine = spots
+        if zoned:
+            z = ("east", "west")[k % 2]
+            mine = [sp for sp in spots if zone_of(sp[0]) == z]
+        w = Worker(f"worker{k}", np.random.default_rng(rng.integers(1 << 31)), None, robot, mine)
+        w.zone = z if zoned else None
         out.append(w)
     if clutter:
         cm = ClutterManager(np.random.default_rng(rng.integers(1 << 31)), foot, robot=robot)

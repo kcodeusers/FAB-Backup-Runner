@@ -14,8 +14,13 @@ TABLE = Path(__file__).resolve().parents[3] / "app/backend/app/services/station_
 
 
 class StationTable:
-    def __init__(self, path: str | Path = TABLE):
-        raw = json.loads(Path(path).read_text(encoding="utf-8"))
+    def __init__(self, path: str | Path | None = None):
+        from fbr_nav.site import profile
+        if path is None and profile() == "dual":           # 최종 두 섹터 맵 (2026-12-15): 팀 도킹 규칙으로 만든 정차표
+            from isaac_control.dual_site import DualSite
+            raw = DualSite().table_json()
+        else:
+            raw = json.loads(Path(path or TABLE).read_text(encoding="utf-8"))
         self.stops: dict[str, dict] = {}
         self.alias: dict[str, str] = {}
         for team, fac in raw.items():

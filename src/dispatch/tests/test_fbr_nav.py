@@ -21,7 +21,8 @@ def robot():
 
 
 def test_robot_model_reads_team_config(robot):
-    assert len(robot.lidars) == 2 and len(robot.cams) == 4          # SICK 2 + D455 4 (sensors.json)
+    assert len(robot.lidars) == 2 and len(robot.cams) == 2          # SICK 2 + 주행 카메라 앞뒤 중앙 2 (sensors.json, #47)
+    assert sorted(c.name for c in robot.cams) == ["camera_front", "camera_rear"]
     assert abs(robot.lidars[0].z - 0.17) < 1e-6
     assert robot.x_min < -1.1 and robot.height > 1.3                 # 팔 이동 자세까지 포함한 외곽
     assert robot.radius_turn > 1.2                                   # 장비 앞(0.67 m 여유)에서는 회전 불가

@@ -33,10 +33,16 @@ class Shared:
     state: str = "IDLE"
     stopped_since: float | None = None
     leaving: bool = False        # 정차칸에서 막 떠나는 중(출발 후 3 m 안) — '나가는 차 먼저' 규칙
+    holo: bool = False           # 메카넘 병진 주행 중: 몸 방향은 그대로 두고 경로를 따라 옆 · 대각으로 감 (v = 속도 벡터 크기)
+
+
+def v_pred(robot) -> float:
+    from .split_speed import v_pred as _vp
+    return _vp(robot)
 
 
 def predict(s: Shared, n: int, dt: float, v_nom: float, acc: float, w_max: float = 0.7) -> np.ndarray:
-    """계획 경로를 따라 가는 예측 자세 (n, 3).
+    """계획 경로를 따라 가는 예측 자세 (n, 3). s.holo(병진)면 속도는 속도 벡터 크기, 몸 방향은 그대로.
     방향은 경로 방향으로 '바로' 바뀌지 않고 최대 회전 속도로 따라간다 → 긴 차체가 돌면서 뒤쪽이 쓸고 가는
     자리까지 예측에 들어간다 (방향을 순간이동시키던 예측 때문에 두 대가 0.3 m 안으로 붙던 문제)."""
     x, y, th = s.pose
@@ -64,6 +70,11 @@ def predict(s: Shared, n: int, dt: float, v_nom: float, acc: float, w_max: float
         if k == 0 and abs(((h - th + math.pi) % (2 * math.pi)) - math.pi) > math.pi / 2 and s.v < 0:
             h = th
         prev = th if k == 0 else out[k - 1, 2]
+        if getattr(s, "holo", False):
+            # 병진: 몸은 경로 방향으로 돌지 않고 지금 방향 그대로 미끄러져 감 (몸 방향 기준 예측은 돌아가는 차체 뒤끝을
+            # 엉뚱한 쪽으로 쓸어 '부딪힐 것'으로 보고 양보 · 교착을 늘렸다, dual 비교 2026-12-15)
+            out[k] = (px, py, prev)
+            continue
         dh = (h - prev + math.pi) % (2 * math.pi) - math.pi
         h = prev + max(-w_max * dt, min(w_max * dt, dh))
         out[k] = (px, py, h)
@@ -89,6 +100,10 @@ class TrafficManager:
         self.prog: dict[str, tuple] = {}            # 이름 → (마지막으로 0.3 m 넘게 움직인 시각, x, y)
         self.MUTUAL_S = 20.0
         self.clear_hold = 1.0                       # 이만큼 계속 안 보여야 양보 해제 (0.1 s 마다 켜졌다 꺼지며 기어가던 문제)
+        # 3대 이상: 한 대가 여러 대에 동시에 양보할 수 있다 (yield_to 는 그중 가장 급한 상대 하나)
+        self.yields: dict[str, dict[str, tuple]] = {}
+        self.goal_t: dict[str, float] = {}          # 지금 목적지를 받은 시각 → '먼저 출발한 차 먼저' (순서가 안 뒤집힘)
+        self._goal_xy: dict[str, tuple] = {}
 
     def update_robot(self, s: Shared, t: float):
         old = self.shared.get(s.name)
@@ -99,6 +114,11 @@ class TrafficManager:
         p = self.prog.get(s.name)
         if p is None or s.state in ("IDLE", "ARRIVED", "WORK") or math.dist(s.pose[:2], p[1:]) > 0.3:
             self.prog[s.name] = (t, s.pose[0], s.pose[1])
+        end = tuple(s.plan[-1][:2]) if s.plan else None
+        g = self._goal_xy.get(s.name)
+        if end is not None and (g is None or math.dist(g, end) > 0.5):
+            self._goal_xy[s.name] = end
+            self.goal_t[s.name] = t
         self.shared[s.name] = s
 
     def _circles(self, P):
@@ -131,14 +151,16 @@ class TrafficManager:
     def _rank(self, s: Shared):
         # 나가는 차 먼저 (엘리베이터 규칙): 정차칸 앞 좁은 자리에서 떠나는 차가 비켜야 들어올 수 있다.
         # 들어오는 차가 우선이면 떠나는 차가 정차칸 앞(들어오는 차의 접근 자리)에 갇혀 둘 다 못 움직인다.
-        return (s.hot, s.leaving, s.loaded, -s.remaining, s.name)
+        # 마지막 항목은 '목적지를 먼저 받은 차 먼저'(남은 거리처럼 움직이면서 바뀌지 않음) → 3대 이상에서도
+        # 순위가 한 줄로 서서 a→b→c→a 처럼 서로 양보하는 고리(교착)가 생기지 않는다
+        return (s.hot, s.leaving, s.loaded, -self.goal_t.get(s.name, 0.0), s.name)
 
     def step(self, t: float):
         self.t_now = t
         names = sorted(self.shared)
         for n in names:
             s = self.shared[n]
-            self.pred[n] = predict(s, self.n, self.dt, self.robot.v_max, self.robot.acc, self.robot.w_max)
+            self.pred[n] = predict(s, self.n, self.dt, v_pred(self.robot), self.robot.acc, self.robot.w_max)   # 직진 1.5 가능하면 1.5 로 예측
         active = set()
         for i, a in enumerate(names):
             for b in names[i + 1:]:
@@ -149,19 +171,20 @@ class TrafficManager:
                 # 영원히 기다린다 → 양보 관계를 만들지 않고, 움직이는 쪽이 전역 비용(others_now)·지역 회피로 돌아간다.
                 if any(self.shared[n].state in ("WORK", "ARRIVED", "IDLE") for n in (a, b)):
                     continue
-                if self.yield_to.get(a) == b:
+                if b in self.yields.get(a, {}) or (self.retreat.get(a, (0, None))[1] == b):
                     pair = (a, b)
-                elif self.yield_to.get(b) == a:
+                elif a in self.yields.get(b, {}) or (self.retreat.get(b, (0, None))[1] == a):
                     pair = (b, a)
                 else:
                     sa, sb = self.shared[a], self.shared[b]
                     pair = self._order(sa, sb)
+                    if self._reaches(pair[1], pair[0]):          # 고리가 생기면 반대로 (상대가 이미 나에게 양보 중)
+                        pair = (pair[1], pair[0])
                     self.events.append((round(t, 2), "conflict", pair[0], "yields to", pair[1], round(c[0], 2)))
                 lo, hi = pair
-                self.yield_to[lo] = hi
-                self.conflict_at[lo] = c
+                self.yields.setdefault(lo, {})[hi] = (t,) + tuple(c)
+                active.add((lo, hi))
                 self.last_conflict[lo] = t
-                active.add(lo)
         # 서로 붙어서 둘 다 20 s 넘게 진전 없음(양보 관계 없이 지역 회피끼리 막힘) → 순위 낮은 쪽이 비켜 선다
         for i, a in enumerate(names):
             for b in names[i + 1:]:
@@ -180,18 +203,35 @@ class TrafficManager:
                 if t - self.retreat_fail.get(lo, -1e9) < 90.0 and t - self.retreat_fail.get(hi, -1e9) >= 90.0:
                     lo, hi = hi, lo
                 self.yield_to.pop(hi, None)
+                self.yields.get(hi, {}).pop(lo, None)
                 self.yield_to[lo] = hi
+                self.yields.setdefault(lo, {})[hi] = (t, 0.0, sa.pose[0], sa.pose[1])
                 self.last_conflict[lo] = t
                 self.retreat[lo] = (t, hi)
                 self.prog[lo] = self.prog[hi] = (t, 0.0, 0.0)
                 self.events.append((round(t, 2), "mutual-stall", lo, "retreats for", hi))
+        for lo in list(self.yields):
+            for hi in list(self.yields[lo]):
+                if (lo, hi) in active or (lo in self.retreat and self.retreat[lo][1] == hi):
+                    continue
+                if t - self.yields[lo][hi][0] >= self.clear_hold:
+                    self.yields[lo].pop(hi)
+            if not self.yields[lo]:
+                self.yields.pop(lo)
+        # 대표 상대 = 충돌 예정이 가장 이른 상대 (전역 재계획 띠·대기 판단 기준)
         for n in list(self.yield_to):
             if n in self.retreat:                     # 비켜 서는 중에는 양보 관계 유지
                 continue
-            if n not in active and t - self.last_conflict.get(n, -1e9) >= self.clear_hold:
+            if n not in self.yields:
                 self.events.append((round(t, 2), "clear", n))
                 self.yield_to.pop(n)
                 self.conflict_at.pop(n, None)
+        for lo, d in self.yields.items():
+            if lo in self.retreat:
+                continue
+            hi = min(d, key=lambda h: d[h][1])
+            self.yield_to[lo] = hi
+            self.conflict_at[lo] = d[hi][1:]
         # 교착: 둘 다 정지 + 서로 양보 관계
         for lo, hi in list(self.yield_to.items()):
             a, b = self.shared[lo], self.shared[hi]
@@ -202,10 +242,25 @@ class TrafficManager:
                     if t - self.retreat_fail.get(hi, -1e9) < 90.0:
                         continue                     # 둘 다 막 실패함 → 서로 정체 감지(20 s)에 맡김
                     self.yield_to.pop(lo, None)      # 방금 못 비킨 쪽 대신 상대가 비킨다
+                    self.yields.get(lo, {}).pop(hi, None)
                     self.yield_to[hi] = lo
+                    self.yields.setdefault(hi, {})[lo] = (t, 0.0, a.pose[0], a.pose[1])
                     lo, hi = hi, lo
                 self.retreat[lo] = (t, hi)
                 self.events.append((round(t, 2), "deadlock", lo, "retreats for", hi))
+
+    def _reaches(self, a: str, b: str) -> bool:
+        """a 가 (여러 단계를 거쳐) b 에게 양보 중인가."""
+        seen, todo = set(), [a]
+        while todo:
+            x = todo.pop()
+            if x == b:
+                return True
+            if x in seen:
+                continue
+            seen.add(x)
+            todo.extend(self.yields.get(x, {}).keys())
+        return False
 
     # ---- 양보 AMR이 쓸 정보 --------------------------------------------------
     def corridor_of(self, name: str) -> np.ndarray | None:
@@ -224,7 +279,7 @@ class TrafficManager:
             if n == name:
                 continue
             still = np.repeat(np.array([self.shared[n].pose], float), len(p), axis=0)   # 지금 자세 그대로 (예측 첫 칸은 이미 돌아가 있음)
-            if self.yield_to.get(n) == name:
+            if self.yield_to.get(n) == name or name in self.yields.get(n, {}):
                 out.append(still if self.shared[n].v < 0.05 else p)
             else:
                 out.append(p)
@@ -245,14 +300,13 @@ class TrafficManager:
 
     def must_hold(self, name: str, my_pred: np.ndarray) -> bool:
         """다시 짠 경로로도 시간상 겹치면 그 자리에서 기다려야 함."""
-        hi = self.yield_to.get(name)
-        if hi is None:
-            return False
-        return self._first_conflict(my_pred, self.pred[hi]) is not None
+        his = set(self.yields.get(name, {})) | ({self.yield_to[name]} if name in self.yield_to else set())
+        return any(self._first_conflict(my_pred, self.pred[h]) is not None for h in his if h in self.pred)
 
     def retreat_done(self, name: str, failed: bool = False):
         if failed:
             self.retreat_fail[name] = self.t_now
         self.retreat.pop(name, None)
         self.yield_to.pop(name, None)
+        self.yields.pop(name, None)
         self.last_conflict[name] = -1e9
