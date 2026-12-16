@@ -1,5 +1,7 @@
 """Isaac 물리 프레임에서 스토커 재고 편집 요청을 적용하고 실제 장면 결과를 확인합니다."""
+from hashlib import sha256
 from math import cos, dist, sin
+import os
 from uuid import uuid4
 
 from fab_tool_cycle import color_pod
@@ -11,16 +13,30 @@ class StockerScene:
         self.asset_path = asset_path
         self.arm_link_roots = [f"{root}/Manipulator/links" for root in robot_roots]
         self.scene_id = uuid4().hex
+        self.station_signature = os.getenv("FAB_STATION_TABLE_SHA256")
         self.slots = {name: [port for port in station.D["picks"] if port in station.nominal]
                       for name, station in hook.stations.items()}
         self.command = None
         self.verify = None
         self.result = None
+        self.pod_ids = {}
+        self.restore = None
+        self.restore_spawned = None
+        self.restore_result = None
 
     def payload(self):
-        return {"scene_id": self.scene_id, "slots": self.slots, "result": self.result}
+        return {"scene_id": self.scene_id, "slots": self.slots, "result": self.result,
+                "restore_capable": True, "restore_result": self.restore_result,
+                "station_signature": self.station_signature}
 
     def receive(self, reply):
+        if self.restore_result and reply.get("stock_restore_ack") == self.restore_result["id"]:
+            self.restore = self.restore_spawned = self.restore_result = None
+        restore = reply.get("stock_restore")
+        if restore:
+            if restore["scene_id"] != self.scene_id or (self.restore and self.restore != restore):
+                raise ValueError("현재 장면의 재고 복원 요청과 다릅니다.")
+            self.restore = restore
         if self.result and reply.get("stock_ack") == self.result["id"]:
             self.command = self.result = None
         if self.command is None:
@@ -29,12 +45,20 @@ class StockerScene:
                 raise ValueError("다른 Isaac 장면의 편집 명령입니다.")
             self.command = command
 
-    def finish(self, ok, reason=""):
+    def finish(self, ok, reason="", observed_pod=None):
         self.result = {"id": self.command["id"], "ok": ok, "reason": reason}
+        if observed_pod is not None:
+            self.result["observed_pod"] = observed_pod
         self.verify = None
 
     def tick(self):
-        if not self.hook.tool_controller.lease_valid() or not self.command or self.result:
+        if not self.hook.tool_controller.lease_valid():
+            return
+        if self.restore:
+            if not self.restore_result and all(arm.arm_idle() for arm in self.hook.fleet_arms):
+                self.restore_scene()
+            return
+        if not self.command or self.result:
             return
         if self.verify is not None:
             self.confirm_scene()
@@ -59,14 +83,83 @@ class StockerScene:
                 self.discard_spawn(asset)
                 self.finish(False, f"Isaac Pod 생성 실패: {str(error)[:190]}")
                 return
-        else:
+        elif edit["action"] == "register":
+            try:
+                asset = self.slot_asset(position)
+            except ValueError as error:
+                self.finish(False, str(error))
+                return
+            observed = self.pod_ids.get(asset, asset)
+            if observed != edit["pod"]:
+                self.finish(False, f"등록 ID {edit['pod']} · 장면 ID {observed or '빈 칸'}"[:250])
+                return
+        elif edit["action"] == "remove":
             asset = self.hook.port_assets.get(port)
             if (asset is None or self.hook.asset_in_use(asset)
                     or asset in self.hook.tool_controller.hidden or not self.at_slot(asset, position)):
                 self.finish(False, "Isaac 장면에서 해당 칸의 Pod를 확인할 수 없습니다.")
                 return
             self.hook.world.stage.GetPrimAtPath(self.path(asset)).SetActive(False)
+        else:
+            self.finish(False, "지원하지 않는 재고 명령입니다.")
+            return
         self.verify = asset, port, position
+
+    def slot_asset(self, position):
+        controller = self.hook.tool_controller
+        stage = self.hook.world.stage
+        nearby = []
+        for asset, obj in self.hook.foups.items():
+            prim = stage.GetPrimAtPath(self.path(asset))
+            if (prim.IsValid() and prim.IsActive() and controller.is_visible(asset)
+                    and dist(obj.get_world_pose()[0], position) <= .10):
+                nearby.append(asset)
+        if len(nearby) > 1 or (nearby and not self.at_slot(nearby[0], position)):
+            raise ValueError("재고 칸에서 하나의 Pod와 정확한 위치를 확인할 수 없습니다.")
+        return nearby[0] if nearby else None
+
+    def restore_scene(self):
+        observed, ports = {}, {}
+        try:
+            for slot in self.restore["slots"]:
+                station, port, pod = slot["station"], slot["arm_port"], slot["pod"]
+                if port in ports:
+                    raise ValueError(f"Isaac 복원 계획에서 팔 작업 칸 이름이 중복됩니다: {station}/{port}")
+                if port not in self.slots.get(station, ()):
+                    raise ValueError(f"Isaac 복원 칸이 없습니다: {station}/{port}")
+                position, yaw = self.hook.stations[station].nominal[port]
+                asset = self.slot_asset(position)
+                actual = self.pod_ids.get(asset, asset)
+                observed.setdefault(station, {})[port] = actual
+                ports[port] = (asset, position, yaw, slot)
+                if actual != pod and (asset is not None or self.restore_spawned is not None):
+                    raise ValueError(f"{station}/{port} · DB {pod or '빈 칸'} · 장면 {actual or '빈 칸'}")
+
+            if self.restore_spawned is None:
+                # Validate the whole plan before placing any Pod. Verify on the next physics frame.
+                self.restore_spawned = []
+                for asset, position, yaw, slot in ports.values():
+                    pod = slot["pod"]
+                    if pod is None or asset is not None:
+                        continue
+                    if any(self.pod_ids.get(name, name) == pod for name in self.hook.foups):
+                        raise ValueError(f"복원할 Pod가 다른 위치에 이미 있습니다: {pod}")
+                    asset = "FabRestore_" + sha256(pod.encode()).hexdigest()
+                    self.restore_spawned.append(asset)
+                    self.spawn(asset, position, yaw, slot["processed"])
+                    self.pod_ids[asset] = pod
+                return
+            for port, (asset, _, _, _) in ports.items():
+                if asset is None:
+                    self.hook.port_assets.pop(port, None)
+                else:
+                    self.hook.port_assets[port] = asset
+            reason = ""
+        except (RuntimeError, ValueError) as error:
+            for asset in self.restore_spawned or ():
+                self.discard_spawn(asset)
+            reason = str(error)[:250]
+        self.restore_result = {"id": self.restore["id"], "observed": observed, "reason": reason}
 
     @staticmethod
     def path(asset):
@@ -98,16 +191,24 @@ class StockerScene:
         if prim.IsValid():
             prim.SetActive(False)
         self.hook.foups.pop(asset, None)
+        self.pod_ids.pop(asset, None)
 
     def confirm_scene(self):
         asset, port, position = self.verify
-        if self.command["action"] == "add":
+        action = self.command["action"]
+        if action in {"add", "register"}:
             if not self.at_slot(asset, position) or not self.hook.tool_controller.is_visible(asset):
                 # 실패 응답 전에 이 요청으로 생성한 Pod를 되돌려 DB와 장면의 상태를 유지합니다.
-                self.discard_spawn(asset)
-                self.finish(False, "생성한 Pod가 지정된 스토커 칸에 있는지 확인하지 못했습니다.")
+                if action == "add":
+                    self.discard_spawn(asset)
+                self.finish(False, "지정한 칸의 Pod 위치를 확인하지 못했습니다.")
                 return
             self.hook.port_assets[port] = asset
+            pod = self.command["pod"]
+            self.pod_ids[asset] = pod
+            if action == "register" and self.command["facility"] in self.hook.tool_controller.ports:
+                self.hook.tool_controller.remember_unload(self.command["station"], port, asset, self.hook)
+            self.finish(True, observed_pod=pod)
         else:
             prim = self.hook.world.stage.GetPrimAtPath(self.path(asset))
             if prim.IsValid() and prim.IsActive():
@@ -115,7 +216,8 @@ class StockerScene:
                 return
             self.hook.port_assets.pop(port, None)
             self.hook.foups.pop(asset, None)
+            self.pod_ids.pop(asset, None)
             for station in self.hook.stations.values():
                 if asset in station.exe.present:
                     station.exe.present.remove(asset)
-        self.finish(True)
+            self.finish(True)

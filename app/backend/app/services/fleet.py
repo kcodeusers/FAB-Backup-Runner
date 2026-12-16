@@ -12,11 +12,13 @@ from .scene_session import SceneSession
 
 
 class FleetDispatch(Dispatch):
-    def __init__(self, storage, speed, devices, facilities=None, map_profile="legacy", auto_dispatch=False):
+    def __init__(self, storage, speed, devices, facilities=None, map_profile="legacy", auto_dispatch=False,
+                 station_signature=None):
         super().__init__(storage, speed)
         self.devices = devices
         self.facilities = FACILITIES if facilities is None else facilities
         self.map_profile = map_profile
+        self.station_signature = station_signature
         self.tool_processes = ToolProcesses(storage) if map_profile in {"dual", "mirror_west"} else None
         if auto_dispatch and self.tool_processes is None:
             raise ValueError("자동 공급·회수는 dual 또는 mirror_west 지도에서 사용합니다.")
@@ -49,6 +51,15 @@ class FleetDispatch(Dispatch):
 
     def reports_online(self, name):
         return self.recent(name, monotonic()) and self.reports.get(name, {}).get("online", False)
+
+    def set_paused(self, active):
+        if not active and self.scenes and self.scenes.restore_blocked():
+            raise ValueError("Isaac 재고 복원과 대조를 먼저 완료하세요.")
+        state = super().set_paused(active)
+        if not active:
+            self.dispatch_automatic()
+            return self.state()
+        return state
 
     def recent(self, name, now):
         return now - self.report_times.get(name, float("-inf")) < 3
@@ -158,9 +169,15 @@ class FleetDispatch(Dispatch):
             raise ValueError("Isaac 장면 ID가 필요합니다.")
         if stock and stock["scene_id"] != scene_id:
             raise ValueError("재고와 장비 보고의 장면 ID가 다릅니다.")
+        self.scenes.offer_restoration(scene_id, stock)
         with self.storage.transaction():
             self.scenes.renew(scene_id)
-            stock_reply = self.stockers.poll(**stock) if stock else {}
+            restore_reply = self.scenes.poll_restoration(stock, scene_id)
+            if self.scenes.restore_blocked():
+                return {"map_profile": self.map_profile, "scene_id": scene_id, "lease_s": self.scenes.lease_s,
+                        "tools": {}, "bindings": {}, **restore_reply}
+            stock_reply = self.stockers.poll(scene_id, stock["slots"], stock.get("result"),
+                                             stock.get("restore_capable", False)) if stock else {}
             processes = self.tool_processes.load()
             for name in ports:
                 if processes.get(name):
@@ -170,21 +187,21 @@ class FleetDispatch(Dispatch):
             self.stockers.runtime_id = scene_id
             self.stockers.slots = stock["slots"]
             self.stockers.runtime_until = monotonic() + 3.0
+            self.stockers.verify_supported = stock.get("restore_capable", False)
         until = monotonic() + 3.0
         for name, known_ports in ports.items():
             self.tool_runtime_until[name] = (until, set(known_ports))
-        if stock_reply.get("stock_ack"):
-            self.dispatch_automatic()
+        self.dispatch_automatic()
         return {"map_profile": self.map_profile, "scene_id": scene_id,
                 "lease_s": self.scenes.lease_s, "tools": {name: processes.get(name) for name in ports},
-                "bindings": resolved, **stock_reply}
+                "bindings": resolved, **stock_reply, **restore_reply}
 
     def runtime_ports(self, name):
         expiry, ports = self.tool_runtime_until.get(name, (0, set()))
         return ports if monotonic() < expiry else set()
 
     def dispatch_automatic(self):
-        if not self.auto_dispatch or self.paused():
+        if not self.auto_dispatch or self.paused() or (self.scenes and self.scenes.restore_blocked()):
             return
         snapshot = self.state()
         for amr, device in snapshot["devices"].items():
@@ -228,6 +245,9 @@ class FleetDispatch(Dispatch):
             self.tool_processes.consume(route["source_facility"], job["pod"])
 
     def register_pod(self, pod, facility, port):
+        if self.map_profile == "dual":
+            self.stockers.submit("register", pod, facility, port)
+            return self.state()
         roles = self.facilities.get(facility, {}).get("process_ports")
         if port not in self.picks(facility) or (roles and port not in self.picks(facility, "can_drop")):
             raise ValueError("정차표에 없는 칸입니다.")
@@ -265,6 +285,7 @@ class FleetDispatch(Dispatch):
 
     def ready_for_trip(self, device, paused, faults, online):
         return (device in self.devices and online and not paused and device not in faults
+                and not (self.scenes and self.scenes.restore_blocked())
                 and self.reports.get(device, {}).get("unload_ready", False))
 
     def confirm_docking(self, job, route, phase):
@@ -375,6 +396,10 @@ class FleetDispatch(Dispatch):
         reserved = self.active_reservations(jobs.values())
         now = monotonic()
         editing = self.stockers.pending() if self.stockers else {}
+        stock_edits = self.stockers.recent() if self.stockers else []
+        last_edit = {edit["facility"]: edit for edit in reversed(stock_edits)}
+        restore_status = self.scenes.restore_status() if self.scenes else None
+        restore_blocked = self.scenes.restore_blocked() if self.scenes else False
         for name in self.devices:
             job = jobs.get(name)
             item = self.device_state(name, job, paused, name in faults, self.reports_online(name))
@@ -415,13 +440,31 @@ class FleetDispatch(Dispatch):
                         status = "available" if target else "not_configured"
             editable = (self.stockers.editable_ports(name)
                         if self.stockers and name not in reserved and name not in editing else [])
+            register_ports = [] if name in reserved or name in docks or name in editing or (
+                is_tool and self.tool_processes and stored) else [
+                port for port in ports if port not in stored.values() and (not roles or port in target)]
+            if self.map_profile == "dual":
+                active_slots = self.stockers.active_slots() if self.stockers.verify_supported else {}
+                register_ports = [port for port in register_ports
+                                  if self.stockers.supported(active_slots, *self.stockers.binding(name, port, True))]
+            inventory_status = None
+            if self.stockers and facility["kind"] in self.stockers.kinds:
+                if not ports:
+                    inventory_status = "unlinked"
+                elif restore_status["status"] == "mismatch" or last_edit.get(name, {}).get("status") == "rejected":
+                    inventory_status = "mismatch"
+                elif name in editing or restore_blocked:
+                    inventory_status = "pending"
+                elif facility["kind"] == "stocker" and not pickups:
+                    inventory_status = "no_pickup"
             facility_status[name] = {
                 "kind": facility["kind"], "ports": ports, "pods": confirmed,
                 "stock_edit_pending": name in editing,
-                "stock_add_ports": [port for port in editable if port not in stored.values()],
-                "stock_remove_pods": [pod for pod, port in confirmed.items() if port in editable and pod not in busy_pods],
-                "register_ports": [] if name in reserved or name in docks or name in editing or (is_tool and self.tool_processes and stored) else
-                    [port for port in ports if port not in stored.values() and (not roles or port in target)],
+                "stock_add_ports": [port for port in editable if port not in stored.values() and not restore_blocked],
+                "stock_remove_pods": [pod for pod, port in confirmed.items()
+                                      if port in editable and pod not in busy_pods and not restore_blocked],
+                "register_ports": [] if restore_blocked else register_ports,
+                "inventory_status": inventory_status,
                 "occupied": bool(stored), "reserved_by": reserved.get(name), "docked_by": docks.get(name),
                 "pickup_pods": [] if name in editing else pickups,
                 "drop_ports": {} if name in editing else {port: point.get("drop_rack_slots", ["S1", "S2", "S3", "S4"])
@@ -431,6 +474,19 @@ class FleetDispatch(Dispatch):
                 "process_status": status, "process": process,
                 "runtime_online": bool(self.runtime_ports(name)),
             }
+        ready = [amr for amr, device in devices.items() if device["ready_for_trip"]]
+        dispatch_wait = None
+        if self.auto_dispatch and not jobs:
+            if restore_blocked:
+                dispatch_wait = "stock_restore"
+            elif paused:
+                dispatch_wait = "paused"
+            elif not ready:
+                dispatch_wait = "amr"
+            elif not any(info["pickup_pods"] for info in facility_status.values()):
+                dispatch_wait = "stock"
+            elif not any(self.next_automatic_trip(amr, facility_status) for amr in ready):
+                dispatch_wait = "destination"
         return {
             "fleet": True, "auto_dispatch": self.auto_dispatch, "paused": paused, "running": not paused and any(d["online"] for d in devices.values()),
             "bridge_online": monotonic() - self.updated_at < 3,
@@ -439,5 +495,5 @@ class FleetDispatch(Dispatch):
             "inventory": {}, "facility_status": facility_status,
             "scene_owner": self.scenes.owner() if self.scenes else None,
             "stock_edit_online": bool(self.stockers and self.stockers.active_slots()),
-            "stock_edits": self.stockers.recent() if self.stockers else [],
+            "stock_edits": stock_edits, "stock_restore": restore_status, "dispatch_wait": dispatch_wait,
         }

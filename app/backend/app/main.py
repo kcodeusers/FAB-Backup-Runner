@@ -14,7 +14,7 @@ from .database.connection import LineStorage
 from .routers import control, devices
 from .services.dispatch import Dispatch
 from .services.fleet import FleetDispatch
-from .services.map_profile import load_map_profile
+from .services.map_profile import load_map_profile_with_signature
 from .services.team_route import load_team_route
 
 
@@ -32,7 +32,7 @@ async def lifespan(app):
     if fleet and route:
         raise ValueError("다중 AMR 모드와 단일 팀 경로 모드를 함께 실행할 수 없습니다.")
     mode = "fleet" if fleet else "team" if route else "simulation"
-    map_profile, facilities = load_map_profile()
+    map_profile, facilities, station_signature = load_map_profile_with_signature()
     if auto_dispatch and map_profile not in {"dual", "mirror_west"}:
         raise ValueError("자동 배차는 dual 또는 mirror_west 프로필에서만 사용합니다.")
     if route and map_profile != "legacy":
@@ -57,7 +57,7 @@ async def lifespan(app):
             storage.bind_mode(f"fleet:{map_profile}" if fleet and map_profile in {"dual", "mirror_west"} else mode)
             app.state.line = (FleetDispatch(storage, settings.simulation_speed, devices_config,
                                             facilities=facilities, map_profile=map_profile,
-                                            auto_dispatch=auto_dispatch) if fleet
+                                            auto_dispatch=auto_dispatch, station_signature=station_signature) if fleet
                               else Dispatch(storage, settings.simulation_speed, team_route=route))
             yield
         finally:

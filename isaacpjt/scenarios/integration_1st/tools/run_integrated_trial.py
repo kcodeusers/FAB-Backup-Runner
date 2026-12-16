@@ -179,6 +179,8 @@ def main():
     for k in ["AMENT_PREFIX_PATH", "CMAKE_PREFIX_PATH", "COLCON_PREFIX_PATH", "PYTHONPATH", "LD_LIBRARY_PATH", "PYTHONHOME"]:
         simenv.pop(k, None)
     simenv.update(ROS_DISTRO="jazzy", LD_LIBRARY_PATH=str(ISAAC / "exts/isaacsim.ros2.bridge/jazzy/lib"))
+    if fleet_runtime:
+        simenv["FAB_STATION_TABLE_SHA256"] = hashlib.sha256(a.fleet_stations.read_bytes()).hexdigest()
     procs, handles = [], []
 
     def start(name, cmd, e, cwd=None, log_dir=run):

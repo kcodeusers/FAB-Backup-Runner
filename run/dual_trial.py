@@ -142,8 +142,8 @@ def write_trial(directory, amrs=1, full_site=False):
                 raise ValueError(f"{facility}: 팔 계획에 없는 작업 포트 {sorted(missing)}")
             plan.with_name(f"{arm_name}_tb_unload.pkl").resolve(strict=True)
             arm["empty"] = sorted(plan_data["foups"])
-        elif facility != "s1" or amrs == 2:
-            # 두 대 시험은 DB·Isaac에 동시에 등록되는 UI 재고 추가로 시작할 수 있도록 지정 칸을 비웁니다.
+        else:
+            # Start every trial with empty work slots so retained DB inventory can be restored.
             arm["empty"] = [physical for physical, _ in ports.values()]
         arms[arm_name] = arm
         if facility.startswith("tool"):
@@ -197,7 +197,9 @@ def main():
         directory = Path(tempfile.mkdtemp(prefix="fab-dual-trial-"))
         env.update(write_trial(directory, options.amrs, options.full_site))
         if options.mode == "api":
-            env.setdefault("FAB_DB", str(directory / "trial.sqlite3"))
+            state_dir = Path(env.get("XDG_STATE_HOME") or (Path.home() / ".local/state")) / "fabflow"
+            profile = "full" if options.full_site else "trial"
+            env.setdefault("FAB_DB", str(state_dir / f"dual-{profile}-{options.amrs}amr.sqlite3"))
             command = ["bash", str(scripts / "auto_api.sh")]
         else:
             output = options.output or directory / "run"

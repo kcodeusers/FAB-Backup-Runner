@@ -133,6 +133,15 @@ class DualFleetConfiguration(unittest.TestCase):
             self.assertEqual(prepared["map_profile"], "dual")
             self.assertTrue(prepared["asset_runtime"]["source_snapshot"])
 
+    def test_single_robot_trial_starts_with_empty_source_for_stock_restore(self):
+        launcher = load_module("test_dual_trial", REPO / "run/dual_trial.py")
+        with tempfile.TemporaryDirectory() as tmp:
+            paths = launcher.write_trial(Path(tmp))
+            table = json.loads(Path(paths["FAB_STATIONS"]).read_text())
+            arms = json.loads(Path(paths["FAB_ARM_STATIONS"]).read_text())
+        source = table["facilities"]["s1"]["stops"][0]
+        self.assertIn(source["picks"][0]["pick"], arms[source["arm_station"]]["empty"])
+
     def test_prepared_two_robot_profiles_share_docks_but_not_motion_or_stow_topics(self):
         with tempfile.TemporaryDirectory() as tmp:
             output = Path(tmp) / "robot_run"
@@ -307,6 +316,44 @@ class ProcessPhysicsHandoff(unittest.TestCase):
         self.assertFalse(c.lease_valid())
         c.observe=lambda *args:self.fail("Expired scene changed USD")
         c.apply_scene(1.)
+
+    def test_restore_requests_place_each_pod_once_and_report_after_physics(self):
+        tools, controller = self.controller()
+        path = REPO / "isaacpjt/scenarios/integration_1st/isaac/fab_stocker_inventory.py"
+        with patch.dict(sys.modules, {"fab_tool_cycle": tools}):
+            module = load_module("test_fab_stocker_inventory", path)
+        positions = {}
+        ports = {"raw": (np.array([0., 0., 0.]), 0.), "done": (np.array([2., 0., 0.]), 0.)}
+        stat = N(D={"picks": list(ports)}, nominal=ports)
+        hook = N(stations={"shelf": stat}, foups={}, port_assets={}, fleet_arms=[N(arm_idle=lambda: True)],
+                 tool_controller=controller)
+        stock = module.StockerScene(hook, None, [])
+
+        def spawn(asset, position, yaw, processed):
+            self.assertNotIn(asset, positions)
+            positions[asset] = position
+            hook.foups[asset] = object()
+
+        stock.spawn = spawn
+        stock.slot_asset = lambda position: next((asset for asset, physical in positions.items()
+                                                  if np.array_equal(physical, position)), None)
+        plan = dict(id="f"*32, scene_id=stock.scene_id, slots=[
+            dict(station="shelf", arm_port="raw", pod="p1", processed=False),
+            dict(station="shelf", arm_port="done", pod=None, processed=True),
+        ])
+        stock.receive({"stock_restore": plan})
+        self.assertEqual(positions, {})
+        stock.tick()
+        self.assertIsNone(stock.restore_result)
+        stock.receive({"stock_restore": plan})
+        stock.tick()
+        self.assertEqual(len(positions), 1)
+        self.assertEqual(stock.restore_result["observed"], {"shelf": {"raw": "p1", "done": None}})
+        stock.receive({"stock_restore": plan})
+        stock.tick()
+        self.assertEqual(len(positions), 1)
+        stock.receive({"stock_restore_ack": plan["id"]})
+        self.assertIsNone(stock.restore_result)
 
     def test_ros_domain_default_and_explicit_value_are_shared(self):
         for supplied,expected in ((None,"151"),("152","152")):
