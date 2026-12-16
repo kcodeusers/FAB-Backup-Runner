@@ -204,6 +204,9 @@ def main():
     parser.add_argument("mode", choices=("api", "bridge", "isaac"))
     parser.add_argument("--output", type=Path, help="Isaac run output directory")
     parser.add_argument("--prepare-only", action="store_true", help="Validate Isaac inputs without starting it")
+    parser.add_argument("--low-resource", action="store_true", help="Run without GUI and share one vision worker")
+    parser.add_argument("--gui", action="store_true", help="Show Isaac even in low-resource mode")
+    parser.add_argument("--with-bridges", action="store_true", help="Start one control bridge for each AMR")
     parser.add_argument("--full-site", action="store_true", help="Connect the 21 transport facilities in the dual map")
     parser.add_argument("--amrs", type=int, default=1)
     parser.add_argument("--amr", help="AMR owned by this bridge process")
@@ -213,8 +216,9 @@ def main():
     fleet = tuple(f"amr_{index}" for index in range(1, options.amrs + 1))
     if options.amr and (options.mode != "bridge" or options.amr not in fleet):
         parser.error("--amr must identify one of the configured AMRs and applies to bridge")
-    if options.mode != "isaac" and (options.output or options.prepare_only):
-        parser.error("--output and --prepare-only apply to isaac")
+    if options.mode != "isaac" and (options.output or options.prepare_only or options.low_resource
+                                    or options.gui or options.with_bridges):
+        parser.error("Isaac launch options apply only to isaac")
     if options.mode == "bridge" and options.full_site:
         parser.error("--full-site applies to api and isaac")
 
@@ -248,8 +252,15 @@ def main():
             command = [
                 "bash", str(scripts / "auto_fleet.sh"), "--output", str(output),
                 "--weights", "runs/pod_color_v1",
-                "--prepare-only" if options.prepare_only else "--gui",
             ]
+            if options.prepare_only:
+                command.append("--prepare-only")
+            if options.gui or (not options.prepare_only and not options.low_resource):
+                command.append("--gui")
+            if options.low_resource:
+                command.append("--shared-vision")
+            if options.with_bridges:
+                command.append("--with-bridges")
     os.execvpe(command[0], command, env)
 
 

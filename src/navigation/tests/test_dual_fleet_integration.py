@@ -161,6 +161,22 @@ class DualFleetConfiguration(unittest.TestCase):
             self.assertFalse(peer["publish_clock"])
             self.assertEqual((peer_run / "run/map.yaml").read_bytes(), (output / "run/map.yaml").read_bytes())
 
+    def test_auto_fleet_direct_entry_prepares_lightweight_control_connection(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            output = Path(tmp) / "managed"
+            env = {key: value for key, value in os.environ.items()
+                   if key not in {"FAB_FLEET_TRIAL", "FAB_ARM_STATIONS", "FAB_TOOL_PORTS", "FAB_STATIONS"}}
+            run = subprocess.run(
+                ["bash", str(REPO / "run/auto_fleet.sh"), "--amrs", "4", "--full-site",
+                 "--output", str(output), "--prepare-only"],
+                check=True, capture_output=True, text=True, env=env,
+            )
+            readiness = json.loads(run.stdout.split("\n", 1)[1])
+            self.assertEqual(readiness["control_bridges"], [f"amr_{i}" for i in range(1, 5)])
+            self.assertEqual(readiness["vision_workers"], 1)
+            self.assertFalse(readiness["gui"])
+            self.assertEqual(len(readiness["equipment"]), 8)
+
     def test_full_site_prepares_all_shared_facilities_with_physical_ports(self):
         with tempfile.TemporaryDirectory() as tmp:
             output = Path(tmp) / "full_site"
