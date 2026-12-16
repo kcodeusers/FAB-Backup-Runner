@@ -172,6 +172,10 @@ class DualFleetConfiguration(unittest.TestCase):
                 check=True, capture_output=True, text=True, env=env,
             )
             readiness = json.loads(run.stdout.split("\n", 1)[1])
+            self.assertEqual(readiness["integration"], "integration_2nd")
+            self.assertEqual(readiness["navigation"], "fbr_nav")
+            self.assertEqual(Path(readiness["isaac_entrypoint"]),
+                             REPO / "isaacpjt/scenarios/integration_2nd/isaac/integrated_main.py")
             self.assertEqual(readiness["control_bridges"], [f"amr_{i}" for i in range(1, 5)])
             self.assertEqual(readiness["vision_workers"], 1)
             self.assertTrue(readiness["wrist_on_demand"])

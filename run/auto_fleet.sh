@@ -5,7 +5,7 @@ repo_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 if [[ -z "${FAB_FLEET_TRIAL:-}${FAB_ARM_STATIONS:-}${FAB_TOOL_PORTS:-}${FAB_STATIONS:-}" ]]; then
   exec python3 -B "$repo_dir/run/dual_trial.py" isaac --low-resource --with-bridges "$@"
 fi
-exec python3 -B "$repo_dir/isaacpjt/scenarios/integration_1st/tools/run_integrated_trial.py" \
+exec python3 -B "$repo_dir/isaacpjt/scenarios/integration_2nd/tools/run_control_trial.py" \
   --domain-id "${ROS_DOMAIN_ID:-151}" \
   --trial "${FAB_FLEET_TRIAL:?Set the verified fleet navigation profile}" \
   --arm-stations "${FAB_ARM_STATIONS:?Set the verified arm plan JSON}" \

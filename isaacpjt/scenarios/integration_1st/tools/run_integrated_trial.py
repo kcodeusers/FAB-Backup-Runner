@@ -32,7 +32,8 @@ ISAAC = Path(os.getenv("FAB_ISAAC_SIM", HOME / "isaacsim"))
 JOB_ROS = ["bash", str(TEAM / "run/job_ros.sh")]
 
 
-def main():
+def main(scenario=SEMI):
+    second_integration = scenario != SEMI
     p = argparse.ArgumentParser()
     p.add_argument("--output", type=Path, required=True)
     p.add_argument("--domain-id", type=int, default=178)
@@ -59,6 +60,8 @@ def main():
     a = p.parse_args()
     if a.scene and a.environment:p.error("Use --scene or --environment, not both")
     fleet_runtime = a.fab_tool_ports is not None
+    if second_integration and not fleet_runtime:
+        p.error("2차 통합 관제 실행에는 fleet 정차표가 필요합니다.")
     if a.with_bridges and not fleet_runtime:
         p.error("--with-bridges requires a fleet profile")
     if fleet_runtime and not a.arm_stations:
@@ -170,6 +173,10 @@ def main():
     readiness['vision_workers'] = 1 if a.shared_vision else len(robots)
     readiness['gui'] = a.gui
     readiness['wrist_on_demand'] = a.wrist_on_demand
+    readiness["integration"] = scenario.name
+    readiness["navigation"] = "fbr_nav" if second_integration else "nav2"
+    isaac_entrypoint = scenario / "isaac/integrated_main.py"
+    readiness["isaac_entrypoint"] = str(isaac_entrypoint)
     (out/'integration_readiness.json').write_text(json.dumps(readiness,indent=2))
     if a.prepare_only:
         print(json.dumps(readiness,indent=2));return 0
@@ -195,6 +202,8 @@ def main():
     simenv.update(ROS_DISTRO="jazzy", LD_LIBRARY_PATH=str(ISAAC / "exts/isaacsim.ros2.bridge/jazzy/lib"))
     if fleet_runtime:
         simenv["FAB_STATION_TABLE_SHA256"] = hashlib.sha256(a.fleet_stations.read_bytes()).hexdigest()
+    if second_integration and a.gui and a.follow:
+        simenv["FAB_FOLLOW"] = "1"
     procs, handles = [], []
 
     def start(name, cmd, e, cwd=None, log_dir=run):
@@ -217,7 +226,7 @@ def main():
             load_servers.append(start("load_server", [*JOB_ROS, "/usr/bin/python3", "-B",
                                                        str(TEAM / "src/manipulation/load_server.py"), "--amr", amr],
                                       robot_env, log_dir=robot_run))
-        sim_args = [str(ISAAC / "python.sh"), "-B", str(SEMI / "isaac/integrated_main.py"), "--ros", "--team-root", str(TEAM),
+        sim_args = [str(ISAAC / "python.sh"), "-B", str(isaac_entrypoint), "--ros", "--team-root", str(TEAM),
                     "--run-dir", str(run), "--control-profile", str(profile / "control.json"),
                     "--arm-stations", str(profile / "arm_stations.json"), "--vision-dir", str(vdir), "--arm-log", str(run / "arm.log"), "--method", a.method]
         for arg, path in (("--scene", a.scene), ("--fab-tool-ports", a.fab_tool_ports),
@@ -226,7 +235,13 @@ def main():
                 sim_args += [arg, str(path.resolve())]
         if a.slot_check:
             sim_args.append("--slot-check")
-        if a.shared_vision:
+        if second_integration:
+            peer_args = [
+                f"{robot_id}:{spec['robot_prim']}:{amr}:{directory}"
+                for spec, (robot_id, amr, _, _), directory in zip(peers, robots[1:], vision_dirs[1:], strict=True)
+            ]
+            sim_args.extend(("--peers", ";".join(peer_args)))
+        elif a.shared_vision:
             sim_args.append("--shared-vision")
         if a.wrist_on_demand:
             sim_args.append("--wrist-on-demand")
@@ -237,7 +252,7 @@ def main():
             sim_args += ["--physics-candidate", cfg["physics_candidate"]]
         if a.gui:
             sim_args += ["--gui"] + (["--follow-camera"] if a.follow else [])   # 따라가기 카메라는 화면을 매 프레임 덮어써서 기본 끔
-        sim = start("isaac", sim_args, simenv, cwd=SEMI)
+        sim = start("isaac", sim_args, simenv, cwd=scenario)
         observed = run / "asset_physics.jsonl"
         deadline = time.monotonic() + 240
         while time.monotonic() < deadline:
@@ -251,10 +266,19 @@ def main():
         navigators = []
         executors = []
         ros_command = ["bash", "-c", 'source /opt/ros/jazzy/setup.bash\nexec "$@"', "ros"]
+        if second_integration:
+            fbr = scenario / "integration/fbr_nav_dual.py"
+            nav_map = scenario / "integration/fleet/nav_map_dual.json"
+            navigators.append(start(
+                "fbr_nav", [*ros_command, "/usr/bin/python3", "-B", str(fbr),
+                            "--team-root", str(TEAM), "--map", str(nav_map),
+                            "--robots", *all_robot_ids], env,
+            ))
         for robot_id, amr, robot_profile, robot_run in robots:
             robot_env = dict(env, AMR_RUN_DIR=str(robot_run), ROS_LOG_DIR=str(robot_run / "ros_logs"))
-            navigators.append(start("nav2", [*ros_command, "ros2", "launch", str(robot_profile / "navigation.launch.py")],
-                                    robot_env, log_dir=robot_run))
+            if not second_integration:
+                navigators.append(start("nav2", [*ros_command, "ros2", "launch", str(robot_profile / "navigation.launch.py")],
+                                        robot_env, log_dir=robot_run))
             start("observer", [*ros_command, "python3", "-B", str(robot_profile / "observe.py"),
                                      "--run-dir", str(robot_run)], robot_env, log_dir=robot_run)
             start("nav_trace", [*ros_command, "python3", "-B", str(NAV / "tests/trace_navigation.py"),
@@ -275,7 +299,7 @@ def main():
             readiness_cmd = [*ros_command, "python3", "-B", str(NAV / "tests/wait_for_nav2.py"),
                              *wait_flags, *all_robot_ids]
             if start("nav2_readiness", readiness_cmd, env).wait(timeout=30) != 0:
-                raise RuntimeError("Nav2가 준비되지 않아 관제 브리지를 시작하지 못했습니다.")
+                raise RuntimeError("주행 서버가 준비되지 않아 관제 브리지를 시작하지 못했습니다.")
             configured_amrs = ",".join(amr for _, amr, _, _ in robots)
             for _, amr, _, robot_run in robots:
                 bridge_env = dict(env, FAB_FLEET="1", FAB_AMRS=configured_amrs, FAB_BRIDGE_AMRS=amr,
@@ -295,8 +319,9 @@ def main():
                 pass
         summary = dict(output=str(out), isaac_exit=sim.poll(),
                        executor_exit=executors[0].poll(), nav2_exit=navigators[0].poll(),
-                       robots={amr: dict(executor_exit=exe.poll(), nav2_exit=nav.poll())
-                               for (_, amr, _, _), exe, nav in zip(robots, executors, navigators)})
+                       robots={amr: dict(executor_exit=exe.poll(),
+                                         nav2_exit=navigators[0 if second_integration else index].poll())
+                               for index, ((_, amr, _, _), exe) in enumerate(zip(robots, executors, strict=True))})
         (out / "process_result.json").write_text(json.dumps(summary, indent=2))
         print(json.dumps(summary, indent=2))
         return 0 if all(exe.poll() == 0 for exe in executors) and sim.poll() == 0 and all(
