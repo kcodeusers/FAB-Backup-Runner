@@ -47,12 +47,22 @@ class StockEditResult(BaseModel):
     id: str = Field(pattern=r"^[a-f0-9]{32}$")
     ok: bool
     reason: str = Field(default="", max_length=250)
+    observed_pod: str | None = None
+
+
+class StockRestoreResult(BaseModel):
+    id: str = Field(pattern=r"^[a-f0-9]{32}$")
+    observed: dict[str, dict[str, str | None]]
+    reason: str = Field(default="", max_length=250)
 
 
 class StockRuntime(BaseModel):
     scene_id: str = Field(pattern=r"^[a-f0-9]{32}$")
     slots: dict[str, list[str]]
     result: StockEditResult | None = None
+    restore_capable: bool = False
+    restore_result: StockRestoreResult | None = None
+    station_signature: str | None = Field(default=None, pattern=r"^[a-f0-9]{64}$")
 
 
 class ToolRuntimePoll(BaseModel):
@@ -65,6 +75,7 @@ class ToolRuntimePoll(BaseModel):
 class ReconciledEdit(BaseModel):
     ok: bool
     reason: str = Field(min_length=1, max_length=250)
+    observed_pod: str | None = None
 
 
 class ReconciledTool(BaseModel):
@@ -80,3 +91,9 @@ class SceneReconciliation(BaseModel):
     inventory: dict[str, dict[str, str]]
     edits: dict[str, ReconciledEdit]
     tools: dict[str, ReconciledTool]
+
+
+class SceneRestoration(BaseModel):
+    previous_scene_id: str | None = None
+    scene_id: str = Field(pattern=r"^[a-f0-9]{32}$")
+    previous_scene_stopped: bool

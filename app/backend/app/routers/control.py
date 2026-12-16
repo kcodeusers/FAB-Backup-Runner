@@ -1,7 +1,7 @@
 from fastapi import APIRouter, Depends, HTTPException, Request
 
 from ..core.access import operator_access, runtime_access
-from ..schemas.control import SceneReconciliation, FleetTrip, InventoryChange, PodRegistration, StockEdit, Toggle, ToolEvent, ToolRuntimePoll
+from ..schemas.control import SceneReconciliation, SceneRestoration, FleetTrip, InventoryChange, PodRegistration, StockEdit, Toggle, ToolEvent, ToolRuntimePoll
 from ..services.dispatch import ROUTE
 from ..services.fleet import FleetDispatch
 
@@ -41,7 +41,10 @@ async def adjust_inventory(request: Request, location: str, adjustment: Inventor
 # 보류 상태는 DB에 남습니다. 다음 브리지 폴링부터 각 작업의 실행 허가에 반영됩니다.
 @api.put("/control/line-paused", tags=["관제"])
 async def paused(request: Request, toggle: Toggle):
-    return request.app.state.line.set_paused(toggle.active)
+    try:
+        return request.app.state.line.set_paused(toggle.active)
+    except ValueError as error:
+        raise HTTPException(409, str(error)) from error
 
 
 @api.put("/control/devices/{device}/test-fault", tags=["관제"])
@@ -112,5 +115,16 @@ async def reconcile_scene(request: Request, body: SceneReconciliation):
         raise HTTPException(409, "장면 복구는 공정 연동 Fleet 모드에서 사용합니다.")
     try:
         return line.scenes.reconcile(**body.model_dump())
+    except ValueError as error:
+        raise HTTPException(409, str(error)) from error
+
+
+@api.post("/control/fleet/scene-restoration", tags=["장면 복구"])
+async def restore_scene(request: Request, body: SceneRestoration):
+    line = request.app.state.line
+    if not isinstance(line, FleetDispatch) or line.map_profile != "dual":
+        raise HTTPException(409, "재고 복원은 dual Fleet 모드에서 사용합니다.")
+    try:
+        return line.scenes.start_restoration(**body.model_dump())
     except ValueError as error:
         raise HTTPException(409, str(error)) from error

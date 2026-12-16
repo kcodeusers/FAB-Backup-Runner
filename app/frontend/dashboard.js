@@ -83,7 +83,10 @@ function render(next) {
   if (!serverConnected) connection.textContent = "서버 상태 재확인 중";
   connection.dataset.online = serverConnected && next.bridge_online;
   pause.textContent = next.paused ? "운전 재개" : "일시정지";
-  pause.disabled = pending || !serverConnected || !next.bridge_online;
+  const restoreState = next.stock_restore?.status;
+  pause.disabled = pending || !serverConnected ||
+    (!next.bridge_online && restoreState !== "awaiting_operator") ||
+    (next.paused && Boolean(next.stock_restore?.blocked));
   renderOperations(next);
   for (const id of Object.keys(next.devices)) {
     if (!devices.has(id)) addDevice(id);
@@ -126,6 +129,7 @@ const trip = document.querySelector("#fleet-trip");
 const stockAdd = document.querySelector("#stock-add");
 const stockRemove = document.querySelector("#stock-remove");
 const stockOperations = document.querySelector("#stock-operations");
+const stockRestore = document.querySelector("#stock-restore");
 const facilityCards = new Map();
 const processLabels = {
   available: "투입 가능", awaiting_intake: "인수 대기", processing: "작업 중",
@@ -161,6 +165,7 @@ function renderStockEdits(next) {
     !["dual", "mirror_west"].includes(next.map_profile) || !compatible;
   if (stockOperations.hidden) {
     stockAdd.querySelector("button").disabled = stockRemove.querySelector("button").disabled = true;
+    stockRestore.hidden = stockRestore.disabled = true;
     return;
   }
 
@@ -178,14 +183,31 @@ function renderStockEdits(next) {
   const status = document.querySelector("#stock-status");
   const latest = next.stock_edits[0];
   const label = latest && (latest.pod + " · " + latest.facility + "/" + latest.port + " · "
-    + (latest.action === "add" ? "추가" : "제거"));
+    + ({add: "추가", remove: "제거", register: "기존 위치 확인"}[latest.action]));
   status.textContent = latest?.binding_changed && latest.status === "pending"
     ? label + " · 정차표 변경: 장면 대조 후 복구가 필요합니다."
     : latest ? label + " " + ({
     pending: "확인 대기", applied: "완료", rejected: "거부 · " + latest.reason,
   })[latest.status] + (next.stock_edit_online ? "" : " · Isaac 재고 편집 연결 대기")
     : next.stock_edit_online ? "" : "Isaac 재고 편집 연결 대기";
+  const restore = next.stock_restore;
+  stockRestore.hidden = restore?.status !== "awaiting_operator";
+  stockRestore.disabled = pending || !serverConnected || !restore?.can_start;
+  const restoreText = {
+    awaiting_operator: "새 Isaac 장면 대기 · 라인 보류 후 이전 장면 종료와 저장 재고 복원을 승인하세요.",
+    pending: "Isaac 재고 복원 및 칸별 확인 대기",
+    applied: next.paused ? "저장 재고와 Isaac 장면 일치 · 운전 재개 가능" : "저장 재고와 Isaac 장면 일치",
+    mismatch: "DB·장면 불일치 · 배차 보류",
+  }[restore?.status];
+  document.querySelector("#stock-restore-status").textContent = [restoreText, restore?.reason].filter(Boolean).join(" · ");
 }
+
+stockRestore.onclick = () => {
+  if (stockRestore.disabled) return;
+  const {previous_scene_id, scene_id} = state.stock_restore;
+  return mutate("/api/control/fleet/scene-restoration", "POST",
+    {previous_scene_id, scene_id, previous_scene_stopped: true});
+};
 
 function renderOperations(next) {
   if (!next.facilities) return;
@@ -243,11 +265,12 @@ function renderOperations(next) {
     }
     if (!info || info.arm_configured === false) {
       availability.textContent = "설비 등록됨";
-      contents.textContent = mirror && !next.facilities[id].stops.length ? "팔 도킹·작업 칸 미등록" : "물리 칸 상태 미연동";
+      contents.textContent = mirror && !next.facilities[id].stops.length ? "작업 칸 미연결" : "물리 칸 상태 미연동";
       continue;
     }
     const holds = [info.reserved_by && "예약 " + info.reserved_by, info.docked_by && "도킹 " + info.docked_by,
-      info.stock_edit_pending && "재고 변경 확인 대기"].filter(Boolean);
+      ({pending: "Isaac 확인 대기", mismatch: "DB·장면 불일치", no_pickup: "픽업 가능 재고 0"}[info.inventory_status]
+        || (info.stock_edit_pending && "재고 변경 확인 대기"))].filter(Boolean);
     const process = processLabels[info.process_status];
     availability.textContent = [process, ...holds].filter(Boolean).join(" · ") ||
       (info.occupied ? "Pod 있음" : "비어 있음");
@@ -306,13 +329,19 @@ function renderOperations(next) {
   const deliveryRacks = dropPorts(trip.elements.destination.value)[trip.elements.port.value] || [];
   setOptions(trip.elements.rack_slot, choices(pickupRacks.filter(rack => deliveryRacks.includes(rack))));
   const formHint = document.querySelector("#fleet-trip-hint");
-  formHint.textContent = mirror && !facilities.some(([, info]) => info.arm_configured)
+  const automaticWait = {
+    stock_restore: "자동 배차 대기 · Isaac 재고 복원 확인이 필요합니다.",
+    amr: "자동 배차 대기 · 이동·적재·하역이 준비된 AMR이 없습니다.",
+    stock: "자동 배차 대기 · 픽업 가능한 확정 재고가 없습니다.",
+    destination: "자동 배차 대기 · 연결된 장비 또는 호환되는 빈 도착 칸이 없습니다.",
+  }[next.dispatch_wait];
+  formHint.textContent = automaticWait || (mirror && !facilities.some(([, info]) => info.arm_configured)
     ? "팀 팔 정차표를 등록하면 이 지도에서 물류 작업을 지시할 수 있습니다."
     : next.paused ? "라인이 보류 중입니다."
     : !Object.values(next.devices).some(d => d.ready_for_trip) ? "운반 가능한 AMR이 없습니다."
     : !amr ? "작업을 맡길 AMR을 선택하세요."
     : !podChoices.length ? "이 AMR이 집을 수 있는 등록 Pod가 없습니다."
-    : here && !destinations.length ? "현재 배정할 수 있는 도착 설비가 없습니다." : "";
+    : here && !destinations.length ? "현재 배정할 수 있는 도착 설비가 없습니다." : "");
   registration.querySelector("button").disabled = pending || !serverConnected || !registration.elements.port.value;
   trip.querySelector("button").disabled = pending || !serverConnected || next.paused || !next.bridge_online ||
     [...trip.querySelectorAll("select")].some(select => !select.value);
@@ -405,6 +434,7 @@ async function poll() {
     registration.querySelector("button").disabled = true;
     stockAdd.querySelector("button").disabled = true;
     stockRemove.querySelector("button").disabled = true;
+    stockRestore.disabled = true;
     for (const card of flow.values()) card.add.disabled = card.remove.disabled = true;
   } finally {
     setTimeout(poll, 750);

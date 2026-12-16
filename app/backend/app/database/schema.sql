@@ -53,6 +53,7 @@ CREATE TABLE IF NOT EXISTS fleet_stock_edits (
     port TEXT NOT NULL,
     station TEXT NOT NULL,
     arm_port TEXT NOT NULL,
+    verify_only INTEGER NOT NULL DEFAULT 0,
     status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'applied', 'rejected')),
     reason TEXT NOT NULL DEFAULT ''
 );
@@ -79,4 +80,13 @@ CREATE TABLE IF NOT EXISTS fleet_tool_events (
 );
 CREATE TABLE IF NOT EXISTS fleet_scene_recovery (
     id TEXT PRIMARY KEY, details TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS fleet_stock_restore (
+    id INTEGER PRIMARY KEY CHECK (id=1),
+    request_id TEXT NOT NULL,
+    scene_id TEXT NOT NULL,
+    plan TEXT NOT NULL,
+    result TEXT,
+    status TEXT NOT NULL CHECK (status IN ('pending', 'applied', 'mismatch')),
+    reason TEXT NOT NULL DEFAULT ''
 );

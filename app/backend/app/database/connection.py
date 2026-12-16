@@ -15,6 +15,9 @@ class LineStorage:
             schema = Path(__file__).with_name("schema.sql").read_text(encoding="utf-8")
             self.connection.executescript(schema)
             with self.transaction():
+                columns = {row["name"] for row in self.connection.execute("PRAGMA table_info(fleet_stock_edits)")}
+                if "verify_only" not in columns:
+                    self.connection.execute("ALTER TABLE fleet_stock_edits ADD COLUMN verify_only INTEGER NOT NULL DEFAULT 0")
                 # 라인 행이 처음 만들어질 때만 연습 스토커 Pod 4개를 넣습니다. 기존 DB를 열어도 기존 위치와 작업은 보존합니다.
                 seeded = self.connection.execute("INSERT OR IGNORE INTO line VALUES (1, 0)").rowcount
                 if seeded:
