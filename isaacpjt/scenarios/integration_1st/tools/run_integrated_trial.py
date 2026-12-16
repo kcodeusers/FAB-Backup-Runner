@@ -9,6 +9,7 @@ import argparse
 import json
 import math
 import hashlib
+import pickle
 import sys
 import os
 import signal
@@ -30,6 +31,27 @@ from scene_contract import resolve_scene
 from fleet_integration import configure_fleet, validate_fleet_inputs
 ISAAC = Path(os.getenv("FAB_ISAAC_SIM", HOME / "isaacsim"))
 JOB_ROS = ["bash", str(TEAM / "run/job_ros.sh")]
+SECOND_TRAVEL_DEG = (-180., -90., -90., 90., -90., 0.)
+
+
+def second_arm_plans(arm_file, plan_dir):
+    arms = json.loads(arm_file.read_text())
+    retained = []
+    for name, arm in arms.items():
+        original = Path(arm["pkl"])
+        updated = (plan_dir / original.name).resolve(strict=True)
+        original_pose = pickle.loads(original.read_bytes())["robot_pose"]
+        updated_pose = pickle.loads(updated.read_bytes())["robot_pose"]
+        if not all(math.isclose(a, b, rel_tol=0., abs_tol=1e-6)
+                   for a, b in zip(original_pose, updated_pose, strict=True)):
+            # The API and navigation still use the original dock. The arm plans
+            # travel to/from the new joint posture from measured joints there.
+            retained.append(name)
+            continue
+        arm["pkl"] = str(updated)
+        arm["templates"] = {slot: str((plan_dir / Path(path).name).resolve(strict=True))
+                            for slot, path in arm.get("templates", {}).items()}
+    return arms, retained
 
 
 def main(scenario=SEMI):
@@ -94,6 +116,10 @@ def main(scenario=SEMI):
     cfg.update(team)
     cfg.update({k: v for k, v in json.loads(a.trial.read_text()).items() if not k.startswith("_")})
     cfg = configure_fleet(TEAM, cfg, a, fleet_runtime)
+    if second_integration:
+        cfg.setdefault("dock_control", {}).setdefault("fine_position_m", .05)
+        cfg.setdefault("navigation_speed_control", {})["resume_source"] = "fbr"
+        cfg["right_hand_preference"] = {}
     peers = cfg.get("test_robot_peers", [])
     if peers and (not fleet_runtime or model["base"]["drive"] != "mecanum_4wd"):
         p.error("다중 AMR 팔 실행은 메카넘 fleet 프로필에서 지원합니다.")
@@ -110,7 +136,12 @@ def main(scenario=SEMI):
                 p.error(f"AMR {index} initial_pose에 유효한 x, y, yaw를 지정하세요.")
         cfg["peer_robot_ids"] = [peer["robot_id"] for peer in peers]
         cfg["publish_clock"] = True
+    second_default_posture = second_integration and a.travel_posture_file is None
     if a.travel_posture_file:cfg['agreed_travel_posture']=json.loads(a.travel_posture_file.read_text())
+    if second_default_posture:
+        cfg["agreed_travel_posture"] = dict(joint_names=model["arm"]["joint_names"],
+                                             positions_rad=[math.radians(q) for q in SECOND_TRAVEL_DEG],
+                                             source="integration_2nd stations_dual_home")
     _,cfg=effective_configuration(TEAM / 'isaacpjt/amr_arm',cfg)
     cfg['scene']=resolve_scene(TEAM,cfg)
     load_runtime(cfg['asset_runtime']['root'])
@@ -125,8 +156,13 @@ def main(scenario=SEMI):
     (profile / "config/smoke.json").write_text(json.dumps(cfg, indent=2, ensure_ascii=False))
     import yaml
     map_path=Path(cfg['scene']['map_yaml']);map_spec=yaml.safe_load(map_path.read_text());map_spec['image']=str((map_path.parent/map_spec['image']).resolve(strict=True));(run/'map.yaml').write_text(yaml.safe_dump(map_spec))
-    if a.arm_stations:
-        shutil.copyfile(a.arm_stations, profile / "arm_stations.json")
+    arm_file = profile / "arm_stations.json"
+    retained_arm_plans = []
+    if second_default_posture:
+        arms, retained_arm_plans = second_arm_plans(a.arm_stations, scenario / "runs/stations_dual_home")
+        arm_file.write_text(json.dumps(arms, indent=2))
+    elif a.arm_stations:
+        shutil.copyfile(a.arm_stations, arm_file)
     else:
         stations = {}                                                     # 팔 정차 위치: 스토커 + 장비 4개 (격자 있는 랙 칸만)
         trial_arm = [x["arm"]["station"] for x in json.loads(a.trial.read_text())["stations"] if x.get("arm")]
@@ -147,7 +183,7 @@ def main(scenario=SEMI):
         trial = json.loads(a.trial.read_text())
         for st, names in trial.get("_arm_empty", {}).items():            # 하역 시험: 처음부터 비워 둘 포트 {정차: [Pod 이름]}
             stations[st]["empty"] = names
-        (profile / "arm_stations.json").write_text(json.dumps(stations, indent=2))
+        arm_file.write_text(json.dumps(stations, indent=2))
     robots = [(cfg["robot_id"], "amr_1", profile, run)]
     all_robot_ids = [cfg["robot_id"], *cfg.get("peer_robot_ids", [])]
     for index, spec in enumerate(peers, start=2):
@@ -165,7 +201,7 @@ def main(scenario=SEMI):
                                    arm_stow_status_topic=f"/fabflow/{amr}/arm/status")
         (peer_profile / "config/smoke.json").write_text(json.dumps(peer_cfg, indent=2, ensure_ascii=False))
         robots.append((robot_id, amr, peer_profile, peer_run))
-    fleet_readiness = validate_fleet_inputs(TEAM, cfg, profile / "arm_stations.json", a.fab_tool_ports, a.fleet_stations) if fleet_runtime else {}
+    fleet_readiness = validate_fleet_inputs(TEAM, cfg, arm_file, a.fab_tool_ports, a.fleet_stations) if fleet_runtime else {}
     readiness=dict(scope='preparation_only_no_arm_or_CV',scene=cfg['scene'],missing_work_references=[s['station_id']for s in cfg['stations']if s.get('arm') and s['station_id']not in cfg.get('work_references',{})],agreed_travel_posture=bool(cfg.get('agreed_travel_posture')))
     readiness.update(fleet_readiness)
     readiness['robots'] = [amr for _, amr, _, _ in robots]
@@ -176,6 +212,8 @@ def main(scenario=SEMI):
     readiness['wrist_on_demand'] = a.wrist_on_demand
     readiness["integration"] = scenario.name
     readiness["navigation"] = "fbr_nav" if second_integration else "nav2"
+    if second_default_posture:
+        readiness["arm_plans_retained_for_dock_geometry"] = retained_arm_plans
     isaac_entrypoint = scenario / "isaac/integrated_main.py"
     readiness["isaac_entrypoint"] = str(isaac_entrypoint)
     (out/'integration_readiness.json').write_text(json.dumps(readiness,indent=2))

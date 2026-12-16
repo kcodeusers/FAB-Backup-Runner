@@ -884,7 +884,7 @@ class ArmHook:
         Pod(kinematic)가 랙을 뒤에서 밀어 차체가 0.2 m/s 로 계속 미끄러짐(run4 · run5 EOX10 도킹 실패)
         -> 이번 프레임 끝 차체 자세를 속도로 미리 계산해 놓고, 랙 받침 위 3 mm 띄움(judge)"""
         if self.rack:
-            if CARRY_LAZY and self.mecanum and not RENDER_STEP[0]:
+            if CARRY_LAZY and self.mecanum and not self.tool_controller and not RENDER_STEP[0]:
                 return                                # 그리는 걸음에만 맞춤 (FAB_CARRY_LAZY=1): 실은 Pod 는 차체 · 랙과 충돌이 꺼져 있어 사이 걸음에 뒤처져도 물리에 영향 없음
             B = T_pose(*self.base.get_world_pose())
             dt = 0.0 if self.mecanum else self.dt     # 메카넘: 물리 뒤(post_physics)에 불려서 미리 계산할 필요 없음
@@ -1000,6 +1000,8 @@ class ArmHook:
         if active and time.time() - getattr(self, "beat", 0) > 5.0:
             self.beat = time.time()
             self.send(active["cid"], alive=active.get("stage", "팔 접힘 확인 대기"))
+            if self.tool_controller and active is self.pending_cycle_completion:
+                self.log(f"[통합] {active['cid']} {active['stage']}")
         elif self.queue and time.time() - getattr(self, "beat", 0) > 5.0:
             self.beat = time.time()
             self.send(self.queue[0].get("id", ""), alive="작업 허가 대기")
@@ -1074,6 +1076,10 @@ class ArmHook:
             supported = not self.attached and (
                 not self.tool_controller or bridge.current_payload_feedback() is True
             )
+            if self.tool_controller:
+                self.pending_cycle_completion["stage"] = (
+                    f"팔 접힘 확인 대기 (자세={o.arm_stowed}, 정지={not o.arm_active}, Pod 지지={supported})"
+                )
             if o.arm_stowed and not o.arm_active and supported:
                 unit.payload_supported = True          # 손에 든 Pod 없음 (내가 아는 사실)
                 self.adapter.complete_work_cycle(now, bridge)

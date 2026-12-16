@@ -198,6 +198,21 @@ class DualFleetConfiguration(unittest.TestCase):
             self.assertEqual(readiness["vision_method"], "H2C:yolo11s_pose")
             self.assertEqual(len(readiness["equipment"]), 8)
             self.assertTrue(readiness["gui"])
+            self.assertEqual(readiness["arm_plans_retained_for_dock_geometry"], ["tool_DOX10"])
+            for config in [output / "profile/config/smoke.json", *output.glob("peers/*/profile/config/smoke.json")]:
+                profile = json.loads(config.read_text())
+                angles = profile["agreed_travel_posture"]["positions_rad"]
+                self.assertEqual([round(math.degrees(angle), 5) for angle in angles], [-180, -90, -90, 90, -90, 0])
+                self.assertEqual(profile["dock_control"]["fine_position_m"], .05)
+                self.assertTrue(profile["dock_obstacle_guard"]["enabled"])
+                self.assertEqual(profile["dock_obstacle_guard"]["limiter_period_s"], 1 / 120)
+                self.assertEqual(profile["navigation_speed_control"]["resume_source"], "fbr")
+                self.assertFalse(profile["right_hand_preference"])
+            arms = json.loads((output / "profile/arm_stations.json").read_text())
+            for name, arm in arms.items():
+                expected = "stations" if name == "tool_DOX10" else "stations_dual_home"
+                self.assertEqual(Path(arm["pkl"]).parent.name, expected)
+                self.assertTrue(all(Path(plan).parent.name == expected for plan in arm["templates"].values()))
 
     def test_full_site_prepares_all_shared_facilities_with_physical_ports(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -347,6 +362,27 @@ class DualArmFrames(unittest.TestCase):
 
 
 class ProcessPhysicsHandoff(unittest.TestCase):
+    def test_control_rack_tracks_base_between_render_frames(self):
+        path = REPO / "isaacpjt/scenarios/integration_2nd/isaac/integrated_main.py"
+        code = ast.parse(path.read_text())
+        arm = next(node for node in code.body if isinstance(node, ast.ClassDef) and node.name == "ArmHook")
+        method = next(node for node in arm.body if isinstance(node, ast.FunctionDef) and node.name == "carry_rack")
+        scope = dict(np=np, CARRY_LAZY=True, RENDER_STEP=[False], T_pose=lambda offset: offset,
+                     G=N(rotz=lambda yaw: np.eye(3), R_to_quat=lambda rotation: rotation))
+        exec(compile(ast.Module(body=[method], type_ignores=[]), str(path), "exec"), scope)
+        base = np.eye(4)
+        base[0, 3] = .012
+        positions = []
+        hook = N(rack={"pod": np.eye(4)}, mecanum=True, tool_controller=object(),
+                 base=N(get_world_pose=lambda: (base,)),
+                 robot=N(get_linear_velocity=lambda: [0., 0., 0.], get_angular_velocity=lambda: [0., 0., 0.]),
+                 foups={"pod": N(set_world_pose=lambda pos, _: positions.append(pos.tolist()))})
+        scope["carry_rack"](hook)
+        self.assertEqual(positions, [[.012, 0., 0.]])
+        hook.tool_controller = None
+        scope["carry_rack"](hook)
+        self.assertEqual(len(positions), 1)
+
     def controller(self):
         module = load_module("test_dual_tool_cycle", REPO / "isaacpjt/scenarios/integration_1st/isaac/fab_tool_cycle.py")
         c = object.__new__(module.ToolController)

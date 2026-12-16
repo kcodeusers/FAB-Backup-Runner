@@ -156,7 +156,7 @@
     "enabled": true,
     "additional_latency_s": 0.5,
     "latency_basis": "existing commissioning delay assumption;not newly measured",
-    "limiter_period_s": 0.004166666666666667
+    "limiter_period_s": 0.008333333333333333
   },
   "navigation_speed_control": {
     "enabled": true,

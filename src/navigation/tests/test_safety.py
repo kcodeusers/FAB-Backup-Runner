@@ -2,7 +2,7 @@ import sys
 from pathlib import Path
 import unittest
 sys.path.insert(0,str(Path(__file__).resolve().parent/'nav_profile'))
-from safety import fresh, dock_ok, departure_ok, CommandLedger, DockHold, within, sample_at_clock
+from safety import fresh, dock_ok, departure_ok, CommandLedger, DockHold, within, sample_at_clock, fine_dock_twist
 
 
 class SafetyTest(unittest.TestCase):
@@ -29,6 +29,15 @@ class SafetyTest(unittest.TestCase):
         for args in [(True,False,True,True),(True,True,False,True),(True,True,True,False)]:
             self.assertFalse(departure_ok(*args))
         self.assertTrue(departure_ok(True,True,True,True))
+
+    def test_fine_dock_corrects_lateral_offset_only_near_the_target(self):
+        entry = dict(position_m=.015, yaw_rad=.025)
+        control = dict(fine_position_m=.05, max_linear_mps=.04)
+        pose = [0., 0., 0.]
+        self.assertIsNone(fine_dock_twist(pose, [0., .06, 0.], entry, control))
+        self.assertIsNone(fine_dock_twist(pose, [0., .03, 0.], entry, {}))
+        self.assertEqual(fine_dock_twist(pose, [0., .03, 0.], entry, control), (0., .03, 0.))
+        self.assertEqual(fine_dock_twist(pose, [0., .01, .01], entry, control), (0., 0., 0.))
 
     def test_retransmission_and_conflict(self):
         l=CommandLedger()

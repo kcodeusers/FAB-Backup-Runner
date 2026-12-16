@@ -154,7 +154,9 @@ class AmrBridge:
         map_tf.transform.rotation.w = 1.0
         self.tf_pub.publish(TFMessage(transforms=[map_tf,tf]))
         if self.holonomic and self.drive_status is not None:
-            status=dict(self.drive_status,stamp=t,robot_id=self.ns)
+            # Use the same nanosecond sample as ROS /clock for the permit age check.
+            clock_seconds = (stamp.sec * 1_000_000_000 + stamp.nanosec) / 1_000_000_000
+            status=dict(self.drive_status,stamp=clock_seconds,robot_id=self.ns)
             if self.reset_inhibit:status.update(travel_permit=False,arm_work_permit=False,reset_inhibit=True)
             self.status_pub.publish(String(data=json.dumps(status)))
             self.travel_pub.publish(Bool(data=bool(status['travel_permit'])))

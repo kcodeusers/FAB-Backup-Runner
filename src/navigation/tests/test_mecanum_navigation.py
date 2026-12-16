@@ -15,7 +15,11 @@ def configuration():
 class Configuration(unittest.TestCase):
  def test_main_configuration_works_without_legacy_keys(self):
   cfg,p=effective_configuration(ASSET,{})
-  self.assertNotIn('command_smoothing',cfg['base']);self.assertEqual(cfg['base']['drive_joint_names'],['FL_wheel_joint','FR_wheel_joint','RL_wheel_joint','RR_wheel_joint']);self.assertEqual(p['isaac_command_profile']['command_smoothing']['control_period_s'],1/240)
+  self.assertNotIn('command_smoothing',cfg['base'])
+  self.assertEqual(cfg['base']['drive_joint_names'],['FL_wheel_joint','FR_wheel_joint','RL_wheel_joint','RR_wheel_joint'])
+  self.assertEqual(cfg['runtime']['physics_dt_s'],1/120)
+  self.assertEqual(p['isaac_command_profile']['command_smoothing']['control_period_s'],1/120)
+  self.assertEqual(p['dock_obstacle_guard']['limiter_period_s'],1/120)
   limits = p['isaac_command_profile']['cmd_vel_limits']
   self.assertAlmostEqual(limits['forward_only_m_s'], 1.5)
   self.assertAlmostEqual(limits['linear_m_s'], 1.5)
@@ -85,6 +89,50 @@ class HolonomicContracts(unittest.TestCase):
   n.cancel_move('test');self.observe(n,1.05,travel=True);self.assertEqual(self.last_cmd,(0.,0.,0.))
  def test_missing_travel_permit_blocks_motion(self):
   n=self.node();n.state='NAVIGATING';n.nav_cmd=(.1,.2,.05);n.nav_stamp=1.;self.observe(n,1.);self.assertEqual(self.last_cmd,(0.,0.,0.))
+
+ def test_dock_and_egress_correction_pass_through_obstacle_and_travel_checks(self):
+  n = self.node()
+  n.cfg['dock_control']['fine_position_m'] = .05
+  n.dock_approach_refined = True
+  checked = []
+  blocked = True
+
+  def check(command, now):
+   checked.append(command)
+   return dict(blocked=blocked)
+
+  n.obstacle_guard = N(check=check)
+  station = n.cfg['stations'][0]
+  for i, (state, key) in enumerate((('DOCKING', 'dock'), ('UNDOCKING', 'approach'))):
+   with self.subTest(state=state):
+    n.state = state
+    x, y, yaw = station[key]
+    pose = [x + .03 * math.sin(yaw), y - .03 * math.cos(yaw), yaw]
+    blocked = True
+    self.observe(n, 1. + i, pose, travel=True)
+    self.assertGreater(checked[-1][1], 0.)
+    self.assertEqual(self.last_cmd, (0., 0., 0.))
+    blocked = False
+    self.observe(n, 1.05 + i, pose, travel=True)
+    self.assertEqual(self.last_cmd, checked[-1])
+    self.observe(n, 1.1 + i, pose, travel=False)
+    self.assertEqual(self.last_cmd, (0., 0., 0.))
+
+ def test_drive_permit_stamp_uses_published_clock_nanoseconds(self):
+  from navigation_bridge import AmrBridge
+
+  clock, status = [], []
+  unused = N(publish=lambda message: None)
+  bridge = N(ns='amr_01', heartbeat_pub=None, holonomic=True, reset_inhibit=False,
+             clock_pub=N(publish=clock.append), status_pub=N(publish=status.append),
+             odom_pub=unused, tf_pub=unused, travel_pub=unused, arm_permit_pub=unused,
+             drive_status=dict(travel_permit=True, arm_work_permit=False))
+  observation = dict(position=[0, 0, 0], orientation=[1, 0, 0, 0],
+                     linear_velocity=[0, 0, 0], angular_velocity=[0, 0, 0])
+  AmrBridge.publish(bridge, 1.0000000005, observation, (0., 0., 0.), 1)
+  stamp = clock[0].clock
+  published = json.loads(status[0].data)['stamp']
+  self.assertEqual(published, (stamp.sec * 1_000_000_000 + stamp.nanosec) / 1_000_000_000)
  def test_docking_waits_for_fresh_work_permission_before_mock_arm(self):
   n=self.node();n.state='DOCKING';n.dock_approach_refined=True;target=n.cfg['stations'][0]['dock'];hold=n.cfg.get('dock_entry',n.cfg['dock'])['hold_s']
   self.observe(n,1.,target,travel=True);self.observe(n,1.+hold+.1,target,travel=True)
@@ -150,7 +198,7 @@ class HolonomicContracts(unittest.TestCase):
 class SweptFootprint(unittest.TestCase):
  def guard(self,obstacle,measured=(0,0,0)):
   from dock_obstacle_guard import DockObstacleGuard,Grid
-  _,cfg=configuration();cfg['footprint_m']=[[-.2,-.2],[.2,-.2],[.2,.2],[-.2,.2]];n=N(cfg=cfg,pose=[0.,0.,0.],forward_v=measured[0],lateral_v=measured[1],w=measured[2]);g=object.__new__(DockObstacleGuard);g.node=n;g.settings=cfg['dock_obstacle_guard'];g.base=cfg['isaac_command_profile'];g.period=1/240;g.footprint=cfg['footprint_m'];g.input_error=None
+  _,cfg=configuration();cfg['footprint_m']=[[-.2,-.2],[.2,-.2],[.2,.2],[-.2,.2]];n=N(cfg=cfg,pose=[0.,0.,0.],forward_v=measured[0],lateral_v=measured[1],w=measured[2]);g=object.__new__(DockObstacleGuard);g.node=n;g.settings=cfg['dock_obstacle_guard'];g.base=cfg['isaac_command_profile'];g.period=g.settings['limiter_period_s'];g.footprint=cfg['footprint_m'];g.input_error=None
   size=120;res=.05;data=[0]*(size*size)
   if obstacle is not None:
    x,y=obstacle;i=int((x+3)/res);j=int((y+3)/res);data[j*size+i]=254

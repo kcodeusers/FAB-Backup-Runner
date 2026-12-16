@@ -23,6 +23,51 @@ class SpeedControl(unittest.TestCase):
         g.plan_stamp=100.;self.assertEqual(g.forward((1.5,0.),3.),(0.,0.))
         g.plan_stamp=2.9;self.assertEqual(g.forward((1.5,0.),3.),(.2,0.));self.assertEqual(g.phase,'AVOIDING')
         self.assertEqual(self.events,['normal_obstacle_stop_requested','normal_obstacle_measured_stop','normal_obstacle_fresh_plan_resume'])
+
+    def test_fbr_resumes_without_plan_only_with_fresh_permitted_motion(self):
+        _, node, braking = self.setup_guard()
+        node.cfg['drive_model'] = 'mecanum_4wd'
+        node.cfg['navigation_speed_control']['resume_source'] = 'fbr'
+        node.create_subscription = lambda *args: self.fail('FBR subscribed to Nav2 plan')
+        node.create_publisher = lambda *args: self.fail('FBR created Nav2 speed limit publisher')
+        node.nav_stamp = 0.
+        node.runtime_permit = lambda *args: False
+        guard = NavigationSpeedGuard(node, braking)
+        guard.corridor_distance = lambda _: 3.
+        motion = (0., .2, 0.)
+        zero = (0., 0., 0.)
+
+        self.assertEqual(guard.forward(motion, 0.), zero)
+        self.assertEqual(guard.phase, 'STOPPING')
+        self.assertEqual(guard.forward(motion, 1.), zero)
+        node.v = 0.
+        guard.forward(motion, 2.)
+        self.assertEqual(guard.forward(motion, 2.7), zero)
+        self.assertEqual(guard.phase, 'WAIT_FBR')
+
+        node.nav_stamp = 2.6
+        self.assertEqual(guard.forward(motion, 2.75), zero)  # issued before confirmed stop
+        node.nav_stamp = 2.8
+        self.assertEqual(guard.forward(motion, 3.1), zero)  # expired
+        node.nav_stamp = 3.2
+        self.assertEqual(guard.forward(motion, 3.15), zero)  # future stamped
+        self.assertEqual(guard.forward(motion, 3.2), zero)  # travel permit withheld
+        node.runtime_permit = lambda *args: True
+        self.assertEqual(guard.forward(zero, 3.2), zero)  # FBR waiting/yielding
+        self.assertEqual(guard.phase, 'WAIT_FBR')
+
+        braking.check = lambda *args: {'blocked': True, 'reason': 'occupied_braking_sweep'}
+        self.assertEqual(guard.forward(motion, 3.2), zero)
+        braking.check = lambda *args: {'blocked': False, 'reason': 'clear'}
+        node.v = .1
+        self.assertEqual(guard.forward(motion, 3.2), zero)  # still rolling
+        node.v = 0.
+        self.assertEqual(guard.forward(motion, 3.2), motion)
+        self.assertEqual(guard.phase, 'AVOIDING')
+        self.assertEqual(guard.plan_stamp, -1.)
+        self.assertEqual(self.events, ['normal_obstacle_stop_requested', 'normal_obstacle_measured_stop',
+                                       'normal_obstacle_fresh_fbr_command_resume'])
+
     def test_speed_limit_zero_is_never_used_to_request_stop(self):
         g,n,guard=self.setup_guard();g.forward((2.,1.),0.)
         self.assertTrue(all(0<m.speed_limit<=100 and m.percentage for m in self.published))
