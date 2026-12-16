@@ -16,7 +16,9 @@ import numpy as np
 from scipy import ndimage
 
 LIDAR, CAM = 1, 2
-MAP_PATH = Path(__file__).resolve().parent / "nav_map.json"
+from fbr_nav.site import nav_map_path
+
+MAP_PATH = nav_map_path()        # FBR_MAP=practice(기본) | dual
 
 
 class Grid:

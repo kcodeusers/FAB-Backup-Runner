@@ -15,6 +15,7 @@ Isaac/ROS 없이도 import 되도록 pxr·rclpy 는 각 클래스 안에서만 �
 from __future__ import annotations
 
 import math
+import os
 
 import numpy as np
 
@@ -30,6 +31,8 @@ class NavFleet:
         self.robot = load_robot()
         self.tm = TrafficManager(self.robot)
         self.navs = {n: Navigator(n, mode, self.robot, self.tm) for n in names}
+        for nv in self.navs.values():
+            nv.lateral_cmd = True          # 아래 적분이 차체 옆 속도(vy)까지 반영 → 병진 사용 가능
         self.vel = {n: (0.0, 0.0) for n in names}
         self.sensors = sensors
         self.actors = [m for m in movers if hasattr(m, "update")]
@@ -68,8 +71,10 @@ class NavFleet:
         return 0.99 if nav.state == "ARRIVED" else max(0.0, min(0.98, 1 - rem / L))
 
     # ---- 매 프레임 -------------------------------------------------------------
-    def tick(self, t, poses_deg: dict, moving: set):
-        """poses_deg: {name: (x, y, yaw°)}. moving: MOVE 중인 로봇. 반환 {name: (x, y, yaw°)} 새 자세."""
+    def tick(self, t, poses_deg: dict, moving: set, sense: set | None = None):
+        """poses_deg: {name: (x, y, yaw°)}. moving: MOVE 중인 로봇. 반환 {name: (x, y, yaw°)} 새 자세.
+        sense: 주행은 안 해도 센서·추적은 돌릴 로봇 (도킹 · 작업 중). 실제 로봇은 센서가 늘 돈다 → 도킹에서 빠져나와
+        주행을 시작하는 순간 추적이 비어 있어 걸어오는 작업자를 사람으로 못 보던 문제 (dual 시뮬 2026-12-15)."""
         poses = {n: (p[0], p[1], math.radians(p[2])) for n, p in poses_deg.items()}
         for m in self.actors:                       # 작업자·카트 관리자 (규칙 기반, AMR 자세를 본다)
             m.update(t, poses)
@@ -84,7 +89,7 @@ class NavFleet:
                 if due[S.name]:
                     nt += 1.0 / S.hz
                     self.next_sensor[S.name] = nt if nt > t else t + 1.0 / S.hz   # 프레임이 느리면 밀린 만큼 건너뜀
-            for n in moving:
+            for n in set(moving) | set(sense or ()):
                 nav = self.navs[n]
                 for L in self.robot.lidars:
                     if due[L.name]:
@@ -108,6 +113,10 @@ class NavFleet:
             for n in moving:
                 v, w = self.vel[n]
                 self.vel[n] = self.navs[n].step(t, poses[n], v, w)
+            for n in set(sense or ()) - set(moving):
+                self.navs[n].perception.update(t)          # 추적만 이어 감 (속도 추정 · 사람 기억)
+                self.navs[n].t_last = t
+                self.navs[n].movers()
             self._dt = dt
         dt = getattr(self, "_last_t", None)
         dt = 0.0 if dt is None else max(0.0, min(0.1, t - dt))
@@ -116,10 +125,14 @@ class NavFleet:
             v, w = self.vel[n]
             x, y, th = poses[n]
             mid = th + w * dt / 2
-            x, y, th = x + v * math.cos(mid) * dt, y + v * math.sin(mid) * dt, th + w * dt
+            vy = getattr(self.navs[n], "vy", 0.0)                 # 메카넘 병진 모드(FBR_HOLO)면 차체 옆 속도
+            x = x + (v * math.cos(mid) - vy * math.sin(mid)) * dt
+            y = y + (v * math.sin(mid) + vy * math.cos(mid)) * dt
+            th = th + w * dt
             out[n] = (x, y, math.degrees((th + math.pi) % (2 * math.pi) - math.pi))
         for n in set(self.navs) - set(moving):
             self.vel[n] = (0.0, 0.0)
+            self.navs[n].vy = 0.0
         return out
 
     def safety_check(self, t, poses_deg):
@@ -161,7 +174,10 @@ class NavFleet:
             for name in now - self._touch[n]:
                 b = boxes[name]
                 lx = math.cos(th) * (b.cx - x) + math.sin(th) * (b.cy - y)
-                fault = (v > 0.1 and lx > cxl + 0.2) or (v < -0.1 and lx < cxl - 0.2) or abs(w) > 0.1
+                ly = -math.sin(th) * (b.cx - x) + math.cos(th) * (b.cy - y)
+                vy = getattr(self.navs[n], "vy", 0.0)                   # 병진(옆) 이동으로 닿은 것도 AMR 잘못
+                fault = (v > 0.1 and lx > cxl + 0.2) or (v < -0.1 and lx < cxl - 0.2) or abs(w) > 0.1 \
+                    or (vy > 0.1 and ly > 0.1) or (vy < -0.1 and ly < -0.1)
                 self.safety["contacts"] += 1
                 self.safety["collisions"] += fault
                 ev.append(f"[{'충돌' if fault else '접촉'}] {n} ↔ {name} v={v:.2f} w={w:.2f} 상태 {self.navs[n].state} "
@@ -196,8 +212,19 @@ class ObstacleSpawner:
         self.prims = []
         colors = {"cart": (0.85, 0.2, 0.2), "tray": (1.0, 0.55, 0.1), "table": (0.95, 0.8, 0.45), "person": (0.2, 0.6, 0.3),
                   "worker": (0.2, 0.6, 0.3)}
+        suit = os.environ.get("FBR_SUIT", "1") == "1"
         for m in movers:
             parts = []
+            if suit and m.name.startswith("worker") and len(m.parts) == 1:
+                b = m.parts[0]
+                root = UsdGeom.Xform.Define(stage, f"{self.ROOT}/demo_{m.name}_suit")
+                xf = UsdGeom.Xformable(root)
+                t = xf.AddTranslateOp()
+                r = xf.AddRotateZOp()
+                self._cleanroom_suit(root.GetPath(), (b.z0 + b.z1) / 2)
+                parts.append((root.GetPrim(), t, r, b))
+                self.prims.append((m, parts))
+                continue
             for k, b in enumerate(m.parts):
                 path = f"{self.ROOT}/demo_{m.name}_{k}"
                 cube = UsdGeom.Cube.Define(stage, path)
@@ -212,6 +239,33 @@ class ObstacleSpawner:
                 parts.append((cube.GetPrim(), t, r, b))
             self.prims.append((m, parts))
         self.demo_paths = {p.GetPath() for _, parts in self.prims for p, *_ in parts}
+
+    def _cleanroom_suit(self, root, zc):
+        """방진복(클린룸 버니 수트) 입은 작업자 모양 — 충돌 상자(0.5 × 0.4 × 1.75 m) 안에 들어가게.
+        흰 수트 · 후드, 파란 고글 · 장갑 · 덧신, 위에서도 잘 보이게 주황 반사띠와 바닥 주황 원판."""
+        Gf, UsdGeom = self.Gf, self.UsdGeom
+        WHITE, BLUE, DARK, ORANGE = (0.96, 0.97, 1.0), (0.45, 0.7, 1.0), (0.08, 0.15, 0.4), (1.0, 0.42, 0.0)
+
+        def put(kind, name, xyz, col, **kw):
+            g = getattr(UsdGeom, kind).Define(self.stage, f"{root}/{name}")
+            for k_, v_ in kw.items():
+                getattr(g, f"Create{k_}Attr")(v_)
+            g.CreateDisplayColorAttr([Gf.Vec3f(*col)])
+            x_ = UsdGeom.Xformable(g)
+            x_.AddTranslateOp().Set(Gf.Vec3d(xyz[0], xyz[1], xyz[2] - zc))
+            return x_
+
+        for sy in (-1, 1):
+            put("Capsule", f"leg{sy + 1}", (0, 0.09 * sy, 0.45), WHITE, Radius=0.08, Height=0.6, Axis="Z")
+            put("Cube", f"boot{sy + 1}", (0.03, 0.09 * sy, 0.05), BLUE, Size=0.1).AddScaleOp().Set(Gf.Vec3f(2.2, 1.1, 1.0))
+            put("Capsule", f"arm{sy + 1}", (0, 0.2 * sy, 1.05), WHITE, Radius=0.055, Height=0.42, Axis="Z")
+            put("Sphere", f"glove{sy + 1}", (0.02, 0.2 * sy, 0.76), BLUE, Radius=0.06)
+        put("Capsule", "torso", (0, 0, 1.08), WHITE, Radius=0.15, Height=0.36, Axis="Z")
+        put("Cylinder", "belt", (0, 0, 1.0), ORANGE, Radius=0.16, Height=0.07, Axis="Z")
+        put("Sphere", "hood", (0, 0, 1.55), WHITE, Radius=0.15)
+        put("Cube", "goggle", (0.12, 0, 1.57), DARK, Size=0.1).AddScaleOp().Set(Gf.Vec3f(0.5, 1.9, 0.8))
+        put("Cylinder", "floor_ring", (0, 0, 0.006), ORANGE, Radius=0.4, Height=0.012, Axis="Z")
+        put("Sphere", "top_marker", (0, 0, 1.73), ORANGE, Radius=0.035)
 
     def update(self, t):
         for m, parts in self.prims:
@@ -314,7 +368,12 @@ class RosSensorBridge:
     def _depth(self, n, C, m):
         if n in self.pose and m.encoding == "32FC1":
             img = np.frombuffer(bytes(m.data), np.float32).reshape(m.height, m.width)
-            self.fleet.navs[n].perception.depth(C, self.pose[n], img, self.now())
+            K = None
+            if (m.width, m.height) != (C.width, C.height):     # 축소 영상(Isaac nav_cameras 320x180): 같은 화각 → K 비례 축소
+                K = C.K.copy()
+                K[0] *= m.width / C.width
+                K[1] *= m.height / C.height
+            self.fleet.navs[n].perception.depth(C, self.pose[n], img, self.now(), K)
 
 
 def worker_movers(seed=0, n=2, clutter=True):

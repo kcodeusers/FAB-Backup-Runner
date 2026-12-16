@@ -1,8 +1,9 @@
 """FABMOVER(AMR + UR16e) 주행 모델: 외곽(footprint)·속도 한계·센서 장착 위치.
 
 값은 팀 에셋 설정을 그대로 읽는다 (없으면 같은 값의 기본값).
-  isaacpjt/amr_arm/config/robot.json    속도 1.5 m/s·40°/s, 가감속 0.3 m/s², 안전정지 감속 1.25 m/s²(KMR 매뉴얼)
-  isaacpjt/amr_arm/config/sensors.json  LiDAR 2개(대각 모서리, 높이 0.17 m) · D455 4개(앞 2 · 뒤 2, 높이 0.335 m)
+  isaacpjt/amr_arm/config/robot.json    메카넘: runtime.limits — 병진(옆·대각 포함) 1.0 m/s, 순수 직진만 1.5 m/s
+                                        (forward_only_speed), 가속 0.3 m/s², 회전 0.35 rad/s. 안전정지 감속 1.25 m/s²(KMR 매뉴얼)
+  isaacpjt/amr_arm/config/sensors.json  LiDAR 2개(대각 모서리, 높이 0.17 m) · 주행 깊이 카메라 앞뒤 중앙 2개(camera_front · camera_rear)
   isaacpjt/amr_arm/evidence/file_checks.json  전체 외곽 x −1.19 ~ +0.575, y ±0.37, z 0 ~ 1.405 (팔 이동 자세 포함)
 
 base_link 원점은 구동축 가운데라서 로봇 '중심'이 아니다 (뒤쪽 팔 때문에 뒤로 1.19 m 튀어나옴).
@@ -12,6 +13,7 @@ from __future__ import annotations
 
 import json
 import math
+import os
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -65,6 +67,8 @@ class RobotModel:
     v_rev: float = 0.3                 # 후진 최대
     w_max: float = math.radians(40)
     acc: float = 0.3                   # 정상 가감속 (매뉴얼 0.3 m/s²)
+    v_fwd: float = 0.0                 # 순수 직진 상한 (0 이면 v_max 와 같음)
+    acc_axis: float = 0.0              # 팀 런타임 축당 가속 (0 이면 acc)
     acc_w: float = 0.2 * 2.5           # 각가속 (설정 0.2 rad/s² 는 시연엔 너무 느려 2.5배; 실기 검증 전 제안값)
     e_stop_dec: float = 1.25           # 안전정지 감속 (매뉴얼 safety stop 1)
     lidars: list = field(default_factory=list)
@@ -101,6 +105,9 @@ def load_robot() -> RobotModel:
             # Parameter I/O only; dispatch/planning policy is unchanged.
             lim=cfg['runtime']['limits']
             m.v_max=min(m.v_max,float(lim['translation_speed_m_s']))
+            # 팀 런타임(#46): 옆 속도·회전이 정확히 0 인 순수 직진만 forward_only_speed(1.5) 까지, 나머지는 translation(1.0)
+            m.v_fwd=float(lim.get('forward_only_speed_m_s', lim['translation_speed_m_s']))
+            m.acc_axis=float(lim['translation_accel_m_s2'])/math.sqrt(2)   # vector_norm: 축마다 가속 0.3/√2
             m.v_rev=min(m.v_rev,m.v_max)
             m.w_max=float(lim['yaw_speed_rad_s'])
             m.acc=float(lim['translation_accel_m_s2'])
@@ -109,6 +116,13 @@ def load_robot() -> RobotModel:
             lim = cfg["base"]["cmd_vel_limits_proposal"]
             m.w_max = float(lim["angular_rad_s"])
             m.acc = float(cfg["base"]["command_smoothing"]["linear_accel_decel_m_s2"])
+    if os.environ.get("FBR_AXIS_ACC") == "1":   # 팀 메카넘 런타임(vector_norm)은 축마다 가속 0.3/√2 → 직진 가속도 0.21
+        m.acc = m.acc / math.sqrt(2)
+    vcap = os.environ.get("FBR_VMAX")         # 시험 속도 상한 (예: 팀 메카넘 시험 0.2 m/s) — 실행기 · 에셋이 실제로 내는 속도와 맞춤
+    if vcap:
+        m.v_max = min(m.v_max, float(vcap))
+        m.v_rev = min(m.v_rev, m.v_max)
+        m.v_fwd = min(m.v_fwd, m.v_max)       # 직진 상한도 시험 상한을 넘지 않게 (넘으면 split_speed 가 꺼짐)
     chk = _load("evidence/file_checks.json")
     if chk:
         (x0, y0, _), (x1, y1, z1) = chk["visual_bounds_m"]
