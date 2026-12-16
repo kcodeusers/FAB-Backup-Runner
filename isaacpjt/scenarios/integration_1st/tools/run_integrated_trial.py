@@ -171,6 +171,7 @@ def main(scenario=SEMI):
     readiness['robots'] = [amr for _, amr, _, _ in robots]
     readiness['control_bridges'] = readiness['robots'] if a.with_bridges else []
     readiness['vision_workers'] = 1 if a.shared_vision else len(robots)
+    readiness['vision_method'] = a.method
     readiness['gui'] = a.gui
     readiness['wrist_on_demand'] = a.wrist_on_demand
     readiness["integration"] = scenario.name

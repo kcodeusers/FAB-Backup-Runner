@@ -1,6 +1,27 @@
 #!/bin/bash
-# 4대 전체 실행 + 요약 (2026-12-16)   bash tools/full_run.sh 이름 "환경변수들"   결과 runs/fleet/이름
-cd "$(dirname "$0")/.."
+# 독립 시험: tools/full_run.sh 이름 "환경변수들"
+# 관제 운전: FAB_URL=http://관제주소:8000 tools/full_run.sh --control 이름 [--gui]
+cd "$(dirname "$0")/.." || exit 1
+
+if [[ ${1:-} == --control ]]; then
+    if [[ -z ${2:-} || $2 == -* ]]; then
+        printf '사용법: FAB_URL=http://관제주소:8000 bash tools/full_run.sh --control 실행이름 [--gui]\n' >&2
+        exit 2
+    fi
+    : "${FAB_URL:?관제 주소를 FAB_URL에 지정하세요}"
+    output="$PWD/runs/fleet/$2"
+    shift 2
+    command=(python3 -B ../../../run/dual_trial.py isaac --full-site --amrs 4
+             --low-resource --with-bridges --output "$output")
+    if [[ -n ${METHOD:-} ]]; then
+        command+=(--method "$METHOD")
+    fi
+    if [[ -n ${WALL:-} ]]; then
+        command=(timeout -s INT "$WALL" "${command[@]}")
+    fi
+    exec "${command[@]}" "$@"
+fi
+
 export FAB_COLOR=1 FAB_LAYOUT=dual FAB_SLOT_WEIGHTS=$PWD/runs/slot_color_v1/weights/yolo/weights/best.pt FAB_LIDAR=0
 O=runs/fleet/$1; t0=$(date +%s); echo "$1 시작 $(date +%T)"
 env $2 timeout -s INT ${WALL:-4200} python3 tools/run_fleet_trial.py --domain-id ${DOMAIN:-179} --output $O --fleet ${FLEET:-integration/fleet/four_cam.json} --weights runs/pod_color_v1 --slot-check ${METHOD:+--method $METHOD} > $O.log 2>&1
