@@ -21,7 +21,7 @@ from pathlib import Path
 _helpers=Path(__file__).resolve().parents[2]/'scripts'
 if _helpers.is_dir():sys.path.insert(0,str(_helpers))
 from drive_contract import twist3,pack_twist
-from safety import angle, fresh, dock_ok, departure_ok, within, CommandLedger, DockHold, sample_at_clock
+from safety import angle, fresh, dock_ok, departure_ok, within, CommandLedger, DockHold, sample_at_clock, fine_dock_twist
 
 
 class Executor(Node):
@@ -431,6 +431,10 @@ class Executor(Node):
                 output=(0.0,max(-0.2,min(0.2,1.2*angle(dock_target[2]-self.pose[2]))))
             if output[1]!=0:
                 output=(output[0],math.copysign(max(control.get('min_angular_rps',0.),abs(output[1])),output[1]))
+            if self.holonomic:
+                correction = fine_dock_twist(self.pose, dock_target, entry, control)
+                if correction is not None:
+                    output = correction
             clear = True
             if self.obstacle_guard:
                 self.obstacle_wait = self.obstacle_guard.check(pack_twist(output,getattr(self,'holonomic',False)),now)
@@ -486,6 +490,10 @@ class Executor(Node):
                 output=(0.,max(-.2,min(.2,1.2*angle(exit_target[2]-self.pose[2]))))
             if output[1]!=0:
                 output=(output[0],math.copysign(max(control.get('min_angular_rps',0.),abs(output[1])),output[1]))
+            if self.holonomic:
+                correction = fine_dock_twist(self.pose, exit_target, entry, control)
+                if correction is not None:
+                    output = correction
             clear = True
             if self.obstacle_guard:
                 self.obstacle_wait = self.obstacle_guard.check(pack_twist(output,getattr(self,'holonomic',False)),now)
