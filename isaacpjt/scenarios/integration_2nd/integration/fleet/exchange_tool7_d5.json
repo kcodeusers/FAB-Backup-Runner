@@ -2,7 +2,7 @@
  "_설명": "교환 시험(4대 구성의 둘째 로봇): s2 -> tool7(놓고 집기) -> d5. 2대 시험의 d4 대신 d5: 셋째 로봇의 d3 과 4.2 m 띄우려고",
  "stations": [
   {
-   "station_id": "s2_c0",
+   "station_id": "s2_N1_C0",
    "frame_id": "map",
    "approach": [
     0.5,
@@ -27,7 +27,7 @@
    }
   },
   {
-   "station_id": "tool7",
+   "station_id": "tool7_EOX10_B",
    "frame_id": "map",
    "approach": [
     -13.025,
@@ -63,7 +63,7 @@
    }
   },
   {
-   "station_id": "d5_c0",
+   "station_id": "d5_E0_B_C0",
    "frame_id": "map",
    "approach": [
     -17.865,

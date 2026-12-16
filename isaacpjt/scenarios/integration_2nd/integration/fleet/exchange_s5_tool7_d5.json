@@ -2,7 +2,7 @@
  "_설명": "교환 시험(4대 구성의 둘째 로봇, 선반을 띄운 배치 2026-12-16): s5(동쪽 벽 E3) -> tool7(놓고 집기) -> d5. s1·s3·s5 로 한 칸씩 띄워 선반 앞에서 서로 양보하다 엉키는 것을 피함",
  "stations": [
   {
-   "station_id": "s5_c0",
+   "station_id": "s5_E3_C0",
    "frame_id": "map",
    "approach": [
     3.85,
@@ -27,7 +27,7 @@
    }
   },
   {
-   "station_id": "tool7",
+   "station_id": "tool7_EOX10_B",
    "frame_id": "map",
    "approach": [
     -13.025,
@@ -63,7 +63,7 @@
    }
   },
   {
-   "station_id": "d5_c0",
+   "station_id": "d5_E0_B_C0",
    "frame_id": "map",
    "approach": [
     -17.865,

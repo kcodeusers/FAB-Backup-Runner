@@ -1,0 +1,590 @@
+{
+ "_설명": "관제 이름 대응표 (2026-12-16, 팀 run/dual_trial.py --full-site 가 만든 정차표에서 뽑음). 설비(s1, tool6, d1) -> 정차 이름 · 팔 정차 이름 · 관제 칸 이름(Slot_n, LP0/LP1) -> 팔 쪽 칸 이름. Slot_n = 층 x 4 + 열",
+ "facilities": {
+  "tool1": {
+   "prim": "/World/Tools/EPR10",
+   "stops": [
+    {
+     "station_id": "tool1_EPR10",
+     "arm_station": "tool_EPR10",
+     "ports": {
+      "LP1": "EPR10_LP1",
+      "LP0": "EPR10_LP0"
+     }
+    }
+   ]
+  },
+  "tool2": {
+   "prim": "/World/Tools/EOX10",
+   "stops": [
+    {
+     "station_id": "tool2_EOX10",
+     "arm_station": "tool_EOX10",
+     "ports": {
+      "LP1": "EOX10_LP1",
+      "LP0": "EOX10_LP0"
+     }
+    }
+   ]
+  },
+  "tool3": {
+   "prim": "/World/Tools/LST10",
+   "stops": [
+    {
+     "station_id": "tool3_LST10",
+     "arm_station": "tool_LST10",
+     "ports": {
+      "LP1": "LST10_LP1",
+      "LP0": "LST10_LP0"
+     }
+    }
+   ]
+  },
+  "tool4": {
+   "prim": "/World/Tools/DOX10",
+   "stops": [
+    {
+     "station_id": "tool4_DOX10",
+     "arm_station": "tool_DOX10",
+     "ports": {
+      "LP1": "DOX10_LP1",
+      "LP0": "DOX10_LP0"
+     }
+    }
+   ]
+  },
+  "tool5": {
+   "prim": "/World/Stocker",
+   "stops": [
+    {
+     "station_id": "tool5_Stocker",
+     "arm_station": "stocker",
+     "ports": {
+      "IO1": "STK_IO1",
+      "IO0": "STK_IO0"
+     }
+    }
+   ]
+  },
+  "tool6": {
+   "prim": "/World/Tools/EPR10_B",
+   "stops": [
+    {
+     "station_id": "tool6_EPR10_B",
+     "arm_station": "tool_EPR10_B",
+     "ports": {
+      "LP1": "EPR10_B_LP1",
+      "LP0": "EPR10_B_LP0"
+     }
+    }
+   ]
+  },
+  "tool7": {
+   "prim": "/World/Tools/EOX10_B",
+   "stops": [
+    {
+     "station_id": "tool7_EOX10_B",
+     "arm_station": "tool_EOX10_B",
+     "ports": {
+      "LP1": "EOX10_B_LP1",
+      "LP0": "EOX10_B_LP0"
+     }
+    }
+   ]
+  },
+  "tool8": {
+   "prim": "/World/Tools/LST10_B",
+   "stops": [
+    {
+     "station_id": "tool8_LST10_B",
+     "arm_station": "tool_LST10_B",
+     "ports": {
+      "LP1": "LST10_B_LP1",
+      "LP0": "LST10_B_LP0"
+     }
+    }
+   ]
+  },
+  "s1": {
+   "prim": "/World/Shelves/N0",
+   "stops": [
+    {
+     "station_id": "s1_N0_C0",
+     "arm_station": "shelf_N0_C0",
+     "ports": {
+      "Slot_0": "N0_L0_0",
+      "Slot_4": "N0_L1_0"
+     }
+    },
+    {
+     "station_id": "s1_N0_C1",
+     "arm_station": "shelf_N0_C1",
+     "ports": {
+      "Slot_1": "N0_L0_1",
+      "Slot_5": "N0_L1_1"
+     }
+    },
+    {
+     "station_id": "s1_N0_C2",
+     "arm_station": "shelf_N0_C2",
+     "ports": {
+      "Slot_2": "N0_L0_2",
+      "Slot_6": "N0_L1_2"
+     }
+    },
+    {
+     "station_id": "s1_N0_C3",
+     "arm_station": "shelf_N0_C3",
+     "ports": {
+      "Slot_3": "N0_L0_3",
+      "Slot_7": "N0_L1_3"
+     }
+    }
+   ]
+  },
+  "s2": {
+   "prim": "/World/Shelves/N1",
+   "stops": [
+    {
+     "station_id": "s2_N1_C0",
+     "arm_station": "shelf_N1_C0",
+     "ports": {
+      "Slot_0": "N1_L0_0",
+      "Slot_4": "N1_L1_0"
+     }
+    },
+    {
+     "station_id": "s2_N1_C1",
+     "arm_station": "shelf_N1_C1",
+     "ports": {
+      "Slot_1": "N1_L0_1",
+      "Slot_5": "N1_L1_1"
+     }
+    },
+    {
+     "station_id": "s2_N1_C2",
+     "arm_station": "shelf_N1_C2",
+     "ports": {
+      "Slot_2": "N1_L0_2",
+      "Slot_6": "N1_L1_2"
+     }
+    },
+    {
+     "station_id": "s2_N1_C3",
+     "arm_station": "shelf_N1_C3",
+     "ports": {
+      "Slot_3": "N1_L0_3",
+      "Slot_7": "N1_L1_3"
+     }
+    }
+   ]
+  },
+  "s3": {
+   "prim": "/World/Shelves/N2",
+   "stops": [
+    {
+     "station_id": "s3_N2_C0",
+     "arm_station": "shelf_N2_C0",
+     "ports": {
+      "Slot_0": "N2_L0_0",
+      "Slot_4": "N2_L1_0"
+     }
+    },
+    {
+     "station_id": "s3_N2_C1",
+     "arm_station": "shelf_N2_C1",
+     "ports": {
+      "Slot_1": "N2_L0_1",
+      "Slot_5": "N2_L1_1"
+     }
+    },
+    {
+     "station_id": "s3_N2_C2",
+     "arm_station": "shelf_N2_C2",
+     "ports": {
+      "Slot_2": "N2_L0_2",
+      "Slot_6": "N2_L1_2"
+     }
+    },
+    {
+     "station_id": "s3_N2_C3",
+     "arm_station": "shelf_N2_C3",
+     "ports": {
+      "Slot_3": "N2_L0_3",
+      "Slot_7": "N2_L1_3"
+     }
+    }
+   ]
+  },
+  "s4": {
+   "prim": "/World/Shelves/E4",
+   "stops": [
+    {
+     "station_id": "s4_E4_C0",
+     "arm_station": "shelf_E4_C0",
+     "ports": {
+      "Slot_0": "E4_L0_0",
+      "Slot_4": "E4_L1_0"
+     }
+    },
+    {
+     "station_id": "s4_E4_C1",
+     "arm_station": "shelf_E4_C1",
+     "ports": {
+      "Slot_1": "E4_L0_1",
+      "Slot_5": "E4_L1_1"
+     }
+    },
+    {
+     "station_id": "s4_E4_C2",
+     "arm_station": "shelf_E4_C2",
+     "ports": {
+      "Slot_2": "E4_L0_2",
+      "Slot_6": "E4_L1_2"
+     }
+    },
+    {
+     "station_id": "s4_E4_C3",
+     "arm_station": "shelf_E4_C3",
+     "ports": {
+      "Slot_3": "E4_L0_3",
+      "Slot_7": "E4_L1_3"
+     }
+    }
+   ]
+  },
+  "s5": {
+   "prim": "/World/Shelves/E3",
+   "stops": [
+    {
+     "station_id": "s5_E3_C0",
+     "arm_station": "shelf_E3_C0",
+     "ports": {
+      "Slot_0": "E3_L0_0",
+      "Slot_4": "E3_L1_0"
+     }
+    },
+    {
+     "station_id": "s5_E3_C1",
+     "arm_station": "shelf_E3_C1",
+     "ports": {
+      "Slot_1": "E3_L0_1",
+      "Slot_5": "E3_L1_1"
+     }
+    },
+    {
+     "station_id": "s5_E3_C2",
+     "arm_station": "shelf_E3_C2",
+     "ports": {
+      "Slot_2": "E3_L0_2",
+      "Slot_6": "E3_L1_2"
+     }
+    },
+    {
+     "station_id": "s5_E3_C3",
+     "arm_station": "shelf_E3_C3",
+     "ports": {
+      "Slot_3": "E3_L0_3",
+      "Slot_7": "E3_L1_3"
+     }
+    }
+   ]
+  },
+  "s6": {
+   "prim": "/World/Shelves/E2",
+   "stops": [
+    {
+     "station_id": "s6_E2_C0",
+     "arm_station": "shelf_E2_C0",
+     "ports": {
+      "Slot_0": "E2_L0_0",
+      "Slot_4": "E2_L1_0"
+     }
+    },
+    {
+     "station_id": "s6_E2_C1",
+     "arm_station": "shelf_E2_C1",
+     "ports": {
+      "Slot_1": "E2_L0_1",
+      "Slot_5": "E2_L1_1"
+     }
+    },
+    {
+     "station_id": "s6_E2_C2",
+     "arm_station": "shelf_E2_C2",
+     "ports": {
+      "Slot_2": "E2_L0_2",
+      "Slot_6": "E2_L1_2"
+     }
+    },
+    {
+     "station_id": "s6_E2_C3",
+     "arm_station": "shelf_E2_C3",
+     "ports": {
+      "Slot_3": "E2_L0_3",
+      "Slot_7": "E2_L1_3"
+     }
+    }
+   ]
+  },
+  "s7": {
+   "prim": "/World/Shelves/E1",
+   "stops": [
+    {
+     "station_id": "s7_E1_C0",
+     "arm_station": "shelf_E1_C0",
+     "ports": {
+      "Slot_0": "E1_L0_0",
+      "Slot_4": "E1_L1_0"
+     }
+    },
+    {
+     "station_id": "s7_E1_C1",
+     "arm_station": "shelf_E1_C1",
+     "ports": {
+      "Slot_1": "E1_L0_1",
+      "Slot_5": "E1_L1_1"
+     }
+    },
+    {
+     "station_id": "s7_E1_C2",
+     "arm_station": "shelf_E1_C2",
+     "ports": {
+      "Slot_2": "E1_L0_2",
+      "Slot_6": "E1_L1_2"
+     }
+    },
+    {
+     "station_id": "s7_E1_C3",
+     "arm_station": "shelf_E1_C3",
+     "ports": {
+      "Slot_3": "E1_L0_3",
+      "Slot_7": "E1_L1_3"
+     }
+    }
+   ]
+  },
+  "s8": {
+   "prim": "/World/Shelves/E0",
+   "stops": [
+    {
+     "station_id": "s8_E0_C0",
+     "arm_station": "shelf_E0_C0",
+     "ports": {
+      "Slot_0": "E0_L0_0",
+      "Slot_4": "E0_L1_0"
+     }
+    },
+    {
+     "station_id": "s8_E0_C1",
+     "arm_station": "shelf_E0_C1",
+     "ports": {
+      "Slot_1": "E0_L0_1",
+      "Slot_5": "E0_L1_1"
+     }
+    },
+    {
+     "station_id": "s8_E0_C2",
+     "arm_station": "shelf_E0_C2",
+     "ports": {
+      "Slot_2": "E0_L0_2",
+      "Slot_6": "E0_L1_2"
+     }
+    },
+    {
+     "station_id": "s8_E0_C3",
+     "arm_station": "shelf_E0_C3",
+     "ports": {
+      "Slot_3": "E0_L0_3",
+      "Slot_7": "E0_L1_3"
+     }
+    }
+   ]
+  },
+  "d1": {
+   "prim": "/World/Shelves/E4_B",
+   "stops": [
+    {
+     "station_id": "d1_E4_B_C0",
+     "arm_station": "shelf_E4_B_C0",
+     "ports": {
+      "Slot_0": "E4_B_L0_0",
+      "Slot_4": "E4_B_L1_0"
+     }
+    },
+    {
+     "station_id": "d1_E4_B_C1",
+     "arm_station": "shelf_E4_B_C1",
+     "ports": {
+      "Slot_1": "E4_B_L0_1",
+      "Slot_5": "E4_B_L1_1"
+     }
+    },
+    {
+     "station_id": "d1_E4_B_C2",
+     "arm_station": "shelf_E4_B_C2",
+     "ports": {
+      "Slot_2": "E4_B_L0_2",
+      "Slot_6": "E4_B_L1_2"
+     }
+    },
+    {
+     "station_id": "d1_E4_B_C3",
+     "arm_station": "shelf_E4_B_C3",
+     "ports": {
+      "Slot_3": "E4_B_L0_3",
+      "Slot_7": "E4_B_L1_3"
+     }
+    }
+   ]
+  },
+  "d2": {
+   "prim": "/World/Shelves/E3_B",
+   "stops": [
+    {
+     "station_id": "d2_E3_B_C0",
+     "arm_station": "shelf_E3_B_C0",
+     "ports": {
+      "Slot_0": "E3_B_L0_0",
+      "Slot_4": "E3_B_L1_0"
+     }
+    },
+    {
+     "station_id": "d2_E3_B_C1",
+     "arm_station": "shelf_E3_B_C1",
+     "ports": {
+      "Slot_1": "E3_B_L0_1",
+      "Slot_5": "E3_B_L1_1"
+     }
+    },
+    {
+     "station_id": "d2_E3_B_C2",
+     "arm_station": "shelf_E3_B_C2",
+     "ports": {
+      "Slot_2": "E3_B_L0_2",
+      "Slot_6": "E3_B_L1_2"
+     }
+    },
+    {
+     "station_id": "d2_E3_B_C3",
+     "arm_station": "shelf_E3_B_C3",
+     "ports": {
+      "Slot_3": "E3_B_L0_3",
+      "Slot_7": "E3_B_L1_3"
+     }
+    }
+   ]
+  },
+  "d3": {
+   "prim": "/World/Shelves/E2_B",
+   "stops": [
+    {
+     "station_id": "d3_E2_B_C0",
+     "arm_station": "shelf_E2_B_C0",
+     "ports": {
+      "Slot_0": "E2_B_L0_0",
+      "Slot_4": "E2_B_L1_0"
+     }
+    },
+    {
+     "station_id": "d3_E2_B_C1",
+     "arm_station": "shelf_E2_B_C1",
+     "ports": {
+      "Slot_1": "E2_B_L0_1",
+      "Slot_5": "E2_B_L1_1"
+     }
+    },
+    {
+     "station_id": "d3_E2_B_C2",
+     "arm_station": "shelf_E2_B_C2",
+     "ports": {
+      "Slot_2": "E2_B_L0_2",
+      "Slot_6": "E2_B_L1_2"
+     }
+    },
+    {
+     "station_id": "d3_E2_B_C3",
+     "arm_station": "shelf_E2_B_C3",
+     "ports": {
+      "Slot_3": "E2_B_L0_3",
+      "Slot_7": "E2_B_L1_3"
+     }
+    }
+   ]
+  },
+  "d4": {
+   "prim": "/World/Shelves/E1_B",
+   "stops": [
+    {
+     "station_id": "d4_E1_B_C0",
+     "arm_station": "shelf_E1_B_C0",
+     "ports": {
+      "Slot_0": "E1_B_L0_0",
+      "Slot_4": "E1_B_L1_0"
+     }
+    },
+    {
+     "station_id": "d4_E1_B_C1",
+     "arm_station": "shelf_E1_B_C1",
+     "ports": {
+      "Slot_1": "E1_B_L0_1",
+      "Slot_5": "E1_B_L1_1"
+     }
+    },
+    {
+     "station_id": "d4_E1_B_C2",
+     "arm_station": "shelf_E1_B_C2",
+     "ports": {
+      "Slot_2": "E1_B_L0_2",
+      "Slot_6": "E1_B_L1_2"
+     }
+    },
+    {
+     "station_id": "d4_E1_B_C3",
+     "arm_station": "shelf_E1_B_C3",
+     "ports": {
+      "Slot_3": "E1_B_L0_3",
+      "Slot_7": "E1_B_L1_3"
+     }
+    }
+   ]
+  },
+  "d5": {
+   "prim": "/World/Shelves/E0_B",
+   "stops": [
+    {
+     "station_id": "d5_E0_B_C0",
+     "arm_station": "shelf_E0_B_C0",
+     "ports": {
+      "Slot_0": "E0_B_L0_0",
+      "Slot_4": "E0_B_L1_0"
+     }
+    },
+    {
+     "station_id": "d5_E0_B_C1",
+     "arm_station": "shelf_E0_B_C1",
+     "ports": {
+      "Slot_1": "E0_B_L0_1",
+      "Slot_5": "E0_B_L1_1"
+     }
+    },
+    {
+     "station_id": "d5_E0_B_C2",
+     "arm_station": "shelf_E0_B_C2",
+     "ports": {
+      "Slot_2": "E0_B_L0_2",
+      "Slot_6": "E0_B_L1_2"
+     }
+    },
+    {
+     "station_id": "d5_E0_B_C3",
+     "arm_station": "shelf_E0_B_C3",
+     "ports": {
+      "Slot_3": "E0_B_L0_3",
+      "Slot_7": "E0_B_L1_3"
+     }
+    }
+   ]
+  }
+ }
+}

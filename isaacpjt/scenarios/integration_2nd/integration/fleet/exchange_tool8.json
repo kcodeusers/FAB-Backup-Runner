@@ -2,7 +2,7 @@
  "_설명": "교환 시험(4대 구성의 셋째 로봇): s3 -> tool8(놓고 집기) -> d3. 좌표는 s1·s2 / tool6·tool7 / d1·d4 와 같은 규칙으로 계산 (통합 실행으로는 아직 안 돌려 봄)",
  "stations": [
   {
-   "station_id": "s3_c0",
+   "station_id": "s3_N2_C0",
    "frame_id": "map",
    "approach": [
     2.6,
@@ -27,7 +27,7 @@
    }
   },
   {
-   "station_id": "tool8",
+   "station_id": "tool8_LST10_B",
    "frame_id": "map",
    "approach": [
     -12.425,
@@ -63,7 +63,7 @@
    }
   },
   {
-   "station_id": "d3_c0",
+   "station_id": "d3_E2_B_C0",
    "frame_id": "map",
    "approach": [
     -17.865,

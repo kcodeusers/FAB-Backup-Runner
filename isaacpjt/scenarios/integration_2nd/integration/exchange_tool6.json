@@ -2,7 +2,7 @@
  "_설명": "교환 시험: s1 에서 미완 1개 -> tool6 LP1 에 놓고 같은 정차에서 LP0 완성품 집기 -> d1 에 반납",
  "stations": [
   {
-   "station_id": "s1_c0",
+   "station_id": "s1_N0_C0",
    "frame_id": "map",
    "approach": [
     -1.6,
@@ -27,7 +27,7 @@
    }
   },
   {
-   "station_id": "tool6",
+   "station_id": "tool6_EPR10_B",
    "frame_id": "map",
    "approach": [
     -12.225,
@@ -63,7 +63,7 @@
    }
   },
   {
-   "station_id": "d1_c0",
+   "station_id": "d1_E4_B_C0",
    "frame_id": "map",
    "approach": [
     -17.865,
