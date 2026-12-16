@@ -1,0 +1,32 @@
+{
+ "_설명": "프레임 원인 측정용: four_cam.json 에서 충전소 로봇(amr_04)을 뺀 3대",
+ "robots": [
+  {
+   "robot_id": "amr_01",
+   "amr": "amr_1",
+   "trial": "integration/exchange_tool6.json"
+  },
+  {
+   "robot_id": "amr_02",
+   "amr": "amr_2",
+   "robot_prim": "/World/FABMOVER_02",
+   "initial_pose": [
+    3.0,
+    3.0,
+    1.5707963267948966
+   ],
+   "trial": "integration/fleet/exchange_tool7_d5.json"
+  },
+  {
+   "robot_id": "amr_03",
+   "amr": "amr_3",
+   "robot_prim": "/World/FABMOVER_03",
+   "initial_pose": [
+    -3.0,
+    3.0,
+    1.5707963267948966
+   ],
+   "trial": "integration/fleet/exchange_tool8.json"
+  }
+ ]
+}

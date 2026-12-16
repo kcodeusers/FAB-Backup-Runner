@@ -1,0 +1,43 @@
+{
+ "_설명": "four_cam 과 같은 4대 구성인데 선반을 한 칸씩 띄움 (2026-12-16): amr_01 s1, amr_03 s3, amr_02 s5(동쪽 벽). 붙어 있는 s1·s2·s3 에 동시에 도착하면 서로 양보하다 엉켜서",
+ "robots": [
+  {
+   "robot_id": "amr_01",
+   "amr": "amr_1",
+   "trial": "integration/exchange_tool6.json"
+  },
+  {
+   "robot_id": "amr_02",
+   "amr": "amr_2",
+   "robot_prim": "/World/FABMOVER_02",
+   "initial_pose": [
+    3.0,
+    3.0,
+    1.5707963267948966
+   ],
+   "trial": "integration/fleet/exchange_s5_tool7_d5.json"
+  },
+  {
+   "robot_id": "amr_03",
+   "amr": "amr_3",
+   "robot_prim": "/World/FABMOVER_03",
+   "initial_pose": [
+    -3.0,
+    3.0,
+    1.5707963267948966
+   ],
+   "trial": "integration/fleet/exchange_tool8.json"
+  },
+  {
+   "robot_id": "amr_04",
+   "amr": "amr_4",
+   "robot_prim": "/World/FABMOVER_04",
+   "initial_pose": [
+    -12.0,
+    16.3,
+    -1.570793
+   ],
+   "parked": true
+  }
+ ]
+}

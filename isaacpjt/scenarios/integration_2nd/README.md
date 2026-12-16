@@ -1,0 +1,55 @@
+# integration_2nd — 2차 통합: 로봇 여러 대 통합 실행 (새 에셋 120 Hz 기준)
+
+- **담당**: 최희범
+- **하는 일**: 로봇 3대 작업 + 1대 충전소 대기로, 선반 적재 -> 장비 놓고 집기 -> 반납 선반 하역을 한 Isaac 에서 끝까지 돌린다
+- **상태 (2026-12-16)**: 개인 작업 폴더(`~/workspace/semi_fab`)의 최신본을 옮긴 것. 경로가 그 폴더 기준이라 **이 위치에서 바로 실행되지는 않는다**
+- **`integration_1st` 와의 관계**: 12-14 에 같은 코드에서 갈라졌다. `integration_1st` 는 관제 자동 운반(`run/auto_fleet.sh`)이 쓰고 있어 건드리지 않았다. 두 쪽을 합치는 일은 아래 "합칠 계획" 참고
+
+```
+tools/full_run.sh 이름 "환경변수"
+  └ tools/run_fleet_trial.py : Isaac · 주행 노드 · 로봇별 비전 서버 / 팔 서버 / 실행기를 띄움
+       ├ isaac/integrated_main.py       : 팀 바퀴 물리 주행 + 팔 실행기 (첫 로봇 + 동료 로봇)
+       ├ integration/fbr_nav_dual.py    : 주행 노드 하나가 로봇 전체 (Nav2 안 씀)
+       │    └ integration/fbr_nav_v2/   : 12-15 주행 묶음(병진 혼합 · 직진 1.5) + 아래 수정
+       └ integration/executor_load.py   : 팀 주행 실행기 + 정차마다 적재 / 하역 호출
+distributed/ : 손목 비전 · 센서를 ROS 토픽 너머로 나눠 돌리기 (노트북 분리 구성 시험)
+```
+
+## 확인된 것 (Isaac, 4대 전체 실행, 2026-12-16)
+
+| 항목 | 결과 |
+|---|---|
+| 새 에셋 (#55: 120 Hz · 롤러 접촉 구 16개) 그대로 | 3대 완주, 실제 910 s, 팔 작업 실패 0, 놓은 자리 0.1~0.4 mm, 손목 비전 모두 한 번에 통과 |
+| 나눠 돌리기 (`distributed/`) | 손목 비전을 토픽으로(찍을 때만 0.4 MB, 통신 20~40 ms), 로봇 카메라 깊이 6줄기 10 Hz(62 Mbit/s)를 다른 자리에서 받아도 3대 완주. 위치 메시지 간격 그대로(32 ms) |
+| 그리기를 필요한 장에만 (`FAB_RENDER_NEED=1`, `tools/run_base.env` 에 켜 둠): 손목 카메라가 켜진 때와 로봇 카메라가 읽을 차례(10 Hz)에만 그림 | 한 번 실행: 3대 완주, 실제 910 s -> 741 s, 주행 구간 한 장 49.9 -> 39.5 ms. 로봇 카메라 9.9 Hz · 위치 30 Hz 그대로, 팔 작업 실패 0, 놓은 자리 0.1~0.4 mm |
+| 주행 수정 `FAB_HOLO_BRAKE=1` (실제 속도로 멈추는 거리 계산) · `FAB_HOLO_PRETURN=1` (가면서 미리 돌기) | 4대 실행 여러 번 완주 |
+
+## 아직 안 된 것 · 알려진 문제
+
+- **주행 안전**: 4대 실행 5번 중 2번 장비 모서리를 받음(굽은 길에서 바깥으로 밀림), 장비 옆 · 도킹한 로봇 앞을 0~3 cm 로 지난 적 있음.
+  고치는 코드는 들어 있으나 **검증 전이라 기본은 꺼짐**: `FAB_HOLO_CURVE` · `FAB_HOLO_CLEAR`(길 기준 속도 한도), `FAB_PLAN_BODY` · `FAB_PLAN_SOFT` · `FAB_PLAN_RHARD_EXTRA`(길 짜기에 차체 모양 · 다른 로봇 자리 반영), `FAB_HOLO_TAIL`, `FAB_NAV_EGRESS`
+- 도킹 직후 `stop_lost_waiting_work_permit` 가 가끔 남 (원인 미확인)
+- 그리기를 별도 스레드로(`FAB_ASYNC_RENDER=1`, Isaac 비동기 렌더링): 켜도 한 장 시간이 그대로였음 (주행 구간 51.8 ms, 끈 실행 49.9 ms). 기본은 꺼짐
+- 이 위치에서 실행되도록 경로 정리, 팔 계획(`runs/stations_dual_home`, 새 정차 자세 기준 86 MB)과 비전 가중치는 올리지 않음
+
+## 합칠 계획 (`integration_1st` 관제 쪽 <-> 이 폴더)
+
+| 기능 | 관제 쪽 (`integration_1st`) | 이 폴더 | 합칠 때 |
+|---|---|---|---|
+| 로봇 여러 대 구조 | `FleetArmHook` · `robot_io` | 첫 로봇 + 동료 목록(`--peers`) | 관제 쪽 구조를 바탕으로 |
+| 실행기 | `tools/run_integrated_trial.py` (`run/auto_fleet.sh` · `run/dual_trial.py` 가 부름) | `tools/run_fleet_trial.py` | 관제 실행기에 아래 기능을 옮김 |
+| 스토커 재고 · 장비 주기 · 작업 허가 감시 | 있음 (`fab_stocker_inventory.py` · `fab_tool_cycle.py`) | 없음 | 그대로 유지 |
+| 프레임 절감 (Fabric · 그리기 30 Hz · 찍을 때만 카메라 · 서 있는 로봇 물리 제외) | 없음 | 있음 (기본값) | 옮김 |
+| 주행 | 팀 기준 주행 | 12-15 주행 묶음 + 수정 | 정해야 함 |
+| 손목 비전 분리 · 로봇 카메라 | 없음 | 있음 | 옮김 |
+| 작업 받기 | 관제가 실행 중에 줌 (`/fabflow/amr_N/run_job`) | 시작할 때 작업표(`integration/fleet/*.json`) | 관제 방식으로 |
+
+자동 3방향 합치기를 해 보면 `integrated_main.py` 28곳 등 41곳이 겹친다. 줄 단위가 아니라 기능 단위로 옮겨야 한다.
+
+## 실행 (`~/workspace/semi_fab` 기준)
+
+```bash
+FLEET=integration/fleet/four_cam.json METHOD=H2C:yolo11s_pose WALL=2700 bash tools/full_run.sh 이름 "$(cat tools/run_base.env) FAB_HOLO_BRAKE=1 FAB_HOLO_PRETURN=1 FBR_HOLO_TURN_NEAR=7"
+```
+
+`integration/fbr_nav_v2/` 의 `holonomic.py` · `split_speed.py` 는 12-15 에 받은 주행 묶음이 원본이고(`CHANGES_v2_원본.md`), 그 위에 위 스위치들을 얹었다.

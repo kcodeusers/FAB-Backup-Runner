@@ -1,0 +1,112 @@
+{
+ "_설명": "교환 시험(4대 구성의 둘째 로봇, 선반을 띄운 배치 2026-12-16): s5(동쪽 벽 E3) -> tool7(놓고 집기) -> d5. s1·s3·s5 로 한 칸씩 띄워 선반 앞에서 서로 양보하다 엉키는 것을 피함",
+ "stations": [
+  {
+   "station_id": "s5_c0",
+   "frame_id": "map",
+   "approach": [
+    3.85,
+    9.2,
+    3.141592653589793
+   ],
+   "dock": [
+    5.062,
+    9.2,
+    3.141592653589793
+   ],
+   "dock_direction": -1,
+   "arm": {
+    "op": "load",
+    "station": "shelf_E3_C0",
+    "pods": [
+     "E3_L0_0"
+    ],
+    "rack_slots": [
+     "S4"
+    ]
+   }
+  },
+  {
+   "station_id": "tool7",
+   "frame_id": "map",
+   "approach": [
+    -13.025,
+    9.85,
+    -3.141592653589793
+   ],
+   "dock": [
+    -11.813,
+    9.85,
+    -3.141592653589793
+   ],
+   "dock_direction": -1,
+   "arm": {
+    "op": "unload",
+    "station": "tool_EOX10_B",
+    "count": 1,
+    "ports": [
+     "EOX10_B_LP1"
+    ],
+    "rack_slots": [
+     "S4"
+    ],
+    "then": {
+     "op": "load",
+     "station": "tool_EOX10_B",
+     "pods": [
+      "EOX10_B_LP0"
+     ],
+     "rack_slots": [
+      "S4"
+     ]
+    }
+   }
+  },
+  {
+   "station_id": "d5_c0",
+   "frame_id": "map",
+   "approach": [
+    -17.865,
+    2.1,
+    0.0
+   ],
+   "dock": [
+    -19.077,
+    2.1,
+    0.0
+   ],
+   "dock_direction": -1,
+   "arm": {
+    "op": "unload",
+    "station": "shelf_E0_B_C0",
+    "count": 1,
+    "ports": [
+     "E0_B_L1_0"
+    ],
+    "rack_slots": [
+     "S4"
+    ]
+   }
+  }
+ ],
+ "timeout_sim_s": 3000.0,
+ "reservation": {
+  "center_bounds_m": [
+   -19.68,
+   5.66,
+   -0.6,
+   16.68
+  ],
+  "valid_until_sim_s": 4800.0
+ },
+ "mock_arm_duration_s": 1000000000.0,
+ "egress_to_approach": true,
+ "_arm_empty": {
+  "tool_EOX10_B": [
+   "EOX10_B_LP1"
+  ],
+  "shelf_E0_B_C0": [
+   "E0_B_L1_0"
+  ]
+ }
+}
