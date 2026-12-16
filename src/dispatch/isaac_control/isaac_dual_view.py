@@ -7,9 +7,9 @@
 팔 작업은 dual_fleet 의 시간 대기.
 
     # Isaac Sim 5.1 파이썬 (저장소 루트에서)
-    FBR_HOLO=1 ~/isaacsim/python.sh src/dispatch/isaac_control/isaac_dual_view.py --minutes 5 --seed 1 \\
+    FBR_MAP=dual ~/isaacsim/python.sh src/dispatch/isaac_control/isaac_dual_view.py --minutes 5 --seed 1 \\
         --out ~/fbr_runs/dualview/holo_s1
-    # 병진 끄고(직진+회전, 직진만 1.5): FBR_HOLO 빼기 / 1.0 고정 비교: FBR_SPLIT=0
+    # dual 은 병진이 기본으로 켜짐. 병진 끄고(직진+회전, 직진만 1.5): FBR_HOLO=0 / 1.0 고정 비교: FBR_SPLIT=0
 
 출력(--out): summary.json (dual_fleet 요약 + 주행 방식 시간 + 감지 칸 출처 + 실시간 배율), frames.jsonl (1 s 마다),
 shot_*.png (--shots 시각마다 화면).
@@ -55,6 +55,7 @@ from isaacsim.core.utils.stage import get_current_stage, open_stage  # noqa: E40
 from isaacsim.core.utils.viewports import set_camera_view  # noqa: E402
 from pxr import Gf, UsdGeom  # noqa: E402
 
+from fbr_nav import holonomic as HOLO, split_speed as SPLIT  # noqa: E402
 from fbr_nav.costmap import CAM, LIDAR  # noqa: E402
 from isaac_control.isaac_nav import DebugDraw, ObstacleSpawner  # noqa: E402
 from sim import dual_fleet  # noqa: E402
@@ -167,7 +168,9 @@ def main():
     wall = time.monotonic() - (S["wall0"] or time.monotonic())
     drive = sum(m["drive"] for m in S["mode_s"].values())
     summ["isaac_view"] = dict(
-        FBR_HOLO=os.environ.get("FBR_HOLO", "0"), FBR_SPLIT=os.environ.get("FBR_SPLIT", "1"),
+        # 환경변수 글자가 아니라 실제로 쓴 설정 (dual 은 FBR_HOLO 를 안 줘도 병진이 켜짐)
+        FBR_HOLO=str(int(HOLO.ON)), FBR_SPLIT=str(int(SPLIT.ON)), FBR_SIDESTEP=str(int(HOLO.SIDESTEP)),
+        FBR_PARK=str(int(dual_fleet.PARK_ON)),
         실시간배율=round((S["last_t"] or 0) / wall, 3) if wall > 0 else None, 벽시계s=round(wall, 1),
         주행s=round(drive, 1), 병진s=round(sum(m["holo"] for m in S["mode_s"].values()), 1),
         직진1초과s=round(sum(m["fwd15"] for m in S["mode_s"].values()), 1),

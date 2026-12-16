@@ -206,7 +206,10 @@ class DualSite:
             for r in v["stops"]:
                 if not r["arm_plan"]:
                     continue
-                picks = [dict(team_port=p["team_port"], pick=p["pick"], can_pick=True, can_drop=True,
+                kind = self.stops[r["station_id"]].kind
+                # 선반 용도대로: 공급 선반(todo)은 꺼내기만, 반납 선반(done)은 내려놓기만, 장비(tool)는 둘 다
+                cp, cd = {"todo": (True, False), "done": (False, True)}.get(kind, (True, True))
+                picks = [dict(team_port=p["team_port"], pick=p["pick"], can_pick=cp, can_drop=cd,
                               rack_slots=p["rack_slots"], drop_rack_slots=p["rack_slots"]) for p in r["picks"]]
                 stops.append(dict(station_id=r["station_id"], frame_id="map", arm_station=r["arm_station"],
                                   approach=r["approach"], dock=r["dock"], dock_direction=-1, picks=picks))

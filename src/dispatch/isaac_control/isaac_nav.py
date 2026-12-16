@@ -31,6 +31,8 @@ class NavFleet:
         self.robot = load_robot()
         self.tm = TrafficManager(self.robot)
         self.navs = {n: Navigator(n, mode, self.robot, self.tm) for n in names}
+        for nv in self.navs.values():
+            nv.lateral_cmd = True          # 아래 적분이 차체 옆 속도(vy)까지 반영 → 병진 사용 가능
         self.vel = {n: (0.0, 0.0) for n in names}
         self.sensors = sensors
         self.actors = [m for m in movers if hasattr(m, "update")]
@@ -172,7 +174,10 @@ class NavFleet:
             for name in now - self._touch[n]:
                 b = boxes[name]
                 lx = math.cos(th) * (b.cx - x) + math.sin(th) * (b.cy - y)
-                fault = (v > 0.1 and lx > cxl + 0.2) or (v < -0.1 and lx < cxl - 0.2) or abs(w) > 0.1
+                ly = -math.sin(th) * (b.cx - x) + math.cos(th) * (b.cy - y)
+                vy = getattr(self.navs[n], "vy", 0.0)                   # 병진(옆) 이동으로 닿은 것도 AMR 잘못
+                fault = (v > 0.1 and lx > cxl + 0.2) or (v < -0.1 and lx < cxl - 0.2) or abs(w) > 0.1 \
+                    or (vy > 0.1 and ly > 0.1) or (vy < -0.1 and ly < -0.1)
                 self.safety["contacts"] += 1
                 self.safety["collisions"] += fault
                 ev.append(f"[{'충돌' if fault else '접촉'}] {n} ↔ {name} v={v:.2f} w={w:.2f} 상태 {self.navs[n].state} "

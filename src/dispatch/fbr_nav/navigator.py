@@ -56,6 +56,11 @@ PPL_R = float(os.environ.get("FBR_PPL_R", "3.0"))
 PPL_V = float(os.environ.get("FBR_PPL_V", "0.5"))
 
 class Navigator:
+    # 명령 소비자가 차체 옆 속도(nav.vy → Twist.linear.y)를 실제로 보내는지. 기본 False:
+    # 옆 속도를 버리는 소비자(예: integ/fbr_nav_node.py 는 linear.x · angular.z 만 발행)에서 병진이 켜지면
+    # 검사한 궤적과 실제 움직임이 달라진다 → 그런 곳에선 병진을 쓰지 않는다. NavFleet(시뮬 · Isaac)은 vy 까지 적분하므로 True.
+    lateral_cmd = False
+
     def __init__(self, name: str, mode: str = "fusion", robot: RobotModel | None = None,
                  traffic: TrafficManager | None = None, replan_period=1.0):
         self.name = name
@@ -199,7 +204,7 @@ class Navigator:
         if self.state in ("DOCK", "ALIGN", "APPROACH") and self.goal:
             plan = [pose[:2], self.goal[:2]]
         vy = getattr(self, "vy", 0.0)
-        holo = HOLO.ON and st == "DRIVE" and self.state == "DRIVE" and abs(vy) > 0.05
+        holo = HOLO.ON and self.lateral_cmd and st == "DRIVE" and self.state == "DRIVE" and abs(vy) > 0.05
         if holo:                                     # 병진 중: 예측 속도 = 속도 벡터 크기, 몸 방향 고정 (traffic.predict)
             v = math.hypot(v, vy)
         sh = Shared(self.name, tuple(pose), v, plan, self.hot, self.loaded, rem, st, holo=holo)
@@ -554,7 +559,7 @@ class Navigator:
                 k = s0 + ("_정지_" + self._why if abs(out[0]) < 0.02 and abs(out[1]) < 0.02 else "_회전" if abs(out[0]) < 0.02 else "_이동")
                 ss[k] = ss.get(k, 0.0) + dt
         out = self._guard(pose, v, w, out, dt)
-        if HOLO.ON:                                   # 메카넘 병진(옆·대각) 모드 — 오프라인 비교용
+        if HOLO.ON and self.lateral_cmd:              # 메카넘 병진(옆·대각): 명령 소비자가 옆 속도(nav.vy)를 실제로 낼 때만
             out = HOLO.apply(self, t, pose, v, w, out, dt)
         if SPLIT.active(self):                        # 순수 직진만 1.5 m/s, 그 밖은 1.0 (guard → holo → split)
             out = SPLIT.apply(self, t, pose, v, w, out, dt)

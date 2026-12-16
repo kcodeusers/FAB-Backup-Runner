@@ -47,6 +47,8 @@ FLOW_S_PER_M = 1.0      # 사람 흐름 띠 안을 지나는 1 m 당
 
 
 def band_of(path):
+    if path is None or len(path) < 2:      # 빈 경로(시작 칸이 막힘 등) → 통로 판단 없음, 기존처럼 빈 계획 그대로
+        return None
     ys = [p[1] for p in _sample(path) if X0 <= p[0] <= X1]
     if len(ys) < 5:
         return None
@@ -179,6 +181,8 @@ def plan(nav, t, pose, target, extra):
     gp = nav.gp
     gp.plan_field(target[:2], extra)
     A = gp.path(pose[:2])
+    if not A:                              # 빈 경로는 navigator 가 기존처럼 처리
+        return A
     bA = band_of(A)
     st = nav.__dict__.setdefault("corr", {"choice": None, "target": None, "log": []})
     tkey = (round(float(target[0]), 1), round(float(target[1]), 1))

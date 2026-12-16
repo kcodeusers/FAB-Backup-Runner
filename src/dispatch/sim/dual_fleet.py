@@ -274,6 +274,7 @@ def run(seed=1, minutes=30.0, dt=1 / 30, n_robots=4, n_run=3, workers=2, vmax=No
     # 충전 패드끼리 2 m 간격이라 동시에 빠지면 바로 엉킴 → 한 대씩 20 s 간격으로 출발 (실제 관제도 순차 출고)
     ready = {n: 1.0 + 20.0 * k for k, n in enumerate(names)}
     trip, moving = {}, set()
+    trip_len = {n: 0.0 for n in names}               # 운반별 실제 이동 거리 (자세 변화 누적: 병진 옆 이동 · 도킹 직선 포함)
     trace = []
     trips, events = [], []
     M = {"min_gap": 9.0, "gap_viol": 0, "collisions": 0, "contacts": 0, "min_person": 9.0, "aborts": 0,
@@ -344,6 +345,7 @@ def run(seed=1, minutes=30.0, dt=1 / 30, n_robots=4, n_run=3, workers=2, vmax=No
                    "best": math.dist(pose[n][:2], st.approach[:2]), "best_t": t, "met": set(), "met_min": 9.0,
                    "x0": pose[n][0]}
         dock_of[n] = st
+        trip_len[n] = 0.0
         phase[n] = "nav"
         moving.add(n)
 
@@ -369,7 +371,7 @@ def run(seed=1, minutes=30.0, dt=1 / 30, n_robots=4, n_run=3, workers=2, vmax=No
         tr = trip[n]
         nv = fleet.navs[n]
         st_, b = nv.stats, tr["base"]
-        dist = st_["dist"] - b["dist"] + (1.2 if ok else 0.0)
+        dist = trip_len[n]
         ideal = (tr["ref"] - 1.2) / nv.robot.v_max + 1.2 / max(dock_v, 1e-3)
         rec = {"robot": n, "stop": tr["stop"], "kind": tr["kind"], "ok": ok, "t0": round(tr["t0"], 1),
                "s": round(t - tr["t0"], 1), "nav_s": round(tr.get("t_nav", t) - tr["t0"], 1), "dist": round(dist, 2),
@@ -384,6 +386,7 @@ def run(seed=1, minutes=30.0, dt=1 / 30, n_robots=4, n_run=3, workers=2, vmax=No
         return rec
 
     while t < T:
+        pose0 = dict(pose)
         note = disp.advance(t, moving)
         if note:
             log(note)
@@ -444,6 +447,8 @@ def run(seed=1, minutes=30.0, dt=1 / 30, n_robots=4, n_run=3, workers=2, vmax=No
                 parked.pop(n, None)
                 start_trip(n, *task)
         pose = fleet.tick(t, pose, moving, sense={n for n in names if phase[n] != "idle"})
+        for n in names:
+            trip_len[n] += math.dist(pose0[n][:2], pose[n][:2])
         for n in list(moving):
             tr = trip[n]
             nv = fleet.navs[n]
@@ -490,7 +495,8 @@ def run(seed=1, minutes=30.0, dt=1 / 30, n_robots=4, n_run=3, workers=2, vmax=No
             for n in names:
                 rb = world.robot_box_at(rad[n], n)
                 v, w_ = fleet.vel[n]
-                mv = abs(v) > 0.05 or abs(w_) > 0.1
+                vy_ = getattr(fleet.navs[n], "vy", 0.0)
+                mv = math.hypot(v, vy_) > 0.05 or abs(w_) > 0.1      # 병진(옆) 이동도 움직이는 중
                 now = set()
                 for m in world.movers:
                     for bx in m.boxes(t):
@@ -526,7 +532,9 @@ def run(seed=1, minutes=30.0, dt=1 / 30, n_robots=4, n_run=3, workers=2, vmax=No
                 prev_rb[n] = rb
                 for nm in now - touching[n]:
                     M["contacts"] += 1
-                    fault = abs(v) > 0.1 or abs(w_) > 0.1
+                    bx_ = next((b_ for m_ in world.movers for b_ in m_.boxes(t) if b_.name == nm), None)
+                    ly = 0.0 if bx_ is None else -math.sin(rad[n][2]) * (bx_.cx - rad[n][0]) + math.cos(rad[n][2]) * (bx_.cy - rad[n][1])
+                    fault = abs(v) > 0.1 or abs(w_) > 0.1 or (vy_ > 0.1 and ly > 0.1) or (vy_ < -0.1 and ly < -0.1)
                     M["collisions"] += int(fault)
                     log(f"[{'충돌' if fault else '접촉'}] {n} ↔ {nm} v={v:.2f} w={w_:.2f} 상태 {fleet.navs[n].state}")
                 touching[n] = now
