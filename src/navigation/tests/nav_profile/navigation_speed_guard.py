@@ -1,13 +1,13 @@
 """Optional speed/normal-obstacle arbitration inside the existing Executor.
 
-Reuses its raw-costmap DockObstacleGuard and Nav2 SpeedLimit. No extra cmd_vel
-publisher, route planner, arm commands, GT obstacle input or fault recovery.
+Reuses the raw-costmap DockObstacleGuard. Nav2 resumes with a fresh plan;
+FBR resumes with fresh velocity commands through the same braking check.
 """
 import math
 import time
 from nav_msgs.msg import Path
 from nav2_msgs.msg import SpeedLimit
-from safety import DockHold
+from safety import NAV_COMMAND_MAX_AGE_S, DockHold, fresh, stopped
 import sys
 from pathlib import Path as FilePath
 _helpers=FilePath(__file__).resolve().parents[2]/'scripts'
@@ -21,6 +21,9 @@ class NavigationSpeedGuard:
             raise ValueError('This commissioning guard requires the existing GT map-to-odom identity bridge; AMCL transform support is not validated')
         self.node, self.guard = node, guard
         self.settings=node.cfg['navigation_speed_control']
+        self.resume_source = self.settings.get('resume_source', 'nav2')
+        if self.resume_source not in ('nav2', 'fbr'):
+            raise ValueError('Obstacle resume source must be nav2 or fbr')
         limits=node.cfg['isaac_command_profile']['cmd_vel_limits']
         self.maneuver_maximum = float(limits.get('translation_m_s', limits['linear_m_s']))
         self.maximum = float(limits.get('forward_only_m_s', self.maneuver_maximum))
@@ -37,8 +40,9 @@ class NavigationSpeedGuard:
                 or not self.slow<=self.avoidance<=self.stage
                 or not 0<self.turn<=self.maximum or not 0<self.turn_w<=self.angular_maximum):
             raise ValueError('Invalid commissioned speed limits')
-        self.publisher=node.create_publisher(SpeedLimit,'speed_limit',10)
-        node.create_subscription(Path,'plan',self.plan,10)
+        if self.resume_source == 'nav2':
+            self.publisher=node.create_publisher(SpeedLimit,'speed_limit',10)
+            node.create_subscription(Path,'plan',self.plan,10)
         self.plan_stamp=-1.;self.plan_points=0;self.generation=-1
         self.hold=DockHold();self.phase='CRUISE';self.stopped_at=None
         self.last_limit=None;self.last_publish=-1.;self.details={}
@@ -120,8 +124,9 @@ class NavigationSpeedGuard:
         cap=cruise
         if obstacle<lookahead or distance<lookahead:cap=min(cap,self.slow)
         if abs(rw)>self.settings['turn_threshold_rps']:cap=min(cap,self.turn)
-        if self.phase in ('STOPPING','WAIT_REPLAN'):cap=min(cap,self.slow)
-        self.publish_limit(cap,now)
+        waiting_for_resume = self.phase in ('STOPPING', 'WAIT_REPLAN', 'WAIT_FBR')
+        if waiting_for_resume:cap=min(cap,self.slow)
+        if self.resume_source == 'nav2':self.publish_limit(cap,now)
         vx=max(-self.axis_caps[0],min(self.axis_caps[0],rx));vy=max(-self.axis_caps[1],min(self.axis_caps[1],ry))
         length=math.hypot(vx,vy)
         if length>cap:vx*=cap/length;vy*=cap/length
@@ -132,15 +137,24 @@ class NavigationSpeedGuard:
         geometry_ready=(not check['blocked'] or check.get('reason')=='occupied_braking_sweep')
         if ((self.phase=='CRUISE' and geometry_ready and relevant_obstacle) or
                 (check['blocked'] and check.get('reason')=='occupied_braking_sweep'
-                 and self.phase not in ('STOPPING','WAIT_REPLAN'))):
+                 and not waiting_for_resume)):
             self.phase='STOPPING';self.hold=DockHold();self.stopped_at=None
             n.event('normal_obstacle_stop_requested')
         if self.phase=='STOPPING':
-            stopped=n.v<=n.cfg['dock_entry']['linear_mps'] and abs(n.w)<=n.cfg['dock_entry']['angular_rps']
-            if self.hold.update(stopped,now,n.cfg['dock']['hold_s']):
-                self.phase='WAIT_REPLAN';self.stopped_at=now
+            if self.hold.update(stopped(n.v, n.w, n.cfg['dock_entry']), now, n.cfg['dock']['hold_s']):
+                self.phase = 'WAIT_FBR' if self.resume_source == 'fbr' else 'WAIT_REPLAN'
+                self.stopped_at=now
                 n.event('normal_obstacle_measured_stop')
             output=zero
+        elif self.phase == 'WAIT_FBR':
+            ready = (any(command) and self.stopped_at < n.nav_stamp
+                     and fresh(n.nav_stamp, now, NAV_COMMAND_MAX_AGE_S) and not check['blocked']
+                     and stopped(n.v, n.w, n.cfg['dock_entry'])
+                     and (not holo or n.runtime_permit('travel_permit', now)))
+            output = command if ready else zero
+            if ready:
+                self.phase = 'AVOIDING'
+                n.event('normal_obstacle_fresh_fbr_command_resume')
         elif self.phase=='WAIT_REPLAN':
             if self.stopped_at<=self.plan_stamp<=now and not check['blocked']:
                 right=getattr(n,'right_preference',None)
@@ -157,7 +171,7 @@ class NavigationSpeedGuard:
             output=zero if check['blocked'] else command
             # Near-obstacle/turn caps and the independent braking sweep remain
             # active at the explicitly configured clear-detour ceiling.
-        self.details=dict(phase=self.phase,design_maximum_mps=self.maximum,
+        self.details=dict(phase=self.phase,resume_source=self.resume_source,design_maximum_mps=self.maximum,
             design_maximum_rps=self.angular_maximum,stage_mps=self.stage,avoidance_cruise_mps=self.avoidance,context_mps=cap,
             obstacle_corridor_distance_m=obstacle,context_lookahead_m=lookahead,
             approach_distance_m=distance,relevant_corridor_obstacle=relevant_obstacle,plan_stamp=self.plan_stamp,plan_points=self.plan_points,

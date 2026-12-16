@@ -2,6 +2,9 @@
 from math import atan2, sin, cos, hypot, isfinite
 
 
+NAV_COMMAND_MAX_AGE_S = 0.2
+
+
 def angle(value):
     return atan2(sin(value), cos(value))
 

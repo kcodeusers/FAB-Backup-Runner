@@ -205,6 +205,9 @@ class DualFleetConfiguration(unittest.TestCase):
                 self.assertEqual([round(math.degrees(angle), 5) for angle in angles], [-180, -90, -90, 90, -90, 0])
                 self.assertEqual(profile["dock_control"]["fine_position_m"], .05)
                 self.assertTrue(profile["dock_obstacle_guard"]["enabled"])
+                self.assertEqual(profile["dock_obstacle_guard"]["limiter_period_s"], 1 / 120)
+                self.assertEqual(profile["navigation_speed_control"]["resume_source"], "fbr")
+                self.assertFalse(profile["right_hand_preference"])
             arms = json.loads((output / "profile/arm_stations.json").read_text())
             for name, arm in arms.items():
                 expected = "stations" if name == "tool_DOX10" else "stations_dual_home"

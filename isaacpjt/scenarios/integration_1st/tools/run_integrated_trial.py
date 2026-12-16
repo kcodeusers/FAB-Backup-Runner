@@ -118,6 +118,8 @@ def main(scenario=SEMI):
     cfg = configure_fleet(TEAM, cfg, a, fleet_runtime)
     if second_integration:
         cfg.setdefault("dock_control", {}).setdefault("fine_position_m", .05)
+        cfg.setdefault("navigation_speed_control", {})["resume_source"] = "fbr"
+        cfg["right_hand_preference"] = {}
     peers = cfg.get("test_robot_peers", [])
     if peers and (not fleet_runtime or model["base"]["drive"] != "mecanum_4wd"):
         p.error("다중 AMR 팔 실행은 메카넘 fleet 프로필에서 지원합니다.")
