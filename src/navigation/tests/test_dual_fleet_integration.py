@@ -182,6 +182,23 @@ class DualFleetConfiguration(unittest.TestCase):
             self.assertFalse(readiness["gui"])
             self.assertEqual(len(readiness["equipment"]), 8)
 
+    def test_full_run_control_prepares_live_dispatch_with_the_requested_method(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            output = Path(tmp) / "control"
+            result = subprocess.run(
+                ["bash", str(REPO / "isaacpjt/scenarios/integration_2nd/tools/full_run.sh"),
+                 "--control", "test", "--gui", "--prepare-only", "--output", str(output)],
+                check=True, capture_output=True, text=True,
+                env=dict(os.environ, FAB_URL="http://10.10.0.3:8000", METHOD="H2C:yolo11s_pose", WALL="60"),
+            )
+            self.assertIn(str(output), result.stdout)
+            readiness = json.loads((output / "integration_readiness.json").read_text())
+            self.assertEqual(readiness["integration"], "integration_2nd")
+            self.assertEqual(readiness["control_bridges"], [f"amr_{i}" for i in range(1, 5)])
+            self.assertEqual(readiness["vision_method"], "H2C:yolo11s_pose")
+            self.assertEqual(len(readiness["equipment"]), 8)
+            self.assertTrue(readiness["gui"])
+
     def test_full_site_prepares_all_shared_facilities_with_physical_ports(self):
         with tempfile.TemporaryDirectory() as tmp:
             output = Path(tmp) / "full_site"

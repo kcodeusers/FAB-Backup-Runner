@@ -132,6 +132,17 @@ FBR이 발행한 코스트맵을 사용한다. 관제가 실행 중에 배차하
 붙인다. `--prepare-only`로 설정을 점검할 수 있다. 두 실행 방식의 브리지가 같은 AMR을
 맡지 않도록 이 명령을 쓰기 전에 해당 AMR의 기존 브리지를 종료한다.
 
+`full_run.sh`로 실행하는 팀원은 레포 루트에서 `--control`을 지정한다.
+
+```bash
+FAB_URL=http://10.10.0.3:8000 METHOD=H2C:yolo11s_pose \
+  bash isaacpjt/scenarios/integration_2nd/tools/full_run.sh --control 시험1 --gui
+```
+
+관제의 `--full-site --amrs 4` 설정에 맞춰 실행되고, AMR 브리지 4개가 함께 시작된다.
+결과 경로는 `isaacpjt/scenarios/integration_2nd/runs/fleet/시험1`이다. `WALL`을 주면
+실행 시간 상한을 초 단위로 설정한다. 시험 중 수행할 작업은 관제에서 배정한다.
+
 ### 관제와 Isaac 재시작 후 재고 복원
 
 운반·공정·재고 수정이 모두 끝난 상태에서 라인을 일시정지하고 이전 Isaac을 종료한다.
