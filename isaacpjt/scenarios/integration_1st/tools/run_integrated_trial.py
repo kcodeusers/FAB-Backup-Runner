@@ -90,15 +90,17 @@ def main():
     if peers and (not fleet_runtime or model["base"]["drive"] != "mecanum_4wd"):
         p.error("다중 AMR 팔 실행은 메카넘 fleet 프로필에서 지원합니다.")
     if peers:
-        if (cfg["robot_id"] != "amr_01" or len(peers) != 1
-                or peers[0].get("robot_id") != "amr_02"
-                or peers[0].get("robot_prim") != "/World/FABMOVER_02"
-                or set(peers[0]) != {"robot_id", "robot_prim", "initial_pose"}):
-            p.error("2대 운전에는 amr_01과 amr_02의 독립 프림 및 시작 자세가 필요합니다.")
-        pose = peers[0]["initial_pose"]
-        if len(pose) != 3 or not all(math.isfinite(value) for value in pose):
-            p.error("amr_02 initial_pose에 유효한 x, y, yaw를 지정하세요.")
-        cfg["peer_robot_ids"] = ["amr_02"]
+        if cfg["robot_id"] != "amr_01":
+            p.error("메카넘 fleet의 첫 AMR ID는 amr_01이어야 합니다.")
+        for index, peer in enumerate(peers, start=2):
+            if (set(peer) != {"robot_id", "robot_prim", "initial_pose"}
+                    or peer["robot_id"] != f"amr_{index:02d}"
+                    or peer["robot_prim"] != f"/World/FABMOVER_{index:02d}"):
+                p.error(f"AMR {index}의 로봇 ID와 Isaac 프림을 확인하세요.")
+            pose = peer["initial_pose"]
+            if len(pose) != 3 or not all(math.isfinite(value) for value in pose):
+                p.error(f"AMR {index} initial_pose에 유효한 x, y, yaw를 지정하세요.")
+        cfg["peer_robot_ids"] = [peer["robot_id"] for peer in peers]
         cfg["publish_clock"] = True
     if a.travel_posture_file:cfg['agreed_travel_posture']=json.loads(a.travel_posture_file.read_text())
     _,cfg=effective_configuration(TEAM / 'isaacpjt/amr_arm',cfg)
@@ -139,19 +141,22 @@ def main():
             stations[st]["empty"] = names
         (profile / "arm_stations.json").write_text(json.dumps(stations, indent=2))
     robots = [(cfg["robot_id"], "amr_1", profile, run)]
-    for spec in peers:
+    all_robot_ids = [cfg["robot_id"], *cfg.get("peer_robot_ids", [])]
+    for index, spec in enumerate(peers, start=2):
         robot_id = spec["robot_id"]
+        amr = f"amr_{index}"
         base = out / "peers" / robot_id
         peer_profile, peer_run = base / "profile", base / "run"
         shutil.copytree(profile, peer_profile)
         peer_run.mkdir()
         shutil.copyfile(run / "map.yaml", peer_run / "map.yaml")
         # 지도·도킹·자세 기준은 공유하고, 상태 토픽과 작업 서버, 시간 발행 책임만 로봇별로 구분합니다.
-        peer_cfg = dict(cfg, **spec, test_robot_peers=[], peer_robot_ids=[cfg["robot_id"]], publish_clock=False)
-        peer_cfg["backend"] = dict(cfg["backend"], action_name="/fabflow/amr_2/run_job",
-                                   arm_stow_status_topic="/fabflow/amr_2/arm/status")
+        peer_cfg = dict(cfg, **spec, test_robot_peers=[], publish_clock=False,
+                        peer_robot_ids=[other for other in all_robot_ids if other != robot_id])
+        peer_cfg["backend"] = dict(cfg["backend"], action_name=f"/fabflow/{amr}/run_job",
+                                   arm_stow_status_topic=f"/fabflow/{amr}/arm/status")
         (peer_profile / "config/smoke.json").write_text(json.dumps(peer_cfg, indent=2, ensure_ascii=False))
-        robots.append((robot_id, "amr_2", peer_profile, peer_run))
+        robots.append((robot_id, amr, peer_profile, peer_run))
     fleet_readiness = validate_fleet_inputs(TEAM, cfg, profile / "arm_stations.json", a.fab_tool_ports, a.fleet_stations) if fleet_runtime else {}
     readiness=dict(scope='preparation_only_no_arm_or_CV',scene=cfg['scene'],missing_work_references=[s['station_id']for s in cfg['stations']if s.get('arm') and s['station_id']not in cfg.get('work_references',{})],agreed_travel_posture=bool(cfg.get('agreed_travel_posture')))
     readiness.update(fleet_readiness)

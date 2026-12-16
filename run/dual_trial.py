@@ -1,4 +1,4 @@
-"""Run the dual mecanum scene with one or two AMRs."""
+"""Run the dual mecanum scene with a configurable fleet."""
 
 import argparse
 import json
@@ -12,7 +12,41 @@ REPO = Path(__file__).resolve().parents[1]
 PLANS = REPO / "src/manipulation/arm_planner/runs/stations"
 
 
-def write_trial(directory, amrs=1, full_site=False):
+def spawn_poses(map_path, count, bounds):
+    import yaml
+
+    grid = yaml.safe_load(map_path.read_text())
+    magic, dimensions, maximum, pixels = (map_path.parent / grid["image"]).read_bytes().split(b"\n", 3)
+    width, height = map(int, dimensions.split())
+    if magic != b"P5" or maximum != b"255" or len(pixels) != width * height:
+        raise ValueError("dual 시작점 검사에 8비트 PGM 지도가 필요합니다.")
+    resolution = grid["resolution"]
+    ox, oy, _ = grid["origin"]
+    clearance = 1.3  # 로봇 중심부터 가장 먼 차체 모서리보다 큰 거리
+    span = math.ceil(clearance / resolution)
+    free = 255 * (1 - grid["free_thresh"])
+    poses = [(0.0, 0.0), (-6.0, 0.5)][:count]
+    if len(poses) == count:
+        return poses
+    for row in range(span, height - span, 2):
+        y = oy + (row + .5) * resolution
+        if not bounds[2] <= y <= bounds[3]:
+            continue
+        for col in range(span, width - span, 2):
+            x = ox + (col + .5) * resolution
+            if not bounds[0] <= x <= bounds[1] or any(
+                math.hypot(x - px, y - py) < 2 * clearance for px, py in poses
+            ):
+                continue
+            starts = ((height - 1 - r) * width + col - span for r in range(row - span, row + span + 1))
+            if all(min(pixels[start:start + 2 * span + 1]) > free for start in starts):
+                poses.append((x, y))
+                if len(poses) == count:
+                    return poses
+    raise ValueError(f"dual 지도에서 시작점 {count}개를 확보할 수 없습니다. 현재 배치 가능한 수는 {len(poses)}대입니다.")
+
+
+def write_trial(directory, amrs=1, full_site=False, *, configure_peers=True):
     import yaml
 
     goals = yaml.safe_load(
@@ -94,16 +128,19 @@ def write_trial(directory, amrs=1, full_site=False):
             shelf_stop("d1", False),
         ]
         trial["reservation"]["center_bounds_m"][0] = -20.5
-        if amrs == 2:
+        if amrs > 1:
             stops += [
                 shelf_stop("s3", True),
                 tool_stop("tool8", plan_station("tool8_LST10_B", "tool_LST10_B")),
                 shelf_stop("d3", False),
             ]
-    if amrs == 2:
-        # 남측 통로의 두 번째 시작점과 서쪽 장비를 같은 Nav2 지도와 예약 범위에 포함합니다.
+    if amrs > 1 and configure_peers:
+        poses = spawn_poses(REPO / "isaacpjt/fab_scene/maps/fabmover_map_dual.yaml", amrs,
+                            trial["reservation"]["center_bounds_m"])
         trial["test_robot_peers"] = [
-            dict(robot_id="amr_02", robot_prim="/World/FABMOVER_02", initial_pose=[-6.0, 0.5, math.pi / 2]),
+            dict(robot_id=f"amr_{index:02d}", robot_prim=f"/World/FABMOVER_{index:02d}",
+                 initial_pose=[x, y, math.pi / 2])
+            for index, (x, y) in enumerate(poses[1:], start=2)
         ]
     trial["stations"] = [station for _, station, _ in stops]
     ids = [station["station_id"] for station in trial["stations"]]
@@ -168,9 +205,11 @@ def main():
     parser.add_argument("--output", type=Path, help="Isaac run output directory")
     parser.add_argument("--prepare-only", action="store_true", help="Validate Isaac inputs without starting it")
     parser.add_argument("--full-site", action="store_true", help="Connect the 21 transport facilities in the dual map")
-    parser.add_argument("--amrs", type=int, choices=(1, 2), default=1)
-    parser.add_argument("--amr", choices=("amr_1", "amr_2"), help="AMR owned by this bridge process")
+    parser.add_argument("--amrs", type=int, default=1)
+    parser.add_argument("--amr", help="AMR owned by this bridge process")
     options = parser.parse_args()
+    if options.amrs < 1:
+        parser.error("--amrs는 1 이상의 정수여야 합니다.")
     fleet = tuple(f"amr_{index}" for index in range(1, options.amrs + 1))
     if options.amr and (options.mode != "bridge" or options.amr not in fleet):
         parser.error("--amr must identify one of the configured AMRs and applies to bridge")
@@ -193,7 +232,11 @@ def main():
         command = ["bash", str(scripts / "bridge.sh")]
     else:
         directory = Path(tempfile.mkdtemp(prefix="fab-dual-trial-"))
-        env.update(write_trial(directory, options.amrs, options.full_site))
+        try:
+            env.update(write_trial(directory, options.amrs, options.full_site,
+                                   configure_peers=options.mode == "isaac"))
+        except ValueError as error:
+            parser.error(str(error))
         if options.mode == "api":
             state_dir = Path(env.get("XDG_STATE_HOME") or (Path.home() / ".local/state")) / "fabflow"
             profile = "full" if options.full_site else "trial"
