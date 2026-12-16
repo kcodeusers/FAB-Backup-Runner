@@ -1,0 +1,112 @@
+{
+ "_설명": "교환 시험: s1 에서 미완 1개 -> tool6 LP1 에 놓고 같은 정차에서 LP0 완성품 집기 -> d1 에 반납",
+ "stations": [
+  {
+   "station_id": "s1_c0",
+   "frame_id": "map",
+   "approach": [
+    -1.6,
+    14.865,
+    -1.5707963267948966
+   ],
+   "dock": [
+    -1.6,
+    16.077,
+    -1.5707963267948966
+   ],
+   "dock_direction": -1,
+   "arm": {
+    "op": "load",
+    "station": "shelf_N0_C0",
+    "pods": [
+     "N0_L1_0"
+    ],
+    "rack_slots": [
+     "S4"
+    ]
+   }
+  },
+  {
+   "station_id": "tool6",
+   "frame_id": "map",
+   "approach": [
+    -12.225,
+    13.25,
+    -3.141592653589793
+   ],
+   "dock": [
+    -11.013,
+    13.25,
+    -3.141592653589793
+   ],
+   "dock_direction": -1,
+   "arm": {
+    "op": "unload",
+    "station": "tool_EPR10_B",
+    "count": 1,
+    "ports": [
+     "EPR10_B_LP1"
+    ],
+    "rack_slots": [
+     "S4"
+    ],
+    "then": {
+     "op": "load",
+     "station": "tool_EPR10_B",
+     "pods": [
+      "EPR10_B_LP0"
+     ],
+     "rack_slots": [
+      "S4"
+     ]
+    }
+   }
+  },
+  {
+   "station_id": "d1_c0",
+   "frame_id": "map",
+   "approach": [
+    -17.865,
+    10.5,
+    0.0
+   ],
+   "dock": [
+    -19.077,
+    10.5,
+    0.0
+   ],
+   "dock_direction": -1,
+   "arm": {
+    "op": "unload",
+    "station": "shelf_E4_B_C0",
+    "count": 1,
+    "ports": [
+     "E4_B_L1_0"
+    ],
+    "rack_slots": [
+     "S4"
+    ]
+   }
+  }
+ ],
+ "timeout_sim_s": 3000.0,
+ "reservation": {
+  "center_bounds_m": [
+   -19.68,
+   4.4,
+   -0.6,
+   16.68
+  ],
+  "valid_until_sim_s": 4800.0
+ },
+ "mock_arm_duration_s": 1000000000.0,
+ "egress_to_approach": true,
+ "_arm_empty": {
+  "tool_EPR10_B": [
+   "EPR10_B_LP1"
+  ],
+  "shelf_E4_B_C0": [
+   "E4_B_L1_0"
+  ]
+ }
+}

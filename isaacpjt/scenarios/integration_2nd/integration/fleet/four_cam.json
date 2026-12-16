@@ -1,0 +1,43 @@
+{
+ "_설명": "로봇 4대 프레임 시험 (2026-12-15): 3대는 맵 안쪽에서 출발해 교환 한 사이클, 1대(amr_04)만 충전소 c4 에 세워 둠. 4대 모두 충전소에서 출발하는 통합 쪽 배치는 four_cam_charger.json. AMR 카메라는 FAB_AMR_CAMS 로 켬 (세워 둔 로봇은 안 켬)",
+ "robots": [
+  {
+   "robot_id": "amr_01",
+   "amr": "amr_1",
+   "trial": "integration/exchange_tool6.json"
+  },
+  {
+   "robot_id": "amr_02",
+   "amr": "amr_2",
+   "robot_prim": "/World/FABMOVER_02",
+   "initial_pose": [
+    3.0,
+    3.0,
+    1.5707963267948966
+   ],
+   "trial": "integration/fleet/exchange_tool7_d5.json"
+  },
+  {
+   "robot_id": "amr_03",
+   "amr": "amr_3",
+   "robot_prim": "/World/FABMOVER_03",
+   "initial_pose": [
+    -3.0,
+    3.0,
+    1.5707963267948966
+   ],
+   "trial": "integration/fleet/exchange_tool8.json"
+  },
+  {
+   "robot_id": "amr_04",
+   "amr": "amr_4",
+   "robot_prim": "/World/FABMOVER_04",
+   "initial_pose": [
+    -12.0,
+    16.3,
+    -1.570793
+   ],
+   "parked": true
+  }
+ ]
+}

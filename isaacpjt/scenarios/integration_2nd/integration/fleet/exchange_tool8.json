@@ -1,0 +1,112 @@
+{
+ "_설명": "교환 시험(4대 구성의 셋째 로봇): s3 -> tool8(놓고 집기) -> d3. 좌표는 s1·s2 / tool6·tool7 / d1·d4 와 같은 규칙으로 계산 (통합 실행으로는 아직 안 돌려 봄)",
+ "stations": [
+  {
+   "station_id": "s3_c0",
+   "frame_id": "map",
+   "approach": [
+    2.6,
+    14.865,
+    -1.5707963267948966
+   ],
+   "dock": [
+    2.6,
+    16.077,
+    -1.5707963267948966
+   ],
+   "dock_direction": -1,
+   "arm": {
+    "op": "load",
+    "station": "shelf_N2_C0",
+    "pods": [
+     "N2_L1_0"
+    ],
+    "rack_slots": [
+     "S4"
+    ]
+   }
+  },
+  {
+   "station_id": "tool8",
+   "frame_id": "map",
+   "approach": [
+    -12.425,
+    6.3,
+    -3.141592653589793
+   ],
+   "dock": [
+    -11.213,
+    6.3,
+    -3.141592653589793
+   ],
+   "dock_direction": -1,
+   "arm": {
+    "op": "unload",
+    "station": "tool_LST10_B",
+    "count": 1,
+    "ports": [
+     "LST10_B_LP1"
+    ],
+    "rack_slots": [
+     "S4"
+    ],
+    "then": {
+     "op": "load",
+     "station": "tool_LST10_B",
+     "pods": [
+      "LST10_B_LP0"
+     ],
+     "rack_slots": [
+      "S4"
+     ]
+    }
+   }
+  },
+  {
+   "station_id": "d3_c0",
+   "frame_id": "map",
+   "approach": [
+    -17.865,
+    6.3,
+    0.0
+   ],
+   "dock": [
+    -19.077,
+    6.3,
+    0.0
+   ],
+   "dock_direction": -1,
+   "arm": {
+    "op": "unload",
+    "station": "shelf_E2_B_C0",
+    "count": 1,
+    "ports": [
+     "E2_B_L1_0"
+    ],
+    "rack_slots": [
+     "S4"
+    ]
+   }
+  }
+ ],
+ "timeout_sim_s": 3000.0,
+ "reservation": {
+  "center_bounds_m": [
+   -19.68,
+   4.4,
+   -0.6,
+   16.68
+  ],
+  "valid_until_sim_s": 4800.0
+ },
+ "mock_arm_duration_s": 1000000000.0,
+ "egress_to_approach": true,
+ "_arm_empty": {
+  "tool_LST10_B": [
+   "LST10_B_LP1"
+  ],
+  "shelf_E2_B_C0": [
+   "E2_B_L1_0"
+  ]
+ }
+}
