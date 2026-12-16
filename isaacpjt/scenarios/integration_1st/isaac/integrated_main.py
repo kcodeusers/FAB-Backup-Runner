@@ -26,6 +26,7 @@ ap = argparse.ArgumentParser()
 ap.add_argument("--arm-stations", required=True, help="json: {정차 이름: {pkl, templates: {RACK_Sx: 격자 pkl}}}")
 ap.add_argument("--vision-dir", required=True)
 ap.add_argument("--shared-vision", action="store_true")
+ap.add_argument("--wrist-on-demand", action="store_true")
 ap.add_argument("--method", default="H2G:yolo11s_pose")
 ap.add_argument("--amr", default="amr_1")
 ap.add_argument("--fab-tool-ports", type=Path, help="실습 장면의 투입·배출 팔 바인딩 JSON")
@@ -70,6 +71,9 @@ ROBOT = NB.ROBOT_PRIM if hasattr(NB,"ROBOT_PRIM") else "/World/FABMOVER_01"
 GEM_RGB_PATH = "links/gripper_fixed/gemini2_mount/Gemini2/Orbbec_Gemini2/camera_rgb/camera_rgb/Stream_rgb"
 PEERS = NB.trial_profile.get("test_robot_peers", [])
 ROBOT_ROOTS = [ROBOT, *(peer["robot_prim"] for peer in PEERS)]
+# 2차 통합의 FAB_CAM_SHOT_ONLY 방식은 손목 카메라 렌더 제품만 제어합니다.
+# 관제용 Nav2의 LiDAR 렌더링, 물리 프레임, ROS 발행 주기는 기존 루프가 계속 담당합니다.
+WRIST_CAPTURE_STAGES = {"shoot", "slot_shoot", "survey_shoot"}
 W_IMG, H_IMG = 960, 536
 K = [[W_IMG * 2.97 / 5.539, 0, W_IMG / 2], [0, W_IMG * 2.97 / 5.539, H_IMG / 2], [0, 0, 1]]
 RC.MARGIN_SELF = 0.010
@@ -276,6 +280,9 @@ class ArmHook:
         self.brake_pose = None
         self.dt = world.get_physics_dt()
         rp = rep.create.render_product(camera, (W_IMG, H_IMG))
+        self.wrist_render = rp
+        self.wrist_rendering = True
+        self.wrist_on_demand = A.wrist_on_demand and self.mecanum
         self.a_rgb = rep.AnnotatorRegistry.get_annotator("rgb")
         self.a_dep = rep.AnnotatorRegistry.get_annotator("distance_to_image_plane")
         self.a_rgb.attach(rp)
@@ -459,6 +466,27 @@ class ArmHook:
         if self.mecanum and not (self.runtime.arm_step_active and self.runtime.work_cycle_active and self.runtime.io.arm):
             raise RuntimeError('arm/FOUP update outside execute_arm_step')
 
+    def update_wrist_camera(self):
+        if not self.wrist_on_demand:
+            return
+        capture = bool(self.job and self.job["stage"] in WRIST_CAPTURE_STAGES)
+        if capture == self.wrist_rendering:
+            return
+        try:
+            self.wrist_render.hydra_texture.set_updates_enabled(capture)
+        except (AttributeError, RuntimeError, TypeError) as error:
+            if capture:
+                # 켜기 실패 뒤에는 마지막으로 찍힌 프레임을 새 사진으로 사용하면 안 됩니다.
+                raise RuntimeError(f"{self.amr} 손목 카메라 재시작 실패") from error
+            self.wrist_on_demand = False
+            log(f"[통합] {self.amr} 손목 카메라 상시 갱신: {error}")
+            return
+        self.wrist_rendering = capture
+
+    def capture_wait(self, frames):
+        # 카메라가 다시 켜진 후 이전 촬영 프레임이 교체되도록 0.1초의 물리 시간을 추가합니다.
+        return frames + (round(.1 / self.dt) if self.wrist_on_demand else 0)
+
     def prepare_frame(self,world,task,controller,bridge):
         """Always service I/O; no arm writes and no idle auto-release here."""
         if bridge is None or not world.is_playing():return
@@ -466,6 +494,7 @@ class ArmHook:
         if not self.ready:self.init(world,task,bridge)
         import rclpy
         rclpy.spin_once(self.node,timeout_sec=0.)
+        self.update_wrist_camera()
         if bridge.travel_posture is not None:
             self.q_drive=np.asarray(bridge.travel_posture[1],float);self.travel_pose_confirmed=True
         if self.tool_controller:
@@ -828,21 +857,21 @@ class ArmHook:
         elif st == "survey_shoot":
             self.apply(j["q_goal"], G.Q_INSERT)
             j["wait"] += 1
-            if j["wait"] >= 12:
+            if j["wait"] >= self.capture_wait(12):
                 self.survey_save()
         elif st == "shoot":                                     # 찍을 자세(다시 찍으면 손목 4° 씩)에서 몇 프레임 렌더 기다림
             q = j["q_shot"].copy()
             q[3] += np.radians(4.0 * j["shot"])
             self.apply(q, G.Q_INSERT)
             j["wait"] += 1
-            if j["wait"] >= 8:
+            if j["wait"] >= self.capture_wait(8):
                 self.request_vision()
         elif st == "wait_vision":
             self.poll_vision()
         elif st == "slot_shoot":
             self.apply(j["q_goal"], G.Q_INSERT)
             j["wait"] += 1
-            if j["wait"] >= 8:
+            if j["wait"] >= self.capture_wait(8):
                 self.slot_request()
         elif st == "slot_wait":
             self.slot_poll()

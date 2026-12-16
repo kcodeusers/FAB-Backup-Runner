@@ -174,6 +174,7 @@ class DualFleetConfiguration(unittest.TestCase):
             readiness = json.loads(run.stdout.split("\n", 1)[1])
             self.assertEqual(readiness["control_bridges"], [f"amr_{i}" for i in range(1, 5)])
             self.assertEqual(readiness["vision_workers"], 1)
+            self.assertTrue(readiness["wrist_on_demand"])
             self.assertFalse(readiness["gui"])
             self.assertEqual(len(readiness["equipment"]), 8)
 
@@ -230,6 +231,30 @@ class DualFleetConfiguration(unittest.TestCase):
 
 
 class DualArmFrames(unittest.TestCase):
+    def test_second_integration_wrist_camera_updates_only_for_capture(self):
+        path = REPO / "isaacpjt/scenarios/integration_1st/isaac/integrated_main.py"
+        tree = ast.parse(path.read_text())
+        hook = next(node for node in tree.body if isinstance(node, ast.ClassDef) and node.name == "ArmHook")
+        stages = next(node for node in tree.body if isinstance(node, ast.Assign)
+                      and any(isinstance(target, ast.Name) and target.id == "WRIST_CAPTURE_STAGES"
+                              for target in node.targets))
+        namespace = {}
+        exec(compile(ast.Module(body=[stages, hook], type_ignores=[]), str(path), "exec"), namespace)
+        arm = object.__new__(namespace["ArmHook"])
+        updates = []
+        arm.wrist_render = N(hydra_texture=N(set_updates_enabled=updates.append))
+        arm.wrist_on_demand = arm.wrist_rendering = True
+        arm.dt = 1 / 120
+        arm.job = None
+        arm.update_wrist_camera()
+        arm.job = {"stage": "shoot"}
+        arm.update_wrist_camera()
+        arm.update_wrist_camera()
+        self.assertEqual(arm.capture_wait(8), 20)
+        arm.job = {"stage": "wait_vision"}
+        arm.update_wrist_camera()
+        self.assertEqual(updates, [False, True, False])
+
     def test_both_robots_use_agreed_startup_angles_and_drive_targets(self):
         path = REPO / "isaacpjt/scenarios/integration_1st/isaac/integrated_main.py"
         code = ast.parse(path.read_text())

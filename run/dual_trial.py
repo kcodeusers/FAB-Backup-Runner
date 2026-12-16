@@ -204,7 +204,7 @@ def main():
     parser.add_argument("mode", choices=("api", "bridge", "isaac"))
     parser.add_argument("--output", type=Path, help="Isaac run output directory")
     parser.add_argument("--prepare-only", action="store_true", help="Validate Isaac inputs without starting it")
-    parser.add_argument("--low-resource", action="store_true", help="Run without GUI and share one vision worker")
+    parser.add_argument("--low-resource", action="store_true", help="Run headless with one vision worker and on-demand wrist cameras")
     parser.add_argument("--gui", action="store_true", help="Show Isaac even in low-resource mode")
     parser.add_argument("--with-bridges", action="store_true", help="Start one control bridge for each AMR")
     parser.add_argument("--full-site", action="store_true", help="Connect the 21 transport facilities in the dual map")
@@ -258,7 +258,7 @@ def main():
             if options.gui or (not options.prepare_only and not options.low_resource):
                 command.append("--gui")
             if options.low_resource:
-                command.append("--shared-vision")
+                command.extend(("--shared-vision", "--wrist-on-demand"))
             if options.with_bridges:
                 command.append("--with-bridges")
     os.execvpe(command[0], command, env)

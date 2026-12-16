@@ -39,6 +39,7 @@ def main():
     p.add_argument("--trial", type=Path, default=SEMI / "integration/stocker_to_eox10.json")
     p.add_argument("--gui", action="store_true")
     p.add_argument("--shared-vision", action="store_true", help="Share one vision model across AMRs")
+    p.add_argument("--wrist-on-demand", action="store_true", help="Render wrist cameras only for captures")
     p.add_argument("--with-bridges", action="store_true", help="Start one control bridge per AMR")
     p.add_argument("--survey", default="", help="관찰 자세 조사 json (integrated_main --survey)")
     p.add_argument("--shot-poses", default="", help="칸별 따로 찍는 자세 json (integrated_main --shot-poses)")
@@ -168,6 +169,7 @@ def main():
     readiness['control_bridges'] = readiness['robots'] if a.with_bridges else []
     readiness['vision_workers'] = 1 if a.shared_vision else len(robots)
     readiness['gui'] = a.gui
+    readiness['wrist_on_demand'] = a.wrist_on_demand
     (out/'integration_readiness.json').write_text(json.dumps(readiness,indent=2))
     if a.prepare_only:
         print(json.dumps(readiness,indent=2));return 0
@@ -226,6 +228,8 @@ def main():
             sim_args.append("--slot-check")
         if a.shared_vision:
             sim_args.append("--shared-vision")
+        if a.wrist_on_demand:
+            sim_args.append("--wrist-on-demand")
         for k, v in (("--survey", a.survey), ("--shot-poses", a.shot_poses)):
             if v:
                 sim_args += [k, str(Path(v).resolve())]
