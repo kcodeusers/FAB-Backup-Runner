@@ -22,6 +22,9 @@ import numpy as np
 # semi_fab 얹음본: 이 파일은 팀 저장소 밖(semi_fab/integration/fbr_nav_v2)에 있으므로 저장소 뿌리를 환경 변수로 받음
 REPO = Path(os.environ["FBR_REPO"]) if os.environ.get("FBR_REPO") else Path(__file__).resolve().parents[3]
 ASSET = REPO / "isaacpjt/amr_arm"
+if os.environ.get("FBR_ASSET"):                 # semi_fab 12-16: 한도를 바꾼 실행용 사본 폴더 (FAB_TIME_SCALE, tools/run_fleet_trial.py)
+    ASSET = Path(os.environ["FBR_ASSET"])
+TS = float(os.environ.get("FAB_TIME_SCALE", "1") or 1)   # 보여 주기용 빠른 재생 배율
 
 
 def _load(rel: str):
@@ -100,6 +103,8 @@ class RobotModel:
 
 def load_robot() -> RobotModel:
     m = RobotModel()
+    if TS != 1.0:                                # 설정 파일에 없는 기본값도 같은 배율로 (속도 x k, 가속 x k2)
+        m.v_max *= TS; m.v_rev *= TS; m.w_max *= TS; m.acc *= TS * TS; m.acc_w *= TS * TS; m.e_stop_dec *= TS * TS
     cfg = _load("config/robot.json")
     if cfg:
         if cfg['base'].get('drive')=='mecanum_4wd':

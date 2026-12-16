@@ -1,0 +1,43 @@
+{
+ "_설명": "로봇 4대가 모두 움직이는 프레임 시험 (2026-12-16): four_cam 과 같고 amr_04 도 충전소 c4 에서 출발해 s5 -> tool7 -> d5 작업. 1분쯤 돌려 주행 중 초당 장수만 봄 (끝까지 돌리면 amr_02 와 tool7 이 겹침)",
+ "robots": [
+  {
+   "robot_id": "amr_01",
+   "amr": "amr_1",
+   "trial": "integration/exchange_tool6.json"
+  },
+  {
+   "robot_id": "amr_02",
+   "amr": "amr_2",
+   "robot_prim": "/World/FABMOVER_02",
+   "initial_pose": [
+    3.0,
+    3.0,
+    1.5707963267948966
+   ],
+   "trial": "integration/fleet/exchange_tool7_d5.json"
+  },
+  {
+   "robot_id": "amr_03",
+   "amr": "amr_3",
+   "robot_prim": "/World/FABMOVER_03",
+   "initial_pose": [
+    -3.0,
+    3.0,
+    1.5707963267948966
+   ],
+   "trial": "integration/fleet/exchange_tool8.json"
+  },
+  {
+   "robot_id": "amr_04",
+   "amr": "amr_4",
+   "robot_prim": "/World/FABMOVER_04",
+   "initial_pose": [
+    -12.0,
+    16.3,
+    -1.570793
+   ],
+   "trial": "integration/fleet/exchange_s5_tool7_d5.json"
+  }
+ ]
+}

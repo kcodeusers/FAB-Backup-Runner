@@ -80,7 +80,8 @@ class FineCmd:
                     c, s_ = math.cos(ex.pose[2]), math.sin(ex.pose[2])
                     bx, by = c * ex_ + s_ * ey_, -s_ * ex_ + c * ey_
                     d = math.hypot(bx, by)
-                    v = min(0.03, max(0.008, 1.5 * d)) if d > 0.003 else 0.0
+                    ts = float(os.environ.get("FAB_TIME_SCALE", "1") or 1)      # 보여 주기용 빠른 재생: 미세 조정 속도도 같은 배율
+                    v = min(0.03 * ts, max(0.008 * ts, 1.5 * ts * d)) if d > 0.003 else 0.0
                     yaw = E.angle(tg[2] - ex.pose[2])
                     msg.linear.x, msg.linear.y = (v * bx / d, v * by / d) if d > 1e-6 else (0.0, 0.0)
                     msg.angular.z = max(-0.2, min(0.2, 1.2 * yaw)) if abs(yaw) > 0.004 else 0.0

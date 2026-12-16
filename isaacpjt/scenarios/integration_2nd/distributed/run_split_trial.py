@@ -28,6 +28,13 @@ import time
 from pathlib import Path
 
 SEMI = Path(__file__).resolve().parents[1]
+# 노트북별로 실제로 나눠 띄우기 (2026-12-16). 기본값은 예전처럼 한 PC 에서 다 띄움
+#   FAB_SPLIT_VISION=remote   손목 비전(서버 + 노드)은 다른 곳에서 distributed/laptop_vision.sh 로
+#   FAB_SPLIT_SENSORS=remote  센서 받는 쪽은 다른 곳에서 distributed/laptop_sensors.sh 로
+#   FAB_DDS_RANGE=SUBNET      같은 유선망의 다른 노트북과 ROS 통신 (기본 LOCALHOST = 이 PC 안에서만)
+REMOTE_VISION = os.environ.get("FAB_SPLIT_VISION", "local") == "remote"
+REMOTE_SENSORS = os.environ.get("FAB_SPLIT_SENSORS", "local") == "remote"
+DDS_RANGE = os.environ.get("FAB_DDS_RANGE", "LOCALHOST")
 HOME = Path.home()
 TEAM = HOME / "workspace/FAB-Backup-Runner"
 NAV = TEAM / "src/navigation"
@@ -36,6 +43,11 @@ ISAAC = HOME / "isaacsim"
 IFACE = Path(os.environ.get("FAB_IFACE", TEAM / "install"))
 MODEL = json.loads((TEAM / "isaacpjt/amr_arm/config/robot.json").read_text())
 COLOR = os.environ.get("FAB_COLOR", "") not in ("", "0")
+# 주행 자세 기본값 = 새 자세 (2026-12-16 부터. 그전에는 tools/run_base.env 를 넣어야만 새 자세였음). 예전 자세로 돌리려면 FAB_Q_DRIVE=old
+if os.environ.get("FAB_Q_DRIVE", "") == "old":
+    os.environ.pop("FAB_Q_DRIVE")                           # 통합 메인은 이 값이 있으면 새 자세용 손목 표현을 씀 -> 예전 자세에서는 없어야 함
+else:
+    os.environ.setdefault("FAB_Q_DRIVE", "-180,-90,-90,90,-90,0")
 Q_DRIVE_DEG = [125.0, -100.0, 70.1, -100.0, -90.0, 0.0]
 if os.environ.get("FAB_Q_DRIVE"):                          # 주행 자세를 바꿔 보는 스위치 (도, 쉼표 6개). 예: -180,-90,-90,90,-90,0
     Q_DRIVE_DEG = [float(v) for v in os.environ["FAB_Q_DRIVE"].split(",")]
@@ -103,6 +115,8 @@ def main():
         os.environ.setdefault(k, v)
     layout = os.environ.get("FAB_LAYOUT", "dual")
     mp, stn = f"fabmover_map_{layout}", f"runs/stations_{layout}"
+    if layout == "dual" and os.environ.get("FAB_Q_DRIVE") and (SEMI / "runs/stations_dual_home").is_dir():
+        stn = "runs/stations_dual_home"                              # 새 주행 자세용 팔 계획 (기본)
     stn = os.environ.get("FAB_STATIONS", stn)                        # 정차 계획 폴더를 바꿔 보는 스위치
     fleet = json.loads(a.fleet.read_text())
     robots = fleet["robots"]
@@ -120,6 +134,10 @@ def main():
     if len(set(ids)) != len(ids) or len(robots) < 2 or robots[0].get("parked"):
         raise SystemExit("로봇 2대 이상, 이름이 서로 달라야 함")
 
+    # 주행 노드가 비켜 설 자리를 고를 때 쓸 허용 구역: 모든 로봇 작업표의 reservation 이 겹치는 범위 (2026-12-16)
+    _b = [t["reservation"]["center_bounds_m"] for t in trials if t.get("reservation", {}).get("center_bounds_m")]
+    if _b:
+        os.environ.setdefault("FAB_NAV_BOUNDS", ",".join(str(v) for v in (max(b[0] for b in _b), min(b[1] for b in _b), max(b[2] for b in _b), min(b[3] for b in _b))))
     out = a.output.resolve()
     out.mkdir(parents=True, exist_ok=False)
     profile, run = out / "profile", out / "run"
@@ -246,6 +264,9 @@ def main():
         for k in ("approach", "dock"):
             st[k] = [float(v) for v in st[k]]
     (profile / "control.json").write_text(json.dumps(cfg["isaac_command_profile"], indent=2))
+    # 도킹 진입 속도 한도 (FAB_DOCK_V, m/s, 2026-12-16): 팀 설정은 0.04 라 접근점 -> 도킹 1.24 m 에 시뮬 38~42 s. 주면 그 값으로 (팀 실행기가 남은 거리의 0.5 배로 스스로 줄임)
+    if os.environ.get("FAB_DOCK_V"):
+        cfg.setdefault("dock_control", {})["max_linear_mps"] = float(os.environ["FAB_DOCK_V"])
     (profile / "config/smoke.json").write_text(json.dumps(cfg, indent=2, ensure_ascii=False))
     import yaml
     mpath = Path(cfg["scene"]["map_yaml"])
@@ -286,7 +307,7 @@ def main():
         return 0
     env = os.environ.copy()
     env.pop("ROS_DISCOVERY_SERVER", None)
-    env.update(ROS_DOMAIN_ID=str(a.domain_id), ROS_AUTOMATIC_DISCOVERY_RANGE="LOCALHOST", RMW_IMPLEMENTATION="rmw_fastrtps_cpp",
+    env.update(ROS_DOMAIN_ID=str(a.domain_id), ROS_AUTOMATIC_DISCOVERY_RANGE=DDS_RANGE, RMW_IMPLEMENTATION="rmw_fastrtps_cpp",
                AMR_RUN_DIR=str(run), PYTHONUNBUFFERED="1", PYTHONDONTWRITEBYTECODE="1", ROS_LOG_DIR=str(run / "ros_logs"),
                FASTDDS_BUILTIN_TRANSPORTS="UDPv4")
     simenv = env.copy()
@@ -324,10 +345,14 @@ def main():
             # ---- 나눠 돌리기 (2026-12-16): 손목 비전을 '다른 노트북'으로. Isaac 쪽에는 창구만 두고, 영상 묶음은 찍었을 때 ROS 토픽으로 한 번 나감
             wdirs[n] = out / "laptop_vision" / n                    # 비전 노트북의 작업 폴더 (Isaac 쪽 폴더와 따로)
             wdirs[n].mkdir(parents=True)
-            start(f"vision_{n}", [str(SEMI / ".venv_vision/bin/python"), str(SEMI / "tools/pod_bench/vision_server.py"), "--weights",
-                                  str(SEMI / a.weights), "--dir", str(wdirs[n]), "--warm", a.method], env, cwd=SEMI, logdir=lv)
-            start(f"vision_node_{n}", ["bash", "-c", ros + 'exec python3 -B "$1" --amr "$2" --dir "$3"', "x",
-                                       str(SEMI / "distributed/vision_node.py"), amr[n], str(wdirs[n])], env, logdir=lv)
+            # FAB_SPLIT_VISION=remote (2026-12-16): 비전 서버 · 비전 노드를 여기서 안 띄움 -> 다른 노트북(또는 다른 터미널)에서 distributed/laptop_vision.sh 가 띄움
+            if REMOTE_VISION:
+                pass
+            else:
+                start(f"vision_{n}", [str(SEMI / ".venv_vision/bin/python"), str(SEMI / "tools/pod_bench/vision_server.py"), "--weights",
+                                      str(SEMI / a.weights), "--dir", str(wdirs[n]), "--warm", a.method], env, cwd=SEMI, logdir=lv)
+                start(f"vision_node_{n}", ["bash", "-c", ros + 'exec python3 -B "$1" --amr "$2" --dir "$3"', "x",
+                                           str(SEMI / "distributed/vision_node.py"), amr[n], str(wdirs[n])], env, logdir=lv)
             start(f"vision_gateway_{n}", ["bash", "-c", ros + 'exec python3 -B "$1" --amr "$2" --dir "$3"', "x",
                                           str(SEMI / "distributed/vision_gateway.py"), amr[n], str(vdirs[n])], env)
             start(f"load_server_{n}", ["bash", "-c", rosx + 'exec python3 -B "$1" --amr "$2"', "x", str(TEAM / "src/manipulation/load_server.py"), amr[n]], env)
@@ -362,7 +387,7 @@ def main():
             raise RuntimeError("Isaac 첫 관측 시간 초과")
 
         # 센서 노트북 대역: 라이다 · 로봇 카메라 토픽을 실제로 받아 주기 · 크기 · 지연을 잼 (처리 담당 노드 자리)
-        if os.environ.get("FAB_SPLIT_PROBE", "1") == "1":
+        if os.environ.get("FAB_SPLIT_PROBE", "1") == "1" and not REMOTE_SENSORS:
           start("sensor_probe", ["bash", "-c", ros + 'exec python3 -B "$1" --out "$2" --robots "${@:3}"', "x",
                                str(SEMI / "distributed/sensor_probe.py"), str(ls / "sensor_probe.json")] + ids, env, logdir=ls)
         navs = []
