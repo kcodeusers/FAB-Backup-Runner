@@ -38,6 +38,8 @@ def main():
     p.add_argument("--domain-id", type=int, default=178)
     p.add_argument("--trial", type=Path, default=SEMI / "integration/stocker_to_eox10.json")
     p.add_argument("--gui", action="store_true")
+    p.add_argument("--shared-vision", action="store_true", help="Share one vision model across AMRs")
+    p.add_argument("--with-bridges", action="store_true", help="Start one control bridge per AMR")
     p.add_argument("--survey", default="", help="관찰 자세 조사 json (integrated_main --survey)")
     p.add_argument("--shot-poses", default="", help="칸별 따로 찍는 자세 json (integrated_main --shot-poses)")
     p.add_argument("--follow", action="store_true", help="GUI 카메라가 로봇을 계속 따라감 (마우스로 시점 못 바꿈)")
@@ -56,6 +58,8 @@ def main():
     a = p.parse_args()
     if a.scene and a.environment:p.error("Use --scene or --environment, not both")
     fleet_runtime = a.fab_tool_ports is not None
+    if a.with_bridges and not fleet_runtime:
+        p.error("--with-bridges requires a fleet profile")
     if fleet_runtime and not a.arm_stations:
         p.error("Fleet operation requires --arm-stations")
     for selected in (a.scene, a.environment, a.map_yaml, a.arm_stations, a.fab_tool_ports, a.fleet_stations):
@@ -161,6 +165,9 @@ def main():
     readiness=dict(scope='preparation_only_no_arm_or_CV',scene=cfg['scene'],missing_work_references=[s['station_id']for s in cfg['stations']if s.get('arm') and s['station_id']not in cfg.get('work_references',{})],agreed_travel_posture=bool(cfg.get('agreed_travel_posture')))
     readiness.update(fleet_readiness)
     readiness['robots'] = [amr for _, amr, _, _ in robots]
+    readiness['control_bridges'] = readiness['robots'] if a.with_bridges else []
+    readiness['vision_workers'] = 1 if a.shared_vision else len(robots)
+    readiness['gui'] = a.gui
     (out/'integration_readiness.json').write_text(json.dumps(readiness,indent=2))
     if a.prepare_only:
         print(json.dumps(readiness,indent=2));return 0
@@ -170,9 +177,9 @@ def main():
     if subprocess.run([*JOB_ROS, "--check"]).returncode:
         p.error("Python fab_interfaces overlay를 확인하세요.")
     vdir = run / "vision"
-    vision_dirs = [vdir if amr == "amr_1" else run / f"vision_{robot_id}"
+    vision_dirs = [vdir if a.shared_vision or amr == "amr_1" else run / f"vision_{robot_id}"
                    for robot_id, amr, _, _ in robots]
-    for directory in vision_dirs:
+    for directory in dict.fromkeys(vision_dirs):
         directory.mkdir()
 
     env = os.environ.copy()
@@ -196,14 +203,18 @@ def main():
         return pr
 
     try:
-        for (_, amr, _, robot_run), directory in zip(robots, vision_dirs):
+        vision_workers = []
+        vision_robots = robots[:1] if a.shared_vision else robots
+        for (_, _, _, robot_run), directory in zip(vision_robots, vision_dirs):
+            vision_workers.append(start("vision", [str(a.vision_python), str(VISION / "tools/pod_bench/vision_server.py"),
+                                                   "--weights", str(VISION / a.weights), "--dir", str(directory), "--warm", a.method],
+                                        dict(env, ROS_LOG_DIR=str(robot_run / "ros_logs")), cwd=SEMI, log_dir=robot_run))
+        load_servers = []
+        for _, amr, _, robot_run in robots:
             robot_env = dict(env, ROS_LOG_DIR=str(robot_run / "ros_logs"))
-            start("vision", [str(a.vision_python), str(VISION / "tools/pod_bench/vision_server.py"),
-                             "--weights", str(VISION / a.weights), "--dir", str(directory), "--warm", a.method],
-                  robot_env, cwd=SEMI, log_dir=robot_run)
-            start("load_server", [*JOB_ROS, "/usr/bin/python3", "-B",
-                                  str(TEAM / "src/manipulation/load_server.py"), "--amr", amr],
-                  robot_env, log_dir=robot_run)
+            load_servers.append(start("load_server", [*JOB_ROS, "/usr/bin/python3", "-B",
+                                                       str(TEAM / "src/manipulation/load_server.py"), "--amr", amr],
+                                      robot_env, log_dir=robot_run))
         sim_args = [str(ISAAC / "python.sh"), "-B", str(SEMI / "isaac/integrated_main.py"), "--ros", "--team-root", str(TEAM),
                     "--run-dir", str(run), "--control-profile", str(profile / "control.json"),
                     "--arm-stations", str(profile / "arm_stations.json"), "--vision-dir", str(vdir), "--arm-log", str(run / "arm.log"), "--method", a.method]
@@ -213,6 +224,8 @@ def main():
                 sim_args += [arg, str(path.resolve())]
         if a.slot_check:
             sim_args.append("--slot-check")
+        if a.shared_vision:
+            sim_args.append("--shared-vision")
         for k, v in (("--survey", a.survey), ("--shot-poses", a.shot_poses)):
             if v:
                 sim_args += [k, str(Path(v).resolve())]
@@ -252,9 +265,23 @@ def main():
                 command = [str(SEMI / "integration/executor_load.py"), "--run-dir", str(robot_run),
                            "--profile", str(robot_profile)]
             executors.append(start("executor", [*JOB_ROS, "/usr/bin/python3", "-B", *command], robot_env, log_dir=robot_run))
+        bridges = []
+        if a.with_bridges:
+            wait_flags = ["--with-wait"] if cfg.get("normal_planner_wait", {}).get("enabled") else []
+            readiness_cmd = [*ros_command, "python3", "-B", str(NAV / "tests/wait_for_nav2.py"),
+                             *wait_flags, *all_robot_ids]
+            if start("nav2_readiness", readiness_cmd, env).wait(timeout=30) != 0:
+                raise RuntimeError("Nav2가 준비되지 않아 관제 브리지를 시작하지 못했습니다.")
+            configured_amrs = ",".join(amr for _, amr, _, _ in robots)
+            for _, amr, _, robot_run in robots:
+                bridge_env = dict(env, FAB_FLEET="1", FAB_AMRS=configured_amrs, FAB_BRIDGE_AMRS=amr,
+                                  FAB_PUBLISH_STATE="1" if amr == "amr_1" else "0",
+                                  ROS_LOG_DIR=str(robot_run / "ros_logs"))
+                bridges.append(start("bridge", ["bash", str(TEAM / "run/bridge.sh")], bridge_env, log_dir=robot_run))
         deadline = time.monotonic() + cfg["wall_watchdog_s"]
         while all(exe.poll() is None for exe in executors) and time.monotonic() < deadline:
-            if sim.poll() is not None or any(nav.poll() is not None for nav in navigators):
+            if sim.poll() is not None or any(child.poll() is not None
+                                              for child in navigators + bridges + vision_workers + load_servers):
                 break
             time.sleep(0.5)
         if all(exe.poll() is not None for exe in executors):
@@ -271,7 +298,7 @@ def main():
         return 0 if all(exe.poll() == 0 for exe in executors) and sim.poll() == 0 and all(
             nav.poll() in (None, 0) for nav in navigators) else 1
     finally:
-        for directory in vision_dirs:
+        for directory in dict.fromkeys(vision_dirs):
             (directory / "stop").write_text("stop")
         for pr in reversed(procs):
             if pr.poll() is None:

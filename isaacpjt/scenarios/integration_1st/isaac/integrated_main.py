@@ -25,6 +25,7 @@ from pathlib import Path
 ap = argparse.ArgumentParser()
 ap.add_argument("--arm-stations", required=True, help="json: {정차 이름: {pkl, templates: {RACK_Sx: 격자 pkl}}}")
 ap.add_argument("--vision-dir", required=True)
+ap.add_argument("--shared-vision", action="store_true")
 ap.add_argument("--method", default="H2G:yolo11s_pose")
 ap.add_argument("--amr", default="amr_1")
 ap.add_argument("--fab-tool-ports", type=Path, help="실습 장면의 투입·배출 팔 바인딩 JSON")
@@ -877,7 +878,7 @@ class ArmHook:
         Tc = T_pose(p[0], q[0]) @ self.T_gf_cam
         P0, y0 = S.nominal[j["port"]]
         prior = D_CV @ np.linalg.inv(Tc) @ np.linalg.inv(j["Dl"]) @ T_of(P0, G.rotz(y0))      # 놓일 자리(Pod 바닥 가운데)의 카메라 좌표
-        rid = f"{j['cid']}_slot_{j['port']}".replace(":", "_")
+        rid = self.vision_request_id(f"{j['cid']}_slot_{j['port']}")
         d = self.vision_dir
         np.savez(d / f"part_{rid}.npz", rgb=bgr, depth_mm=dep_mm.astype(np.float16), K=np.asarray(K), prior=prior, method="slot")
         (d / f"part_{rid}.npz").rename(d / f"req_{rid}.npz")
@@ -966,6 +967,11 @@ class ArmHook:
         j.update(q_goal=np.asarray(j["poses"][j["i"]]["q"], float), stage="plan_move")
 
     # ---------- 비전 ----------
+    def vision_request_id(self, suffix):
+        # 공용 요청 폴더에서는 각 AMR의 요청과 결과가 같은 파일을 쓰지 않게 합니다.
+        key = f"{self.amr}_{suffix}" if A.shared_vision else suffix
+        return key.replace(":", "_")
+
     def request_vision(self):
         j, S = self.job, self.job["S"]
         rgb = np.asarray(self.a_rgb.get_data())
@@ -979,7 +985,7 @@ class ArmHook:
         P0, y0 = S.nominal[j["source_port"]]
         prior = D_CV @ np.linalg.inv(Tc) @ np.linalg.inv(j["Dl"]) @ T_of(P0, G.rotz(y0))
         import cv2
-        rid = f"{j['cid']}_{j['shot']}".replace(":", "_")
+        rid = self.vision_request_id(f"{j['cid']}_{j['shot']}")
         d = self.vision_dir
         np.savez(d / f"part_{rid}.npz", rgb=cv2.cvtColor(rgb, cv2.COLOR_RGB2BGR), depth_mm=dep_mm.astype(np.float16), K=np.asarray(K),
                  prior=prior, method=A.method)
@@ -1175,8 +1181,9 @@ class FleetArmHook:
         self.arms = [self.primary]
         for peer in PEERS:
             robot_id = peer["robot_id"]
-            self.arms.append(ArmHook(robot_id, peer["robot_prim"], f"amr_{int(robot_id[4:])}",
-                                     self.primary.vision_dir.parent / f"vision_{robot_id}"))
+            vision_dir = (self.primary.vision_dir if A.shared_vision
+                          else self.primary.vision_dir.parent / f"vision_{robot_id}")
+            self.arms.append(ArmHook(robot_id, peer["robot_prim"], f"amr_{int(robot_id[4:])}", vision_dir))
         # 포트·Pod는 한 장면의 자원입니다. 팔 계획, 랙, 비전 요청, ROS 응답은 로봇별로 유지합니다.
         for arm in self.arms:
             arm.fleet_arms = self.arms
