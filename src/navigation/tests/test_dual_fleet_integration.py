@@ -133,6 +133,15 @@ class DualFleetConfiguration(unittest.TestCase):
             self.assertEqual(prepared["map_profile"], "dual")
             self.assertTrue(prepared["asset_runtime"]["source_snapshot"])
 
+    def test_single_robot_trial_starts_with_empty_source_for_stock_restore(self):
+        launcher = load_module("test_dual_trial", REPO / "run/dual_trial.py")
+        with tempfile.TemporaryDirectory() as tmp:
+            paths = launcher.write_trial(Path(tmp))
+            table = json.loads(Path(paths["FAB_STATIONS"]).read_text())
+            arms = json.loads(Path(paths["FAB_ARM_STATIONS"]).read_text())
+        source = table["facilities"]["s1"]["stops"][0]
+        self.assertIn(source["picks"][0]["pick"], arms[source["arm_station"]]["empty"])
+
     def test_prepared_two_robot_profiles_share_docks_but_not_motion_or_stow_topics(self):
         with tempfile.TemporaryDirectory() as tmp:
             output = Path(tmp) / "robot_run"

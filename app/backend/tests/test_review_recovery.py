@@ -1,6 +1,7 @@
 """PR41: machine authority, persistent scene ownership, idempotence and operator recovery."""
 import asyncio
 import copy
+from hashlib import sha256
 import json
 import os
 from pathlib import Path
@@ -221,6 +222,35 @@ class Recovery(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "정차표"):
                 self.line.scenes.start_restoration(SCENE, NEW_SCENE, True)
 
+    def test_restore_hold_survives_candidate_expiry_and_database_reopen(self):
+        signature = "1" * 64
+        self.line.station_signature = signature
+        self.poll(station_signature=signature)
+        self.line.set_paused(True)
+        with patch("app.services.scene_session.time", return_value=10**12):
+            with self.assertRaisesRegex(ValueError, "정차표"):
+                self.poll(scene=NEW_SCENE, station_signature="2" * 64)
+        db_path = Path(self.work.name) / "test.db"
+        with patch("app.services.scene_session.time", return_value=10**12 + 4):
+            self.assertIsNone(self.line.scenes.candidate())
+            with self.assertRaisesRegex(ValueError, "복원"):
+                self.line.set_paused(False)
+            self.db.close()
+            self.db = LineStorage(db_path)
+            self.addCleanup(self.db.close)
+            self.line = FleetDispatch(self.db, 60, ("amr_1",), layout(), "dual",
+                                      station_signature=signature)
+            status = self.line.state()["stock_restore"]
+            self.assertTrue(status["blocked"])
+            self.assertFalse(status["can_start"])
+            self.assertIn("정차표", status["reason"])
+            with self.assertRaisesRegex(ValueError, "복원"):
+                self.line.set_paused(False)
+            self.line.scenes.reconcile(SCENE, NEW_SCENE, True, {}, {}, {})
+            self.assertFalse(self.line.scenes.restore_blocked())
+            self.line.set_paused(False)
+            self.assertFalse(self.line.paused())
+
     def test_machine_and_operator_credentials_are_not_interchangeable(self):
         app = FastAPI(); app.include_router(control.api); app.include_router(control.runtime_api)
         app.state.control_access = ControlAccess("operator-password-123", {"amr_1": "bridge-token-12345"}, "scene-token-123456")
@@ -255,6 +285,43 @@ class Recovery(unittest.TestCase):
 
 
 class StartupAndBindings(unittest.TestCase):
+    def test_dual_startup_hashes_the_applied_legacy_alias_table(self):
+        with TemporaryDirectory() as tmp:
+            table = Path(tmp) / "stations.json"
+            with patch.dict(os.environ, {"FAB_MAP_PROFILE": "dual"}, clear=True):
+                _, facilities = load_map_profile()
+            stop = dict(station_id="dock", arm_station="shelf", frame_id="map", dock_direction=-1,
+                        approach=[1, 0, 0], dock=[0, 0, 0], picks=[
+                            dict(team_port="P0", pick="raw", can_pick=True, can_drop=False, rack_slots=["S4"])
+                        ])
+            contract = dict(map_profile="dual", facilities={"s1": dict(prim=facilities["s1"]["prim"], stops=[stop])})
+            data = json.dumps(contract).encode() + b"\n"
+            table.write_bytes(data)
+            env = dict(FAB_FLEET="1", FAB_MAP_PROFILE="dual", FAB_DB=str(Path(tmp) / "db.sqlite3"),
+                       FAB_MIRROR_STATIONS=str(table))
+            app = FastAPI()
+
+            async def start():
+                async with lifespan(app):
+                    self.assertEqual(app.state.facilities["s1"]["stops"], [stop])
+                    self.assertEqual(app.state.line.station_signature, sha256(data).hexdigest())
+
+            with patch.dict(os.environ, env, clear=True):
+                asyncio.run(start())
+
+    def test_dual_table_rejects_same_arm_port_at_distinct_stations(self):
+        facilities = {name: dict(prim=name, kind="stocker") for name in ("s1", "s2")}
+        stop = dict(station_id="dock1", arm_station="shelf1", frame_id="map", dock_direction=-1,
+                    approach=[1, 0, 0], dock=[0, 0, 0], picks=[
+                        dict(team_port="P0", pick="raw", can_pick=True, can_drop=False, rack_slots=["S4"])
+                    ])
+        contract = dict(map_profile="dual", facilities={
+            "s1": dict(prim="s1", stops=[stop]),
+            "s2": dict(prim="s2", stops=[dict(stop, station_id="dock2", arm_station="shelf2")]),
+        })
+        with self.assertRaisesRegex(ValueError, "고유"):
+            apply_mirror_stops(facilities, contract, "dual")
+
     def test_omitted_profile_keeps_manual_legacy(self):
         for values in ({}, {"FAB_TEAM_ROUTE": "route.json"}, {"FAB_FLEET": "1"}):
             with patch.dict(os.environ, values, clear=True):

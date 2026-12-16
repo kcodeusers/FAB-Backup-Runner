@@ -81,6 +81,9 @@ CREATE TABLE IF NOT EXISTS fleet_tool_events (
 CREATE TABLE IF NOT EXISTS fleet_scene_recovery (
     id TEXT PRIMARY KEY, details TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS fleet_stock_restore_hold (
+    id INTEGER PRIMARY KEY CHECK (id=1), reason TEXT NOT NULL
+);
 CREATE TABLE IF NOT EXISTS fleet_stock_restore (
     id INTEGER PRIMARY KEY CHECK (id=1),
     request_id TEXT NOT NULL,

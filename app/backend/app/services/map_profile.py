@@ -1,4 +1,5 @@
 """지도 이동 목표와 팔 작업이 승인된 정차점을 서로 분리합니다."""
+from hashlib import sha256
 import json
 import math
 import os
@@ -15,12 +16,17 @@ RACKS = {"S1", "S2", "S3", "S4"}
 
 
 def load_map_profile():
+    profile, facilities, _ = load_map_profile_with_signature()
+    return profile, facilities
+
+
+def load_map_profile_with_signature():
     profile = os.getenv("FAB_MAP_PROFILE", "legacy")
     bindings = os.getenv("FAB_STATIONS") or os.getenv("FAB_MIRROR_STATIONS")
     if profile == "legacy":
         if bindings:
             raise ValueError("FAB_MIRROR_STATIONS는 mirror_west 지도에만 적용됩니다.")
-        return profile, FACILITIES
+        return profile, FACILITIES, None
     if profile not in {"dual", "mirror_west"}:
         raise ValueError("FAB_MAP_PROFILE은 dual, mirror_west 또는 legacy입니다.")
 
@@ -37,10 +43,13 @@ def load_map_profile():
                 "input": "IO1" if name == "tool5" else "LP1",
                 "output": "IO0" if name == "tool5" else "LP0",
             }
+    signature = None
     if bindings:
-        approved = json.loads(Path(bindings).read_text(encoding="utf-8"))
-        apply_mirror_stops(facilities, approved, profile)
-    return profile, facilities
+        station_table = Path(bindings).read_bytes()
+        apply_mirror_stops(facilities, json.loads(station_table.decode("utf-8")), profile)
+        if profile == "dual":
+            signature = sha256(station_table).hexdigest()
+    return profile, facilities, signature
 
 
 def apply_mirror_stops(facilities, contract, profile="mirror_west"):
@@ -51,6 +60,7 @@ def apply_mirror_stops(facilities, contract, profile="mirror_west"):
         raise ValueError("팔 작업이 확인된 facilities를 입력하세요.")
     stop_ids = set()
     physical_ports = set()
+    arm_ports = set()
     for name, binding in bindings.items():
         if name not in facilities or facilities[name]["kind"] == "charger":
             raise ValueError(f"물류 설비가 아닙니다: {name}")
@@ -73,7 +83,10 @@ def apply_mirror_stops(facilities, contract, profile="mirror_west"):
                 physical = (stop["arm_station"], point["pick"])
                 if physical in physical_ports:
                     raise ValueError("서로 다른 논리 칸이 같은 물리 칸을 가리킵니다: " + str(physical))
+                if profile == "dual" and point["pick"] in arm_ports:
+                    raise ValueError(f"dual 정차표의 팔 작업 칸 이름은 고유해야 합니다: {point['pick']}")
                 physical_ports.add(physical)
+                arm_ports.add(point["pick"])
                 ports.add(point["team_port"])
         facility["stops"] = stops
 

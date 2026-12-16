@@ -59,10 +59,15 @@ class SceneSession:
         owner = self.owner()
         compatible = not self.line.station_signature or self.line.station_signature == stock.get("station_signature")
         if (owner and owner["scene_id"] != scene_id) or (not owner and self.line.occupied()):
+            reason = ("새 Isaac 장면입니다. 관제에서 저장 재고 복원을 승인하세요." if compatible
+                      else "관제와 Isaac의 복원용 정차표가 서로 다릅니다.")
+            # Poll rejection happens before the caller opens its report transaction.
+            with self.line.storage.transaction():
+                self.db.execute("INSERT INTO fleet_stock_restore_hold VALUES (1, ?) "
+                                "ON CONFLICT(id) DO UPDATE SET reason=excluded.reason "
+                                "WHERE reason!=excluded.reason", (reason,))
             self.restore_candidate = scene_id, time(), stock["slots"], compatible
-            if not compatible:
-                raise ValueError("관제와 Isaac의 복원용 정차표가 서로 다릅니다.")
-            raise ValueError("새 Isaac 장면입니다. 관제에서 저장 재고 복원을 승인하세요.")
+            raise ValueError(reason)
         if not compatible:
             raise ValueError("관제와 Isaac의 정차표가 서로 다릅니다.")
 
@@ -87,13 +92,17 @@ class SceneSession:
                         blocked=self.restore_blocked(),
                         can_start=candidate[3] and self.line.paused() and self.idle_for_restore()
                         and (not owner or time() - owner["seen_at"] >= 3.0))
+        hold = self.restoration_hold()
+        if hold and status in {"idle", "applied"}:
+            status, reason = "awaiting_operator", hold["reason"]
         return dict(status=status, reason=reason, can_start=False, blocked=self.restore_blocked())
 
+    def restoration_hold(self):
+        return self.db.execute("SELECT reason FROM fleet_stock_restore_hold WHERE id=1").fetchone()
+
     def restore_blocked(self):
-        record, owner = self.restoration(), self.owner()
-        if record and record["status"] != "applied":
-            return True
-        return bool(self.candidate() and (not owner or time() - owner["seen_at"] >= 3.0))
+        record = self.restoration()
+        return bool((record and record["status"] != "applied") or self.restoration_hold())
 
     def restore_plan(self):
         line = self.line
@@ -171,6 +180,7 @@ class SceneSession:
             self.db.execute("UPDATE fleet_stock_restore SET result=?, status=?, reason=? WHERE id=1",
                             (receipt, "mismatch" if reason else "applied", reason))
             if not reason:
+                self.db.execute("DELETE FROM fleet_stock_restore_hold")
                 self.db.execute("DELETE FROM fleet_docks")
         return {"stock_restore_ack": result["id"]}
 
@@ -220,6 +230,7 @@ class SceneSession:
                 line.tool_processes.confirm(record, "ejected", observed["port"])
             self.db.execute("DELETE FROM fleet_scene_claims")
             self.db.execute("DELETE FROM fleet_stock_restore")
+            self.db.execute("DELETE FROM fleet_stock_restore_hold")
             self.db.execute("INSERT INTO fleet_scene_owner VALUES (1, ?, 0) "
                             "ON CONFLICT(id) DO UPDATE SET scene_id=excluded.scene_id, seen_at=0", (scene_id,))
             self.db.execute("INSERT INTO fleet_scene_recovery VALUES (?, ?)",

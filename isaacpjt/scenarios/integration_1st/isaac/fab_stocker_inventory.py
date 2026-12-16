@@ -120,6 +120,8 @@ class StockerScene:
         try:
             for slot in self.restore["slots"]:
                 station, port, pod = slot["station"], slot["arm_port"], slot["pod"]
+                if port in ports:
+                    raise ValueError(f"Isaac 복원 계획에서 팔 작업 칸 이름이 중복됩니다: {station}/{port}")
                 if port not in self.slots.get(station, ()):
                     raise ValueError(f"Isaac 복원 칸이 없습니다: {station}/{port}")
                 position, yaw = self.hook.stations[station].nominal[port]

@@ -63,9 +63,10 @@ FAB_URL=http://10.10.0.3:8000 python3 -B run/dual_trial.py isaac --prepare-only
 FAB_URL=http://10.10.0.3:8000 python3 -B run/dual_trial.py isaac
 ```
 
-Isaac과 브리지의 기본 ROS 도메인은 150이다. 관제에 AMR과 재고 편집이 연결되면
-`s1 / Slot_5`에 시험 Pod를 하나 등록한다. `d1` 접근점은 기존 후진 도킹 거리를 적용한
-시험값이다. 실제 도킹과 하역은 Isaac에서 확인한다.
+Isaac과 브리지의 기본 ROS 도메인은 150이다. 1대 시험도 `s1 / Slot_5`를 빈 칸으로 시작한다.
+새 DB로 시험할 때는 관제에 AMR과 재고 편집이 연결된 후 **Pod 추가**로 시험 Pod를 넣는다.
+기존 DB의 재고를 이어서 시험할 때는 관제에서 저장 재고 복원을 승인한다.
+`d1` 접근점은 기존 후진 도킹 거리를 적용한 시험값이다. 실제 도킹과 하역은 Isaac에서 확인한다.
 
 
 ## E. 듀얼 팹 전체 자동 운반 시험
