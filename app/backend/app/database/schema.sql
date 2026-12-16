@@ -53,15 +53,40 @@ CREATE TABLE IF NOT EXISTS fleet_stock_edits (
     port TEXT NOT NULL,
     station TEXT NOT NULL,
     arm_port TEXT NOT NULL,
-    verify_only INTEGER NOT NULL DEFAULT 0,
     status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'applied', 'rejected')),
-    reason TEXT NOT NULL DEFAULT ''
+    reason TEXT NOT NULL DEFAULT '',
+    created_at REAL NOT NULL DEFAULT 0
 );
 CREATE UNIQUE INDEX IF NOT EXISTS fleet_stock_edits_facility_pending
     ON fleet_stock_edits (facility) WHERE status = 'pending';
 CREATE UNIQUE INDEX IF NOT EXISTS fleet_stock_edits_pod_pending
     ON fleet_stock_edits (pod) WHERE status = 'pending';
 
+-- Keep verification out of the creation queue even when a previous server opens this database.
+CREATE TABLE IF NOT EXISTS fleet_stock_registrations (
+    id TEXT PRIMARY KEY,
+    pod TEXT NOT NULL,
+    facility TEXT NOT NULL,
+    port TEXT NOT NULL,
+    station TEXT NOT NULL,
+    arm_port TEXT NOT NULL,
+    status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'applied', 'rejected')),
+    reason TEXT NOT NULL DEFAULT '',
+    created_at REAL NOT NULL DEFAULT 0
+);
+CREATE VIEW IF NOT EXISTS fleet_stock_operations AS
+    SELECT id, action, pod, facility, port, station, arm_port, status, reason, created_at, rowid AS sequence
+    FROM fleet_stock_edits
+    UNION ALL
+    SELECT id, 'register', pod, facility, port, station, arm_port, status, reason, created_at, rowid
+    FROM fleet_stock_registrations;
+CREATE TRIGGER IF NOT EXISTS fleet_stock_edits_guard_registration
+    BEFORE INSERT ON fleet_stock_edits
+    WHEN NEW.status = 'pending' AND EXISTS (
+        SELECT 1 FROM fleet_stock_registrations
+        WHERE status = 'pending' AND (facility = NEW.facility OR pod = NEW.pod)
+    )
+    BEGIN SELECT RAISE(ABORT, 'pending Pod registration'); END;
 
 -- Scene ownership is persistent and never expires into automatic takeover.
 CREATE TABLE IF NOT EXISTS fleet_scene_owner (
@@ -80,9 +105,6 @@ CREATE TABLE IF NOT EXISTS fleet_tool_events (
 );
 CREATE TABLE IF NOT EXISTS fleet_scene_recovery (
     id TEXT PRIMARY KEY, details TEXT NOT NULL
-);
-CREATE TABLE IF NOT EXISTS fleet_stock_restore_hold (
-    id INTEGER PRIMARY KEY CHECK (id=1), reason TEXT NOT NULL
 );
 CREATE TABLE IF NOT EXISTS fleet_stock_restore (
     id INTEGER PRIMARY KEY CHECK (id=1),

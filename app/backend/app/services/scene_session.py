@@ -29,7 +29,7 @@ class SceneSession:
             raise ValueError("다른 Isaac 장면이 소유 중입니다. 자동 인계하지 않습니다.")
         if not owner and self.line.map_profile == "dual" and self.line.occupied():
             raise ValueError("DB에 저장된 재고가 있습니다. 새 Isaac 장면의 재고 복원을 승인하세요.")
-        if not owner and (self.db.execute("SELECT 1 FROM fleet_stock_edits WHERE status='pending'").fetchone()
+        if not owner and (self.line.stockers.pending()
                 or self.db.execute("SELECT 1 FROM fleet_tool_process WHERE phase!='awaiting_intake'").fetchone()):
             raise ValueError("기존 장면 작업이 있습니다. 운영자 대조·복구가 필요합니다.")
         self.db.execute("INSERT INTO fleet_scene_owner VALUES (1, ?, ?) "
@@ -61,11 +61,7 @@ class SceneSession:
         if (owner and owner["scene_id"] != scene_id) or (not owner and self.line.occupied()):
             reason = ("새 Isaac 장면입니다. 관제에서 저장 재고 복원을 승인하세요." if compatible
                       else "관제와 Isaac의 복원용 정차표가 서로 다릅니다.")
-            # Poll rejection happens before the caller opens its report transaction.
-            with self.line.storage.transaction():
-                self.db.execute("INSERT INTO fleet_stock_restore_hold VALUES (1, ?) "
-                                "ON CONFLICT(id) DO UPDATE SET reason=excluded.reason "
-                                "WHERE reason!=excluded.reason", (reason,))
+            # A non-owner may advertise a candidate. Only operator approval can hold the line.
             self.restore_candidate = scene_id, time(), stock["slots"], compatible
             raise ValueError(reason)
         if not compatible:
@@ -92,17 +88,11 @@ class SceneSession:
                         blocked=self.restore_blocked(),
                         can_start=candidate[3] and self.line.paused() and self.idle_for_restore()
                         and (not owner or time() - owner["seen_at"] >= 3.0))
-        hold = self.restoration_hold()
-        if hold and status in {"idle", "applied"}:
-            status, reason = "awaiting_operator", hold["reason"]
         return dict(status=status, reason=reason, can_start=False, blocked=self.restore_blocked())
-
-    def restoration_hold(self):
-        return self.db.execute("SELECT reason FROM fleet_stock_restore_hold WHERE id=1").fetchone()
 
     def restore_blocked(self):
         record = self.restoration()
-        return bool((record and record["status"] != "applied") or self.restoration_hold())
+        return bool(record and record["status"] != "applied")
 
     def restore_plan(self):
         line = self.line
@@ -179,9 +169,6 @@ class SceneSession:
                 reason = "DB와 Isaac의 칸별 Pod ID 또는 점유 상태가 다릅니다."
             self.db.execute("UPDATE fleet_stock_restore SET result=?, status=?, reason=? WHERE id=1",
                             (receipt, "mismatch" if reason else "applied", reason))
-            if not reason:
-                self.db.execute("DELETE FROM fleet_stock_restore_hold")
-                self.db.execute("DELETE FROM fleet_docks")
         return {"stock_restore_ack": result["id"]}
 
     def clear_runtime(self):
@@ -230,7 +217,6 @@ class SceneSession:
                 line.tool_processes.confirm(record, "ejected", observed["port"])
             self.db.execute("DELETE FROM fleet_scene_claims")
             self.db.execute("DELETE FROM fleet_stock_restore")
-            self.db.execute("DELETE FROM fleet_stock_restore_hold")
             self.db.execute("INSERT INTO fleet_scene_owner VALUES (1, ?, 0) "
                             "ON CONFLICT(id) DO UPDATE SET scene_id=excluded.scene_id, seen_at=0", (scene_id,))
             self.db.execute("INSERT INTO fleet_scene_recovery VALUES (?, ?)",

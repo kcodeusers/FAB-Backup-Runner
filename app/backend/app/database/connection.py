@@ -15,9 +15,7 @@ class LineStorage:
             schema = Path(__file__).with_name("schema.sql").read_text(encoding="utf-8")
             self.connection.executescript(schema)
             with self.transaction():
-                columns = {row["name"] for row in self.connection.execute("PRAGMA table_info(fleet_stock_edits)")}
-                if "verify_only" not in columns:
-                    self.connection.execute("ALTER TABLE fleet_stock_edits ADD COLUMN verify_only INTEGER NOT NULL DEFAULT 0")
+                self.migrate_stock_operations()
                 # 라인 행이 처음 만들어질 때만 연습 스토커 Pod 4개를 넣습니다. 기존 DB를 열어도 기존 위치와 작업은 보존합니다.
                 seeded = self.connection.execute("INSERT OR IGNORE INTO line VALUES (1, 0)").rowcount
                 if seeded:
@@ -27,6 +25,19 @@ class LineStorage:
         except Exception:
             self.close()
             raise
+
+    def migrate_stock_operations(self):
+        columns = {row["name"] for row in self.connection.execute("PRAGMA table_info(fleet_stock_edits)")}
+        if "created_at" not in columns:
+            self.connection.execute("ALTER TABLE fleet_stock_edits ADD COLUMN created_at REAL NOT NULL DEFAULT 0")
+        if "verify_only" in columns:
+            self.connection.execute(
+                "INSERT INTO fleet_stock_registrations "
+                "(id, pod, facility, port, station, arm_port, status, reason, created_at) "
+                "SELECT id, pod, facility, port, station, arm_port, status, reason, created_at "
+                "FROM fleet_stock_edits WHERE verify_only != 0")
+            self.connection.execute("DELETE FROM fleet_stock_edits WHERE verify_only != 0")
+        self.connection.execute("DROP TABLE IF EXISTS fleet_stock_restore_hold")
 
     def bind_mode(self, mode):
         with self.transaction():

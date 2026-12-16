@@ -93,13 +93,16 @@ class StockerScene:
             if observed != edit["pod"]:
                 self.finish(False, f"등록 ID {edit['pod']} · 장면 ID {observed or '빈 칸'}"[:250])
                 return
-        else:
+        elif edit["action"] == "remove":
             asset = self.hook.port_assets.get(port)
             if (asset is None or self.hook.asset_in_use(asset)
                     or asset in self.hook.tool_controller.hidden or not self.at_slot(asset, position)):
                 self.finish(False, "Isaac 장면에서 해당 칸의 Pod를 확인할 수 없습니다.")
                 return
             self.hook.world.stage.GetPrimAtPath(self.path(asset)).SetActive(False)
+        else:
+            self.finish(False, "지원하지 않는 재고 명령입니다.")
+            return
         self.verify = asset, port, position
 
     def slot_asset(self, position):

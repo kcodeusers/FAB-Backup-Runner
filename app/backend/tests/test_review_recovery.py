@@ -180,6 +180,8 @@ class Recovery(unittest.TestCase):
 
     def test_restoration_survives_restart_and_resumes_after_exact_confirmation(self):
         command = self.begin_restoration()
+        with self.db.transaction():
+            self.db.connection.execute("INSERT INTO fleet_docks (facility, device) VALUES ('d1', 'amr_1')")
         self.assertEqual(self.poll(scene=NEW_SCENE)["stock_restore"], command)
         self.assertIn(dict(station="stocker", arm_port="raw", processed=False, pod="p1"), command["slots"])
         self.assertEqual(self.line.state()["stock_restore"]["status"], "pending")
@@ -191,8 +193,14 @@ class Recovery(unittest.TestCase):
         self.poll(scene=NEW_SCENE, restore_result=result)
         self.assertEqual(self.line.state()["stock_restore"]["status"], "applied")
         self.assertEqual(self.line.occupied(), {"p1": {"facility": "s1", "port": "P0"}})
+        self.assertEqual(self.line.docks(), {"d1": "amr_1"})
+        self.assertIn("d1", self.line.reserved_facilities("amr_2"))
         self.line.set_paused(False)
         self.assertEqual(len(self.db.jobs()), 1)
+        device = self.line.state()["devices"]["amr_1"]
+        self.line.exchange({"amr_1": dict(online=True, unload_ready=True, finished=True,
+                                          job_id=device["job_id"])}, True, "bridge")
+        self.assertEqual(self.line.docks(), {"s1": "amr_1"})
 
     def test_missing_duplicate_and_wrong_restore_receipts_keep_dispatch_paused(self):
         command = self.begin_restoration()
@@ -222,34 +230,57 @@ class Recovery(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "정차표"):
                 self.line.scenes.start_restoration(SCENE, NEW_SCENE, True)
 
-    def test_restore_hold_survives_candidate_expiry_and_database_reopen(self):
+    def test_rejected_scene_offer_cannot_hold_dispatch_or_inventory(self):
         signature = "1" * 64
         self.line.station_signature = signature
         self.poll(station_signature=signature)
+        with self.assertRaisesRegex(ValueError, "복원을 승인"):
+            self.poll(scene=NEW_SCENE, station_signature=signature)
+        self.assertFalse(self.line.scenes.restore_blocked())
+        self.line.stockers.submit("add", "p1", "s1", "P0")
+        edit = self.poll(station_signature=signature)["stock_edit"]
+        self.poll(dict(id=edit["id"], ok=True, reason=""), station_signature=signature)
         self.line.set_paused(True)
-        with patch("app.services.scene_session.time", return_value=10**12):
+        with patch("app.services.scene_session.time", return_value=10**12) as clock:
             with self.assertRaisesRegex(ValueError, "정차표"):
                 self.poll(scene=NEW_SCENE, station_signature="2" * 64)
-        db_path = Path(self.work.name) / "test.db"
-        with patch("app.services.scene_session.time", return_value=10**12 + 4):
-            self.assertIsNone(self.line.scenes.candidate())
-            with self.assertRaisesRegex(ValueError, "복원"):
-                self.line.set_paused(False)
-            self.db.close()
-            self.db = LineStorage(db_path)
-            self.addCleanup(self.db.close)
-            self.line = FleetDispatch(self.db, 60, ("amr_1",), layout(), "dual",
-                                      station_signature=signature)
-            status = self.line.state()["stock_restore"]
-            self.assertTrue(status["blocked"])
-            self.assertFalse(status["can_start"])
-            self.assertIn("정차표", status["reason"])
-            with self.assertRaisesRegex(ValueError, "복원"):
-                self.line.set_paused(False)
-            self.line.scenes.reconcile(SCENE, NEW_SCENE, True, {}, {}, {})
-            self.assertFalse(self.line.scenes.restore_blocked())
+            self.assertFalse(self.line.state()["stock_restore"]["blocked"])
             self.line.set_paused(False)
-            self.assertFalse(self.line.paused())
+            clock.return_value += 4
+            self.assertIsNone(self.line.scenes.candidate())
+        self.db.close()
+        self.db = LineStorage(Path(self.work.name) / "test.db")
+        self.addCleanup(self.db.close)
+        self.line = FleetDispatch(self.db, 60, ("amr_1",), layout(), "dual", auto_dispatch=True,
+                                  station_signature=signature)
+        self.assertFalse(self.line.state()["stock_restore"]["blocked"])
+        self.assertEqual(self.line.scenes.owner()["scene_id"], SCENE)
+        self.line.exchange({"amr_1": {"online": True, "unload_ready": True}}, True, "bridge")
+        self.poll(station_signature=signature)
+        self.assertEqual(len(self.db.jobs()), 1)
+
+    def test_reopening_migrates_old_verifications_out_of_creation_queue(self):
+        self.poll()
+        with self.db.transaction():
+            self.db.connection.execute("ALTER TABLE fleet_stock_edits ADD COLUMN verify_only INTEGER NOT NULL DEFAULT 0")
+            self.db.connection.execute("CREATE TABLE fleet_stock_restore_hold (id INTEGER PRIMARY KEY, reason TEXT)")
+            self.db.connection.execute("INSERT INTO fleet_stock_restore_hold VALUES (1, 'stale offer')")
+            self.db.connection.execute(
+                "INSERT INTO fleet_stock_edits (id, action, pod, facility, port, station, arm_port, verify_only) "
+                "VALUES (?, 'add', 'p1', 's1', 'P0', 'stocker', 'raw', 1)", ("f" * 32,))
+        db_path = Path(self.work.name) / "test.db"
+        self.db.close()
+        self.db = LineStorage(db_path)
+        self.addCleanup(self.db.close)
+        self.line = FleetDispatch(self.db, 60, ("amr_1",), layout(), "dual")
+        self.assertFalse(self.line.scenes.restore_blocked())
+        self.assertEqual(self.line.scenes.owner()["scene_id"], SCENE)
+        self.assertEqual(self.db.connection.execute("SELECT * FROM fleet_stock_edits WHERE status='pending'").fetchall(), [])
+        command = self.poll()["stock_edit"]
+        self.assertEqual((command["id"], command["action"]), ("f" * 32, "register"))
+        self.assertEqual(self.line.occupied(), {})
+        self.poll(dict(id=command["id"], ok=True, reason="", observed_pod="p1"))
+        self.assertEqual(self.line.occupied(), {"p1": {"facility": "s1", "port": "P0"}})
 
     def test_machine_and_operator_credentials_are_not_interchangeable(self):
         app = FastAPI(); app.include_router(control.api); app.include_router(control.runtime_api)
