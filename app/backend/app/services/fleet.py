@@ -411,7 +411,7 @@ class FleetDispatch(Dispatch):
         busy_pods = {job["pod"] for job in jobs.values()}
         facility_status = {}
         for name, facility in self.facilities.items():
-            ports = list(self.picks(name))
+            ports = self.stockers.ports(name) if facility.get("stock_slots") else list(self.picks(name))
             supply = self.picks(name, "can_pick")
             target = self.picks(name, "can_drop") if facility["kind"] in {"process_tool", "done_stocker"} else {}
             # 확정되지 않은 Pod는 재고 표시에서는 제외하지만, DB에 남은 물리 칸은 등록과 배차에 계속 사용합니다.
@@ -455,10 +455,14 @@ class FleetDispatch(Dispatch):
                     inventory_status = "mismatch"
                 elif name in editing or restore_blocked:
                     inventory_status = "pending"
-                elif facility["kind"] == "stocker" and not pickups:
-                    inventory_status = "no_pickup"
+                elif facility["kind"] == "stocker":
+                    if name in reserved and any(pod in busy_pods for pod in confirmed):
+                        inventory_status = "pickup_reserved"
+                    elif not pickups:
+                        inventory_status = "no_pickup"
             facility_status[name] = {
                 "kind": facility["kind"], "ports": ports, "pods": confirmed,
+                "storage_only_ports": sorted(facility.get("stock_slots", {})),
                 "stock_edit_pending": name in editing,
                 "stock_add_ports": [port for port in editable if port not in stored.values() and not restore_blocked],
                 "stock_remove_pods": [pod for pod, port in confirmed.items()

@@ -173,7 +173,8 @@ function renderStockEdits(next) {
   setOptions(stockAdd.elements.facility, facilities.filter(([, info]) => info.stock_add_ports.length)
     .map(([id, info]) => [id, facilityLabels[info.kind] + " " + id]));
   const target = next.facility_status[stockAdd.elements.facility.value];
-  setOptions(stockAdd.elements.port, (target?.stock_add_ports || []).map(port => [port, port]));
+  setOptions(stockAdd.elements.port, (target?.stock_add_ports || []).map(port =>
+    [port, target.storage_only_ports?.includes(port) ? port + " · 보관 전용" : port]));
   setOptions(stockRemove.elements.pod, facilities.flatMap(([id, info]) =>
     info.stock_remove_pods.map(pod => [pod, pod + " · " + id + "/" + info.pods[pod]])));
   const disabled = pending || !serverConnected || !next.stock_edit_online;
@@ -268,7 +269,9 @@ function renderOperations(next) {
       contents.textContent = mirror && !next.facilities[id].stops.length ? "작업 칸 미연결" : "물리 칸 상태 미연동";
       continue;
     }
-    const holds = [info.reserved_by && "예약 " + info.reserved_by, info.docked_by && "도킹 " + info.docked_by,
+    const reservation = info.reserved_by && (info.inventory_status === "pickup_reserved"
+      ? "픽업 예약됨 · " + info.reserved_by : "예약 " + info.reserved_by);
+    const holds = [reservation, info.docked_by && "도킹 " + info.docked_by,
       ({pending: "Isaac 확인 대기", mismatch: "DB·장면 불일치", no_pickup: "픽업 가능 재고 0"}[info.inventory_status]
         || (info.stock_edit_pending && "재고 변경 확인 대기"))].filter(Boolean);
     const process = processLabels[info.process_status];

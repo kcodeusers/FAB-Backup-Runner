@@ -101,7 +101,7 @@ class SceneSession:
         for facility, info in line.facilities.items():
             if info["kind"] not in line.stockers.kinds:
                 continue
-            for port in line.picks(facility):
+            for port in line.stockers.ports(facility):
                 station, arm_port = line.stockers.binding(facility, port)
                 plan.append(dict(station=station, arm_port=arm_port,
                                  pod=inventory.pop((facility, port), None),

@@ -202,7 +202,8 @@ def main():
         sim_args = [str(ISAAC / "python.sh"), "-B", str(SEMI / "isaac/integrated_main.py"), "--ros", "--team-root", str(TEAM),
                     "--run-dir", str(run), "--control-profile", str(profile / "control.json"),
                     "--arm-stations", str(profile / "arm_stations.json"), "--vision-dir", str(vdir), "--arm-log", str(run / "arm.log"), "--method", a.method]
-        for arg, path in (("--scene", a.scene), ("--fab-tool-ports", a.fab_tool_ports)):
+        for arg, path in (("--scene", a.scene), ("--fab-tool-ports", a.fab_tool_ports),
+                          ("--fab-fleet-stations", a.fleet_stations if fleet_runtime else None)):
             if path:
                 sim_args += [arg, str(path.resolve())]
         if a.slot_check:

@@ -28,6 +28,7 @@ ap.add_argument("--vision-dir", required=True)
 ap.add_argument("--method", default="H2G:yolo11s_pose")
 ap.add_argument("--amr", default="amr_1")
 ap.add_argument("--fab-tool-ports", type=Path, help="실습 장면의 투입·배출 팔 바인딩 JSON")
+ap.add_argument("--fab-fleet-stations", type=Path, help="관제와 공유하는 작업점·보관 칸 JSON")
 ap.add_argument("--arm-log", required=True)
 ap.add_argument("--v-line", type=float, default=0.20)
 ap.add_argument("--shots", type=int, default=3)
@@ -72,6 +73,11 @@ W_IMG, H_IMG = 960, 536
 K = [[W_IMG * 2.97 / 5.539, 0, W_IMG / 2], [0, W_IMG * 2.97 / 5.539, H_IMG / 2], [0, 0, 1]]
 RC.MARGIN_SELF = 0.010
 STATIONS = json.loads(Path(A.arm_stations).read_text())
+STORAGE_SLOTS = {}
+if A.fab_fleet_stations:
+    facilities = json.loads(A.fab_fleet_stations.read_text())["facilities"]
+    STORAGE_SLOTS = {name: tuple(spec["stock_slots"].values()) for name, spec in facilities.items()
+                     if spec.get("stock_slots")}
 Path(A.arm_log).parent.mkdir(parents=True, exist_ok=True)
 LOGF = open(A.arm_log, "a")
 
@@ -313,7 +319,7 @@ class ArmHook:
                     self.foups[name] = SingleXFormPrim(str(prim.GetPath()))
             self.port_assets.update((name, name) for station in self.stations.values()
                                     for name in station.exe.present)
-            stockers = StockerScene(self, FOUP_USD, ROBOT_ROOTS)
+            stockers = StockerScene(self, FOUP_USD, ROBOT_ROOTS, STORAGE_SLOTS)
             self.tool_controller = ToolController(self, A.fab_tool_ports, log, stockers)
         if A.fab_tool_ports:
             from std_msgs.msg import Bool

@@ -185,14 +185,24 @@ class DualFleetConfiguration(unittest.TestCase):
             self.assertEqual(set(stations), set(profile["work_references"]))
             bounds = profile["reservation"]["center_bounds_m"]
             for entry in table.values():
-                stop = entry["stops"][0]
-                station = stations[stop["station_id"]]
-                self.assertEqual(station["dock"], stop["dock"])
-                self.assertEqual(station["approach"], stop["approach"])
-                for x, y, _ in (station["dock"], station["approach"]):
-                    self.assertTrue(bounds[0] <= x <= bounds[1] and bounds[2] <= y <= bounds[3])
+                for stop in entry["stops"]:
+                    station = stations[stop["station_id"]]
+                    self.assertEqual(station["dock"], stop["dock"])
+                    self.assertEqual(station["approach"], stop["approach"])
+                    for x, y, _ in (station["dock"], station["approach"]):
+                        self.assertTrue(bounds[0] <= x <= bounds[1] and bounds[2] <= y <= bounds[3])
+            for name, entry in table.items():
+                if name.startswith("tool"):
+                    continue
+                with self.subTest(stocker=name):
+                    work = {point["team_port"]: point["pick"] for stop in entry["stops"] for point in stop["picks"]}
+                    storage = entry.get("stock_slots", {})
+                    self.assertEqual(work.keys() | storage.keys(), {f"Slot_{i}" for i in range(8)})
+                    self.assertFalse(work.keys() & storage.keys())
+                    self.assertEqual(set(storage), {f"Slot_{i}" for i in range(3, 8)} if name in {"s5", "d2"} else set())
+                    self.assertEqual(storage, {port: f"{entry['prim']}/{port}" for port in storage})
             for name, physical in (("s5", "E3_L0_1"), ("d2", "E3_B_L0_1")):
-                self.assertEqual(table[name]["stops"][0]["picks"][0]["pick"], physical)
+                self.assertIn(physical, {point["pick"] for stop in table[name]["stops"] for point in stop["picks"]})
             self.assertEqual(
                 {point["team_port"]: point["pick"] for point in table["tool5"]["stops"][0]["picks"]},
                 {"IO1": "STK_IO1", "IO0": "STK_IO0"},
@@ -335,8 +345,8 @@ class ProcessPhysicsHandoff(unittest.TestCase):
             hook.foups[asset] = object()
 
         stock.spawn = spawn
-        stock.slot_asset = lambda position: next((asset for asset, physical in positions.items()
-                                                  if np.array_equal(physical, position)), None)
+        stock.visible_positions = lambda: dict(positions)
+        stock.at_slot = lambda asset, position: np.array_equal(positions[asset], position)
         plan = dict(id="f"*32, scene_id=stock.scene_id, slots=[
             dict(station="shelf", arm_port="raw", pod="p1", processed=False),
             dict(station="shelf", arm_port="done", pod=None, processed=True),
