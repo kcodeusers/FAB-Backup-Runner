@@ -195,14 +195,18 @@ class DualFleetConfiguration(unittest.TestCase):
                 if name.startswith("tool"):
                     continue
                 with self.subTest(stocker=name):
-                    work = {point["team_port"]: point["pick"] for stop in entry["stops"] for point in stop["picks"]}
-                    storage = entry.get("stock_slots", {})
-                    self.assertEqual(work.keys() | storage.keys(), {f"Slot_{i}" for i in range(8)})
-                    self.assertFalse(work.keys() & storage.keys())
-                    self.assertEqual(set(storage), {f"Slot_{i}" for i in range(3, 8)} if name in {"s5", "d2"} else set())
-                    self.assertEqual(storage, {port: f"{entry['prim']}/{port}" for port in storage})
-            for name, physical in (("s5", "E3_L0_1"), ("d2", "E3_B_L0_1")):
-                self.assertIn(physical, {point["pick"] for stop in table[name]["stops"] for point in stop["picks"]})
+                    asset = entry["prim"].rsplit("/", 1)[-1]
+                    self.assertFalse(entry.get("stock_slots"))
+                    self.assertEqual(len(entry["stops"]), 4)
+                    for column, stop in enumerate(entry["stops"]):
+                        self.assertEqual(stop["arm_station"], f"shelf_{asset}_C{column}")
+                        work = {point["team_port"]: point for point in stop["picks"]}
+                        self.assertEqual(set(work), {f"Slot_{column}", f"Slot_{column + 4}"})
+                        for layer in range(2):
+                            port = work[f"Slot_{layer * 4 + column}"]
+                            self.assertEqual(port["pick"], f"{asset}_L{layer}_{column}")
+                            self.assertEqual(port["can_pick"], name.startswith("s"))
+                            self.assertEqual(port["can_drop"], name.startswith("d"))
             self.assertEqual(
                 {point["team_port"]: point["pick"] for point in table["tool5"]["stops"][0]["picks"]},
                 {"IO1": "STK_IO1", "IO0": "STK_IO0"},
