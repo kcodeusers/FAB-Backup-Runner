@@ -36,6 +36,8 @@ import time
 from pathlib import Path
 
 os.environ.setdefault("FBR_MAP", "dual")
+if os.environ["FBR_MAP"] != "dual":      # 듀얼 정차표 + 다른 맵(예: practice) 조합은 좌표가 안 맞음 → 맵 읽기 전에 멈춤
+    sys.exit(f"sim.dual_fleet 는 dual 맵 전용입니다 (FBR_MAP={os.environ['FBR_MAP']}). FBR_MAP 을 빼거나 dual 로 주세요.")
 
 import numpy as np  # noqa: E402
 
@@ -259,12 +261,14 @@ def run(seed=1, minutes=30.0, dt=1 / 30, n_robots=4, n_run=3, workers=2, vmax=No
     site = DualSite()
     names = [f"amr_{k + 1:02d}" for k in range(n_robots)]
     movers = make_workers(seed, workers, clutter=False)
+    dock_v0 = Navigator.DOCK_V                      # 이 실행 동안만 바꾸고 끝나면 되돌림 (같은 프로세스의 다른 Navigator 영향 없게)
     Navigator.DOCK_V = dock_v
     fleet = NavFleet(names, "fusion", "raycast", movers)
     if vmax:                                        # 시험용 상한 덮어쓰기. 기본(None)은 robot.json runtime.limits 그대로:
         for nv in fleet.navs.values():              # 병진(옆·대각 · 회전 포함) 1.0, 순수 직진만 1.5 (fbr_nav/split_speed.py)
             nv.robot.v_max = vmax
             nv.robot.v_fwd = vmax if vmax > nv.robot.v_fwd else min(nv.robot.v_fwd, vmax)
+            nv.robot.v_rev = min(nv.robot.v_rev, vmax)   # 후진 출고도 시험 상한 안 (FBR_VMAX 와 같게)
             nv.base_dyn = (nv.robot.v_max,) + nv.base_dyn[1:]
     world = fleet.world
     starts = site.start_poses(n_robots)
@@ -581,10 +585,14 @@ def run(seed=1, minutes=30.0, dt=1 / 30, n_robots=4, n_run=3, workers=2, vmax=No
     for e in fleet.tm.events:
         M["tm_events"][e[1]] = M["tm_events"].get(e[1], 0) + 1
     run.trace = trace
-    return summarize(trips, M, events, seed, minutes, time.time() - wall), trips, events, movers
+    Navigator.DOCK_V = dock_v0
+    ran = minutes if t >= minutes * 60.0 - 1.0 else t / 60.0   # 화면 닫아 중간에 끝나면 실제 진행 시간
+    return summarize(trips, M, events, seed, minutes, time.time() - wall, ran), trips, events, movers
 
 
-def summarize(trips, M, events, seed, minutes, wall):
+def summarize(trips, M, events, seed, minutes, wall, ran=None):
+    """minutes: 요청 시간, ran: 실제 진행 분 (중간에 끝났을 때만 다름) — 시간당운반은 실제 진행 시간으로."""
+    ran = minutes if ran is None else ran
     ok = [r for r in trips if r["ok"] and r["kind"] != "CHARGE"]
     n = max(len(ok), 1)
     s = [r["s"] for r in ok]
@@ -593,7 +601,7 @@ def summarize(trips, M, events, seed, minutes, wall):
     med = lambda xs, k: round(float(np.median([r[k] for r in xs])), 3) if xs else None
     p95 = lambda xs, k: round(float(np.percentile([r[k] for r in xs], 95)), 3) if xs else None
     return {"seed": seed, "분": minutes, "운반": len(ok), "충전이동": sum(1 for r in trips if r["kind"] == "CHARGE" and r["ok"]),
-            "시간초과": M["aborts"], "시간당운반": round(len(ok) / (minutes / 60), 1),
+            "시간초과": M["aborts"], "시간당운반": round(len(ok) / (max(ran, 1e-6) / 60), 1),
             "운반시간 평균": round(float(np.mean(s)) if s else 0, 1), "최악": max(s, default=0),
             "최단비(거리) 중앙/p95": [med(ok, "len_ratio"), p95(ok, "len_ratio")],
             "최단비(시간) 중앙/p95": [med(ok, "time_ratio"), p95(ok, "time_ratio")],

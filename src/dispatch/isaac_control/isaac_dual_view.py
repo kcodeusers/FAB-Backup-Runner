@@ -143,9 +143,9 @@ def main():
         app.update()
         wall = time.monotonic() - S["wall0"]
         if args.speed > 0:                                   # 화면이 너무 빠르면 기다림 (시뮬 s / 벽시계 s ≤ speed)
-            ahead = (t - S["sim0"]) / args.speed - wall
-            if ahead > 0:
-                time.sleep(min(ahead, 0.1))
+            due = S["wall0"] + (t - S["sim0"]) / args.speed  # 이 프레임의 목표 벽시계 시각까지 짧게 나눠 기다림
+            while (left := due - time.monotonic()) > 0:      # (느린 재생 --speed 0.1 도 상한을 지킴)
+                time.sleep(min(left, 0.05))
         if t >= S["next_row"]:
             S["next_row"] = t + 1.0
             row = dict(t=round(t, 1), wall=round(wall, 1), rt=round((t - S["sim0"]) / wall, 3) if wall > 0 else None,
