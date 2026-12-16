@@ -1,0 +1,15 @@
+AMR 실물 값 민감도 (python3 /tmp/sens.py 와 같은 방식: 시드 10~17, 60분, 평상시, 같은 시드 A 대비 %, 95% CI, * = 유의)
+C = 기본(도킹 0.04 m/s → 30 s, 정렬 16 s) / C_dock12 = 도킹 0.1 m/s(12 s) / C_align8 = 정렬 8 s
+amr_moves 줄은 % 가 아니라 시간당 AMR 운반 건수
+delivery_avg_s   C         vs A % -5.0 ± 2.2*
+delivery_avg_s   C_dock12  vs A % -4.3 ± 2.3*
+delivery_avg_s   C_align8  vs A % -4.7 ± 2.6*
+delivery_p95_s   C         vs A % -4.3 ± 2.7*
+delivery_p95_s   C_dock12  vs A % -3.5 ± 2.5*
+delivery_p95_s   C_align8  vs A % -4.1 ± 3.2*
+steps_per_h      C         vs A % +0.2 ± 0.7
+steps_per_h      C_dock12  vs A % +0.3 ± 0.8
+steps_per_h      C_align8  vs A % +0.3 ± 1.0
+amr_moves        C         vs A % +8.9 ± 2.5
+amr_moves        C_dock12  vs A % +29.0 ± 4.1
+amr_moves        C_align8  vs A % +13.4 ± 2.2
