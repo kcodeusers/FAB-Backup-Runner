@@ -61,6 +61,7 @@ def write_trial(directory, amrs=1, full_site=False):
 
     if full_site:
         stops = []
+        storage_slots = {}
         for facility, goal in goals.items():
             kind = goal["kind"]
             if kind == "charger":
@@ -72,25 +73,34 @@ def write_trial(directory, amrs=1, full_site=False):
                 port_family = "IO" if facility == "tool5" else "LP"
                 ports = {f"{port_family}1": (goal["place"], False),
                          f"{port_family}0": (goal["pick"], True)}
-            else:
-                arm_name = f"shelf_{asset}_C1"
-                station = plan_station(f"{facility}_{asset}_C1", arm_name)
-                plan = pickle.loads((PLANS / f"{arm_name}_tb.pkl").read_bytes())
-                # The existing column plan defines the actual layer that can be reached.
-                supported_ports = ((f"{asset}_L1_1", "Slot_5"), (f"{asset}_L0_1", "Slot_1"))
-                selected = next(((physical, logical) for physical, logical in supported_ports
-                                 if physical in plan["picks"]), None)
-                if selected is None:
-                    raise ValueError(f"{facility}: C1 팔 계획에서 사용할 스토커 칸을 찾지 못했습니다.")
-                physical, logical = selected
-                ports = {logical: (physical, kind == "todo")}
-            stops.append((facility, station, ports))
+                stops.append((facility, station, ports))
+                continue
+            remaining = {f"Slot_{index}": f"{goal['prim']}/Slot_{index}" for index in range(8)}
+            for column in range(4):
+                arm_name = f"shelf_{asset}_C{column}"
+                plan_path = PLANS / f"{arm_name}_tb.pkl"
+                if not plan_path.is_file():
+                    continue
+                plan = pickle.loads(plan_path.read_bytes())
+                ports = {}
+                for layer in range(2):
+                    physical = f"{asset}_L{layer}_{column}"
+                    if physical in plan["picks"]:
+                        logical = f"Slot_{layer * 4 + column}"
+                        ports[logical] = physical, kind == "todo"
+                        del remaining[logical]
+                if ports:
+                    station = plan_station(f"{facility}_{asset}_C{column}", arm_name)
+                    stops.append((facility, station, ports))
+            if remaining:
+                storage_slots[facility] = remaining
         # Use the bounds already defined for the full dual map, including the east shelves.
         dual_profile = json.loads(
             (REPO / "src/navigation/tests/config/mecanum_dual_startup.json").read_text()
         )
         trial["reservation"]["center_bounds_m"] = dual_profile["reservation"]["center_bounds_m"]
     else:
+        storage_slots = {}
         stops = [
             ("s1", source, {slot: (source_port, True)}),
             tool_stop("tool3", tool),
@@ -130,7 +140,8 @@ def write_trial(directory, amrs=1, full_site=False):
             )
             for port, (physical, pickup) in ports.items()
         ]
-        facilities[facility] = dict(prim=goals[facility]["prim"], stops=[stop])
+        entry = facilities.setdefault(facility, dict(prim=goals[facility]["prim"], stops=[]))
+        entry["stops"].append(stop)
         plan = (PLANS / f"{arm_name}_tb.pkl").resolve(strict=True)
         template = (PLANS / f"{arm_name}_tb_grid.pkl").resolve(strict=True)
         arm = dict(pkl=str(plan), templates={"RACK_S4": str(template)})
@@ -149,6 +160,9 @@ def write_trial(directory, amrs=1, full_site=False):
         if facility.startswith("tool"):
             tool_ports[facility] = {port: dict(station=arm_name, arm_port=physical)
                                     for port, (physical, _) in ports.items()}
+
+    for facility, slots in storage_slots.items():
+        facilities.setdefault(facility, dict(prim=goals[facility]["prim"], stops=[]))["stock_slots"] = slots
 
     files = {
         "FAB_STATIONS": ("stations.json", dict(map_profile="dual", facilities=facilities)),

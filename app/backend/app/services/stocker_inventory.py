@@ -35,8 +35,12 @@ class StockerInventory:
         return rows
 
     def binding(self, facility, port, verify_only=False):
-        kind = self.line.facilities.get(facility, {}).get("kind")
+        info = self.line.facilities.get(facility, {})
+        kind = info.get("kind")
         if kind in self.kinds:
+            storage_path = info.get("stock_slots", {}).get(port)
+            if storage_path:
+                return facility, storage_path
             point = self.line.picks(facility).get(port)
         elif verify_only and kind == "process_tool":
             point = self.line.picks(facility, "can_drop").get(port)
@@ -51,8 +55,11 @@ class StockerInventory:
         if self.line.facilities[facility]["kind"] not in self.kinds:
             return []
         active = self.active_slots()
-        return [port for port in self.line.picks(facility)
+        return [port for port in self.ports(facility)
                 if self.supported(active, *self.binding(facility, port))]
+
+    def ports(self, facility):
+        return sorted(self.line.picks(facility).keys() | self.line.facilities[facility].get("stock_slots", {}).keys())
 
     @staticmethod
     def supported(slots, station, arm_port):

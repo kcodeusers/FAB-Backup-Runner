@@ -1,6 +1,6 @@
 """Isaac 물리 프레임에서 스토커 재고 편집 요청을 적용하고 실제 장면 결과를 확인합니다."""
 from hashlib import sha256
-from math import cos, dist, sin
+from math import atan2, cos, dist, sin
 import os
 from uuid import uuid4
 
@@ -8,14 +8,17 @@ from fab_tool_cycle import color_pod
 
 
 class StockerScene:
-    def __init__(self, hook, asset_path, robot_roots):
+    def __init__(self, hook, asset_path, robot_roots, storage_slots=None):
         self.hook = hook
         self.asset_path = asset_path
         self.arm_link_roots = [f"{root}/Manipulator/links" for root in robot_roots]
         self.scene_id = uuid4().hex
         self.station_signature = os.getenv("FAB_STATION_TABLE_SHA256")
-        self.slots = {name: [port for port in station.D["picks"] if port in station.nominal]
-                      for name, station in hook.stations.items()}
+        self.nominal = {name: {port: station.nominal[port] for port in station.D["picks"] if port in station.nominal}
+                        for name, station in hook.stations.items()}
+        if storage_slots:
+            self.add_storage_slots(storage_slots)
+        self.slots = {name: list(ports) for name, ports in self.nominal.items()}
         self.command = None
         self.verify = None
         self.result = None
@@ -23,6 +26,24 @@ class StockerScene:
         self.restore = None
         self.restore_spawned = None
         self.restore_result = None
+
+    def add_storage_slots(self, storage_slots):
+        import numpy as np
+        from pxr import Gf, UsdGeom
+
+        stage = self.hook.world.stage
+        cache = UsdGeom.XformCache()
+        for facility, paths in storage_slots.items():
+            nominal = self.nominal.setdefault(facility, {})
+            for path in paths:
+                prim = stage.GetPrimAtPath(path)
+                if not prim.IsValid() or not prim.IsActive() or not UsdGeom.Xformable(prim):
+                    raise ValueError(f"Isaac 장면에 보관 칸이 없습니다: {path}")
+                matrix = cache.GetLocalToWorldTransform(prim)
+                # Match the 4 mm seating offset of the existing shelf plans.
+                position = np.array(matrix.ExtractTranslation()) + [0.0, 0.0, 0.004]
+                axis = matrix.TransformDir(Gf.Vec3d(1.0, 0.0, 0.0))
+                nominal[path] = position, atan2(axis[1], axis[0])
 
     def payload(self):
         return {"scene_id": self.scene_id, "slots": self.slots, "result": self.result,
@@ -68,7 +89,7 @@ class StockerScene:
     def edit_scene(self):
         edit = self.command
         port = edit["arm_port"]
-        position, yaw = self.hook.stations[edit["station"]].nominal[port]
+        position, yaw = self.nominal[edit["station"]][port]
         if edit["action"] == "add":
             asset = "FabStock_" + edit["id"]
             # 재전송으로 이미 만든 동일 요청의 prim을 다른 Pod로 오인하거나 중복 생성하지 않습니다.
@@ -105,15 +126,20 @@ class StockerScene:
             return
         self.verify = asset, port, position
 
-    def slot_asset(self, position):
+    def visible_positions(self):
         controller = self.hook.tool_controller
         stage = self.hook.world.stage
-        nearby = []
+        positions = {}
         for asset, obj in self.hook.foups.items():
             prim = stage.GetPrimAtPath(self.path(asset))
-            if (prim.IsValid() and prim.IsActive() and controller.is_visible(asset)
-                    and dist(obj.get_world_pose()[0], position) <= .10):
-                nearby.append(asset)
+            if prim.IsValid() and prim.IsActive() and controller.is_visible(asset):
+                positions[asset] = obj.get_world_pose()[0]
+        return positions
+
+    def slot_asset(self, position, positions=None):
+        if positions is None:
+            positions = self.visible_positions()
+        nearby = [asset for asset, actual in positions.items() if dist(actual, position) <= .10]
         if len(nearby) > 1 or (nearby and not self.at_slot(nearby[0], position)):
             raise ValueError("재고 칸에서 하나의 Pod와 정확한 위치를 확인할 수 없습니다.")
         return nearby[0] if nearby else None
@@ -121,14 +147,15 @@ class StockerScene:
     def restore_scene(self):
         observed, ports = {}, {}
         try:
+            positions = self.visible_positions()
             for slot in self.restore["slots"]:
                 station, port, pod = slot["station"], slot["arm_port"], slot["pod"]
                 if port in ports:
                     raise ValueError(f"Isaac 복원 계획에서 팔 작업 칸 이름이 중복됩니다: {station}/{port}")
                 if port not in self.slots.get(station, ()):
                     raise ValueError(f"Isaac 복원 칸이 없습니다: {station}/{port}")
-                position, yaw = self.hook.stations[station].nominal[port]
-                asset = self.slot_asset(position)
+                position, yaw = self.nominal[station][port]
+                asset = self.slot_asset(position, positions)
                 actual = self.pod_ids.get(asset, asset)
                 observed.setdefault(station, {})[port] = actual
                 ports[port] = (asset, position, yaw, slot)

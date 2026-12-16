@@ -161,6 +161,32 @@ class Recovery(unittest.TestCase):
         self.poll(result)
         self.assertEqual(len(self.db.jobs()), 1)
         self.assertEqual(self.db.jobs()[0]["pod"], "p1")
+        stocker = self.line.state()["facility_status"]["s1"]
+        self.assertEqual(stocker["pickup_pods"], [])
+        self.assertEqual(stocker["inventory_status"], "pickup_reserved")
+
+    def test_storage_only_slot_can_be_added_and_restored_without_dispatch(self):
+        path = "/World/Shelves/E3/Slot_7"
+        self.line.facilities["s1"]["stock_slots"] = {"Slot_7": path}
+        self.line.auto_dispatch = True
+        self.line.exchange({"amr_1": {"online": True, "unload_ready": True}}, True, "bridge")
+        stock = dict(scene_id=SCENE, slots={"stocker": ["raw"], "s1": [path]}, restore_capable=True)
+        def poll(result=None):
+            return self.line.tool_runtime_poll(self.ports, self.bindings, dict(stock, result=result), SCENE)
+        poll()
+        info = self.line.state()["facility_status"]["s1"]
+        self.assertEqual(info["stock_add_ports"], ["P0", "Slot_7"])
+        self.assertEqual(info["storage_only_ports"], ["Slot_7"])
+        self.line.stockers.submit("add", "p7", "s1", "Slot_7")
+        command = poll()["stock_edit"]
+        self.assertEqual(command["arm_port"], path)
+        poll(dict(id=command["id"], ok=True, reason=""))
+        info = self.line.state()["facility_status"]["s1"]
+        self.assertEqual(info["pods"], {"p7": "Slot_7"})
+        self.assertEqual(info["pickup_pods"], [])
+        self.assertEqual(info["stock_remove_pods"], ["p7"])
+        self.assertEqual(self.db.jobs(), [])
+        self.assertIn(dict(station="s1", arm_port=path, pod="p7", processed=False), self.line.scenes.restore_plan())
 
     def begin_restoration(self):
         self.confirm_registration("p1", "s1", "P0")

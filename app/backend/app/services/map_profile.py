@@ -68,7 +68,8 @@ def apply_mirror_stops(facilities, contract, profile="mirror_west"):
         if not isinstance(binding, dict) or binding.get("prim") != facility["prim"]:
             raise ValueError(f"미러 장면의 prim을 확인하세요: {name}")
         stops = binding.get("stops")
-        if not isinstance(stops, list) or not stops:
+        stock_slots = binding.get("stock_slots", {})
+        if not isinstance(stops, list) or not (stops or stock_slots):
             raise ValueError(f"검증한 도킹 지점이 없습니다: {name}")
         ports = set()
         for stop in stops:
@@ -89,6 +90,15 @@ def apply_mirror_stops(facilities, contract, profile="mirror_west"):
                 arm_ports.add(point["pick"])
                 ports.add(point["team_port"])
         facility["stops"] = stops
+        if stock_slots or "stock_slots" in binding:
+            if (profile != "dual" or facility["kind"] not in {"stocker", "done_stocker"}
+                    or not isinstance(stock_slots, dict)):
+                raise ValueError(f"보관 칸은 dual 스토커에만 지정할 수 있습니다: {name}")
+            allowed_slots = {f"Slot_{index}" for index in range(8)}
+            for port, path in stock_slots.items():
+                if port in ports or port not in allowed_slots or path != f"{facility['prim']}/{port}":
+                    raise ValueError(f"보관 칸의 USD 경로 또는 작업 칸 중복을 확인하세요: {name}/{port}")
+            facility["stock_slots"] = stock_slots
 
 
 def validate_stop(name, stop):
