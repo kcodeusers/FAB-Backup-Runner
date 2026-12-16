@@ -3,9 +3,7 @@
 - **담당**: 최희범
 - **하는 일**: 로봇 3대 작업 + 1대 충전소 대기로, 선반 적재 -> 장비 놓고 집기 -> 반납 선반 하역을 한 Isaac 에서 끝까지 돌린다
 - **상태 (2026-12-16)**: 개인 작업 폴더(`~/workspace/semi_fab`)의 최신본을 옮긴 것. 경로가 그 폴더 기준이라 **이 위치에서 바로 실행되지는 않는다**
-- **관제 운전**: `run/auto_fleet.sh`가 이 폴더의 `tools/run_control_trial.py`를 호출한다.
-  2차 Isaac 팔 실행기와 FBR 주행을 사용하고, 관제가 이동·적재·하역 작업을 배정한다.
-  관제 실행에는 레포의 팔 계획과 비전 경로를 사용한다. [관제 실행 절차](../../../run/README.md)
+- **`integration_1st` 와의 관계**: 12-14 에 같은 코드에서 갈라졌다. `integration_1st` 는 관제 자동 운반(`run/auto_fleet.sh`)이 쓰고 있어 건드리지 않았다. 두 쪽을 합치는 일은 아래 "합칠 계획" 참고
 
 ```
 tools/full_run.sh 이름 "환경변수"
@@ -32,9 +30,13 @@ distributed/ : 손목 비전 · 센서를 ROS 토픽 너머로 나눠 돌리기 
   고치는 코드는 들어 있으나 **검증 전이라 기본은 꺼짐**: `FAB_HOLO_CURVE` · `FAB_HOLO_CLEAR`(길 기준 속도 한도), `FAB_PLAN_BODY` · `FAB_PLAN_SOFT` · `FAB_PLAN_RHARD_EXTRA`(길 짜기에 차체 모양 · 다른 로봇 자리 반영), `FAB_HOLO_TAIL`, `FAB_NAV_EGRESS`
 - 도킹 직후 `stop_lost_waiting_work_permit` 가 가끔 남 (원인 미확인)
 - 그리기를 별도 스레드로(`FAB_ASYNC_RENDER=1`, Isaac 비동기 렌더링): 켜도 한 장 시간이 그대로였음 (주행 구간 51.8 ms, 끈 실행 49.9 ms). 기본은 꺼짐
-- 이 위치에서 실행되도록 경로 정리, 팔 계획(`runs/stations_dual_home`, 새 정차 자세 기준 86 MB)과 비전 가중치는 올리지 않음
+- 이 위치에서 실행되도록 경로 정리. 비전 가중치는 올리지 않음
+- **새 주행 자세가 기본 (2026-12-16)**: 주행 자세 `-180,-90,-90,90,-90,0` 과 그 자세용 팔 계획 `runs/stations_dual_home`(파일 1,645개, 86 MB)을 함께 올림.
+  `tools/run_base.env` 를 넣지 않아도 새 자세로 돎. 예전 자세(`125,-100,70.1,-100,-90,0`)로 돌리려면 `FAB_Q_DRIVE=old` 와 예전 계획 폴더(`FAB_STATIONS`)를 줌
+- 12-16 추가: 비켜 설 자리를 허용 구역 안에서만 고름(구역 이탈 정지 3번의 원인, 3회 실행에서 정지 없음), 도킹 속도 스위치 `FAB_DOCK_V`(0.12 에서 실제 시간 794 -> 615 s, 도킹 오차 그대로, 2회 확인),
+  비전 · 센서를 다른 노트북에서 띄우는 `distributed/laptop_vision.sh` · `laptop_sensors.sh`, 4대 모두 움직이는 `integration/fleet/four_move.json`. 그 밖에 기본 꺼진 시험용 스위치(`FAB_FOUP_SKIN`, `FAB_VIEW_FIXED`, `FAB_TIME_SCALE`)
 
-## 관제 연결 전 구성 비교
+## 합칠 계획 (`integration_1st` 관제 쪽 <-> 이 폴더)
 
 | 기능 | 관제 쪽 (`integration_1st`) | 이 폴더 | 합칠 때 |
 |---|---|---|---|
@@ -65,8 +67,7 @@ distributed/ : 손목 비전 · 센서를 ROS 토픽 너머로 나눠 돌리기 
 확인 (Isaac, 4대 전체 실행 2번, 2026-12-16): 관제 정차 이름으로 3대 완주, 실제 734 s, 팔 작업 실패 0, 놓은 자리 0.1~0.3 mm.
 다른 한 번은 첫 로봇이 시작 8 s 에 `pose_stale`(실행기가 위치를 한 번도 받기 전에 출발 단계로 넘어감)로 멈춤. 이름과 무관한 시작 타이밍 문제로 보이며 원인 미확인.
 
-관제 실행에서는 이동 명령 `/fabflow/amr_N/run_job`, 브리지의 적재·하역과 접기 확인,
-장비 공정 이벤트·재고 편집을 사용한다. 아래 독립 실행은 시작할 때 정한 작업표를 읽는다.
+아직 안 맞춘 통로: 이동 명령 `/fabflow/amr_N/run_job` 받기, 적재 · 하역을 관제 브리지가 부르기(접기 답에 `travel_posture` 표시), 장비 공정 이벤트 · 재고 편집(HTTP).
 
 ## 실행 (`~/workspace/semi_fab` 기준)
 

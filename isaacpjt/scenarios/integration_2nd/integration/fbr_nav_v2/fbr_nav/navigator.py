@@ -52,6 +52,9 @@ R_HARD_EXTRA = float(os.environ.get("FAB_PLAN_RHARD_EXTRA", "0.10"))
 PLAN_SOFT = os.environ.get("FAB_PLAN_SOFT", "0") == "1"
 PLAN_BODY = os.environ.get("FAB_PLAN_BODY", "0") == "1"
 PLAN_BODY_GAP = float(os.environ.get("FAB_PLAN_BODY_GAP", "0.08"))
+_nb = [float(v) for v in os.environ.get("FAB_NAV_BOUNDS", "").split(",") if v.strip()]
+NAV_BOUNDS = _nb if len(_nb) == 4 else None            # 실행기 허용 구역 [x0, x1, y0, y1] (런처가 작업표의 reservation 에서 넣어 줌)
+NAV_BOUNDS_MARGIN = float(os.environ.get("FAB_NAV_BOUNDS_MARGIN", "0.4"))
 PLAN_SOFT_CUT = float(os.environ.get("FAB_PLAN_SOFT_CUT", "8.0"))
 
 # 지역 회피의 기준 방향: 경로 위 당근점(CARROT_M 앞) 쪽 (FBR_REF=plan 이면 예전: 계획 시작점 → 다음 점 방향)
@@ -1110,6 +1113,11 @@ class Navigator:
                 px, py = x + r * math.cos(a), y + r * math.sin(a)
                 cl = float(self.cm.dist_at(px, py))
                 if cl < self.robot.half_w + 0.3:
+                    continue
+                # 비켜 설 자리는 실행기의 허용 구역 안에서만 (FAB_NAV_BOUNDS, 2026-12-16): 구역을 모르고 밖으로 비켜 서다가
+                # 실행기가 outside_reserved_corridor 로 멈춤 (remote1 amr_02 북쪽 y 16.69, drive1 amr_03 동쪽 x 4.40)
+                if NAV_BOUNDS and not (NAV_BOUNDS[0] + NAV_BOUNDS_MARGIN <= px <= NAV_BOUNDS[1] - NAV_BOUNDS_MARGIN
+                                       and NAV_BOUNDS[2] + NAV_BOUNDS_MARGIN <= py <= NAV_BOUNDS[3] - NAV_BOUNDS_MARGIN):
                     continue
                 # 격자에서 지워 둔 다른 AMR 몸 위로 비켜 서면 안 됨
                 if self._amr_clear(self.lp.circles_world(np.array([px, py, th]))[None]) < 0.6:

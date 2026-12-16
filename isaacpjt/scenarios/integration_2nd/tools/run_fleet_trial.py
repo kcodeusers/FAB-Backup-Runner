@@ -36,6 +36,11 @@ ISAAC = HOME / "isaacsim"
 IFACE = Path(os.environ.get("FAB_IFACE", TEAM / "install"))
 MODEL = json.loads((TEAM / "isaacpjt/amr_arm/config/robot.json").read_text())
 COLOR = os.environ.get("FAB_COLOR", "") not in ("", "0")
+# 주행 자세 기본값 = 새 자세 (2026-12-16 부터. 그전에는 tools/run_base.env 를 넣어야만 새 자세였음). 예전 자세로 돌리려면 FAB_Q_DRIVE=old
+if os.environ.get("FAB_Q_DRIVE", "") == "old":
+    os.environ.pop("FAB_Q_DRIVE")                           # 통합 메인은 이 값이 있으면 새 자세용 손목 표현을 씀 -> 예전 자세에서는 없어야 함
+else:
+    os.environ.setdefault("FAB_Q_DRIVE", "-180,-90,-90,90,-90,0")
 Q_DRIVE_DEG = [125.0, -100.0, 70.1, -100.0, -90.0, 0.0]
 if os.environ.get("FAB_Q_DRIVE"):                          # 주행 자세를 바꿔 보는 스위치 (도, 쉼표 6개). 예: -180,-90,-90,90,-90,0
     Q_DRIVE_DEG = [float(v) for v in os.environ["FAB_Q_DRIVE"].split(",")]
@@ -76,6 +81,13 @@ def arm_stations(names, stn, empty):
     return out
 
 
+def _scale_limits(lim, k):
+    """로봇 한도를 시간 배율 k 로: 속도 x k, 가속 x k2, 저크 x k3"""
+    for key in list(lim):
+        if isinstance(lim[key], (int, float)):
+            lim[key] *= k ** (3 if "jerk" in key else 2 if "accel" in key else 1)
+
+
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("--output", type=Path, required=True)
@@ -103,6 +115,8 @@ def main():
         os.environ.setdefault(k, v)
     layout = os.environ.get("FAB_LAYOUT", "dual")
     mp, stn = f"fabmover_map_{layout}", f"runs/stations_{layout}"
+    if layout == "dual" and os.environ.get("FAB_Q_DRIVE") and (SEMI / "runs/stations_dual_home").is_dir():
+        stn = "runs/stations_dual_home"                              # 새 주행 자세용 팔 계획 (기본)
     stn = os.environ.get("FAB_STATIONS", stn)                        # 정차 계획 폴더를 바꿔 보는 스위치
     fleet = json.loads(a.fleet.read_text())
     robots = fleet["robots"]
@@ -120,6 +134,10 @@ def main():
     if len(set(ids)) != len(ids) or len(robots) < 2 or robots[0].get("parked"):
         raise SystemExit("로봇 2대 이상, 이름이 서로 달라야 함")
 
+    # 주행 노드가 비켜 설 자리를 고를 때 쓸 허용 구역: 모든 로봇 작업표의 reservation 이 겹치는 범위 (2026-12-16)
+    _b = [t["reservation"]["center_bounds_m"] for t in trials if t.get("reservation", {}).get("center_bounds_m")]
+    if _b:
+        os.environ.setdefault("FAB_NAV_BOUNDS", ",".join(str(v) for v in (max(b[0] for b in _b), min(b[1] for b in _b), max(b[2] for b in _b), min(b[3] for b in _b))))
     out = a.output.resolve()
     out.mkdir(parents=True, exist_ok=False)
     profile, run = out / "profile", out / "run"
@@ -198,7 +216,11 @@ def main():
     if vlim > 0 and abs(vlim - float(MODEL["runtime"]["limits"]["translation_speed_m_s"])) < 1e-9:
         print(f"[속도] 에셋 한도가 이미 {vlim} m/s (팀 #46, 2026-12-15) - 사본을 안 만듦")
         vlim = 0.0
-    if vlim > 0 or hz > 0:
+    # 보여 주기용 빠른 재생 (FAB_TIME_SCALE=k, 2026-12-16): 화면을 켜면 시뮬이 실제보다 느리게 흘러(0.58 배) 로봇이 느려 보임 -> 로봇의 속도 x k,
+    # 가속 x k2, 저크 x k3 (멈추는 거리 · 도는 반지름은 그대로) 로 올려 화면에서 제 속도로 보이게 함. 바퀴 최고 회전 x k, 바퀴 힘 한도 x k2.
+    # 시뮬 안의 로봇이 실제보다 빨라지므로 검증 · 측정에는 쓰지 않음. 주행 노드 · 실행기 · 팔 쪽 값도 같은 배율로 (아래 환경 값)
+    ts = float(os.environ.get("FAB_TIME_SCALE", "1") or 1)
+    if vlim > 0 or hz > 0 or ts != 1.0:
         vlim = vlim or float(MODEL["runtime"]["limits"]["translation_speed_m_s"])
         src, cand = TEAM / "isaacpjt/amr_arm", out / "asset_candidate"
         (cand / "config").mkdir(parents=True)
@@ -207,18 +229,32 @@ def main():
             if f.name == "robot.json":
                 d = json.loads(f.read_text())
                 d["runtime"]["limits"]["translation_speed_m_s"] = vlim
+                if ts != 1.0:
+                    _scale_limits(d["runtime"]["limits"], ts)
+                    d["runtime"]["wheel_max_rad_s"] *= ts
+                    d["runtime"]["drive_torque_cap_Nm"] *= ts * ts
                 if hz > 0:
                     d["runtime"]["physics_dt_s"] = 1.0 / hz
                 (cand / "config" / f.name).write_text(json.dumps(d, indent=2))
             elif f.name == "drive_contract.json":
                 d = json.loads(f.read_text())
                 d["limits"]["translation_speed_m_s"] = vlim
+                if ts != 1.0:
+                    _scale_limits(d["limits"], ts)
+                    d["wheel_max_rad_s"] *= ts
                 if hz > 0 and "physics_dt_s" in d:
                     d["physics_dt_s"] = 1.0 / hz
                 (cand / "config" / f.name).write_text(json.dumps(d, indent=2))
             else:
                 (cand / "config" / f.name).symlink_to(f)
         print(f"[속도] 에셋 한도 {MODEL['runtime']['limits']['translation_speed_m_s']} -> {vlim} m/s (후보 폴더 {cand})")
+    if ts != 1.0:
+        os.environ["FBR_ASSET"] = str(cand)                      # 주행 노드가 올린 한도를 읽게
+        for k_, v_, pw in (("FBR_VLAT", 1.0, 1), ("FAB_HOLO_BRAKE_JERK", 0.3 / math.sqrt(2), 3), ("FAB_HOLO_BRAKE_LAG", 0.3, -1), ("FAB_HOLO_CURVE_A", 0.15, 2),
+                           ("FAB_HOLO_CURVE_MINV", 0.30, 1), ("FAB_HOLO_CLEAR_V", 0.35, 1), ("FAB_HOLO_PRE_MINV", 0.5, 1), ("FAB_DOCK_V", 0.04, 1),
+                           ("FAB_SPEED_EMPTY", 1.8, 1), ("FAB_SPEED_CARRY", 1.5, 1)):
+            os.environ[k_] = str(float(os.environ.get(k_, v_)) * ts ** pw)
+        print(f"[빠른 재생] 배율 {ts}: 속도 x {ts}, 가속 x {ts * ts:.2f}, 도킹 {os.environ['FAB_DOCK_V']} m/s (후보 폴더 {cand})")
     _, cfg = effective_configuration(TEAM / "isaacpjt/amr_arm", cfg, cand)
     cfg["scene"] = resolve_scene(TEAM, cfg)
     sp = float(os.environ.get("FAB_NAV_SPEED", "0"))
@@ -246,6 +282,9 @@ def main():
         for k in ("approach", "dock"):
             st[k] = [float(v) for v in st[k]]
     (profile / "control.json").write_text(json.dumps(cfg["isaac_command_profile"], indent=2))
+    # 도킹 진입 속도 한도 (FAB_DOCK_V, m/s, 2026-12-16): 팀 설정은 0.04 라 접근점 -> 도킹 1.24 m 에 시뮬 38~42 s. 주면 그 값으로 (팀 실행기가 남은 거리의 0.5 배로 스스로 줄임)
+    if os.environ.get("FAB_DOCK_V"):
+        cfg.setdefault("dock_control", {})["max_linear_mps"] = float(os.environ["FAB_DOCK_V"])
     (profile / "config/smoke.json").write_text(json.dumps(cfg, indent=2, ensure_ascii=False))
     import yaml
     mpath = Path(cfg["scene"]["map_yaml"])
