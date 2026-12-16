@@ -56,7 +56,7 @@
   },
   "translation_axis_budget": "Straight forward only: 1.5 m/s. Other motion: 1.0 m/s shared XY norm. X/Y each use 1/sqrt(2) of the acceleration and jerk vector limits.",
   "stationary_observation_window_s": 0.25,
-  "physics_dt_s": 0.004166666666666667,
+  "physics_dt_s": 0.008333333333333333,
   "wheel_max_rad_s": 20.0,
   "command_timeout_s": 0.5,
   "ride_height_policy": {
