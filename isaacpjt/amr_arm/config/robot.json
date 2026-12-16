@@ -1198,7 +1198,7 @@
   },
   "implementation_status": "integrated local asset/runtime;manufacturer whole robot andphysical stability not validated",
   "runtime": {
-    "physics_dt_s": 0.004166666666666667,
+    "physics_dt_s": 0.008333333333333333,
     "render_hz": 30,
     "default_mode": "travel",
     "simulation_only": true,

@@ -56,7 +56,7 @@ def effective_configuration(asset,profile=None,candidate_root=None):
         # Existing profiles that lower the overall speed must still lower straight travel.
         limits['forward_only_speed_m_s'] = limits['translation_speed_m_s']
     dt=float(cfg['runtime']['physics_dt_s'])
-    if not math.isclose(dt,1/240,abs_tol=1e-12):raise ValueError('Reviewed mecanum runtime requires 240 Hz')
+    if not math.isclose(dt,1/120,abs_tol=1e-12):raise ValueError('Reviewed mecanum runtime requires 120 Hz')
     v=limits['translation_speed_m_s'];a=limits['translation_accel_m_s2'];j=limits['translation_jerk_m_s3'];w=limits['yaw_speed_rad_s'];wa=limits['yaw_accel_rad_s2'];wj=limits['yaw_jerk_rad_s3']
     if not all(math.isfinite(x) and x>0 for x in (v,a,j,w,wa,wj)):raise ValueError('Invalid runtime limits')
     axis_v,axis_a,axis_j=v/math.sqrt(2),a/math.sqrt(2),j/math.sqrt(2)
