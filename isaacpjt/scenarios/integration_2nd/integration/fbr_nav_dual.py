@@ -51,7 +51,7 @@ if os.environ.get("FAB_NAV_V2", "1") == "1":
         spec.loader.exec_module(m)
         setattr(importlib.import_module(pkg), leaf, m)
         return m
-    for _n in ("fbr_nav.robot_model", "fbr_nav.local_planner", "fbr_nav.split_speed", "fbr_nav.traffic", "fbr_nav.corr_time", "fbr_nav.holonomic",
+    for _n in ("fbr_nav.robot_model", "fbr_nav.local_planner", "fbr_nav.goal_brake", "fbr_nav.split_speed", "fbr_nav.traffic", "fbr_nav.corr_time", "fbr_nav.holonomic",
                "fbr_nav.navigator", "isaac_control.isaac_nav"):
         _overlay(_n)
     # v3: 옆 속도(nav.vy)를 실제로 내보내는 소비자에서만 병진을 씀. 내 노드 사본(fbr_nav_v2/integ)은 linear.y 를 내보냄

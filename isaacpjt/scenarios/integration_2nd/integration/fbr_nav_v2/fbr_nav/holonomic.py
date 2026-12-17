@@ -16,6 +16,8 @@ import os
 
 import numpy as np
 
+from . import goal_brake as GB
+
 # dual 최종맵은 병진 혼합이 기본 (2026-12-15 최종 결정 B: 시드 1–6 × 30분 간격위반 0 · 운반 170→181). FBR_HOLO=0 으로 끔
 ON = os.environ.get("FBR_HOLO", "1" if os.environ.get("FBR_MAP") == "dual" else "0") == "1"
 LOOK = 1.0          # 경로 앞쪽 점 거리 m
@@ -42,11 +44,132 @@ ALIGNED = math.radians(float(os.environ.get("FAB_HOLO_ALIGNED_DEG", "12")))
 OPEN_AMR_ALIGNED = float(os.environ.get("FAB_HOLO_AMR_ALIGNED", "0.45"))
 
 
+# 옆 선반에 로봇이 선 자리로 들어가기 (semi_fab 2026-12-17, demo_1217_095515 amr_4 -> s2, 양옆 s1 · s3 에 로봇)
+# 차체 회전 중심에서 뒤끝까지 1.19 m 라 제자리 회전은 지름 2.4 m 를 쓴다. 선반 간격은 2.1 m -> 양옆에 로봇이 서 있으면 그 사이에서는 못 돈다.
+#  (1) CROWD_PRE: 목표 옆에 다른 로봇이 있으면 접근점 PRE_DONE(2.5 m) 앞에서 회전을 '끝내고' 들어간다 (속도 하한 PRE_MINV 를 0 으로 -> 필요하면 서서 돎)
+#  (2) SPINOUT : 그래도 접근점 근처에 비뚤게 서서 못 돌면, 기다리지 않고 통로 쪽(목표 자세의 앞쪽)으로 옆걸음해 돌 자리가 나는 곳에서 돌고 다시 들어간다
+CROWD_PRE = os.environ.get("FAB_HOLO_CROWD_PRE", "1") == "1"
+CROWD_R = float(os.environ.get("FAB_HOLO_CROWD_R", "2.8"))             # 접근점에서 이 거리 안에 다른 로봇이 있으면 '옆에 로봇 있음'
+SPINOUT = os.environ.get("FAB_HOLO_SPINOUT", "1") == "1"
+SPIN_WAIT = float(os.environ.get("FAB_HOLO_SPIN_WAIT", "1.5"))         # 못 도는 채로 이만큼 서 있으면 물러남 s
+SPIN_BACK = (0.8, 1.0, 1.3, 1.6, 2.0)                                  # 접근점에서 통로 쪽으로 물러날 거리 후보 m
+
+
+def _crowded(nav):
+    """목표 접근점 옆(CROWD_R 안)에 다른 로봇이 있나."""
+    if not nav.traffic or nav.approach is None:
+        return False
+    ax_, ay_ = nav.approach[:2]
+    return any(math.hypot(o[0] - ax_, o[1] - ay_) < CROWD_R for o in nav.traffic.others_now_all(nav.name))
+
+
+def _spin_out(nav, t, pose, v, w, dt):
+    """접근점 근처에서 도킹 방향으로 못 돌 때: 통로 쪽으로 옆걸음 -> 거기서 회전 -> (평소 흐름이) 방향 맞춘 채 다시 들어감.
+    처리 중이면 (vx, w) 를, 아니면 None 을 돌려준다."""
+    if not SPINOUT or nav.goal is None or nav.approach is None or nav.state not in ("DRIVE", "APPROACH"):
+        nav._so = None
+        nav._so_wait = 0.0
+        return None
+    x, y, th = pose
+    gyaw = nav.goal[2]
+    err = wrap(gyaw - th)
+    vy = getattr(nav, "vy", 0.0)
+    a = nav.robot.acc
+    ax_, ay_ = nav.approach[:2]
+    so = getattr(nav, "_so", None)
+    if so is None:
+        info = nav.info or {}
+        still = math.hypot(v, vy) < 0.05 and abs(w) < 0.05
+        if not (still and abs(err) > ALIGNED and math.dist((x, y), (ax_, ay_)) < 1.5 and not info.get("estop")
+                and not info.get("yield") and t >= getattr(nav, "_so_until", -9.0)
+                and _crowded(nav) and nav._sweep_hits(pose, err)):
+            nav._so_wait = 0.0
+            return None
+        nav._so_wait = getattr(nav, "_so_wait", 0.0) + dt
+        if nav._so_wait < SPIN_WAIT:
+            return None
+        nav._so_wait = 0.0
+        pt = None
+        for b in SPIN_BACK:
+            px, py = ax_ + b * math.cos(gyaw), ay_ + b * math.sin(gyaw)
+            if not nav._sweep_hits((px, py, th), err):
+                pt = (px, py)
+                break
+        if pt is None:
+            nav._so_until = t + 5.0
+            return None
+        so = nav._so = {"pt": pt, "t0": t, "phase": "out", "blk": 0.0}
+        nav.stats["spin_out_n"] = nav.stats.get("spin_out_n", 0) + 1
+        print(f"[물러나 돌기] t={t:.1f} {nav.name} ({x:.2f},{y:.2f},{math.degrees(th):.0f}) 여기서는 못 돎(옆 로봇) "
+              f"-> ({pt[0]:.2f},{pt[1]:.2f}) 로 옆걸음해서 {math.degrees(err):+.0f} 도 돎", flush=True)
+    if t - so["t0"] > 30.0 or so["blk"] > 6.0:
+        print(f"[물러나 돌기] t={t:.1f} {nav.name} 그만둠 (단계 {so['phase']}, 막힘 {so['blk']:.1f} s)", flush=True)
+        nav._so = None
+        nav._so_until = t + 8.0
+        return None
+    nav.state = "DRIVE"                                   # 접근 단계의 제자리 회전 · 막힘 복구가 끼어들지 않게
+    nav.stall_ref = (t, x, y, th)
+    nav._brake_hold = True                                # 뒤의 직진 속도 올리기가 손대지 않게
+    nav.stats["spin_out_s"] = nav.stats.get("spin_out_s", 0.0) + dt
+    movers = nav.movers()
+    c, s_ = math.cos(th), math.sin(th)
+
+    def stop_lin():
+        nav.vy = vy - math.copysign(min(abs(vy), a * dt), vy)
+        return v - math.copysign(min(abs(v), a * dt), v)
+
+    if so["phase"] == "out":
+        px, py = so["pt"]
+        d = math.dist((x, y), (px, py))
+        if d < 0.08 or not nav._sweep_hits(pose, err):
+            so["phase"] = "turn"
+        else:
+            sp = min(0.3, math.sqrt(2 * APPROACH_K * a * d) + 0.01)
+            hd = math.atan2(py - y, px - x)
+            wx, wy = sp * math.cos(hd), sp * math.sin(hd)
+            bx, by = c * wx + s_ * wy, -s_ * wx + c * wy
+            nvx = v + max(-a * dt, min(a * dt, bx - v))
+            nvy = vy + max(-a * dt, min(a * dt, by - vy))
+            nw = w - math.copysign(min(abs(w), nav.robot.acc_w * dt), w)
+            gx, gy = c * nvx - s_ * nvy, s_ * nvx + c * nvy
+            if _safe(nav, pose, gx, gy, nw, movers):
+                nav.vy = nvy
+                return (nvx, nw)
+            so["blk"] += dt
+            return (stop_lin(), nw)
+    # turn: 멈춘 뒤 도킹 방향으로 제자리 회전
+    nvx = stop_lin()
+    wt = 0.0
+    if math.hypot(v, vy) < 0.05:
+        if abs(err) < ALIGNED * 0.6:
+            if abs(w) < 0.1:
+                print(f"[물러나 돌기] t={t:.1f} {nav.name} ({x:.2f},{y:.2f},{math.degrees(th):.0f}) 방향 맞춤, 다시 들어감 "
+                      f"({t - so['t0']:.1f} s)", flush=True)
+                nav._so = None
+                nav.last_plan_t = -1e9
+                return (nvx, w - math.copysign(min(abs(w), nav.robot.acc_w * dt), w))
+        elif nav._sweep_hits(pose, err) or nav._sweep_hits_people(pose, err, movers):
+            so["blk"] += dt
+        else:
+            wt = max(-nav.robot.w_max, min(nav.robot.w_max, 1.2 * err))
+    return (nvx, w + max(-nav.robot.acc_w * dt, min(nav.robot.acc_w * dt, wt - w)))
+
+
 TAIL_ON = os.environ.get("FAB_HOLO_TAIL", "0") == "1"
 TAIL_GAP = float(os.environ.get("FAB_HOLO_TAIL_GAP", "0.20"))         # 돌면서 지날 때 장비와 남길 틈 m
 TAIL_STEP = math.radians(float(os.environ.get("FAB_HOLO_TAIL_DEG", "35")))
 
 
+# 접근점 10 cm 안에서 방향이 이미 거의 맞으면(NEAR_SLIDE_YAW 안) 병진으로 마저 붙임 (12-17 brake2: 방향 -89 도로 다 맞춘 채 9 cm 옆에 섰는데,
+# 여기서 병진을 끄는 바람에 기존 판단이 '접근점 쪽으로 40 도 돌고 -> 직진 -> 다시 40 도 돌아옴'을 해서 8 s 를 씀). 방향이 많이 틀어졌을 때만 예전처럼 기존 판단에
+NEAR_SLIDE = os.environ.get("FAB_HOLO_NEAR_SLIDE", "1") == "1"
+AWAY_OK = os.environ.get("FAB_HOLO_AWAY_OK", "1") == "1"               # 서 있는 로봇에 이미 가까울 때, 멀어지는 움직임은 허용
+W_PLAN = os.environ.get("FAB_HOLO_W_PLAN", "1") == "1"                  # 병진 중 회전: 남은 각도에 맞춰 미리 줄임
+W_PLAN_K = float(os.environ.get("FAB_HOLO_W_PLAN_K", "1.0"))            # 계획 각감속 = K x 주행 쪽 각가속(0.12)
+W_PLAN_LEAD = float(os.environ.get("FAB_HOLO_W_PLAN_LEAD", "0.3"))      # 명령이 늦게 걸리는 시간 s
+NEAR_SLOW_D = float(os.environ.get("FAB_HOLO_NEAR_SLOW_D", "0.20"))     # 접근점 이 거리 안에서는 느린 비례 속도
+NEAR_K = float(os.environ.get("FAB_HOLO_NEAR_K", "0.5"))                # 속도 = NEAR_K x 남은 거리
+NEAR_SLIDE_YAW = math.radians(float(os.environ.get("FAB_HOLO_NEAR_SLIDE_DEG", "25")))
 APPROACH_K = float(os.environ.get("FBR_HOLO_APPROACH_K", "0.35"))   # 접근 감속 계획 비율 (v2 원본 1.0)
 
 
@@ -192,7 +315,13 @@ def _safe(nav, pose, vx, vy, w, movers):
             oc = lp.circles_world(np.array(o))
             dd = np.linalg.norm(C[:, :, None, :] - oc[None, None, :, :], axis=-1) - 2 * lp.cr
             if (dd < AMR_GAP).any():
-                return False
+                # 12-17 fast4_1 amr_02: s2 앞에서 꼬리가 s1 로봇 코 옆 0.16 m 에 끼었는데, 이미 AMR_GAP 안이라 멀어지는 옆걸음까지 막혀
+                # 54 s 서 있었음 (옆 로봇도 나오지 못해 58 s). 벽과 같은 규칙: 지금보다 가까워지지 않는 움직임은 허용 (AWAY_OK)
+                if not AWAY_OK:
+                    return False
+                d0 = float((np.linalg.norm(lp.circles_world(np.array(pose))[:, None, :] - oc[None, :, :], axis=-1) - 2 * lp.cr).min())
+                if dd.min() < d0 - 0.005 or d0 >= AMR_GAP:
+                    return False
         for o in tr.others_pred(nav.name):                     # 움직이는 차 (같은 시각 예측 자세)
             idx = np.minimum(len(o) - 1, np.round(tt / tr.dt).astype(int))
             oc = lp.circles_world(np.asarray(o)[idx])           # (n, 6, 2)
@@ -292,6 +421,81 @@ def _curve_cap(nav, pose, sp_act):
     vc = np.sqrt(CURVE_A / np.maximum(kap, 1e-3))                   # 그 굽은 곳을 돌 수 있는 속도
     room = np.maximum(ss - CURVE_WIN - sp_act * BRAKE_LAG - 0.2, 0.0)   # 굽기 시작하는 곳까지 줄일 수 있는 거리
     return float(max(CURVE_MIN, np.sqrt(vc ** 2 + 2 * CURVE_A * room).min()))
+
+
+# 끼었을 때 옆으로 빠지기 (semi_fab 2026-12-17, FAB_HOLO_UNSTICK=1). fast4_3 amr_03: 대기 자리에서 나오다 옆에 대기 중인 amr_04 와 몸 원 틈
+# 0.165 m 로 섬. 전진 · 후진 모두 틈을 3~6 mm 줄여서 안전 검사(가까워지면 금지)에 걸리고, 틈이 늘어나는 옆걸음(+0.10 m)은 '로봇이 1.5 m 안이면
+# 병진 끔' 때문에 못 써서 150 s 넘게 섬. fast4_1 amr_02 의 가운데 선반 끼임과 같은 뿌리.
+# -> 다른 로봇과 틈이 AMR_GAP 아래인 채 UNSTICK_WAIT 동안 못 움직이면, 틈이 가장 많이 늘어나는 방향으로 UNSTICK_OUT 까지 옆걸음.
+UNSTICK = os.environ.get("FAB_HOLO_UNSTICK", "1") == "1"
+UNSTICK_WAIT = float(os.environ.get("FAB_HOLO_UNSTICK_WAIT", "3.0"))
+UNSTICK_OUT = float(os.environ.get("FAB_HOLO_UNSTICK_OUT", "0.45"))
+UNSTICK_V = float(os.environ.get("FAB_HOLO_UNSTICK_V", "0.15"))
+
+
+def _unstick(nav, t, pose, v, w, dt):
+    us = getattr(nav, "_us", None)
+    if not UNSTICK or not nav.traffic or nav.goal is None or nav.state not in ("DRIVE", "BACKUP", "RETREAT", "APPROACH"):
+        nav._us = None
+        nav._us_wait = 0.0
+        return None
+    lp = nav.lp
+    ocs = [lp.circles_world(np.array(o)) for o in nav.traffic.others_now_all(nav.name)]
+    if not ocs:
+        nav._us = None
+        nav._us_wait = 0.0
+        return None
+    oc = np.concatenate(ocs)
+    x, y, th = pose
+    vy = getattr(nav, "vy", 0.0)
+    a = nav.robot.acc
+    gap = _now_gap(lp, pose, oc)
+    movers = nav.movers()
+    if us is None:
+        still = abs(v) < 0.03 and abs(vy) < 0.03 and abs(w) < 0.05
+        nav._us_wait = getattr(nav, "_us_wait", 0.0) + dt if (gap < AMR_GAP and still) else 0.0
+        if nav._us_wait < UNSTICK_WAIT or t < getattr(nav, "_us_until", -1e9):
+            return None
+        best = None
+        for k in range(12):
+            h = k * math.pi / 6
+            ux, uy = math.cos(h), math.sin(h)
+            g1 = _now_gap(lp, (x + 0.15 * ux, y + 0.15 * uy, th), oc)
+            if g1 > gap + 0.03 and (best is None or g1 > best[0]) and _safe(nav, pose, UNSTICK_V * ux, UNSTICK_V * uy, 0.0, movers):
+                best = (g1, ux, uy)
+        if best is None:
+            nav._us_wait = 0.0
+            return None
+        us = nav._us = {"u": best[1:], "t0": t, "from": (x, y), "blk": 0.0, "g0": gap}
+        nav.stats["unstick_n"] = nav.stats.get("unstick_n", 0) + 1
+        print(f"[끼임 풀기] t={t:.1f} {nav.name} ({x:.2f},{y:.2f},{math.degrees(th):.0f}) 옆 로봇과 틈 {gap:.2f} m 로 {nav._us_wait:.0f} s 섬 "
+              f"-> ({best[1]:+.2f},{best[2]:+.2f}) 방향으로 옆걸음", flush=True)
+    moved = math.dist((x, y), us["from"])
+    if gap >= UNSTICK_OUT or moved > 0.6 or t - us["t0"] > 8.0 or us["blk"] > 2.0:
+        print(f"[끼임 풀기] t={t:.1f} {nav.name} 끝: 틈 {us['g0']:.2f} -> {gap:.2f} m, {moved:.2f} m 움직임, {t - us['t0']:.1f} s"
+              f"{' (막힘)' if us['blk'] > 2.0 else ''}", flush=True)
+        nav._us = None
+        nav._us_wait = 0.0
+        nav._us_until = t + 5.0
+        if nav.state == "BACKUP":
+            nav.state = "DRIVE"
+        nav.last_plan_t = -1e9
+        return None
+    nav.stall_ref = (t, x, y, th)
+    nav._brake_hold = True
+    nav.stats["unstick_s"] = nav.stats.get("unstick_s", 0.0) + dt
+    c, s_ = math.cos(th), math.sin(th)
+    wx, wy = UNSTICK_V * us["u"][0], UNSTICK_V * us["u"][1]
+    bx, by = c * wx + s_ * wy, -s_ * wx + c * wy
+    nvx = v + max(-a * dt, min(a * dt, bx - v))
+    nvy = vy + max(-a * dt, min(a * dt, by - vy))
+    nw = w - math.copysign(min(abs(w), nav.robot.acc_w * dt), w)
+    if _safe(nav, pose, c * nvx - s_ * nvy, s_ * nvx + c * nvy, nw, movers):
+        nav.vy = nvy
+        return (nvx, nw)
+    us["blk"] += dt
+    nav.vy = vy - math.copysign(min(abs(vy), a * dt), vy)
+    return (v - math.copysign(min(abs(v), a * dt), v), nw)
 
 
 def _now_gap(lp, pose, oc):
@@ -555,8 +759,16 @@ def _apply_holo(nav, t, pose, v, w, out, dt):
             # -> 줄이는 동안에는 돌지 않음 (BRAKE_TURN=1 이면 예전처럼 돎)
             nav.vy = vy - math.copysign(min(abs(vy), a * dt), vy)
             return (v - math.copysign(min(abs(v), a * dt), v), out[1] if BRAKE_TURN else 0.0)
+    r_ = _spin_out(nav, t, pose, v, w, dt)
+    if r_ is not None:
+        return r_
+    if getattr(nav, "_so", None) is None:
+        r_ = _unstick(nav, t, pose, v, w, dt)
+        if r_ is not None:
+            return r_
     if ok_state and nav.state == "APPROACH" and nav.goal is not None and abs(vy) < 0.02 \
-            and math.dist((x, y), nav._target()[:2]) < 0.10:
+            and math.dist((x, y), nav._target()[:2]) < 0.10 \
+            and not (NEAR_SLIDE and abs(wrap(nav.goal[2] - th)) < NEAR_SLIDE_YAW):
         # 접근점에 이미 섰고 남은 건 제자리 회전뿐: 병진 쪽(최단 방향)과 기존 쪽(회전 쓸림이 안전한 방향)이
         # 번갈아 반대로 돌며 제자리에서 수십 초 흔들리던 문제(dual B 시드 2, s2 접근점 90 s) → 회전은 기존 판단에 맡김
         nav.stats["holo_rot_base_s"] = nav.stats.get("holo_rot_base_s", 0.0) + dt
@@ -600,9 +812,13 @@ def _apply_holo(nav, t, pose, v, w, out, dt):
             # 비뚤게 도킹을 시작함. 원인은 제자리 회전과 같음 - 감속을 한도(a) 그대로 계획하는데 로봇 쪽 명령 다듬기(저크 제한)가 늦게 따라옴
             # -> 감속 계획을 낮추고(APPROACH_K), 아래에서 명령 속도가 거의 0 일 때만 도착 단계로 넘김
             cap = min(0.3, math.sqrt(2 * APPROACH_K * a * dist) + 0.01)
+            if NEAR_SLIDE and dist < NEAR_SLOW_D:
+                # 12-17 brake3: 8 cm 남았을 때 0.12 m/s 를 명령 -> 로봇이 약 1 s 늦게 따라와 접근점 둘레를 반지름 8 cm 로 20 s 동안 맴돎.
+                # 가까이에서는 거리에 비례한 느린 속도로 (시간 상수 1 / NEAR_K = 2 s > 늦는 시간)
+                cap = min(cap, NEAR_K * dist + 0.005)
         else:
             px, py = _look_point(nav, pose)
-            cap = max(0.25, min(nav.robot.v_max, math.sqrt(2 * a * max(dist - 0.05, 0.0)) + 0.05))
+            cap = max(GB.floor(dist), min(nav.robot.v_max, GB.cap(a, dist, math.hypot(v, vy), 0.05, 0.05)))
         movers = nav.movers()
         if any(math.hypot(m.x - x, m.y - y) < PPL_R for m in movers):
             cap = min(cap, PPL_V)
@@ -633,8 +849,19 @@ def _apply_holo(nav, t, pose, v, w, out, dt):
         if PRE_TURN and nav.state == "DRIVE" and dist < TURN_NEAR and abs(err) > ALIGNED:
             # 남은 회전 시간 안에 PRE_DONE 앞까지만 가도록 (돌기 전에 선반 줄에 들어서지 않게)
             # PRE_MINV 아래로는 안 늦춤: 다 못 돌아도 그대로 들어가고 남은 회전은 접근점에서 (사용자 12-16: 적당히 돌고 병목만 없게)
-            sp = min(sp, max(PRE_MINV, (dist - PRE_DONE) / (abs(err) / max(nav.robot.w_max, 1e-3) + 1.5)))
+            lo = PRE_MINV
+            if CROWD_PRE and _crowded(nav) and not (dist < PRE_DONE and nav._sweep_hits(pose, err)):
+                # 목표 옆 선반에 로봇이 서 있음: 선반 줄 안에서는 못 도니 PRE_DONE 앞에서 회전을 끝낸다 (필요하면 서서 돎).
+                # 이미 PRE_DONE 안에 들어와 있고 여기서 돌면 스치는 경우만 예전처럼 계속 감 (그 뒤는 _spin_out 이 맡음)
+                lo = 0.0
+                nav.stats["holo_crowd_pre_s"] = nav.stats.get("holo_crowd_pre_s", 0.0) + dt
+            sp = min(sp, max(lo, (dist - PRE_DONE) / (abs(err) / max(nav.robot.w_max, 1e-3) + 1.5)))
         wt = max(-nav.robot.w_max, min(nav.robot.w_max, 1.2 * err))
+        if W_PLAN:
+            # 빠르게 돌다 끝에서만 천천히: 남은 각도로 회전 속도 한도를 정함 (12-17 brake4: 비례 제어만으로는 17 도 남았을 때부터 줄이기 시작하는데
+            # 각가속 한도(0.12)로는 0.35 rad/s 를 멈추는 데 29 도가 필요 -> 13 도 넘쳤다 돌아오느라 3 s 를 씀)
+            lim = math.sqrt(2 * W_PLAN_K * nav.robot.acc_w * max(abs(err) - W_PLAN_LEAD * abs(w), 0.0)) + 0.02
+            wt = math.copysign(min(abs(wt), lim), err)
         # 세계 → 차체 목표 속도
         c, s = math.cos(th), math.sin(th)
         wx, wy = sp * math.cos(hd), sp * math.sin(hd)
