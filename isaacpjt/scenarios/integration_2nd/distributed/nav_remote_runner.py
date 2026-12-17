@@ -44,6 +44,10 @@ def main():
                 os.killpg(p.pid, signal.SIGKILL)
         state["proc"] = None
 
+    def quit_(*_):                      # 뒤에서 띄우면 Ctrl+C 신호가 무시됨 -> 종료 신호(TERM)로도 주행 프로그램까지 같이 내림
+        raise KeyboardInterrupt
+    signal.signal(signal.SIGTERM, quit_)
+    signal.signal(signal.SIGINT, quit_)
     rclpy.init()
     node = Node("fab_nav_remote_runner")
     node.create_subscription(String, "/fabflow/nav_config", on_cfg, LATCH)
