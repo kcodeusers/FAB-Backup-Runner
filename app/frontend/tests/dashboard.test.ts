@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import {readFileSync} from "node:fs";
+import {existsSync, readFileSync} from "node:fs";
 import {createRequire} from "node:module";
 import {test} from "node:test";
 import {createElement, type ComponentType} from "react";
@@ -29,4 +29,15 @@ test("dashboard uses the 3DX map and keeps its built-in top view", () => {
   assert.match(map, /id="view-top"/);
   assert.match(map, /id="play"/);
   assert.doesNotMatch(map, /id="fab-svg"/);
+});
+
+test("the 3DX page has a root App Router entry and no legacy entries", () => {
+  assert.ok(existsSync(new URL("../app/page.tsx", import.meta.url)));
+
+  for (const path of ["v2.html", "v2/html"]) {
+    assert.ok(
+      !existsSync(new URL(`../app/${path}/page.tsx`, import.meta.url)),
+      `/${path} must not have a dashboard page`,
+    );
+  }
 });
