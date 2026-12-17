@@ -85,6 +85,9 @@ h1{font-size:18px;margin:10px 14px}#g{display:grid;grid-template-columns:repeat(
 .c{background:#111a2e;border:1px solid #24324f;border-radius:8px;overflow:hidden}.c.new{border-color:#22d3ee}
 .h{display:flex;justify-content:space-between;padding:6px 10px;font-size:15px}.t{padding:6px 10px;font-size:13px;color:#94a3b8;min-height:34px}
 img{width:100%;display:block;background:#000;aspect-ratio:16/9;object-fit:contain}.ok{color:#34d399}.no{color:#f87171}
+.tg{display:inline-block;padding:2px 9px;border-radius:10px;font-size:13px;font-weight:600;margin-right:4px}
+.kb{background:#7c2d12;color:#fdba74}.ka{background:#14532d;color:#86efac}.ke{background:#1e3a5f;color:#93c5fd}.kn{background:#7f1d1d;color:#fca5a5}
+.sub{font-size:12px;color:#94a3b8;margin-top:4px}
 .two canvas{width:100%;display:block;background:#000}.two img{min-height:120px}.two img:not([src]){visibility:hidden}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:2px}.cap{font-size:12px;color:#94a3b8;padding:3px 8px}.job{font-size:14px}
 #g{grid-template-columns:repeat(auto-fit,minmax(640px,1fr))}
@@ -121,7 +124,15 @@ else{job.textContent=l?'대기 (마지막 작업 '+Math.round(l.age)+'초 전)':
 const t=c.querySelector('.t');
 if(!i){t.textContent='아직 인식한 사진 없음';continue}
 const age=Math.max(0,Math.round(Date.now()/1000-i.wall));
-t.innerHTML=(i.ok?'<span class="ok">자세 확정</span>':'<span class="no">다시 찍기</span>')+' · '+(i.label?i.label+' · ':'')+i.note+' · '+i.ms+' ms · '+age+'초 전';
+const KD={before:['미완 Pod (주황)','kb'],after:['완성 Pod (초록)','ka'],empty:['빈 칸','ke'],occupied:['찬 칸','kb']};
+const tag=(k,c)=>{const d=KD[k]||[k,'ke'];return '<span class="tg '+d[1]+'">'+d[0]+(c!=null?' '+Math.round(c*100)+'%':'')+'</span>'};
+let h='';
+if(i.pod){h+=tag(i.pod.kind,i.pod.conf)+' <span class="tg '+(i.ok?'ka':'kn')+'">'+(i.ok?'자세 확정':'다시 찍기')+'</span> 꼭짓점 '+i.pod.kp[0]+'/'+i.pod.kp[1]}
+else if(i.slots&&i.slots.length){h+='<b>놓을 자리 확인</b> '+i.slots.map(x=>tag(x.kind,x.conf)).join(' ')}
+else if(i.method==='slot'){h+='<b>놓을 자리 확인</b> <span class="tg kn">칸을 못 찾음</span>'}
+else{h+='<span class="tg '+(i.ok?'ka':'kn')+'">'+(i.ok?'자세 확정':(i.label?'다시 찍기':'Pod 를 못 찾음'))+'</span>'+(i.label?' '+i.label:'')}
+const m=/([0-9.]+) mm ([0-9.]+)/.exec(i.note||'');
+t.innerHTML=h+'<div class="sub">'+(m?'AI 와 ICP 차이 '+m[1]+' mm · '+m[2]+'° · ':(i.note?i.note+' · ':''))+'계산 '+Math.round(i.ms)+' ms · '+age+'초 전</div>';
 c.classList.toggle('new',age<5);
 if(seen[a]!==i.id){seen[a]=i.id;c.querySelector('.rs').src='/img/'+a+'?'+encodeURIComponent(i.id)}}}catch(e){}
 setTimeout(tick,200)}tick()</script></body></html>"""
