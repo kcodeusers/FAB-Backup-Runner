@@ -9,6 +9,8 @@ from .team_route import FACILITIES
 from .tool_process import ToolProcesses
 from .stocker_inventory import StockerInventory
 from .scene_session import SceneSession
+from . import eta_dispatch
+from . import multi_load
 
 
 class FleetDispatch(Dispatch):
@@ -28,6 +30,9 @@ class FleetDispatch(Dispatch):
         self.scenes = SceneSession(self) if self.tool_processes else None
         self.owners = {}
         self.report_times = {}
+        # 예상 시간 배차 (eta_dispatch.py): 로봇별 주행 정보, 정차 간 시간, Pod 가 기다린 시각, 배차 기록
+        self.nav, self.nav_legs, self.pod_seen, self.dispatch_log = {}, {}, {}, []
+        multi_load.setup(self)                   # 여러 개 싣기: 싣고 있는 작업을 잠시 보관하는 표
         self.isaac_times = {}
         # 기존 모사 DB를 재사용하면 예전 작업이 실제 칸과 섞일 수 있습니다.
         if any(not self.route_allowed(self.trip(job)[1].get("team_route"))
@@ -88,6 +93,7 @@ class FleetDispatch(Dispatch):
                     continue
                 self.owners[name] = bridge_id
                 self.report_times[name] = now
+                eta_dispatch.note_nav(self, name, report)
                 self.reports[name] = report
                 if job:
                     self.step(job, report)
@@ -97,6 +103,7 @@ class FleetDispatch(Dispatch):
                 self.isaac_times.pop(bridge_id, None)
             self.isaac_times = {owner: ts for owner, ts in self.isaac_times.items() if now-ts < 3}
         if not denied:
+            multi_load.after_step(self, amr)     # 더 실을지 · 보관한 운반을 이어 갈지
             self.dispatch_automatic()
         snapshot = self.state()
         # 경쟁 브리지에는 원래 AMR의 실행 허가가 있어도 해당 명령을 보내지 않습니다.
@@ -203,6 +210,8 @@ class FleetDispatch(Dispatch):
     def dispatch_automatic(self):
         if not self.auto_dispatch or self.paused() or (self.scenes and self.scenes.restore_blocked()):
             return
+        if eta_dispatch.MODE != "order":
+            return eta_dispatch.run(self)
         snapshot = self.state()
         for amr, device in snapshot["devices"].items():
             if not device["ready_for_trip"]:
@@ -274,14 +283,20 @@ class FleetDispatch(Dispatch):
         return dict(self.storage.connection.execute("SELECT facility, device FROM fleet_docks").fetchall())
 
     def active_reservations(self, jobs):
-        return {route[key]: job["device"] for job in jobs
-                if (route := self.trip(job)[1].get("team_route"))
-                for key in ("source_facility", "delivery_facility")}
+        reserved = {route[key]: job["device"] for job in jobs
+                    if (route := self.trip(job)[1].get("team_route"))
+                    for key in ("source_facility", "delivery_facility")}
+        # 싣고 다니는(보관 중인) Pod 의 도착 설비도 예약 상태로 둡니다. 출발 설비는 이미 떠났으므로 풉니다.
+        for device, _, route in multi_load.routes(self):
+            reserved.setdefault(route["delivery_facility"], device)
+        return reserved
 
-    def reserved_facilities(self, device=None):
+    def reserved_facilities(self, device=None, own=False):
         occupied = {facility for facility, owner in self.docks().items() if owner != device}
         editing = self.stockers.pending().keys() if self.stockers else set()
-        return occupied | self.active_reservations(self.storage.jobs()).keys() | editing
+        reserved = self.active_reservations(self.storage.jobs())
+        # own: 같은 로봇이 이어서 싣는 경우. 자기가 잡아 둔 설비(같은 선반의 다른 칸)는 막지 않습니다.
+        return occupied | {facility for facility, owner in reserved.items() if not (own and owner == device)} | set(editing)
 
     def ready_for_trip(self, device, paused, faults, online):
         return (device in self.devices and online and not paused and device not in faults
@@ -296,7 +311,7 @@ class FleetDispatch(Dispatch):
             "INSERT INTO fleet_docks (device, facility) VALUES (?, ?) "
             "ON CONFLICT(device) DO UPDATE SET facility=excluded.facility", (device, facility))
 
-    def request_trip(self, device, pod, destination, port, rack_slot):
+    def request_trip(self, device, pod, destination, port, rack_slot, addon=False):
         with self.storage.transaction():
             items = self.occupied()
             if pod not in items:
@@ -324,14 +339,16 @@ class FleetDispatch(Dispatch):
             jobs = self.storage.jobs()
             if not self.ready_for_trip(device, self.paused(), self.storage.faults(), self.reports_online(device)):
                 raise ValueError("이동·적재·하역 서버가 준비된 가용 AMR을 선택하세요.")
-            if any(j["device"] == device or j["pod"] == pod for j in jobs):
+            if any(j["device"] == device or j["pod"] == pod for j in jobs) or any(
+                    row["pod"] == pod or (row["device"] == device and not addon) for row in multi_load.held(self)):
                 raise ValueError("AMR 또는 Pod에 이미 작업이 있습니다.")
             # 같은 설비 앞에서 두 AMR이 동시에 도킹하지 않도록 전체 설비를 예약합니다.
             # 통로 교행·충돌 방지는 각 AMR의 주행 제어에서 별도로 담당합니다.
             if self.stockers and self.stockers.pending().keys() & {
                     facility for facility, docked in self.docks().items() if docked == device}:
                 raise ValueError("현재 도킹한 스토커의 Isaac 재고 변경을 먼저 기다리세요.")
-            if {source, destination} & self.reserved_facilities(device):
+            if ({source, destination} & self.reserved_facilities(device, own=addon)
+                    or (addon and destination in self.active_reservations(self.storage.jobs()))):
                 raise ValueError("다른 운반 또는 도킹 중인 AMR이 설비를 예약했습니다.")
             is_tool = self.facilities[destination]["kind"] == "process_tool"
             if is_tool and any(where["facility"] == destination for where in items.values()):
@@ -390,6 +407,11 @@ class FleetDispatch(Dispatch):
                 pod = job["pod"]
                 pods[pod] = "needs_confirmation" if phase.endswith("failed") else name
                 slots[pod] = {"facility": pods[pod], "port": ""}
+        carried = {}
+        for device, pod, _ in multi_load.routes(self):       # 다음 Pod 을 실으러 간 동안에도 로봇 위에 있음
+            pods[pod] = device
+            slots[pod] = {"facility": device, "port": ""}
+            carried.setdefault(device, []).append(pod)
         devices = {}
         docks = self.docks()
         docked = {device: facility for facility, device in docks.items()}
@@ -405,10 +427,11 @@ class FleetDispatch(Dispatch):
             item = self.device_state(name, job, paused, name in faults, self.reports_online(name))
             item["bridge_online"] = self.recent(name, now)
             item["docked_at"] = docked.get(name)
+            item["carrying"] = carried.get(name, [])
             item["ready_for_trip"] = (not job and item["docked_at"] not in editing
                                       and self.ready_for_trip(name, paused, faults, item["online"]))
             devices[name] = item
-        busy_pods = {job["pod"] for job in jobs.values()}
+        busy_pods = {job["pod"] for job in jobs.values()} | {pod for held in carried.values() for pod in held}
         facility_status = {}
         for name, facility in self.facilities.items():
             ports = self.stockers.ports(name) if facility.get("stock_slots") else list(self.picks(name))
@@ -480,7 +503,7 @@ class FleetDispatch(Dispatch):
             }
         ready = [amr for amr, device in devices.items() if device["ready_for_trip"]]
         dispatch_wait = None
-        if self.auto_dispatch and not jobs:
+        if self.auto_dispatch and not jobs and not carried:
             if restore_blocked:
                 dispatch_wait = "stock_restore"
             elif paused:
@@ -500,4 +523,6 @@ class FleetDispatch(Dispatch):
             "scene_owner": self.scenes.owner() if self.scenes else None,
             "stock_edit_online": bool(self.stockers and self.stockers.active_slots()),
             "stock_edits": stock_edits, "stock_restore": restore_status, "dispatch_wait": dispatch_wait,
+            "dispatch_mode": eta_dispatch.MODE, "amr_capacity": multi_load.CAPACITY, "dispatch_log": self.dispatch_log[-5:],
+            "nav_pose": {name: nav.get("pose") for name, nav in self.nav.items() if now - nav["at"] < 6},
         }
