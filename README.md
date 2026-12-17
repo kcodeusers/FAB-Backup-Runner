@@ -123,7 +123,9 @@ Tool 3 완료 ──▶ MOVING ──출하 버퍼 적재──▶ DONE
 | 폴더 | 내용 |
 |---|---|
 | `app/backend` | 관제 서버: 장비 신호 → 운반 요청 → 배차, 상태 수집, 지표 |
-| `app/frontend` | 관제 화면: 로봇·Pod·장비 상태 실시간 표시 |
+| `app/frontend` | 3DX·2D·클래식 Next.js 관제 화면. [실행 안내](app/frontend/README.md) |
+| `app/3DX` | 3DEXPERIENCE용 에셋과 변환 도구. [에셋 안내](app/3DX/README.md) |
+| `app/launcher` | 3DX 화면, 관제 시작·정지, ROS 텔레메트리 연결 |
 | `isaacpjt` | Isaac Sim 스크립트 (Task / Controller / main 구조): 공간, AMR + 팔, 통합 시나리오 |
 | `src` | ROS 2 노드: 공통 메시지, 자율주행, 비전, 집기·놓기, AI 배차 |
 | `docs` | 브리핑, 일정, 설계도, 결과, Git 규칙 |
@@ -135,7 +137,9 @@ Tool 3 완료 ──▶ MOVING ──출하 버퍼 적재──▶ DONE
 FAB-Backup-Runner/
 ├─ app/
 │  ├─ backend/                # 배차·상태 수집·지표 API, ROS 2 브리지
-│  └─ frontend/               # 관제 화면
+│  ├─ frontend/               # Next.js 관제 화면
+│  ├─ 3DX/                    # 3DEXPERIENCE 에셋과 변환 도구
+│  └─ launcher/               # 통합 실행과 ROS 연결
 ├─ isaacpjt/
 │  ├─ assets/                 # USD 에셋 (장비, 로드포트, 스토커, Pod)
 │  ├─ common/                 # 공용 경로·설정

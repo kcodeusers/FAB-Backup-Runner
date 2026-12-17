@@ -3,5 +3,14 @@
 source "$(dirname "$0")/env.sh"
 export FAB_DB="${FAB_DB:-$(mktemp --suffix=.sqlite3)}"
 echo "DB: $FAB_DB  policy: ${FAB_POLICY:-rule}"
-# 두 PC로 실행할 때는 FAB_API_HOST에 관제 PC의 유선 IP를 지정합니다.
-cd app/backend && exec uv run --with PyYAML uvicorn app.main:app --host "${FAB_API_HOST:-127.0.0.1}" --port 8000
+# 통합 런처는 내부 Unix 소켓으로 관제 API를 실행합니다.
+frontend=()
+if [[ -n "${FAB_API_SOCKET:-}" ]]; then
+  bind=(--uds "$FAB_API_SOCKET")
+else
+  bind=(--host "${FAB_API_HOST:-127.0.0.1}" --port "${FAB_API_PORT:-8000}")
+  if [[ -f "$REPO/app/frontend/.next/BUILD_ID" ]]; then
+    frontend=(python3 -B "$REPO/app/launcher/frontend_server.py")
+  fi
+fi
+cd app/backend && exec "${frontend[@]}" uv run --with PyYAML uvicorn app.main:app "${bind[@]}"
