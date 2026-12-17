@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { createTransport } from './transport';
+import { createDemoWorker, type WorkerDemo, type WorkerState } from './worker';
 import type {Point2, Point3, Point4} from '../../types/control';
 import type {
   CameraSpec, ColoredPod, Directions, JointSpec, Layout, PodTone, RobotPose, SceneCallbacks,
@@ -66,15 +67,20 @@ function createArmRig(contract: JointSpec[]) {
   return {joints,forward};
 }
 
-export async function openScene(viewport: HTMLElement, markerLayer: HTMLElement, {select,selectPod,direction}: SceneCallbacks) {
+type WorkerStatus = WorkerState | 'loading' | 'unavailable' | null;
+
+export async function openScene(viewport: HTMLElement, markerLayer: HTMLElement,
+  {select,selectPod,direction}: SceneCallbacks, reportWorker: (state: WorkerStatus) => void) {
   const loader = new GLTFLoader();
-  const [layout, demo, program, rigData, mapAsset, robotAsset, podAsset] = await Promise.all([
+  const [layout, demo, program, rigData, mapAsset, robotAsset, rawPod, completePod, unknownPod] = await Promise.all([
     fetchJSON<Layout>(assetURL('scene/layout.json')),
     fetchJSON<Array<{id: string; destination: string; path: Point2[]}>>(assetURL('scene/demo.json')),
     fetchJSON<TransportProgram>(assetURL('scene/transport-demo.json')),
     fetchJSON<JointSpec[]>(assetURL('scene/arm-rig.json')),
     loader.loadAsync(assetURL('models/fab-dual.glb')), loader.loadAsync(assetURL('models/fabmover.glb')),
-    loader.loadAsync(assetURL('models/pod.glb'))
+    loader.loadAsync(assetURL('models/pod-raw.glb')),
+    loader.loadAsync(assetURL('models/pod-complete.glb')),
+    loader.loadAsync(assetURL('models/pod.glb')),
   ]);
   const transport = createTransport(program);
   const rig = createArmRig(rigData);
@@ -137,18 +143,16 @@ export async function openScene(viewport: HTMLElement, markerLayer: HTMLElement,
   world.add(routeLayer);
   const robots = new Map<string,RobotModel>();
   const pods = new Map<string,{model: THREE.Group; tone?: PodTone}>();
-  const podColors: [PodTone,number][] = [['raw',0xf28b26], ['complete',0x32b967], ['unknown',0xaab8c9]];
-  const podTemplates = Object.fromEntries(podColors.map(([tone, color]) => {
-    const template = podAsset.scene.clone();
-    template.traverse(part => {
-      if (!(part instanceof THREE.Mesh) || !(part.material instanceof THREE.MeshStandardMaterial)) return;
-      part.material = part.material.clone();
-      const original = part.material.color;
-      const lightness = (original.r + original.g + original.b) / 3;
-      part.material.color.setHex(color).multiplyScalar(.72 + .42 * lightness);
-    });
-    return [tone,template];
-  })) as Record<PodTone,THREE.Group>;
+  const podTemplates: Record<PodTone,THREE.Group> = {
+    raw:rawPod.scene, complete:completePod.scene, unknown:unknownPod.scene,
+  };
+  podTemplates.unknown.traverse(part => {
+    if (!(part instanceof THREE.Mesh) || !(part.material instanceof THREE.MeshStandardMaterial)) return;
+    part.material = part.material.clone();
+    const color = part.material.color;
+    const lightness = (color.r + color.g + color.b) / 3;
+    color.setHex(0xaab8c9).multiplyScalar(.72 + .42 * lightness);
+  });
   let width = 1;
   let height = 1;
   let selection: string | null = null;
@@ -158,6 +162,65 @@ export async function openScene(viewport: HTMLElement, markerLayer: HTMLElement,
   let scheduled = false;
   let drawFrame: number | undefined;
   let disposed = false;
+  let workerActive = false;
+  let worker: ReturnType<typeof createDemoWorker> | undefined;
+  let workerLoading = false;
+  let workerUnavailable = false;
+  const workerLabel = document.createElement('span');
+  workerLabel.textContent = '작업자';
+  workerLabel.className = 'absolute -translate-x-1/2 -translate-y-1/2 whitespace-nowrap rounded border border-amber-300/60 bg-slate-950/90 px-1.5 py-0.5 text-[11px] font-semibold text-amber-100';
+  workerLabel.hidden = true;
+  markerLayer.append(workerLabel);
+
+  function setWorkerActive(active: boolean) {
+    if (disposed || workerActive === active) return;
+    workerActive = active;
+    if (active) worker?.reset();
+    showWorker();
+  }
+
+  function stepWorker(seconds: number, transportTime: number | null) {
+    if (!workerActive || !worker || disposed) return;
+    const {state, moved} = worker.advance(seconds, transportTime);
+    reportWorker(state);
+    if (moved) requestDraw();
+  }
+
+  function showWorker() {
+    if (!workerActive) {
+      if (worker) worker.root.visible = false;
+      workerLabel.hidden = true;
+      reportWorker(null);
+    } else if (worker) {
+      worker.root.visible = true;
+      reportWorker('idle');
+    } else {
+      if (!workerLoading && !workerUnavailable) void loadWorker();
+      reportWorker(workerUnavailable ? 'unavailable' : 'loading');
+    }
+    requestDraw();
+  }
+
+  async function loadWorker() {
+    workerLoading = true;
+    try {
+      const track = await fetchJSON<WorkerDemo>(assetURL('scene/worker-demo.json'));
+      if (disposed) return;
+      const asset = await loader.loadAsync(assetURL('models/worker.glb'));
+      if (disposed) {
+        disposeMeshes([asset.scene]);
+        return;
+      }
+      worker = createDemoWorker(asset, track, .006);
+      world.add(worker.root);
+    } catch (error) {
+      console.error('작업자 데모를 불러오지 못했습니다.', error);
+      workerUnavailable = true;
+    } finally {
+      workerLoading = false;
+      if (!disposed) showWorker();
+    }
+  }
 
   function addMarker(id: string, label: string, kind: string, point: THREE.Vector3, choose: (event: MouseEvent) => void) {
     const button = document.createElement('button');
@@ -296,6 +359,16 @@ export async function openScene(viewport: HTMLElement, markerLayer: HTMLElement,
         button.style.top = (-projected.y * .5 + .5) * height + 'px';
       }
       button.setAttribute('aria-pressed',String(selection === key));
+    }
+    if (worker?.root.visible) {
+      projected.copy(worker.root.position);
+      projected.y += 1.95;
+      projected.project(camera);
+      workerLabel.hidden = !(Math.abs(projected.x) < 1 && Math.abs(projected.y) < 1 && Math.abs(projected.z) < 1);
+      if (!workerLabel.hidden) {
+        workerLabel.style.left = (projected.x * .5 + .5) * width + 'px';
+        workerLabel.style.top = (-projected.y * .5 + .5) * height + 'px';
+      }
     }
   }
 
@@ -520,17 +593,7 @@ export async function openScene(viewport: HTMLElement, markerLayer: HTMLElement,
     if (drawFrame !== undefined) cancelAnimationFrame(drawFrame);
     viewportObserver.disconnect();
     controls.dispose();
-    const geometry = new Set<THREE.BufferGeometry>();
-    const materials = new Set<THREE.Material>();
-    for (const root of [world,robotAsset.scene,podAsset.scene,...Object.values(podTemplates)]) {
-      root.traverse(node => {
-        if (node instanceof THREE.Mesh || node instanceof THREE.Line) {
-          geometry.add(node.geometry);
-          for (const material of Array.isArray(node.material) ? node.material : [node.material]) materials.add(material);
-        }
-      });
-    }
-    for (const resource of [...geometry,...materials]) resource.dispose();
+    disposeMeshes([world,robotAsset.scene,...Object.values(podTemplates)]);
     renderer.dispose();
     renderer.forceContextLoss();
     renderer.domElement.remove();
@@ -542,5 +605,25 @@ export async function openScene(viewport: HTMLElement, markerLayer: HTMLElement,
   viewportObserver.observe(viewport);
   resetCamera('iso');
   return {layout, demo, program, transport, resetCamera, followRobot, setRobots, setInventory, setLivePods,
-    setCameraPreview, setSelection, setIndicators, setDirections, dispose};
+    setWorkerActive, stepWorker, setCameraPreview, setSelection, setIndicators, setDirections, dispose};
+}
+
+function disposeMeshes(roots: THREE.Object3D[]) {
+  const resources = new Set<THREE.BufferGeometry | THREE.Material | THREE.Texture | THREE.Skeleton>();
+  for (const root of roots) {
+    root.traverse(node => {
+      if (node instanceof THREE.SkinnedMesh) resources.add(node.skeleton);
+      if (!(node instanceof THREE.Mesh || node instanceof THREE.Line)) return;
+      resources.add(node.geometry);
+      for (const material of [node.material].flat()) {
+        resources.add(material);
+        if (material instanceof THREE.MeshStandardMaterial) {
+          for (const texture of [material.map,material.normalMap,material.roughnessMap,material.metalnessMap]) {
+            if (texture) resources.add(texture);
+          }
+        }
+      }
+    });
+  }
+  for (const resource of resources) resource.dispose();
 }

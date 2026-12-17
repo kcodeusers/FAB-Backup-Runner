@@ -8,7 +8,6 @@ import type {ColoredPod, PodTone, PortRole, RobotPose, ShelfInventory, ToolPod, 
 interface TransportActivity {
   pod: string;
   elapsed: number;
-  previous: number;
   frame?: TransportFrame;
   phase?: string;
 }
@@ -17,7 +16,17 @@ interface TransportActivity {
 export async function mountControlMap({root,selectItem,selectSlot,selectPod,direction,startTransport,transportPhase}: MapCallbacks) {
   const $ = <T extends Element = HTMLElement>(id: string) => requiredElement<T>(root,id);
   const lifetime = new AbortController();
-  const scene = await openScene($('viewport'),$('markers'),{select:selectItem,selectPod,direction});
+  const workerStatus = $('worker-status');
+  const workerMessages = {
+    idle:'대기 중', walking:'보행 중', yielding:'AMR 통과 대기', resumed:'보행 재개',
+    loading:'모델 로딩 중', unavailable:'모델을 불러올 수 없음',
+  };
+  const scene = await openScene($('viewport'),$('markers'),{select:selectItem,selectPod,direction}, phase => {
+    if ((phase ?? '') === (workerStatus.dataset.phase ?? '')) return;
+    workerStatus.dataset.phase = phase ?? '';
+    workerStatus.textContent = phase ? '작업자 · ' + workerMessages[phase] : '';
+    workerStatus.hidden = phase === null;
+  });
   const panel = $('camera-panel');
   const preview = $<HTMLCanvasElement>('robot-camera');
   const waiting = $('camera-status');
@@ -46,6 +55,7 @@ export async function mountControlMap({root,selectItem,selectSlot,selectPod,dire
   let livePods: ColoredPod[] = [];
   let activity: TransportActivity | null = null;
   let animation: number | undefined;
+  let previousFrame = 0;
   let telemetryTimer: ReturnType<typeof setTimeout> | undefined;
 
   function updateDetail() {
@@ -242,6 +252,14 @@ export async function mountControlMap({root,selectItem,selectSlot,selectPod,dire
     options = nextOptions;
     if (modeChanged) {
       stopTransport();
+      scene.setWorkerActive(options.demo);
+      if (options.demo) {
+        previousFrame = performance.now();
+        animation = requestAnimationFrame(stepDemoFrame);
+      } else if (animation !== undefined) {
+        cancelAnimationFrame(animation);
+        animation = undefined;
+      }
       telemetryEpoch++;
       telemetry = {};
       demoStatus = "";
@@ -259,14 +277,20 @@ export async function mountControlMap({root,selectItem,selectSlot,selectPod,dire
 
   function stopTransport() {
     activity = null;
-    if (animation !== undefined) cancelAnimationFrame(animation);
     play.disabled = false;
   }
 
-  function stepTransport(now: number) {
-    if (!activity || !options.demo) return;
-    if (!state.paused) activity.elapsed += Math.min(100,now - activity.previous) * .003;
-    activity.previous = now;
+  function stepDemoFrame(now: number) {
+    if (!options.demo) return;
+    const seconds = state.paused ? 0 : Math.min(100,Math.max(0,now - previousFrame)) * .001;
+    previousFrame = now;
+    if (activity) activity.elapsed += seconds * 3;
+    scene.stepWorker(seconds, activity?.elapsed ?? null);
+    if (activity) stepTransport(activity);
+    if (options.demo) animation = requestAnimationFrame(stepDemoFrame);
+  }
+
+  function stepTransport(activity: TransportActivity) {
     const frame = scene.transport.sample(Math.min(activity.elapsed,scene.transport.duration));
     activity.frame = frame;
     const phase = frame.stage + ':' + frame.payload;
@@ -277,8 +301,7 @@ export async function mountControlMap({root,selectItem,selectSlot,selectPod,dire
     applyRobots();
     updateDetail();
     renderStatus();
-    if (activity.elapsed < scene.transport.duration) animation = requestAnimationFrame(stepTransport);
-    else {
+    if (activity.elapsed >= scene.transport.duration) {
       demoStatus = '하역 완료 · ' + scene.program.target.facility + ' / ' + scene.program.target.port;
       stopTransport();
       applyRobots();
@@ -290,11 +313,10 @@ export async function mountControlMap({root,selectItem,selectSlot,selectPod,dire
     const pod = startTransport(scene.program);
     if (!pod) return;
     demoStatus = "";
-    activity = {pod,elapsed:0,previous:performance.now()};
+    activity = {pod,elapsed:0};
     play.disabled = true;
     selectItem('amr_1');
     changeFollow(true);
-    animation = requestAnimationFrame(stepTransport);
   },{signal:lifetime.signal});
 
   for (const view of scene.layout.cameras) {
@@ -341,6 +363,7 @@ export async function mountControlMap({root,selectItem,selectSlot,selectPod,dire
   function dispose() {
     lifetime.abort();
     clearTimeout(telemetryTimer);
+    if (animation !== undefined) cancelAnimationFrame(animation);
     stopTransport();
     $('camera-views').replaceChildren();
     slotGrid.replaceChildren();
