@@ -159,6 +159,8 @@ class DashboardBridge(BaseHTTPRequestHandler):
             workers = packet.get("worker_frame")              # 작업자 자세 (/fabflow/workers/poses 한 묶음)
             clean = {"poses": poses, "pod_frame": frame if isinstance(frame, dict) else None,
                      "worker_frame": workers if isinstance(workers, dict) else None}
+            parked = packet.get("parked_frame")               # 충전소 기물 로봇 자세 (/fabflow/parked/poses 한 묶음)
+            clean["parked_frame"] = parked if isinstance(parked, dict) else None
         except ValueError:
             self.reply_json(400, {"detail": "올바른 위치 자료를 보내세요."})
             return
