@@ -64,7 +64,6 @@ app = FastAPI(title="FabFlow 관제 API", lifespan=lifespan)
 
 
 @app.get("/", dependencies=[Depends(operator_access)], include_in_schema=False)
-@app.get("/v2.html", include_in_schema=False)
 def dashboard(request: Request):
     return dashboard_page(request, request.url.path)
 

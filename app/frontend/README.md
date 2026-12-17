@@ -28,9 +28,9 @@ pnpm --dir app/frontend build
 python3 app/launcher/ctl_launcher.py
 ```
 
-[3DX 관제](http://127.0.0.1:8000/)와 [v2 호환 주소](http://127.0.0.1:8000/v2.html)는 같은 3D 화면이다.
+[3DX 관제 화면](http://127.0.0.1:8000/)을 열면 된다.
 
-`next build`는 `app/frontend/.next/`에 결과를 만든다. 통합 런처는 이 빌드로 `next start`를 실행하고, 8000의 화면 요청을 내부 Next.js 서버로 전달한다. UI 미리보기에는 `pnpm --dir app/frontend dev`를 사용할 수 있다. 빌드 후 FastAPI를 `run/api.sh`로 실행하는 경우에도 스크립트가 Next.js를 함께 시작해 기본 주소와 `/v2.html`에서 3DX를 제공한다.
+`next build`는 `app/frontend/.next/`에 결과를 만든다. 통합 런처는 이 빌드로 `next start`를 실행하고, 8000의 화면 요청을 내부 Next.js 서버로 전달한다. UI 미리보기에는 `pnpm --dir app/frontend dev`를 사용할 수 있다. 빌드 후 FastAPI를 `run/api.sh`로 실행하는 경우에도 스크립트가 Next.js를 함께 시작해 기본 주소에서 3DX를 제공한다.
 
 런처가 8000에서 화면, 운전 제어, 관제 API, ROS 텔레메트리를 제공한다. Next.js는 로컬에서만 접근 가능한 포트를 배정받아 화면을 제공한다. 기존 `/api/*` 요청은 내부 Unix 소켓을 통해 FastAPI로 전달된다. 기존 AMR 브리지와 Isaac의 `FAB_URL`은 관제 PC의 8000 주소를 계속 사용한다. 운전 정지 후에도 Next.js와 8000 주소는 유지된다.
 
