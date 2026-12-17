@@ -182,6 +182,12 @@ if RENDER_HZ > 0 and MECANUM:
 # 프레임 줄이기 2: 손목 카메라를 사진 찍는 단계에서만 그림 (FAB_CAM_SHOT_ONLY=1). 켠 직후의 사진은 옛 장면일 수 있어 더 기다림
 SHOT_ONLY = A.wrist_on_demand or os.environ.get("FAB_CAM_SHOT_ONLY", "0") == "1"
 RENDER_NEED = os.environ.get("FAB_RENDER_NEED", "0") == "1"
+# 손목 카메라 실시간 보기 (12-17, AI 노트북 화면용): FAB_WRIST_LIVE=1 이면 팔이 일하는 동안 손목 카메라를 계속 그리고
+# 줄인 사진(JPEG)을 /fabflow/<로봇>/wrist/live (std_msgs/String JSON: amr, op, stage, cid, t, w, h, jpg=base64)로 FAB_WRIST_LIVE_HZ(기본 5) Hz 보냄.
+# 카메라를 더 오래 그리므로 팔 작업 중 프레임이 조금 내려감 (주행 중에는 그대로 꺼 둠).
+WRIST_LIVE = os.environ.get("FAB_WRIST_LIVE", "0") == "1"
+WRIST_LIVE_HZ = float(os.environ.get("FAB_WRIST_LIVE_HZ", "5"))
+WRIST_LIVE_W = int(os.environ.get("FAB_WRIST_LIVE_W", "480"))
 SHOT_STAGES = ("shoot", "wait_vision", "slot_shoot", "slot_wait", "survey_shoot")
 
 
@@ -1138,6 +1144,8 @@ class ArmHook:
             bridge.payload(supported)
             self.payload_pub.publish(supported)
         self.camera_gate()
+        if WRIST_LIVE and self.cam_on and self.job:
+            self.wrist_live(float(world.current_time))
         if self.primary and METER:
             METER.tick()
             if AMR_CAM and METER.n % METER.stride == 0:
@@ -1174,12 +1182,41 @@ class ArmHook:
                 return [Segment(sg.label, np.asarray(sg.qs)[::-1].copy(), np.asarray(sg.grips)[::-1].copy(), sg.T) for sg in reversed(pl["segments"])], "거꾸로"
         return None
 
+    def wrist_live(self, t):
+        """손목 카메라가 지금 보는 장면을 줄여서 토픽으로 보냄 (FAB_WRIST_LIVE=1). 실패해도 팔 작업에는 영향 없음"""
+        if t - getattr(self, "_wl_t", -1e9) < 1.0 / max(WRIST_LIVE_HZ, 0.1):
+            return
+        self._wl_t = t
+        try:
+            import base64
+            import cv2
+            rgb = np.asarray(self.a_rgb.get_data())
+            if not rgb.size:
+                return
+            if not hasattr(self, "_wl_pub"):
+                self._wl_pub = self.node.create_publisher(self.String, f"{self.amr}/wrist/live", 2)
+                self.log(f"[통합] 손목 카메라 실시간 보기 /fabflow/{self.amr}/wrist/live {WRIST_LIVE_HZ:g} Hz")
+            h, w = rgb.shape[:2]
+            im = cv2.cvtColor(rgb[:, :, :3], cv2.COLOR_RGB2BGR)
+            if w > WRIST_LIVE_W:
+                im = cv2.resize(im, (WRIST_LIVE_W, int(h * WRIST_LIVE_W / w)), interpolation=cv2.INTER_AREA)
+            ok, buf = cv2.imencode(".jpg", im, [cv2.IMWRITE_JPEG_QUALITY, 70])
+            if ok:
+                j = self.job
+                self._wl_pub.publish(self.String(data=json.dumps({
+                    "amr": self.amr, "op": j.get("op", ""), "stage": j.get("stage", ""), "cid": str(j.get("cid", "")), "pod": j.get("pod", ""),
+                    "t": round(t, 2), "w": im.shape[1], "h": im.shape[0], "jpg": base64.b64encode(buf.tobytes()).decode()})))
+        except Exception as e:  # noqa: BLE001
+            if not getattr(self, "_wl_warned", False):
+                self._wl_warned = True
+                self.log(f"[통합] 손목 카메라 실시간 보기 실패 ({type(e).__name__}: {e})")
+
     def camera_gate(self):
         """손목 카메라 그리기 켜고 끄기: 팔 명령이 와 있거나 작업 중일 때만 켬 (찍기 전 대기 프레임 12 x WAITK 보다 훨씬 앞서 켜짐).
         따라가는 화면(FAB_FOLLOW)은 실시간 손목 사진을 쓰므로 첫 로봇은 항상 켬"""
         want = CAM_ALWAYS or bool(self.job) or bool(self.queue) or (FOLLOW and self.primary)
         if SHOT_ONLY and not CAM_ALWAYS and not (FOLLOW and self.primary):
-            want = bool(self.job) and self.job.get("stage") in SHOT_STAGES
+            want = bool(self.job) and (WRIST_LIVE or self.job.get("stage") in SHOT_STAGES)
         if want == self.cam_on:
             return
         try:

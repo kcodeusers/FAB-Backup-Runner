@@ -282,7 +282,7 @@ def save_view(D, rid, img, method, ms, note, slots, ok):
     그리다 실패해도 인식 결과에는 영향 없음. FAB_VISION_VIEW=0 이면 끔."""
     try:
         import cv2
-        im = np.ascontiguousarray(img[:, :, :3][:, :, ::-1]).copy()          # RGB -> BGR
+        im = np.ascontiguousarray(img[:, :, :3]).copy()          # 요청 파일의 "rgb" 는 이미 BGR 순서 (Isaac 쪽에서 바꿔 넣음)
         h, w = im.shape[:2]
         th = max(2, w // 480)
         d = _M.get("last_draw")
@@ -301,13 +301,18 @@ def save_view(D, rid, img, method, ms, note, slots, ok):
             cv2.circle(im, (int(x["center"][0]), int(x["center"][1])), th * 3, col, -1)
         if w > 960:
             im = cv2.resize(im, (960, int(h * 960 / w)), interpolation=cv2.INTER_AREA)
-        tmp = D / "view_latest.tmp.jpg"
-        cv2.imwrite(str(tmp), im, [cv2.IMWRITE_JPEG_QUALITY, 85])
-        tmp.rename(D / "view_latest.jpg")
-        info = D / "view_latest.tmp"
-        info.write_text(json.dumps({"id": rid, "method": method, "ms": round(ms, 1), "note": note, "ok": bool(ok), "wall": time.time(),
-                                    "label": d["label"] if d and method != "slot" else None}, ensure_ascii=False))
-        info.rename(D / "view_latest.json")
+        # 요청 이름이 amr_N_... 이면 로봇별 파일(view_amr_N.*)로도 남김: 창구 하나로 여러 로봇 요청이 한 폴더에 와도 로봇별로 볼 수 있게
+        parts = rid.split("_")
+        names = ["latest"] + ([f"{parts[0]}_{parts[1]}"] if len(parts) > 2 and parts[0] == "amr" and parts[1].isdigit() else [])
+        text = json.dumps({"id": rid, "method": method, "ms": round(ms, 1), "note": note, "ok": bool(ok), "wall": time.time(),
+                           "label": d["label"] if d and method != "slot" else None}, ensure_ascii=False)
+        for nm in names:
+            tmp = D / f"view_{nm}.tmp.jpg"
+            cv2.imwrite(str(tmp), im, [cv2.IMWRITE_JPEG_QUALITY, 85])
+            tmp.rename(D / f"view_{nm}.jpg")
+            info = D / f"view_{nm}.tmp"
+            info.write_text(text)
+            info.rename(D / f"view_{nm}.json")
     except Exception as e:
         if not _M.get("view_warned"):
             _M["view_warned"] = True

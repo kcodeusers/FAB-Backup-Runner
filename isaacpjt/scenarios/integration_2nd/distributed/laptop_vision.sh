@@ -31,7 +31,7 @@ done
 if [ "${FAB_VISION_VIEW:-1}" != "0" ]; then
   # 주행용 깊이 카메라도 같이 (주행 토픽은 주행 도메인에 있음: NAV_DOMAIN 기본 150). 로봇 이름 amr_1 -> amr_01
   NAVR=""; for a in "$@"; do NAVR="$NAVR amr_0${a#amr_}"; done
-  ROS_DOMAIN_ID=${NAV_DOMAIN:-150} python3 -B distributed/vision_view.py "$W" --port "${FAB_VISION_VIEW_PORT:-8095}" --depth $NAVR > "$W/vision_view.log" 2>&1 &
+  ROS_DOMAIN_ID=${NAV_DOMAIN:-150} python3 -B distributed/vision_view.py "$W" --port "${FAB_VISION_VIEW_PORT:-8095}" --depth $NAVR --live "$@" > "$W/vision_view.log" 2>&1 &
   pids+=($!)
   echo "인식 결과 화면: http://127.0.0.1:${FAB_VISION_VIEW_PORT:-8095}/"
 fi
