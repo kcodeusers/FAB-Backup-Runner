@@ -806,19 +806,6 @@
     color: #e0f9ff;
   }
 
-  /* SVG 요소 인터랙션 */
-
-  @keyframes dashFlow {
-    to {
-      stroke-dashoffset: -28;
-    }
-  }
-
-  .route-line {
-    stroke-dasharray: 8 6;
-    animation: dashFlow 0.9s linear infinite;
-  }
-
   /* 지도 팝오버 */
 
   .pop-head {
@@ -1273,6 +1260,12 @@
     color: #9aebf7;
   }
 
+  .marker[data-kind="parked"] {
+    @apply pointer-events-none z-[1];
+    border-color: #d8a656;
+    color: #ffdd9f;
+  }
+
   .marker[data-kind="done"] {
     border-color: #418a6c;
   }
@@ -1431,34 +1424,4 @@
       @apply text-[10px];
     }
   }
-}
-
-@layer components {
-  /* SVG 요소 인터랙션 */
-  .svg-slot { @apply cursor-pointer; transition: filter 0.12s, stroke 0.12s; }
-  .svg-slot:hover { filter: brightness(1.35); stroke: #e0f9ff !important; stroke-width: 1.8 !important; }
-  .svg-slot.selected { stroke: #22d3ee !important; stroke-width: 2.2 !important; filter: drop-shadow(0 0 6px #22d3ee); }
-  .svg-shelf-hit { @apply cursor-pointer; transition: filter 0.14s; }
-  .svg-shelf-hit:hover { filter: brightness(1.35); }
-  .svg-tool { @apply cursor-pointer; transition: filter 0.15s; }
-  .svg-tool:hover { filter: brightness(1.22); }
-  .svg-tool.trip-target rect.tool-body {
-    stroke: #fbbf24 !important;
-    stroke-width: 2.5 !important;
-    filter: drop-shadow(0 0 8px rgba(245, 158, 11, 0.8));
-  }
-  .svg-amr { @apply cursor-pointer; transition: transform 0.55s linear; }
-  .svg-amr:hover { filter: drop-shadow(0 0 10px rgba(34, 211, 238, 0.95)); }
-  .svg-home-pad { @apply cursor-pointer; }
-  .svg-home-pad:hover circle { stroke: var(--cyan); }
-
-  @keyframes dashFlow {
-    to { stroke-dashoffset: -28; }
-  }
-  .route-line {
-    stroke-dasharray: 8 6;
-    animation: dashFlow 0.9s linear infinite;
-  }
-
-  /* 지도 팝오버 */
 }

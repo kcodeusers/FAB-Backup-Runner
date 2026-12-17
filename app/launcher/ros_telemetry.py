@@ -111,21 +111,13 @@ class Poses:
             self.worker_frame = time.monotonic(), frame
 
     def receive_parked(self, message):
-        """충전소에 세워 둔 기물 로봇 (2026-12-17): {stamp, frame_id: world, scene_id, robots: [{id, charger, position, yaw}]}"""
         try:
-            packet = json.loads(message.data)
-            if not isinstance(packet, dict) or packet.get("frame_id") != "world" or not finite_number(packet.get("stamp")):
-                return
-            robots = []
-            for robot in packet.get("robots") or []:
-                if (isinstance(robot, dict) and isinstance(robot.get("id"), str) and finite_vector(robot.get("position"), 3)
-                        and finite_number(robot.get("yaw")) and robot.get("charger") in (None, "c1", "c2", "c3", "c4")):
-                    robots.append(dict(id=robot["id"], charger=robot.get("charger"), position=robot["position"], yaw=robot["yaw"]))
-        except (ValueError, TypeError):
+            frame = parse_parked_frame(json.loads(message.data))
+        except ValueError:
             return
-        frame = dict(stamp=packet["stamp"], frame_id="world", scene_id=packet.get("scene_id"), robots=robots)
-        with self.lock:
-            self.parked_frame = time.monotonic(), frame
+        if frame is not None:
+            with self.lock:
+                self.parked_frame = time.monotonic(), frame
 
     def snapshot(self):
         now = time.monotonic()
@@ -156,6 +148,32 @@ def finite_number(value):
 
 def finite_vector(value, size):
     return isinstance(value, list) and len(value) == size and all(map(finite_number, value))
+
+
+def parse_parked_frame(packet):
+    """Validate the same Isaac pose frame for ROS and the HTTP relay."""
+    if not isinstance(packet, dict) or packet.get("frame_id") != "world":
+        return None
+    stamp, scene_id, samples = packet.get("stamp"), packet.get("scene_id"), packet.get("robots")
+    if not isinstance(samples, list) or (scene_id is not None and not isinstance(scene_id, str)):
+        return None
+    robots = {}
+    try:
+        if not finite_number(stamp):
+            return None
+        for robot in samples:
+            if not isinstance(robot, dict):
+                continue
+            robot_id, charger = robot.get("id"), robot.get("charger")
+            position, yaw = robot.get("position"), robot.get("yaw")
+            if (isinstance(robot_id, str) and robot_id and charger in (None, "c1", "c2", "c3", "c4")
+                    and finite_vector(position, 3) and finite_number(yaw)):
+                robots[robot_id] = dict(id=robot_id, charger=charger, position=position, yaw=yaw)
+    except OverflowError:
+        return None
+    if samples and not robots:
+        return None
+    return dict(stamp=stamp, frame_id="world", scene_id=scene_id, robots=list(robots.values()))
 
 
 def start_ros(poses):

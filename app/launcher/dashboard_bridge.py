@@ -12,12 +12,13 @@ import threading
 import time
 from urllib.parse import urlsplit, urlunsplit
 
+from ros_telemetry import parse_parked_frame
+
 
 API_POSES = {"at": 0.0, "poses": []}
 API_POSES_LOCK = threading.Lock()
 PUSHED = {"at": -1e9, "packet": None}
 FASTAPI_PAGES = {"/docs", "/docs/oauth2-redirect", "/redoc", "/openapi.json"}
-PAGE_ALIASES = {"/v2-2d.html": "/v2-2d", "/classic.html": "/classic"}
 HOP_HEADERS = {
     "connection", "keep-alive", "proxy-authenticate", "proxy-authorization",
     "te", "trailer", "transfer-encoding", "upgrade",
@@ -43,9 +44,13 @@ class DashboardBridge(BaseHTTPRequestHandler):
             packet = self.poses.snapshot()
             with API_POSES_LOCK:
                 pushed = PUSHED["packet"] if time.monotonic() - PUSHED["at"] < 1.5 else None
+            local_parked = packet.get("parked_frame")
             if pushed and not packet["poses"]:
                 # Isaac 노트북이 웹 요청(POST /telemetry/push)으로 보내 준 위치 · 팔 관절 · Pod 자세 (두 노트북 사이에 ROS 를 열지 않는 구성)
                 packet = pushed
+            if not packet.get("parked_frame"):
+                # The fixed objects and running AMR odometry can arrive from separate sources.
+                packet = dict(packet, parked_frame=local_parked or (pushed and pushed.get("parked_frame")))
             if not packet["poses"]:
                 # ROS 를 못 받는 구성(관제 노트북과 Isaac 노트북이 웹 요청으로만 이어짐, 2026-12-17): 실제 운전 화면은 이 자료로만
                 # 로봇을 그리므로 로봇이 하나도 안 보였음 -> 관제 API 가 이미 받고 있는 주행 위치(overview.nav_pose)로 채움
@@ -57,10 +62,7 @@ class DashboardBridge(BaseHTTPRequestHandler):
         elif self.is_api(url.path) or url.path in FASTAPI_PAGES:
             self.relay_api(self.path)
         else:
-            page = PAGE_ALIASES.get(url.path, url.path)
-            if page.rstrip("/") == "/classic" and not self.require_operator():
-                return
-            target = urlunsplit(("", "", page, url.query, ""))
+            target = urlunsplit(("", "", url.path, url.query, ""))
             with closing(HTTPConnection("127.0.0.1", self.frontend_port, timeout=10)) as connection:
                 self.relay(target, connection, "Next.js 관제 화면 서버에 연결할 수 없습니다.")
 
@@ -158,9 +160,8 @@ class DashboardBridge(BaseHTTPRequestHandler):
             frame = packet.get("pod_frame")
             workers = packet.get("worker_frame")              # 작업자 자세 (/fabflow/workers/poses 한 묶음)
             clean = {"poses": poses, "pod_frame": frame if isinstance(frame, dict) else None,
-                     "worker_frame": workers if isinstance(workers, dict) else None}
-            parked = packet.get("parked_frame")               # 충전소 기물 로봇 자세 (/fabflow/parked/poses 한 묶음)
-            clean["parked_frame"] = parked if isinstance(parked, dict) else None
+                     "worker_frame": workers if isinstance(workers, dict) else None,
+                     "parked_frame": parse_parked_frame(packet.get("parked_frame"))}
         except ValueError:
             self.reply_json(400, {"detail": "올바른 위치 자료를 보내세요."})
             return

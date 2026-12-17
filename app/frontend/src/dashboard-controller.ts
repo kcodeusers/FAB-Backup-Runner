@@ -33,7 +33,7 @@ function errorMessage(error: unknown) {
 
 
 
-export function startDashboard(root: HTMLElement, mapMode: "2d" | "3d") {
+export function startDashboard(root: HTMLElement) {
   const lifetime = new AbortController();
   const scheduled = new Set<ReturnType<typeof setTimeout>>();
   let clock: BrowserTimer | undefined;
@@ -1401,22 +1401,11 @@ export function startDashboard(root: HTMLElement, mapMode: "2d" | "3d") {
    * 초기화 및 이벤트 바인딩
    * ============================================================================ */
   function init() {
-    const loadMap = mapMode === "2d"
-      ? import("./features/map-2d")
-      : import("./features/viewer3d/control-map");
-    loadMap.then(({mountControlMap}) => mountControlMap({
+    import("./features/viewer3d/control-map").then(({mountControlMap}) => mountControlMap({
       selectItem:selectMapItem, selectSlot:selectMapSlot, selectPod:selectMapPod,
       direction:(x,y) => { $("coord-readout").textContent = `X ${x.toFixed(2)} · Y ${y.toFixed(2)} m`; },
       root,
       startTransport:startDemoTransport, transportPhase:showDemoTransportPhase,
-      closeSelection: closePopover,
-      selectHome: count => {
-        const selector = $("cfg-amrs");
-        if (selector.disabled) return;
-        selector.value = String(count);
-        const note = Object.keys(app.state?.devices ?? {}).length ? " · 재시작 후 적용됩니다." : "";
-        pushAlert(`로봇 대수를 ${count}대로 설정했습니다.${note}`, "info");
-      },
     })).then(map => {
       if (lifetime.signal.aborted) {
         map.dispose();

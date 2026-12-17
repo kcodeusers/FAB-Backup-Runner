@@ -88,7 +88,7 @@ def interrupt(_signum, _frame):
 
 
 def main(command):
-    # Allow the existing direct FastAPI entry point to keep its classic UI.
+    # Serve the 3DX UI when FastAPI is started directly.
     previous_signal = signal.signal(signal.SIGTERM, interrupt)
     try:
         with frontend_server() as port:
