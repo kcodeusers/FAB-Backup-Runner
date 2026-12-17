@@ -36,6 +36,8 @@ class Report(BaseModel):
     load_feedback: LoadFeedback | None = None
     unload_ready: bool = False
     unload_result: UnloadResult | None = None
+    # 배차용 주행 정보: {"pose": [x, y, yaw], "busy": bool, "eta_s": {정차: 초}, "legs": {도착: {출발: 초}}}
+    nav: dict | None = None
 
 
 # 한 번의 폴링에 장치별 상태를 담습니다. Isaac 연결 여부는 선택형 시각화 상태 표시에도 들어갑니다.

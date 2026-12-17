@@ -10,6 +10,8 @@ import tempfile
 
 REPO = Path(__file__).resolve().parents[1]
 PLANS = REPO / "src/manipulation/arm_planner/runs/stations"
+# 랙 칸: 위 칸부터 싣는 순서 (팔 계획 …_S3s4 · _S2s43 · _S1s432). FAB_AMR_CAPACITY 만큼만 엽니다 (기본 1 = S4 만)
+RACKS = ["S4", "S3", "S2", "S1"][:max(1, min(4, int(os.environ.get("FAB_AMR_CAPACITY", "1"))))]
 
 
 def spawn_poses(map_path, count, bounds):
@@ -160,7 +162,7 @@ def write_trial(directory, amrs=1, full_site=False, *, configure_peers=True):
         stop["picks"] = [
             dict(
                 team_port=port, pick=physical, can_pick=pickup, can_drop=not pickup,
-                rack_slots=["S4"] if pickup else [], drop_rack_slots=[] if pickup else ["S4"],
+                rack_slots=RACKS if pickup else [], drop_rack_slots=[] if pickup else RACKS,
             )
             for port, (physical, pickup) in ports.items()
         ]
@@ -252,7 +254,7 @@ def main():
             print(f"Isaac output: {output.resolve()}", flush=True)
             command = [
                 "bash", str(scripts / "auto_fleet.sh"), "--output", str(output),
-                "--weights", "runs/pod_color_v1",
+                "--weights", os.environ.get("FAB_POD_WEIGHTS", "runs/pod_color_v1"),   # 새 Pod 모양 가중치로 바꿀 때 (12-17)
             ]
             if options.prepare_only:
                 command.append("--prepare-only")
