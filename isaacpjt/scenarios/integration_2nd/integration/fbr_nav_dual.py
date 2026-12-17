@@ -34,6 +34,13 @@ if os.environ.get("FAB_NAV_V2", "1") == "1":
     os.environ["FBR_HOLO"] = "1" if HOLO_ON else "0"
     os.environ.setdefault("FBR_SPLIT", "1")       # 곧은 길 직진 1.5 m/s
     os.environ.setdefault("FBR_AXIS_ACC", "1")    # 감속 계획을 팀 런타임 축 가속(0.3/√2)에 맞춤 (v2 실행 안내와 같음)
+    # fbr_nav v3 (팀 #65, 2026-12-16 합침): 통로 전환(corr_time) · 사람 옆으로 비키기 · 양보하며 비켜서기 · 서 있는 사람 판정.
+    # 이 기능들의 기본값은 FBR_MAP=dual 일 때 켜짐. FAB_NAV_V3=0 이면 v2 동작 (파일은 합친 것 그대로, 새 기능만 꺼짐)
+    V3_ON = os.environ.get("FAB_NAV_V3", "1") == "1"
+    if V3_ON:
+        os.environ.setdefault("FBR_MAP", "dual")
+    else:
+        os.environ.update(FBR_CORR_TIME="0", FBR_SIDESTEP="0", FBR_YIELD_ASIDE="0")
 
     def _overlay(name):
         f = V2 / (name.replace(".", "/") + ".py")
@@ -44,10 +51,12 @@ if os.environ.get("FAB_NAV_V2", "1") == "1":
         spec.loader.exec_module(m)
         setattr(importlib.import_module(pkg), leaf, m)
         return m
-    for _n in ("fbr_nav.robot_model", "fbr_nav.local_planner", "fbr_nav.split_speed", "fbr_nav.traffic", "fbr_nav.holonomic",
+    for _n in ("fbr_nav.robot_model", "fbr_nav.local_planner", "fbr_nav.split_speed", "fbr_nav.traffic", "fbr_nav.corr_time", "fbr_nav.holonomic",
                "fbr_nav.navigator", "isaac_control.isaac_nav"):
         _overlay(_n)
-    print(f"[fbr_nav_dual] fbr_nav v2 얹음 (직진 1.5 {'켬' if os.environ['FBR_SPLIT'] == '1' else '끔'}, 병진 혼합 {'켬' if HOLO_ON else '끔'}, 축 가속 {os.environ['FBR_AXIS_ACC']})", flush=True)
+    # v3: 옆 속도(nav.vy)를 실제로 내보내는 소비자에서만 병진을 씀. 내 노드 사본(fbr_nav_v2/integ)은 linear.y 를 내보냄
+    sys.modules["fbr_nav.navigator"].Navigator.lateral_cmd = HOLO_ON
+    print(f"[fbr_nav_dual] fbr_nav v2+v3 얹음 (v3 새 기능 {'켬' if V3_ON else '끔'}, 직진 1.5 {'켬' if os.environ['FBR_SPLIT'] == '1' else '끔'}, 병진 혼합 {'켬' if HOLO_ON else '끔'}, 축 가속 {os.environ['FBR_AXIS_ACC']})", flush=True)
 
 import fbr_nav.costmap as C  # noqa: E402
 

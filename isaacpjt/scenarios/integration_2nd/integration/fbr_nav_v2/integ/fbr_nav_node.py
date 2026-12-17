@@ -100,6 +100,14 @@ class FbrNavNode(Node):
         from rclpy.clock import Clock as RClock, ClockType
         self.create_timer(self.dt / 2, self.tick, callback_group=self.cbg, clock=RClock(clock_type=ClockType.STEADY_TIME))
         self.get_logger().info(f"fbr_nav 준비: {self.robots}, 정차 {len(self.table.stops)}곳")
+        try:                                   # 관제 배차용 예상 시간 표 (integration/eta_table.py, FAB_ETA=0 으로 끔)
+            import sys as _sys
+            from pathlib import Path as _Path
+            _sys.path.insert(0, str(_Path(__file__).resolve().parents[2]))   # integration/
+            import eta_table
+            self.eta = eta_table.attach(self)
+        except Exception as e:                 # noqa: BLE001 - 표가 없어도 주행은 그대로
+            self.get_logger().warning(f"[예상 시간] 붙이지 못함: {e!r}")
 
     def sim_t(self):
         return self.get_clock().now().nanoseconds * 1e-9
@@ -163,6 +171,21 @@ class FbrNavNode(Node):
                                    f"step avg {a_[:, 1].mean():.1f} max {a_[:, 1].max():.0f}")
             self._prof = []
 
+    def _why_text(self, n):
+        """상태 줄에 붙이는 멈춤 이유 (2026-12-16): 주행 중인데 명령이 0 일 때 양보 · 막힘 · 보호정지 중 무엇인지"""
+        nav = self.fleet.navs[n]
+        if nav.state in ("IDLE", "ARRIVED"):
+            return ""
+        inf = getattr(nav, "info", None) or {}
+        why = [k for k in ("estop", "guard", "yield", "blocked", "escape") if inf.get(k)]
+        tr = nav.traffic
+        if tr is not None:
+            if n in getattr(tr, "yield_to", {}):
+                why.append("yield_to=" + str(tr.yield_to[n]))
+            if n in getattr(tr, "retreat", {}):
+                why.append("retreat")
+        return " [" + ",".join(why) + " plan=" + str(len(getattr(nav, "plan", None) or [])) + "]"
+
     def _tick(self):
         t = self.sim_t()
         if t <= 0 or len(self.pose) < len(self.robots):
@@ -174,7 +197,8 @@ class FbrNavNode(Node):
             self._log_t = t
             self.get_logger().info(" | ".join(
                 f"{n} {self.fleet.navs[n].state} ({self.pose[n][0]:.2f},{self.pose[n][1]:.2f},{math.degrees(self.pose[n][2]):.0f}) "
-                f"cmd ({self.cmd[n][0]:.2f},{self.cmd[n][1]:.2f}) vy {getattr(self, 'vy_out', {}).get(n, 0.0):+.2f}" for n in self.robots) + f" t={t:.1f}")
+                f"cmd ({self.cmd[n][0]:.2f},{self.cmd[n][1]:.2f}) vy {getattr(self, 'vy_out', {}).get(n, 0.0):+.2f}"
+                f"{self._why_text(n)}" for n in self.robots) + f" t={t:.1f}")
         tm = self.fleet.tm
         moving = {n for n in self.robots if self.job[n] and self.fleet.navs[n].state not in ("ARRIVED", "FAILED", "IDLE")}
         self._moving = moving

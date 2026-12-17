@@ -128,6 +128,7 @@ def load_robot() -> RobotModel:
     if vcap:
         m.v_max = min(m.v_max, float(vcap))
         m.v_rev = min(m.v_rev, m.v_max)
+        m.v_fwd = min(m.v_fwd, m.v_max)       # 직진 상한도 시험 상한을 넘지 않게 (넘으면 split_speed 가 꺼짐)
     chk = _load("evidence/file_checks.json")
     if chk:
         (x0, y0, _), (x1, y1, z1) = chk["visual_bounds_m"]

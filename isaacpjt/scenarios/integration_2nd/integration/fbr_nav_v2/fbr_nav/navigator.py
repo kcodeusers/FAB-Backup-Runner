@@ -30,6 +30,7 @@ from .costmap import CostMap
 from .local_planner import LocalPlanner, Moving
 from .perception import Perception
 from .planner import GlobalPlanner, corridor_cost
+from . import corr_time as CT
 from .robot_model import RobotModel, load_robot
 from .traffic import Shared, TrafficManager, predict
 from . import holonomic as HOLO
@@ -48,6 +49,7 @@ W_PROX = float(os.environ.get("FBR_WPROX", "3.0"))
 #   R_HARD_EXTRA: 차체 반폭에 더하는 금지 반지름 (기본 0.10 = 팀 값). 장비 면에 바짝 붙은 길(틈 0~3 cm 로 스침)을 띄움
 #   PLAN_SOFT: 길을 곧게 펴는 단계(_shortcut)가 고정 지도만 보고 '다른 로봇 자리 · 도킹 줄' 비용을 무시하던 것을 막음
 #              (split55_hz2 t=178 s: 도킹한 amr_01 의 도킹 줄을 가로질러 2 cm 앞을 지남. 비용 40 을 줬지만 펴는 단계에서 직선으로 이어 버림)
+ALIGN_LONG = os.environ.get("FAB_ALIGN_LONG", "1") == "1"     # 정렬 회전이 막히면 반대(먼) 쪽으로 돌기
 R_HARD_EXTRA = float(os.environ.get("FAB_PLAN_RHARD_EXTRA", "0.10"))
 PLAN_SOFT = os.environ.get("FAB_PLAN_SOFT", "0") == "1"
 PLAN_BODY = os.environ.get("FAB_PLAN_BODY", "0") == "1"
@@ -58,8 +60,15 @@ NAV_BOUNDS_MARGIN = float(os.environ.get("FAB_NAV_BOUNDS_MARGIN", "0.4"))
 PLAN_SOFT_CUT = float(os.environ.get("FAB_PLAN_SOFT_CUT", "8.0"))
 
 # 지역 회피의 기준 방향: 경로 위 당근점(CARROT_M 앞) 쪽 (FBR_REF=plan 이면 예전: 계획 시작점 → 다음 점 방향)
+TIME_COST = os.environ.get("FBR_TIMECOST", "0") == "1"    # 시간 기반 통로 선택 (위 정체 · 아래 뚫림이면 아래)
+WIDE_GAIN = float(os.environ.get("FBR_WIDE_GAIN", "0.18"))
+JAM_W = float(os.environ.get("FBR_JAM_W", "6.0"))
+HYST = 0.1
 REF_CARROT = os.environ.get("FBR_REF", "plan") == "carrot"   # 당근점은 시험용: 방향 오차 거의 안 줄고(12°→11°) 연습 맵 시험이 해시 시드 따라 실패
 CARROT_M = float(os.environ.get("FBR_CARROT", "1.5"))
+# 사람 근처 감속: 다가오는 움직이는 물체가 PPL_R 안이면 PPL_V 까지 (시험용 덮어쓰기 FBR_PPL_R · FBR_PPL_V)
+PPL_R = float(os.environ.get("FBR_PPL_R", "3.0"))
+PPL_V = float(os.environ.get("FBR_PPL_V", "0.5"))
 
 class _SoftAwarePlanner(GlobalPlanner):
     """곧게 펼 때 추가 비용(다른 로봇 자리 · 도킹 줄 · 사람 띠)이 큰 칸을 직선으로 가로지르지 않게 함."""
@@ -125,6 +134,11 @@ class _SoftAwarePlanner(GlobalPlanner):
 
 
 class Navigator:
+    # 명령 소비자가 차체 옆 속도(nav.vy → Twist.linear.y)를 실제로 보내는지. 기본 False:
+    # 옆 속도를 버리는 소비자(예: integ/fbr_nav_node.py 는 linear.x · angular.z 만 발행)에서 병진이 켜지면
+    # 검사한 궤적과 실제 움직임이 달라진다 → 그런 곳에선 병진을 쓰지 않는다. NavFleet(시뮬 · Isaac)은 vy 까지 적분하므로 True.
+    lateral_cmd = False
+
     def __init__(self, name: str, mode: str = "fusion", robot: RobotModel | None = None,
                  traffic: TrafficManager | None = None, replan_period=1.0):
         self.name = name
@@ -269,7 +283,7 @@ class Navigator:
         if self.state in ("DOCK", "ALIGN", "APPROACH") and self.goal:
             plan = [pose[:2], self.goal[:2]]
         vy = getattr(self, "vy", 0.0)
-        holo = HOLO.ON and st == "DRIVE" and self.state == "DRIVE" and abs(vy) > 0.05
+        holo = HOLO.ON and self.lateral_cmd and st == "DRIVE" and self.state == "DRIVE" and abs(vy) > 0.05
         if holo:                                     # 병진 중: 예측 속도 = 속도 벡터 크기, 몸 방향 고정 (traffic.predict)
             v = math.hypot(v, vy)
         sh = Shared(self.name, tuple(pose), v, plan, self.hot, self.loaded, rem, st, holo=holo)
@@ -284,6 +298,35 @@ class Navigator:
         if self.state == "RETREAT" and self.retreat_goal:
             return self.retreat_goal
         return self.approach
+
+    def _time_cost(self, pose):
+        """경로 비용을 '시간'에 가깝게 (dual, FBR_TIMECOST=1).
+        - 넓은 통로(벽에서 r_soft 넘게 떨어진 칸): 병진 · 직진 1.5 가 나와 같은 거리를 더 빨리 감 → 칸 비용 × (1 − WIDE_GAIN).
+          근거: B 에서 아래(넓은) 통로 6 m 를 7.5 s, 위(좁은) 통로를 9.2 s 에 지남 (시드 1–3 × 15분) → 0.82.
+        - 정체: 다른 AMR 이 느리게 가는(0.3 m/s 미만, 줄 서기 · 양보) 예측 궤적 둘레는 기다릴 시간만큼 비쌈.
+        - 서 있는 사람 둘레도 비켜 줄 때까지 기다릴 수 있어 비쌈.
+        - 흔들림 방지: 직전 경로 둘레를 조금 싸게 (위 ↔ 아래를 재계획마다 바꾸지 않게)."""
+        g = self.gp.g
+        d = self.gp._coarse_dist()
+        e = np.where(d >= self.gp.r_soft, -WIDE_GAIN, 0.0)
+        if self.traffic:
+            for n, o in self.traffic.pred.items():
+                s = self.traffic.shared.get(n)
+                if n == self.name or s is None or s.state in ("ARRIVED", "IDLE", "WORK"):
+                    continue
+                if abs(s.v) < 0.3:
+                    e = e + corridor_cost(g, np.asarray(o)[:, :2], 1.2, JAM_W)
+        sp = self.standing_people()
+        if sp:
+            e = e + corridor_cost(g, np.array([(tr.x, tr.y) for tr in sp]), 1.5, JAM_W)
+        if self.plan is not None and len(self.plan) > 1:
+            pts = np.asarray(self.plan, float)
+            seg = [pts[0]]
+            for a_, b_ in zip(pts[:-1], pts[1:]):
+                k = max(1, int(np.hypot(*(b_ - a_)) / 0.2))
+                seg += [a_ + (b_ - a_) * (i / k) for i in range(1, k + 1)]
+            e = e - corridor_cost(g, np.array(seg), 0.6, HYST)
+        return e
 
     def _carrot_heading(self, pose, ahead=CARROT_M):
         """경로 위 '당근' 방향: 지금 자리를 경로(꺾은선)에 투영한 점에서 경로를 따라 ahead m 앞 점 쪽.
@@ -346,8 +389,14 @@ class Navigator:
             fp = np.array([(fx, fy) for _, fx, fy in self.flow])
             e4 = corridor_cost(self.gp.g, fp, 0.8, self.flow_weight)
             extra = e4 if extra is None else extra + e4
-        self.gp.plan_field(target[:2], extra)
-        self.plan = self.gp.path(pose[:2])
+        if TIME_COST:
+            e5 = self._time_cost(pose)
+            extra = e5 if extra is None else extra + e5
+        if CT.ON:
+            self.plan = CT.plan(self, t, pose, target, extra)
+        else:
+            self.gp.plan_field(target[:2], extra)
+            self.plan = self.gp.path(pose[:2])
         self.stats["plan_ms"].append((time.perf_counter() - t0) * 1e3)
         self.stats["replans"] += 1
         self.last_plan_t = t
@@ -591,7 +640,7 @@ class Navigator:
                 k = s0 + ("_정지_" + self._why if abs(out[0]) < 0.02 and abs(out[1]) < 0.02 else "_회전" if abs(out[0]) < 0.02 else "_이동")
                 ss[k] = ss.get(k, 0.0) + dt
         out = self._guard(pose, v, w, out, dt)
-        if HOLO.ON:                                   # 메카넘 병진(옆·대각) 모드 — 오프라인 비교용
+        if HOLO.ON and self.lateral_cmd:              # 메카넘 병진(옆·대각): 명령 소비자가 옆 속도(nav.vy)를 실제로 낼 때만
             out = HOLO.apply(self, t, pose, v, w, out, dt)
         if SPLIT.active(self) and not getattr(self, "_brake_hold", False):   # semi_fab 12-16: 멈추는 거리 지킴 중에는 다시 올리지 않음                        # 순수 직진만 1.5 m/s, 그 밖은 1.0 (guard → holo → split)
             out = SPLIT.apply(self, t, pose, v, w, out, dt)
@@ -722,8 +771,8 @@ class Navigator:
                 dx, dy = x - m.x, y - m.y
                 d = math.hypot(dx, dy)
                 return d < 1.5 or (m.vx * dx + m.vy * dy) / max(d, 1e-6) > 0.1
-            if any(math.hypot(m.x - x, m.y - y) < 3.0 and closing(m) for m in movers):
-                cap = min(cap, 0.5)
+            if any(math.hypot(m.x - x, m.y - y) < PPL_R and closing(m) for m in movers):
+                cap = min(cap, PPL_V)
             escape = t < self.escape_until
             (vc, wc), info = self.lp.choose(st, movers, others, ref_heading=ref, v_cap=cap, escape_mode=escape)
             info["escape"] = escape
@@ -805,6 +854,21 @@ class Navigator:
             if abs(err) < math.radians(3) and abs(w) < 0.05:
                 self.state = "ARRIVED" if getattr(self, "approach_only", False) else "DOCK"
                 return self.lp._brake(v, w)
+            # 12-17 night_v1 amr_04 (tool4 접근점, 남쪽 벽 · 기둥까지 1.16 m < 꼬리 1.19 m): 가까운 쪽으로 돌면 꼬리가 벽을 쓸어 5분 넘게 서 있었음.
+            # 가까운 쪽이 고정 물체에 막히고 먼 쪽(반대로 크게 도는 쪽)이 비어 있으면 그쪽으로 돎. 한 번 정하면 다 돌 때까지 유지
+            ad = getattr(self, "_align_dir", None)
+            if ad and ad[1] == self.goal and abs(err) > math.radians(10):
+                if (err > 0) != (ad[0] > 0):
+                    err += ad[0] * 2 * math.pi
+            elif ad:
+                self._align_dir = None
+            elif (ALIGN_LONG and abs(err) > math.radians(10) and self._sweep_hits(pose, err)
+                  and (not self._sweep_hits_dyn_only(pose, err) or getattr(self, "align_wait", 0.0) > 4.0)):   # 센서로 본 벽 때문이어도 4 s 넘게 막히면
+                far = err - math.copysign(2 * math.pi, err)
+                if not self._sweep_hits(pose, far) and not self._sweep_hits_people(pose, far, movers):
+                    self._align_dir = (math.copysign(1.0, far), self.goal)
+                    err = far
+                    print(f"[정렬] {self.name} ({x:.2f},{y:.2f}) 가까운 쪽 회전이 막혀 반대로 {math.degrees(far):.0f} 도 돎", flush=True)
             people = self._sweep_hits_people(pose, err, movers)
             if people:
                 self.dyn_wait_t = t
@@ -917,8 +981,9 @@ class Navigator:
 
     def _sweep_hits(self, pose, err):
         x, y, th = pose
-        angs = th + np.linspace(0, err, 12)
-        P = np.stack([np.full(12, x), np.full(12, y), angs], -1)
+        n = max(12, int(abs(err) / math.radians(8)) + 2)        # 먼 쪽으로 도는 큰 각(180 도 넘음)도 8 도 간격으로
+        angs = th + np.linspace(0, err, n)
+        P = np.stack([np.full(n, x), np.full(n, y), angs], -1)
         C = self.lp.circles_world(P)
         if self._amr_clear(C) < self.lp.amr_extra:
             return True

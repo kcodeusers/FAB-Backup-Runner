@@ -57,8 +57,11 @@ class DeviceJobServer:
             return False
         trip, _, phase = self.docked_job_id.rpartition(":")
         next_trip, _, next_phase = goal.job_id.rpartition(":")
+        # 여러 개 싣기: 실은 뒤 다른 Pod 을 실으러 가거나(to_stocker -> 다른 작업 to_stocker),
+        # 내린 뒤 랙에 남은 Pod 을 운반하러 감(to_tool -> 다른 작업 to_tool). 팔이 접힌 것(stow)은 위에서 이미 확인함.
         return ((phase == "to_stocker" and next_trip == trip and next_phase == "to_tool")
-                or (phase == "to_tool" and next_trip != trip and next_phase == "to_stocker"))
+                or (phase == "to_stocker" and next_trip != trip and next_phase == "to_stocker")
+                or (phase == "to_tool" and next_trip != trip and next_phase in ("to_stocker", "to_tool")))
 
     def fingerprint(self, goal):
         return (goal.pod, goal.source, goal.destination, goal.seconds)
