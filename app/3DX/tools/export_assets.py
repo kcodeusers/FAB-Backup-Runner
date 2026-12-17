@@ -28,7 +28,7 @@ CUBE_FACES = [(0, 3, 2, 1), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5),
               (2, 3, 7, 6), (3, 0, 4, 7)]
 
 
-def geometry(shape):
+def geometry(shape, cylinder_sides=14):
     if isinstance(shape, UsdGeom.Mesh):
         points = shape.GetPointsAttr().Get()
         indices = shape.GetFaceVertexIndicesAttr().Get()
@@ -45,9 +45,32 @@ def geometry(shape):
         points = [(-n,-n,-n), (n,-n,-n), (n,n,-n), (-n,n,-n),
                   (-n,-n,n), (n,-n,n), (n,n,n), (-n,n,n)]
         return points, CUBE_FACES
+    if isinstance(shape, (UsdGeom.Sphere, UsdGeom.Capsule)):
+        radius = shape.GetRadiusAttr().Get()
+        height = shape.GetHeightAttr().Get() if isinstance(shape, UsdGeom.Capsule) else 0
+        axis = shape.GetAxisAttr().Get() if isinstance(shape, UsdGeom.Capsule) else "Z"
+        rings = []
+        for half in range(2):
+            center = (half - .5) * height
+            for ring in range(1 if half and not height else 0, 9):
+                latitude = (half - 1 + ring / 8) * math.pi / 2
+                rings.append((center + radius * math.sin(latitude), radius * math.cos(latitude)))
+        sides = 32
+        points = []
+        for z, width in rings:
+            for i in range(sides):
+                angle = math.tau * i / sides
+                x, y = width * math.cos(angle), width * math.sin(angle)
+                points.append((z,x,y) if axis == "X" else (y,z,x) if axis == "Y" else (x,y,z))
+        faces = []
+        for ring_start in range(0, len(points) - sides, sides):
+            for i in range(sides):
+                j = (i + 1) % sides
+                faces.append((ring_start + i, ring_start + j, ring_start + j + sides, ring_start + i + sides))
+        return points, faces
     radius, height = shape.GetRadiusAttr().Get(), shape.GetHeightAttr().Get()
     axis = shape.GetAxisAttr().Get()
-    sides = 14
+    sides = cylinder_sides
     points = []
     for z in (-height / 2, height / 2):
         for i in range(sides):
@@ -61,9 +84,12 @@ def geometry(shape):
     return points, faces
 
 
-def read_scene(stage, group_for, cell, exclude_root=None):
+def read_scene(stage, group_for, cell, exclude_root=None, round_shapes=False):
     transform_cache = UsdGeom.XformCache()
     batches = {}
+    shape_types = {"Mesh": UsdGeom.Mesh, "Cube": UsdGeom.Cube, "Cylinder": UsdGeom.Cylinder}
+    if round_shapes:
+        shape_types.update(Sphere=UsdGeom.Sphere, Capsule=UsdGeom.Capsule)
 
     @lru_cache
     def material_color(path):
@@ -81,7 +107,7 @@ def read_scene(stage, group_for, cell, exclude_root=None):
     for prim in stage.Traverse(Usd.TraverseInstanceProxies()):
         if exclude_root and prim.GetPath().HasPrefix(exclude_root):
             continue
-        shape_type = {"Mesh": UsdGeom.Mesh, "Cube": UsdGeom.Cube, "Cylinder": UsdGeom.Cylinder}.get(prim.GetTypeName())
+        shape_type = shape_types.get(prim.GetTypeName())
         if not shape_type:
             continue
         shape = shape_type(prim)
@@ -95,7 +121,7 @@ def read_scene(stage, group_for, cell, exclude_root=None):
         bucket = (group_for(str(prim.GetPath())), color)
         vertices, indices, existing = batches.setdefault(bucket, ([], [], {}))
         xform = transform_cache.GetLocalToWorldTransform(prim)
-        points, faces = geometry(shape)
+        points, faces = geometry(shape, cylinder_sides=32 if round_shapes else 14)
         reverse = (shape.GetOrientationAttr().Get() == UsdGeom.Tokens.leftHanded) != (xform.GetDeterminant() < 0)
         remap = []
         for point in points:
@@ -118,20 +144,29 @@ def read_scene(stage, group_for, cell, exclude_root=None):
     return {key: (points, indices) for key, (points, indices, _) in batches.items() if indices}
 
 
-def write_glb(path, batches):
+def write_glb(path, batches, textured=()):
     binary = bytearray()
     doc = dict(asset={"version":"2.0","generator":"FAB USD visual export"}, scene=0,
                scenes=[{"nodes":[]}], nodes=[], meshes=[], materials=[], accessors=[], bufferViews=[])
     groups = defaultdict(list)
     colors = {}
 
-    def accessor(values, kind, target, bounds=None):
+    def buffer_view(data, target=None):
+        binary.extend(b"\0" * (-len(binary) % 4))
         start = len(binary)
-        binary.extend(values.tobytes())
+        binary.extend(data)
         view_id = len(doc["bufferViews"])
-        doc["bufferViews"].append(dict(buffer=0, byteOffset=start, byteLength=len(binary)-start, target=target))
-        item = dict(bufferView=view_id, componentType=5126 if kind == "VEC3" else 5125,
-                    count=len(values)//3 if kind == "VEC3" else len(values), type=kind)
+        view = dict(buffer=0, byteOffset=start, byteLength=len(data))
+        if target is not None:
+            view["target"] = target
+        doc["bufferViews"].append(view)
+        return view_id
+
+    def accessor(values, kind, target, bounds=None):
+        size = {"VEC2": 2, "VEC3": 3, "SCALAR": 1}[kind]
+        view_id = buffer_view(values.tobytes(), target)
+        item = dict(bufferView=view_id, componentType=5125 if kind == "SCALAR" else 5126,
+                    count=len(values)//size, type=kind)
         if bounds:
             item.update(min=bounds[0], max=bounds[1])
         doc["accessors"].append(item)
@@ -147,10 +182,42 @@ def write_glb(path, batches):
         bounds = [[method(axis) for axis in zip(*web)] for method in (min,max)]
         groups[group].append({"attributes":{"POSITION":accessor(array("f",(v for p in web for v in p)), "VEC3",34962,bounds)},
                               "indices":accessor(array("I",indices), "SCALAR",34963), "material":colors[color]})
+    @lru_cache
+    def texture(path, image, mime):
+        images = doc.setdefault("images", [])
+        textures = doc.setdefault("textures", [])
+        textures.append({"source":len(images)})
+        images.append({"name":path, "bufferView":buffer_view(image), "mimeType":mime})
+        return {"index":len(textures) - 1}
+
+    for name, points, uv, maps, metallic in textured:
+        web = [Gf.Vec3f(x,z,-y) for x,y,z in points]
+        normal = Gf.Cross(web[1] - web[0], web[2] - web[0]).GetNormalized()
+        bounds = [[method(axis) for axis in zip(*web)] for method in (min,max)]
+        material = {
+            "name":name, "doubleSided":True, "normalTexture":texture(*maps["normal"]),
+            "pbrMetallicRoughness":{
+                "baseColorTexture":texture(*maps["diffuseColor"]),
+                "metallicRoughnessTexture":texture(*maps["roughness"]),
+                "metallicFactor":metallic, "roughnessFactor":1,
+            },
+        }
+        groups["Pod"].append({
+            "attributes":{
+                "POSITION":accessor(array("f", (value for point in web for value in point)), "VEC3", 34962, bounds),
+                "NORMAL":accessor(array("f", list(normal) * 4), "VEC3", 34962),
+                "TEXCOORD_0":accessor(array("f", (value for u,v in uv for value in (u,1-v))), "VEC2", 34962),
+            },
+            "indices":accessor(array("I", [0,1,2,0,2,3]), "SCALAR", 34963),
+            "material":len(doc["materials"]),
+        })
+        doc["materials"].append(material)
+
     for group, primitives in groups.items():
         doc["scenes"][0]["nodes"].append(len(doc["nodes"]))
         doc["nodes"].append(dict(name=group,mesh=len(doc["meshes"]),extras={"assetId":group}))
         doc["meshes"].append(dict(name=group,primitives=primitives))
+    binary.extend(b"\0" * (-len(binary) % 4))
     doc["buffers"] = [{"byteLength":len(binary)}]
     data = json.dumps(doc,separators=(",",":")).encode()
     data += b" " * (-len(data) % 4)

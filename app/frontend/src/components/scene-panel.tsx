@@ -34,6 +34,7 @@ export function ScenePanel({mapMode}: {mapMode: "2d" | "3d"}) {
         <div id="loading" className="map-loading" role="status">지도를 여는 중</div>
         {is3d && <div className="map3d-controls" role="group" aria-label="3D 지도 시점">
           <span id="map3d-status" className="map3d-status" role="status"></span>
+          <span id="worker-status" className="map3d-status" role="status" hidden></span>
           <button type="button" className="btn btn-xs btn-ghost" id="view-iso" aria-pressed="true">3D</button>
           <button type="button" className="btn btn-xs btn-ghost" id="view-top" aria-pressed="false">평면</button>
           <button type="button" className="btn btn-xs btn-ghost" id="follow" aria-pressed="false" disabled>AMR 추적</button>
