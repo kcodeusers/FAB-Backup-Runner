@@ -11,6 +11,8 @@ TOPIC = re.compile(r"/amr_0*([1-9]\d*)/(odom|joint_states)")
 POD_TOPIC = "/fabflow/pods/poses"
 POD_FRAME_TIMEOUT = 2.0
 WORKER_TOPIC = "/fabflow/workers/poses"
+PARKED_TOPIC = "/fabflow/parked/poses"
+PARKED_FRAME_TIMEOUT = 10.0  # 시뮬 시각 1 Hz 발행이라 시뮬이 느리면 실제 간격이 몇 초가 됨
 ARM_JOINTS = (
     "arm_shoulder_pan_joint", "arm_shoulder_lift_joint", "arm_elbow_joint",
     "arm_wrist_1_joint", "arm_wrist_2_joint", "arm_wrist_3_joint", "gripper_stroke_joint",
@@ -23,6 +25,7 @@ class Poses:
         self.arm = {}
         self.pod_frame = None
         self.worker_frame = None
+        self.parked_frame = None
         self.lock = threading.Lock()
 
     def receive_pose(self, robot, message):
@@ -107,6 +110,23 @@ class Poses:
         with self.lock:
             self.worker_frame = time.monotonic(), frame
 
+    def receive_parked(self, message):
+        """충전소에 세워 둔 기물 로봇 (2026-12-17): {stamp, frame_id: world, scene_id, robots: [{id, charger, position, yaw}]}"""
+        try:
+            packet = json.loads(message.data)
+            if not isinstance(packet, dict) or packet.get("frame_id") != "world" or not finite_number(packet.get("stamp")):
+                return
+            robots = []
+            for robot in packet.get("robots") or []:
+                if (isinstance(robot, dict) and isinstance(robot.get("id"), str) and finite_vector(robot.get("position"), 3)
+                        and finite_number(robot.get("yaw")) and robot.get("charger") in (None, "c1", "c2", "c3", "c4")):
+                    robots.append(dict(id=robot["id"], charger=robot.get("charger"), position=robot["position"], yaw=robot["yaw"]))
+        except (ValueError, TypeError):
+            return
+        frame = dict(stamp=packet["stamp"], frame_id="world", scene_id=packet.get("scene_id"), robots=robots)
+        with self.lock:
+            self.parked_frame = time.monotonic(), frame
+
     def snapshot(self):
         now = time.monotonic()
         with self.lock:
@@ -124,7 +144,10 @@ class Poses:
             worker_frame = None
             if self.worker_frame and now - self.worker_frame[0] < POD_FRAME_TIMEOUT:
                 worker_frame = self.worker_frame[1]
-            return {"poses": poses, "pod_frame": pod_frame, "worker_frame": worker_frame}
+            parked_frame = None
+            if self.parked_frame and now - self.parked_frame[0] < PARKED_FRAME_TIMEOUT:
+                parked_frame = self.parked_frame[1]
+            return {"poses": poses, "pod_frame": pod_frame, "worker_frame": worker_frame, "parked_frame": parked_frame}
 
 
 def finite_number(value):
@@ -150,6 +173,7 @@ def start_ros(poses):
     topics = {
         POD_TOPIC: node.create_subscription(String, POD_TOPIC, poses.receive_pods, qos_profile_sensor_data),
         WORKER_TOPIC: node.create_subscription(String, WORKER_TOPIC, poses.receive_workers, qos_profile_sensor_data),
+        PARKED_TOPIC: node.create_subscription(String, PARKED_TOPIC, poses.receive_parked, qos_profile_sensor_data),
     }
     sources = {
         "odom": ("nav_msgs/msg/Odometry", Odometry, poses.receive_pose),

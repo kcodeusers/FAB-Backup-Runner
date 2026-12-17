@@ -514,6 +514,8 @@ class FX:
                 pass
 
 
+PARKED_ROBOTS = []                                            # 충전소에 세워 둔 기물 로봇 [{id, charger, prim, position, yaw}] (자세 발행용)
+PARKED_CHARGERS = {"c1": (-18.0, 16.3), "c2": (-16.0, 16.3), "c3": (-14.0, 16.3), "c4": (-12.0, 16.3)}
 ALL_PEER_IO = []                                              # 팀 PeerRobotIO 전부 (세워 둔 로봇 포함) - 물리 설정 실험용
 
 
@@ -716,6 +718,10 @@ def prepare_stage():
                 UsdPhysics.Joint(p).CreateJointEnabledAttr(False)
                 nj += 1
         log(f"[통합] 세워 둔 로봇 {path}: 물리에서 뺌 (강체 {nb} · 관절 {nj} · 관절 묶음 {na} 끔), 자리 ({x:.2f}, {y:.2f})")
+        near = min(PARKED_CHARGERS, key=lambda c: math.hypot(PARKED_CHARGERS[c][0] - x, PARKED_CHARGERS[c][1] - y))
+        on = math.hypot(PARKED_CHARGERS[near][0] - x, PARKED_CHARGERS[near][1] - y) < 0.5
+        PARKED_ROBOTS.append({"id": f"parked_{len(PARKED_ROBOTS) + 1}", "charger": near if on else None, "prim": path,
+                              "position": [round(x, 4), round(y, 4), 0.003], "yaw": round(yaw, 5)})
     log(f"[통합] 장면 준비: 정차 {list(STATIONS)}")
     return stage
 
@@ -2237,6 +2243,38 @@ class PodPosePublisher:
 POD_POSES = PodPosePublisher()
 
 
+class ParkedPosePublisher:
+    """충전소에 세워 둔 기물 로봇의 자리 · 방향을 밖으로 보냄 (12-17, 3D 관제 화면 요청). 운행 로봇(/amr_0N/odom)과 섞이지 않게 따로 보냄.
+    토픽 /fabflow/parked/poses (std_msgs/String, JSON), 시뮬 시각 기준 FAB_PARKED_POSE_HZ(기본 1) Hz. 0 이면 끔. 세워 둔 로봇이 없으면 안 보냄.
+      {"stamp": 시뮬 초, "frame_id": "world", "scene_id": Pod 토픽과 같은 값, "robots": [
+         {"id": "parked_1" (고정), "charger": "c1"~"c4" | null, "prim": 장면 물체 경로,
+          "position": [x, y, z] m (로봇 몸통 원점), "yaw": 세계 Z 축 기준 rad}]}
+    물리 · 카메라 · 제어가 모두 꺼진 기물이라 자세는 실행 내내 같음. id 는 운행 로봇 이름(amr_N)과 겹치지 않음."""
+
+    def __init__(self):
+        self.hz = float(os.environ.get("FAB_PARKED_POSE_HZ", "1"))
+        self.pub, self.last, self.sent = None, -1e9, 0
+
+    def step(self, world, arms):
+        first = arms[0] if arms else None
+        if self.hz <= 0 or not PARKED_ROBOTS or first is None or getattr(first, "node", None) is None:
+            return
+        t = float(world.current_time)
+        if t - self.last < 1.0 / self.hz:
+            return
+        self.last = t
+        if self.pub is None:
+            self.pub = first.node.create_publisher(first.String, "/fabflow/parked/poses", 10)
+            log(f"[통합] 세워 둔 로봇 자세 발행 /fabflow/parked/poses {self.hz:g} Hz ({len(PARKED_ROBOTS)}대)")
+        tc = getattr(first, "tool_controller", None)
+        self.pub.publish(first.String(data=json.dumps(
+            {"stamp": round(t, 3), "frame_id": "world", "scene_id": tc.scene_id if tc else None, "robots": PARKED_ROBOTS}, ensure_ascii=False)))
+        self.sent += 1
+
+
+PARKED_POSES = ParkedPosePublisher()
+
+
 class FleetHook:
     """로봇 2대 이상: 로봇마다 ArmHook 하나. 팀 navigation_base 는 훅을 첫 로봇 것(controller · bridge)으로만 부르므로,
     둘째부터는 팀 PeerRobotIO(로봇 · controller · bridge 를 들고 있음)를 잡아 두었다가 같은 순서로 불러 줌.
@@ -2351,6 +2389,7 @@ class FleetHook:
         if self.first.tool_controller:
             self.first.tool_controller.apply_scene(float(world.current_time))
         POD_POSES.step(world, [self.first] + [h for h, _ in self.peers])
+        PARKED_POSES.step(world, [self.first] + [h for h, _ in self.peers])
         if METER:
             METER.lap("팔 처리")
         self.prof("그리기")
