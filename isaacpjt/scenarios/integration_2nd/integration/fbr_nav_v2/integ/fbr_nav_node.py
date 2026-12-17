@@ -332,7 +332,7 @@ class FbrNavNode(Node):
             nav.perception.update(t)
         people = [tr for tr in nav.perception.tracks if tr.moving] + nav.standing_people(t)
         if t - self.__dict__.setdefault("_diag_t", {}).get(n, -1e9) >= 5.0 and people:
-            # 진단: 사람으로 본 자리의 감지 칸 (센서 · 높이 · 마지막 본 시각) — 사람이 떠난 뒤 남는 '유령' 원인 찾기 (17회차)
+            # 진단: 움직이거나 서 있는 물체(사람 · 다른 로봇 · 세워 둔 로봇 등)로 본 자리의 감지 칸 (센서 · 높이 · 마지막 본 시각) — 사람이 떠난 뒤 남는 '유령' 원인 찾기 (17회차)
             self._diag_t[n] = t
             ai, aj = cm.active()
             info = []
@@ -343,7 +343,7 @@ class FbrNavNode(Node):
                     ii, jj = ai[k], aj[k]
                     info.append(f"({tr.x:.2f},{tr.y:.2f}) mv={int(tr.moving)} cells={int(k.sum())} src={sorted(set(cm.src[ii, jj].tolist()))} "
                                 f"z={float(cm.zmax[ii, jj].max()):.2f} age={t - float(cm.last[ii, jj].max()):.1f}s hits={int(cm.hits[ii, jj].max())}")
-            self.get_logger().info(f"{n} 사람 진단 t={t:.1f}: " + "; ".join(info))
+            self.get_logger().info(f"{n} 물체 감지 t={t:.1f}: " + "; ".join(info))
         self.pub_people[n].publish(String(data=json.dumps([[round(tr.x, 3), round(tr.y, 3), round(tr.r, 3)] for tr in people])))
         if pad > 0:                                    # 사람 = 움직이는 추적 + 움직이던 자리에 멈춘 추적 (Navigator.standing_people)
             for tr in people:
