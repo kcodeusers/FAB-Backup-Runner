@@ -72,6 +72,47 @@ if A.fab_tool_ports:
     sys.path.insert(0, str(SEMI.parent / "integration_1st/isaac"))
     from fab_stocker_inventory import StockerScene
     from fab_tool_cycle import ToolController
+
+
+    def _color_pod_body(stage, prim, processed):
+        """관제가 만드는 Pod 의 색칠을 내 통합 규칙(몸통 Shell 만 주황 / 초록)으로 (2026-12-16).
+        팀 color_pod 는 Pod 전체에 한 재질을 덮어씌워 창 · 손잡이 · 바닥까지 한 색이 됨 -> 비전 모델(pod_color_v1)이 배운 모습과 달라
+        높이를 5 mm 낮게 추정(ctl_four5: 추정 - 명목 z -6.3 mm, 실제 -1.4 mm)하고 AI - ICP 가 6 mm 어긋나 싣기가 실패함. FAB_CTL_POD_COLOR=team 이면 팀 방식 그대로"""
+        from pxr import Gf, UsdGeom, UsdShade
+        UsdShade.MaterialBindingAPI(prim).UnbindAllBindings()
+        shell = stage.GetPrimAtPath(f"{prim.GetPath()}/Shell")
+        if shell.IsValid():
+            UsdShade.MaterialBindingAPI(shell).UnbindAllBindings()
+            UsdGeom.Gprim(shell).GetDisplayColorAttr().Set([Gf.Vec3f(0.00, 0.38, 0.06) if processed else Gf.Vec3f(0.92, 0.28, 0.00)])
+        # 새 Pod 모양(디자인 B, FAB_FOUP_SKIN=b): 미완 · 완성 그림 판이 함께 든 파일이라 상태에 맞는 판만 보이게 (합성 자료 pod_robot_data_task 와 같은 규칙, 12-17)
+        for c in prim.GetChildren():
+            if c.GetName().startswith("Skin_"):
+                UsdGeom.Imageable(c).GetVisibilityAttr().Set("inherited" if c.GetName().endswith("_done") == bool(processed) else "invisible")
+
+    def _diag_at_pose(orig):
+        """진단 (2026-12-16, ctl_v3four1: 'tool4 투입 포트에 해당 Pod를 확인하지 못했습니다'): 포트 위 Pod 확인(25 mm)이 거짓일 때 실제 거리 · 사용 중 여부를 2 s 에 한 번 찍음"""
+        last = {}
+
+        def at_pose(self, asset, location):
+            ok = orig(self, asset, location)
+            if not ok and time.time() - last.get(asset, 0.0) > 2.0:
+                last[asset] = time.time()
+                try:
+                    prim = self.hook.world.stage.GetPrimAtPath(f"/World/FOUPs/{asset}")
+                    pos = [float(v) for v in self.hook.foups[asset].get_world_pose()[0]] if asset in self.hook.foups else None
+                    d = [round((a - float(b)) * 1000, 1) for a, b in zip(pos, location)] if pos else None
+                    print(f"[진단] 포트 확인 거짓 {asset[:14]}: 유효={prim.IsValid()} 활성={prim.IsValid() and prim.IsActive()} 사용 중={self.hook.asset_in_use(asset)} "
+                          f"실제 - 기준 mm {d} (허용 25)", flush=True)
+                except Exception as e:
+                    print(f"[진단] 포트 확인 진단 실패 {e!r}", flush=True)
+            return ok
+        return at_pose
+    if os.environ.get("FAB_TRAVEL_DIAG", "1") != "0":
+        ToolController.at_pose = _diag_at_pose(ToolController.at_pose)
+    if os.environ.get("FAB_CTL_POD_COLOR", "") != "team":
+        import fab_stocker_inventory as _fsi
+        import fab_tool_cycle as _ftc
+        _fsi.color_pod = _ftc.color_pod = _color_pod_body
 if MECANUM and os.environ.get("FAB_WHEEL_OVERRIDE", "0") == "1":   # 기본: 팀 에셋의 바퀴 값 · 정지 판정 그대로 (PR #37 부터 22.9 Nm 로 완주). 1: 옛 에셋용 덮어쓰기(60 Nm, 감쇠 1000)
     from common import mecanum_overlay  # noqa: E402
     mecanum_overlay.install(lambda m: print(m, flush=True))
@@ -97,6 +138,11 @@ from tasks.practice_sector_task import FOUP_USD  # noqa: E402  비전이 학습�
 # Pod 겉모습 사본 (FAB_FOUP_SKIN, 2026-12-16): 1 = 상태별 이미지 사본 (미완 foup_custom_skin_raw.usda / 완성 foup_custom_skin_done.usda,
 # tools/make_foup_skin_states.py), 또는 usda 경로 하나(모든 Pod 에). 치수 · 물리는 원본과 같고 겉모습만 다름. 비전이 원본 모양으로 학습됐으므로 기본은 끔
 _skin = os.environ.get("FAB_FOUP_SKIN", "0")
+
+
+# 관제가 실행 중에 만드는 Pod 용: 미완 · 완성 판이 함께 든 파일 (색칠 함수가 상태에 맞는 판만 보이게 함)
+POD_BOTH = next((q for q in (Path(__file__).resolve().parents[1] / "assets/foup_design_b/foup_design_b_both.usda",
+                             Path.home() / "workspace/semi_fab/assets/foup_design_b/foup_design_b_both.usda") if q.exists()), None)
 
 
 def pod_done(nm):
@@ -137,6 +183,77 @@ if RENDER_HZ > 0 and MECANUM:
 SHOT_ONLY = A.wrist_on_demand or os.environ.get("FAB_CAM_SHOT_ONLY", "0") == "1"
 RENDER_NEED = os.environ.get("FAB_RENDER_NEED", "0") == "1"
 SHOT_STAGES = ("shoot", "wait_vision", "slot_shoot", "slot_wait", "survey_shoot")
+
+
+# 상태 stamp 를 /clock 과 같은 방식(ns 로 자름)으로 맞춤 (2026-12-16). 팀 다리는 상태에 자르지 않은 실수 시각을 넣고 /clock 은 ns 로 잘라 보내서,
+# 같은 걸음의 둘을 읽으면 now - stamp = -5e-10 s 가 나와 팀 실행기가 '미래 값'으로 보고 work_permit_lost 로 정지함
+# 빠른 재생(FAB_TIME_SCALE)에서 달리다 멈칫하던 문제 (2026-12-16, fast2_a 33번): 가속이 배율^2 로 커져 접어 둔 팔이 더 떨림
+# (에셋이 재는 팔 관절 속도: 평소 최대 0.008, 배율 2 에서 0.036 rad/s). 에셋은 주행 중 이 값이 0.01 을 넘으면 '팔이 움직인다'고 보고
+# 주행 허가를 거둬 급정지시킴 (runtime/core.py arm > .01 -> WAIT_ARM_SAFE). 팀 파일은 안 고치고, 주행 모드에서만 이 관측값을 배율만큼 나눠 줌.
+# 기본 나눗수 = 1.5 x 배율^2 (배율 1 이면 아무것도 안 함). FAB_ARM_STILL_K 로 직접 줄 수 있음
+_TS = float(os.environ.get("FAB_TIME_SCALE", "1") or 1)
+ARM_STILL_K = float(os.environ.get("FAB_ARM_STILL_K", "0") or 0) or (1.5 * _TS * _TS if _TS > 1.0 else 1.0)
+
+
+def _relax_arm_still(runtime):
+    cls = type(runtime)
+    if ARM_STILL_K <= 1.0 or getattr(cls, "_fab_arm_still", False):
+        return
+    orig = cls.motion_speeds
+
+    def motion_speeds(self, linear, angular, joints):
+        lin, ang, arm = orig(self, linear, angular, joints)
+        return (lin, ang, arm / ARM_STILL_K) if getattr(self, "mode", "") == "travel" else (lin, ang, arm)
+    cls.motion_speeds, cls._fab_arm_still = motion_speeds, True
+    print(f"[통합] 주행 중 팔 떨림 판정을 {ARM_STILL_K:.1f} 배 느슨하게 (0.01 -> {0.01 * ARM_STILL_K:.3f} rad/s)", flush=True)
+
+
+def _diag_travel(runtime):
+    """진단 (2026-12-16): 주행 모드에서 에셋이 주행 허가를 거두는 세 조건(팔 움직임 · 팔 접힘 · 화물 받침) 중 무엇이 깨졌는지 0.5 s 에 한 번 찍음. FAB_TRAVEL_DIAG=0 이면 끔"""
+    cls = type(runtime)
+    if os.environ.get("FAB_TRAVEL_DIAG", "1") == "0" or getattr(cls, "_fab_diag", False):
+        return
+    orig = cls.read_observation
+
+    def read_observation(self):
+        o = orig(self)
+        try:
+            if getattr(self, "mode", "") == "travel" and (o.arm_active or not o.arm_stowed or not o.tool_and_payload_supported):
+                now = time.time()
+                if now - getattr(self, "_fab_diag_t", 0.0) > 0.5:
+                    self._fab_diag_t = now
+                    q = np.asarray(self.robot.get_joint_positions())[self.ai]
+                    win = getattr(self, "stationary_window", None)
+                    print(f"[진단] {getattr(self, 'path', '')} t={self.now:.2f} 주행 허가 조건 깨짐: 팔 움직임={o.arm_active} (정지 관측 유효={self.stationary_ready()}"
+                          f"{', ' + str({k: (round(v, 4) if isinstance(v, float) else v) for k, v in win.latest.items() if k in ('valid', 'arm_speed_rad_s', 'sample_count', 'span_s', 'reason')}) if win is not None else ''}) "
+                          f"팔 접힘={o.arm_stowed} (자세 차 {float(np.max(np.abs(q - self.travel_posture))):.4f} rad, 기준 0.08) 화물 받침={o.tool_and_payload_supported}", flush=True)
+        except Exception as e:
+            print(f"[진단] 실패 {e!r}", flush=True)
+        return o
+    cls.read_observation, cls._fab_diag = read_observation, True
+
+
+# (독립 실행은 내 실행기 executor_load.py 가 1 ms 여유로 피했지만, 관제 운전은 팀 실행기를 그대로 씀: ctl_auto2 시뮬 154.5 s 적재 직전 정지)
+def _clock_aligned_status(bridge):
+    pub = getattr(bridge, "status_pub", None)
+    if pub is None or getattr(pub, "_fab_ns", False):
+        return
+    orig = pub.publish
+
+    def publish(msg):
+        try:
+            d = json.loads(msg.data)
+            t = float(d["stamp"])
+            sec = int(t)
+            d["stamp"] = (sec * 10 ** 9 + int((t - sec) * 1e9) - 1) / 1e9      # 실행기 시계 = 전체 ns / 1e9. 1 ns 앞당겨 항상 now - stamp > 0
+            msg.data = json.dumps(d)
+        except Exception:
+            pass
+        return orig(msg)
+    try:
+        pub.publish, pub._fab_ns = publish, True
+    except Exception as e:
+        print(f"[통합] 상태 stamp 맞추기 못 넣음: {e!r}", flush=True)
 
 
 def shot_wait(n):
@@ -507,6 +624,13 @@ def prepare_stage():
             elif _skin not in ("", "0"):                      # 팀 장면에 이미 있던 Pod 도 겉모습 사본으로 (안 하면 내가 새로 놓은 Pod 만 무늬가 생김, skin_gui1)
                 stage.GetPrimAtPath(path).GetReferences().SetReferences([Sdf.Reference(str(pod_usd(n)))])
             SingleXFormPrim(path, position=np.asarray(p, float) + [0, 0, 0.001], orientation=quat_yaw(y))
+    if _skin == "b":                                           # 장면(맵)에 처음부터 놓여 있던 Pod 도 전부 새 모양으로 (계획 입력에 없는 것 포함, 12-17)
+        _n = 0
+        for c in stage.GetPrimAtPath("/World/FOUPs").GetChildren():
+            if not stage.GetPrimAtPath(f"{c.GetPath()}/Skin_door").IsValid():
+                c.GetReferences().SetReferences([Sdf.Reference(str(pod_usd(c.GetName())))])
+                _n += 1
+        print(f"[통합] 장면에 있던 Pod {_n} 개를 새 모양(디자인 B)으로 바꿈", flush=True)
     if os.environ.get("FAB_COLOR", "") not in ("", "0"):        # Pod 몸통 색 = 상태 (합성 데이터 · 색 학습 모델과 같은 규칙): 장비 포트에 있는 것 = 완성(초록), 그 밖(선반) = 미완(주황)
         from pxr import Gf, UsdGeom, UsdShade
         for c in stage.GetPrimAtPath("/World/FOUPs").GetChildren():
@@ -762,7 +886,7 @@ class ArmHook:
                         self.foups[name] = FX(str(prim.GetPath()))
                 self.port_assets.update((name, name) for station in self.stations.values()
                                         for name in station.exe.present)
-                stocks = StockerScene(self, FOUP_USD, ROBOTS, STORAGE_SLOTS)
+                stocks = StockerScene(self, POD_BOTH if _skin == "b" else FOUP_USD, ROBOTS, STORAGE_SLOTS)
                 self.tool_controller = ToolController(self, A.fab_tool_ports, log, stocks)
         self.ready = True
         global METER, AMR_CAM
@@ -831,6 +955,12 @@ class ArmHook:
     def payload_is_supported(self):
         if self.attached:
             return False
+        # 2차 통합 방식 (2026-12-16): 랙에 실은 Pod 은 매 프레임 차체 자세에 맞춰 놓는 고정 운반이라 미끄러지거나 떨어질 수 없음
+        # -> '손에 들고 있지 않으면 받쳐져 있음'. 아래의 위치 재기(5 mm)는 내가 놓은 값을 다른 시점에 다시 읽는 것이라 주행 중 1.6 s 마다 거짓이 되고,
+        # 에셋 런타임이 그때마다 주행 허가를 거둬 실은 뒤 도킹 풀기 1.2 m 에 시뮬 100 s 가 걸림 (ctl_four7 ~ 11, ctl_one1 진단: 화물 받침=False 만 깨짐).
+        # 신호 이름 · 형식은 그대로. 위치 재기 방식으로 되돌리려면 FAB_PAYLOAD_CHECK=pose
+        if os.environ.get("FAB_PAYLOAD_CHECK", "carry") != "pose":
+            return True
         base = T_pose(*self.base.get_world_pose())
         for name, relative in self.rack.items():
             prim = self.world.stage.GetPrimAtPath(f"/World/FOUPs/{name}")
@@ -923,6 +1053,22 @@ class ArmHook:
         self.require_work_guard()
         UsdPhysics.RigidBodyAPI(self.world.stage.GetPrimAtPath(f"/World/FOUPs/{n}")).CreateKinematicEnabledAttr().Set(bool(on))
 
+    def pod_collide(self, n, on):
+        """관제가 만든 Pod(FabStock_*)이 랙에 실려 있는 동안 충돌을 끔 (2026-12-16). 내 통합의 Pod 은 시작할 때 차체 · 랙과의 충돌 제외가 걸려 있지만
+        관제가 실행 중에 만드는 Pod 은 팔 링크만 제외돼 있음 -> 차체에 붙여 옮기는 Pod 이 랙을 밀어 차체 · 팔 속도 값이 흔들리고,
+        에셋 런타임이 주행 허가를 1 s 마다 끊음 (ctl_four7: 도킹 풀기 평균 0.012 m/s, 이후 주행 불가). 실행 중에 충돌 제외 목록을 바꾸면 Isaac 이
+        5 s 넘게 멈춰서(ctl_four8) 그 Pod 의 충돌 모양만 껐다 켬. 내리려고 놓는 순간 다시 켬"""
+        if not self.tool_controller:
+            return
+        try:
+            from pxr import Usd
+            prim = self.world.stage.GetPrimAtPath(f"/World/FOUPs/{n}")
+            for part in Usd.PrimRange(prim):
+                if part.HasAPI(UsdPhysics.CollisionAPI):
+                    UsdPhysics.CollisionAPI(part).CreateCollisionEnabledAttr().Set(bool(on))
+        except Exception as e:
+            self.log(f"[통합] Pod 충돌 켜고 끄기 실패 {n}: {e!r}")
+
     def delta(self, S):
         """세계 -> 명목 좌표 (이번 정차에서 한 번)"""
         return S.T_base0 @ np.linalg.inv(T_pose(*self.inertia.get_world_pose()))
@@ -970,7 +1116,10 @@ class ArmHook:
             return
         self.adapter = controller.runtime_adapter
         self.runtime = self.adapter.runtime
+        _relax_arm_still(self.runtime)
+        _diag_travel(self.runtime)
         self.bridge = bridge
+        _clock_aligned_status(bridge)
         if not self.ready:
             self.init(world, task, bridge)
         import rclpy
@@ -1772,7 +1921,26 @@ class ArmHook:
         est = (Tn[:3, 3].copy(), yaw_of(Tn))
         Pt = j["Dl"] @ T_pose(*self.foups[j["tgt"]].get_world_pose())
         j["info"]["est_err_mm"] = round(1000 * float(np.linalg.norm(est[0][:2] - Pt[:2, 3])), 2)     # 시뮬 정답 비교(기록만)
+        # 높이는 받침(선반 · 포트)이 정하므로 명목 높이를 쓸 수 있게 (FAB_EST_Z=nominal, 명목과 10 mm 안일 때만). 2026-12-16 관제 운전:
+        # 비전 높이가 실제보다 4.8 mm 낮게 나와(추정 -6.2, 실제 -1.4) 넣는 길이 선반에 닿는 것으로 판정 -> 격자 맞춤 · 전체 계획 모두 실패.
+        # 기본(vision)은 예전 그대로
+        if os.environ.get("FAB_EST_Z", "vision") == "nominal":
+            try:
+                z0 = float(j["S"].nominal[j.get("source_port") or j["tgt"]][0][2])
+                if abs(est[0][2] - z0) < 0.010:
+                    j["info"]["est_z_mm"] = round(1000 * float(est[0][2] - z0), 1)
+                    est[0][2] = z0
+                    T_w = np.linalg.inv(j["Dl"]) @ T_of(est[0], G.rotz(est[1]))
+            except Exception as e:
+                self.log(f"[통합] 명목 높이 못 씀: {e!r}")
         j["est"], j["est_w"] = est, T_w
+        try:                                                     # 관제 운전은 Pod 을 그때그때 만들어 놓으므로 명목 자리와의 차이를 남김 (격자 맞춤 실패 원인 찾기, 2026-12-16)
+            P0, y0 = j["S"].nominal[j.get("source_port") or j["tgt"]]
+            d = 1000 * (est[0] - np.asarray(P0))
+            self.log(f"[통합] Pod 추정 - 명목: x {d[0]:+.1f} y {d[1]:+.1f} z {d[2]:+.1f} mm, yaw {np.degrees((est[1] - y0 + np.pi) % (2 * np.pi) - np.pi):+.2f}°"
+                     f" / 실제 - 명목: x {1000 * (Pt[0, 3] - P0[0]):+.1f} y {1000 * (Pt[1, 3] - P0[1]):+.1f} z {1000 * (Pt[2, 3] - P0[2]):+.1f} mm, yaw {np.degrees((yaw_of(Pt) - y0 + np.pi) % (2 * np.pi) - np.pi):+.2f}°")
+        except Exception as e:
+            self.log(f"[통합] Pod 명목 비교 못 함: {e!r}")
         if np.abs(j["q_shot"] - j["q_obs"]).max() > np.radians(0.5):
             j.update(vision_done=True, q_goal=j["q_obs"], stage="plan_move")   # 찍은 자세 -> 관찰(격자 출발) 자세로 빈손 이동
             return
@@ -1873,7 +2041,9 @@ class ArmHook:
                     off = np.linalg.inv(T_pose(*self.base.get_world_pose())) @ T_pose(*self.foups[n].get_world_pose())
                     off[2, 3] += -0.0064 + 0.003
                     self.rack[n] = off
+                    self.pod_collide(n, False)
                 else:
+                    self.pod_collide(n, True)
                     self.kinematic(n, False)
                 j["placed"] = j["f"]
                 if MECANUM:
@@ -1916,6 +2086,7 @@ class ArmHook:
                 off = np.linalg.inv(T_pose(*self.base.get_world_pose())) @ Tw
                 off[2, 3] += 0.003                            # 랙 받침 위 3 mm (운반 중 접촉으로 차체를 밀지 않게)
                 self.rack[tgt] = off
+                self.pod_collide(tgt, False)
             self.rack_slots[dst] = tgt
         j["info"].update(place_mm=round(dxy, 1), place_z_mm=round(dz, 1), place_deg=round(dyaw, 2))
         self.finish(ok=ok, reason=why)

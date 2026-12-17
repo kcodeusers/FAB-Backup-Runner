@@ -145,11 +145,38 @@ class TrafficManager:
             return False
         return math.dist(a.pose[:2], b.plan[-1][:2]) < 1.8
 
+    @staticmethod
+    def _in_way(a: Shared, b: Shared, reach: float = 8.0, near: float = 1.2) -> bool:
+        """a 의 지금 몸이 b 가 곧 지나갈 길(앞 reach m) 위에 있음 → a 가 먼저 빠져야 b 가 지나감.
+        (2026-12-16 ctl_four1 ~ 3: 충전소에 나란히 선 amr_04 가 뒤에서 오는 amr_03 에게 양보하느라 그 자리에 서 있고,
+        amr_03 은 amr_04 몸에 막혀 둘 다 0.3 m 틈으로 붙은 채 끝까지 못 움직임. 목적지를 먼저 받은 순서만으로 정해서 생긴 일)"""
+        if not b.plan or len(b.plan) < 2:
+            return False
+        pts = [tuple(b.pose[:2])] + [tuple(q[:2]) for q in b.plan[1:]]
+        px, py = a.pose[0], a.pose[1]
+        run = 0.0
+        for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
+            dx, dy = x1 - x0, y1 - y0
+            L = math.hypot(dx, dy)
+            if L < 1e-6:
+                continue
+            u = max(0.0, min(1.0, ((px - x0) * dx + (py - y0) * dy) / (L * L)))
+            if run + u * L <= reach and math.hypot(px - (x0 + u * dx), py - (y0 + u * dy)) < near:
+                return True
+            run += L
+            if run > reach:
+                break
+        return False
+
     def _order(self, sa: Shared, sb: Shared):
         """(양보할 쪽, 먼저 갈 쪽). 상대 목적지를 막고 서 있는 차가 먼저 (비켜야 상대가 들어감)."""
         ab, ba = self._blocks(sa, sb), self._blocks(sb, sa)
         if ab != ba:
             return (sb.name, sa.name) if ab else (sa.name, sb.name)
+        if _os.environ.get("FAB_NAV_INWAY", "1") != "0":      # 상대 길 위에 서 있는 차가 먼저 (한쪽만 해당할 때)
+            ab, ba = self._in_way(sa, sb), self._in_way(sb, sa)
+            if ab != ba:
+                return (sb.name, sa.name) if ab else (sa.name, sb.name)
         return (sa.name, sb.name) if self._rank(sa) < self._rank(sb) else (sb.name, sa.name)
 
     def _rank(self, s: Shared):

@@ -1,0 +1,474 @@
+#usda 1.0
+(
+    defaultPrim = "Foup"
+    doc = "Standalone FOUP Pod Design B (Tinted Shell Pro) - 미완 (주황 틴티드 쉘, 내부 웨이퍼 없음)"
+    metersPerUnit = 1
+    upAxis = "Z"
+)
+
+def Xform "Foup" (
+    prepend references = @./foup_base.usda@
+)
+{
+    over "Looks"
+    {
+        def Material "DarkAnodized"
+        {
+            token outputs:surface.connect = </Foup/Looks/DarkAnodized/Shader.outputs:surface>
+
+            def Shader "Shader"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.140, 0.145, 0.160)
+                float inputs:roughness = 0.38
+                float inputs:metallic = 0.38
+                token outputs:surface
+            }
+        }
+
+        def Material "DoorBezel"
+        {
+            token outputs:surface.connect = </Foup/Looks/DoorBezel/Shader.outputs:surface>
+
+            def Shader "Shader"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.170, 0.175, 0.190)
+                float inputs:roughness = 0.40
+                float inputs:metallic = 0.32
+                token outputs:surface
+            }
+        }
+
+        def Material "ShellBody"
+        {
+            token outputs:surface.connect = </Foup/Looks/ShellBody/Shader.outputs:surface>
+
+            def Shader "Shader"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.850, 0.340, 0.040)
+                float inputs:roughness = 0.22
+                float inputs:metallic = 0.05
+                token outputs:surface
+            }
+        }
+
+        def Material "Skin_door"
+        {
+            token outputs:surface.connect = </Foup/Looks/Skin_door/Shader.outputs:surface>
+
+            def Shader "Shader"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor.connect = </Foup/Looks/Skin_door/AlbedoTex.outputs:rgb>
+                float inputs:roughness.connect = </Foup/Looks/Skin_door/RoughTex.outputs:r>
+                normal3f inputs:normal.connect = </Foup/Looks/Skin_door/NormalTex.outputs:rgb>
+                float inputs:metallic = 0.08
+                float inputs:clearcoat = 0.45
+                float inputs:clearcoatRoughness = 0.12
+                token outputs:surface
+            }
+
+            def Shader "AlbedoTex"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @./textures/raw_door_albedo.png@
+                token inputs:sourceColorSpace = "sRGB"
+                float2 inputs:st.connect = </Foup/Looks/Skin_door/St.outputs:result>
+                token inputs:wrapS = "clamp"
+                token inputs:wrapT = "clamp"
+                float3 outputs:rgb
+            }
+
+            def Shader "RoughTex"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @./textures/raw_door_roughness.png@
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </Foup/Looks/Skin_door/St.outputs:result>
+                token inputs:wrapS = "clamp"
+                token inputs:wrapT = "clamp"
+                float outputs:r
+            }
+
+            def Shader "NormalTex"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @./textures/raw_door_normal.png@
+                token inputs:sourceColorSpace = "raw"
+                float4 inputs:scale = (2, 2, 2, 1)
+                float4 inputs:bias = (-1, -1, -1, 0)
+                float2 inputs:st.connect = </Foup/Looks/Skin_door/St.outputs:result>
+                token inputs:wrapS = "clamp"
+                token inputs:wrapT = "clamp"
+                float3 outputs:rgb
+            }
+
+            def Shader "St"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                string inputs:varname = "st"
+                float2 outputs:result
+            }
+        }
+
+        def Material "Skin_back"
+        {
+            token outputs:surface.connect = </Foup/Looks/Skin_back/Shader.outputs:surface>
+
+            def Shader "Shader"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor.connect = </Foup/Looks/Skin_back/AlbedoTex.outputs:rgb>
+                float inputs:roughness.connect = </Foup/Looks/Skin_back/RoughTex.outputs:r>
+                normal3f inputs:normal.connect = </Foup/Looks/Skin_back/NormalTex.outputs:rgb>
+                float inputs:metallic = 0.08
+                float inputs:clearcoat = 0.45
+                float inputs:clearcoatRoughness = 0.12
+                token outputs:surface
+            }
+
+            def Shader "AlbedoTex"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @./textures/raw_back_albedo.png@
+                token inputs:sourceColorSpace = "sRGB"
+                float2 inputs:st.connect = </Foup/Looks/Skin_back/St.outputs:result>
+                token inputs:wrapS = "clamp"
+                token inputs:wrapT = "clamp"
+                float3 outputs:rgb
+            }
+
+            def Shader "RoughTex"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @./textures/raw_back_roughness.png@
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </Foup/Looks/Skin_back/St.outputs:result>
+                token inputs:wrapS = "clamp"
+                token inputs:wrapT = "clamp"
+                float outputs:r
+            }
+
+            def Shader "NormalTex"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @./textures/raw_back_normal.png@
+                token inputs:sourceColorSpace = "raw"
+                float4 inputs:scale = (2, 2, 2, 1)
+                float4 inputs:bias = (-1, -1, -1, 0)
+                float2 inputs:st.connect = </Foup/Looks/Skin_back/St.outputs:result>
+                token inputs:wrapS = "clamp"
+                token inputs:wrapT = "clamp"
+                float3 outputs:rgb
+            }
+
+            def Shader "St"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                string inputs:varname = "st"
+                float2 outputs:result
+            }
+        }
+
+        def Material "Skin_left"
+        {
+            token outputs:surface.connect = </Foup/Looks/Skin_left/Shader.outputs:surface>
+
+            def Shader "Shader"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor.connect = </Foup/Looks/Skin_left/AlbedoTex.outputs:rgb>
+                float inputs:roughness.connect = </Foup/Looks/Skin_left/RoughTex.outputs:r>
+                normal3f inputs:normal.connect = </Foup/Looks/Skin_left/NormalTex.outputs:rgb>
+                float inputs:metallic = 0.08
+                float inputs:clearcoat = 0.45
+                float inputs:clearcoatRoughness = 0.12
+                token outputs:surface
+            }
+
+            def Shader "AlbedoTex"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @./textures/raw_side_albedo.png@
+                token inputs:sourceColorSpace = "sRGB"
+                float2 inputs:st.connect = </Foup/Looks/Skin_left/St.outputs:result>
+                token inputs:wrapS = "clamp"
+                token inputs:wrapT = "clamp"
+                float3 outputs:rgb
+            }
+
+            def Shader "RoughTex"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @./textures/raw_side_roughness.png@
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </Foup/Looks/Skin_left/St.outputs:result>
+                token inputs:wrapS = "clamp"
+                token inputs:wrapT = "clamp"
+                float outputs:r
+            }
+
+            def Shader "NormalTex"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @./textures/raw_side_normal.png@
+                token inputs:sourceColorSpace = "raw"
+                float4 inputs:scale = (2, 2, 2, 1)
+                float4 inputs:bias = (-1, -1, -1, 0)
+                float2 inputs:st.connect = </Foup/Looks/Skin_left/St.outputs:result>
+                token inputs:wrapS = "clamp"
+                token inputs:wrapT = "clamp"
+                float3 outputs:rgb
+            }
+
+            def Shader "St"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                string inputs:varname = "st"
+                float2 outputs:result
+            }
+        }
+
+        def Material "Skin_right"
+        {
+            token outputs:surface.connect = </Foup/Looks/Skin_right/Shader.outputs:surface>
+
+            def Shader "Shader"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor.connect = </Foup/Looks/Skin_right/AlbedoTex.outputs:rgb>
+                float inputs:roughness.connect = </Foup/Looks/Skin_right/RoughTex.outputs:r>
+                normal3f inputs:normal.connect = </Foup/Looks/Skin_right/NormalTex.outputs:rgb>
+                float inputs:metallic = 0.08
+                float inputs:clearcoat = 0.45
+                float inputs:clearcoatRoughness = 0.12
+                token outputs:surface
+            }
+
+            def Shader "AlbedoTex"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @./textures/raw_side_albedo.png@
+                token inputs:sourceColorSpace = "sRGB"
+                float2 inputs:st.connect = </Foup/Looks/Skin_right/St.outputs:result>
+                token inputs:wrapS = "clamp"
+                token inputs:wrapT = "clamp"
+                float3 outputs:rgb
+            }
+
+            def Shader "RoughTex"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @./textures/raw_side_roughness.png@
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </Foup/Looks/Skin_right/St.outputs:result>
+                token inputs:wrapS = "clamp"
+                token inputs:wrapT = "clamp"
+                float outputs:r
+            }
+
+            def Shader "NormalTex"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @./textures/raw_side_normal.png@
+                token inputs:sourceColorSpace = "raw"
+                float4 inputs:scale = (2, 2, 2, 1)
+                float4 inputs:bias = (-1, -1, -1, 0)
+                float2 inputs:st.connect = </Foup/Looks/Skin_right/St.outputs:result>
+                token inputs:wrapS = "clamp"
+                token inputs:wrapT = "clamp"
+                float3 outputs:rgb
+            }
+
+            def Shader "St"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                string inputs:varname = "st"
+                float2 outputs:result
+            }
+        }
+
+        def Material "Skin_top"
+        {
+            token outputs:surface.connect = </Foup/Looks/Skin_top/Shader.outputs:surface>
+
+            def Shader "Shader"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor.connect = </Foup/Looks/Skin_top/AlbedoTex.outputs:rgb>
+                float inputs:roughness.connect = </Foup/Looks/Skin_top/RoughTex.outputs:r>
+                normal3f inputs:normal.connect = </Foup/Looks/Skin_top/NormalTex.outputs:rgb>
+                float inputs:metallic = 0.08
+                float inputs:clearcoat = 0.45
+                float inputs:clearcoatRoughness = 0.12
+                token outputs:surface
+            }
+
+            def Shader "AlbedoTex"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @./textures/raw_top_albedo.png@
+                token inputs:sourceColorSpace = "sRGB"
+                float2 inputs:st.connect = </Foup/Looks/Skin_top/St.outputs:result>
+                token inputs:wrapS = "clamp"
+                token inputs:wrapT = "clamp"
+                float3 outputs:rgb
+            }
+
+            def Shader "RoughTex"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @./textures/raw_top_roughness.png@
+                token inputs:sourceColorSpace = "raw"
+                float2 inputs:st.connect = </Foup/Looks/Skin_top/St.outputs:result>
+                token inputs:wrapS = "clamp"
+                token inputs:wrapT = "clamp"
+                float outputs:r
+            }
+
+            def Shader "NormalTex"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @./textures/raw_top_normal.png@
+                token inputs:sourceColorSpace = "raw"
+                float4 inputs:scale = (2, 2, 2, 1)
+                float4 inputs:bias = (-1, -1, -1, 0)
+                float2 inputs:st.connect = </Foup/Looks/Skin_top/St.outputs:result>
+                token inputs:wrapS = "clamp"
+                token inputs:wrapT = "clamp"
+                float3 outputs:rgb
+            }
+
+            def Shader "St"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                string inputs:varname = "st"
+                float2 outputs:result
+            }
+        }
+    }
+
+    over "BasePlate"
+    {
+        rel material:binding = </Foup/Looks/DarkAnodized>
+    }
+
+    over "Shell"
+    {
+        rel material:binding = </Foup/Looks/ShellBody>
+    }
+
+    over "Door"
+    {
+        rel material:binding = </Foup/Looks/DoorBezel>
+    }
+
+    over "Handle_L"
+    {
+        over "Grip"
+        {
+            rel material:binding = </Foup/Looks/DarkAnodized>
+        }
+        over "Top"
+        {
+            rel material:binding = </Foup/Looks/DarkAnodized>
+        }
+        over "Bot"
+        {
+            rel material:binding = </Foup/Looks/DarkAnodized>
+        }
+    }
+
+    over "Handle_R"
+    {
+        over "Grip"
+        {
+            rel material:binding = </Foup/Looks/DarkAnodized>
+        }
+        over "Top"
+        {
+            rel material:binding = </Foup/Looks/DarkAnodized>
+        }
+        over "Bot"
+        {
+            rel material:binding = </Foup/Looks/DarkAnodized>
+        }
+    }
+
+    def Mesh "Skin_door" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        int[] faceVertexCounts = [4]
+        int[] faceVertexIndices = [0, 1, 2, 3]
+        point3f[] points = [(0.12625, 0.11270, 0.01500), (-0.12625, 0.11270, 0.01500), (-0.12625, 0.11270, 0.21300), (0.12625, 0.11270, 0.21300)]
+        texCoord2f[] primvars:st = [(0, 0), (1, 0), (1, 1), (0, 1)] (
+            interpolation = "vertex"
+        )
+        uniform token subdivisionScheme = "none"
+        uniform bool doubleSided = 1
+        rel material:binding = </Foup/Looks/Skin_door>
+    }
+
+    def Mesh "Skin_back" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        int[] faceVertexCounts = [4]
+        int[] faceVertexIndices = [0, 1, 2, 3]
+        point3f[] points = [(-0.10625, -0.11270, 0.01500), (0.10625, -0.11270, 0.01500), (0.10625, -0.11270, 0.21300), (-0.10625, -0.11270, 0.21300)]
+        texCoord2f[] primvars:st = [(0, 0), (1, 0), (1, 1), (0, 1)] (
+            interpolation = "vertex"
+        )
+        uniform token subdivisionScheme = "none"
+        uniform bool doubleSided = 1
+        rel material:binding = </Foup/Looks/Skin_back>
+    }
+
+    def Mesh "Skin_left" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        int[] faceVertexCounts = [4]
+        int[] faceVertexIndices = [0, 1, 2, 3]
+        point3f[] points = [(-0.10685, 0.09010, 0.01500), (-0.10685, -0.11210, 0.01500), (-0.10685, -0.11210, 0.21300), (-0.10685, 0.09010, 0.21300)]
+        texCoord2f[] primvars:st = [(0, 0), (1, 0), (1, 1), (0, 1)] (
+            interpolation = "vertex"
+        )
+        uniform token subdivisionScheme = "none"
+        uniform bool doubleSided = 1
+        rel material:binding = </Foup/Looks/Skin_left>
+    }
+
+    def Mesh "Skin_right" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        int[] faceVertexCounts = [4]
+        int[] faceVertexIndices = [0, 1, 2, 3]
+        point3f[] points = [(0.10685, -0.11210, 0.01500), (0.10685, 0.09010, 0.01500), (0.10685, 0.09010, 0.21300), (0.10685, -0.11210, 0.21300)]
+        texCoord2f[] primvars:st = [(0, 0), (1, 0), (1, 1), (0, 1)] (
+            interpolation = "vertex"
+        )
+        uniform token subdivisionScheme = "none"
+        uniform bool doubleSided = 1
+        rel material:binding = </Foup/Looks/Skin_right>
+    }
+
+    def Mesh "Skin_top" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        int[] faceVertexCounts = [4]
+        int[] faceVertexIndices = [0, 1, 2, 3]
+        point3f[] points = [(-0.10625, -0.11210, 0.21360), (0.10625, -0.11210, 0.21360), (0.10625, 0.09010, 0.21360), (-0.10625, 0.09010, 0.21360)]
+        texCoord2f[] primvars:st = [(0, 0), (1, 0), (1, 1), (0, 1)] (
+            interpolation = "vertex"
+        )
+        uniform token subdivisionScheme = "none"
+        uniform bool doubleSided = 1
+        rel material:binding = </Foup/Looks/Skin_top>
+    }
+}

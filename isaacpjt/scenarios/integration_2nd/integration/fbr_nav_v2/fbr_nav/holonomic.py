@@ -20,7 +20,11 @@ import numpy as np
 ON = os.environ.get("FBR_HOLO", "1" if os.environ.get("FBR_MAP") == "dual" else "0") == "1"
 LOOK = 1.0          # 경로 앞쪽 점 거리 m
 V_LAT = float(os.environ.get("FBR_VLAT", "1.0"))   # 옆·대각(병진) 이동 최고 속도 — 직진은 robot.v_max (형님 12-15: 직진 1.5, 병진 1.0)
-TURN_NEAR = float(os.environ.get("FBR_HOLO_TURN_NEAR", "2.0"))   # semi_fab 12-16: 환경값으로 (가면서 미리 돌기 실험) | 원래 2.0     # 접근점 이만큼 안에서만 도킹 방향으로 돌기 시작 (그 전엔 진행 방향 = 몸 방향, 통로에 몸을 길게)
+# 접근점 이만큼 안에서 도킹 방향으로 돌기 시작 (그 전엔 진행 방향 = 몸 방향, 통로에 몸을 길게).
+# 12-16 형님: 장비 앞 제자리 회전(정렬 평균 6 s · 59°) 대신 오면서 미리 돌기 → 2 → 4 m. 회전 쓸림은 _safe 가 확인
+# semi_fab: 통합 실행은 FBR_HOLO_TURN_NEAR(먼저 봄)로 7 m 를 씀. 없으면 팀 이름 FBR_TURN_NEAR, 그것도 없으면 4.0
+TURN_NEAR = float(os.environ.get("FBR_HOLO_TURN_NEAR") or os.environ.get("FBR_TURN_NEAR", "4.0"))
+TURN_WALL = 0.20    # 미리 돌기 구간에선 몸 둘레 이만큼만 비어도 병진 (OPEN_WALL 대신; 쓸림은 _safe)
 AMR_GAP = 0.30      # 다른 AMR 과 몸 원 사이 여유 (지역 회피 amr_extra 와 같음)
 PERSON_GAP = 0.20   # 사람 원과 여유 (STAND_PAD 0.2 와 같음)
 OPEN_WALL = float(os.environ.get("FBR_HOLO_WALL", "0.35"))   # 병진은 몸 둘레가 이만큼 비었을 때만 (좁은 곳은 기존 직진+회전)
@@ -44,6 +48,106 @@ TAIL_STEP = math.radians(float(os.environ.get("FAB_HOLO_TAIL_DEG", "35")))
 
 
 APPROACH_K = float(os.environ.get("FBR_HOLO_APPROACH_K", "0.35"))   # 접근 감속 계획 비율 (v2 원본 1.0)
+
+
+# ---- 사람 앞 옆으로 비키기 (실험, FBR_SIDESTEP=1, 기본 꺼짐) --------------------------------------------
+# 근거 (tmp/REFERENCES.md):
+#  - 같은 쪽으로 피하면 막힘 → 사람 옆 움직임의 반대쪽으로 (Nakao 외 IMECS 2010, Tamura·Asama)
+#  - 일찍 한쪽을 정해 분명히 보여 주고 유지 (legible · proactive, arXiv 2404.03734) → COMMIT_S 동안 같은 쪽
+#  - 사람 움직임을 그때그때 반대로 따라 하면 '서로 같은 쪽으로 엇갈림'(sidewalk salsa, arXiv 2508.21690)
+#  - 멈추기보다 옆으로 비켜 지나가기가 안전감 · 매끄러움 평가가 좋음 (arXiv 2605.26710)
+# 사람이 뒷걸음치면(로봇 쪽에서 멀어지면) 로봇은 물러나지 않고 옆으로 비킨 채 앞으로 지나간다.
+PPL_R = float(os.environ.get("FBR_PPL_R", "3.0"))   # 사람 근처 감속 (navigator 와 같은 값)
+PPL_V = float(os.environ.get("FBR_PPL_V", "0.5"))
+# dual 기본 켬 (2026-12-16 형님 결정: 운반이 조금 줄어도 겹칠 때 서로 비켜 지나가는 게 낫다). 끄려면 FBR_SIDESTEP=0
+SIDESTEP = os.environ.get("FBR_SIDESTEP", "1" if os.environ.get("FBR_MAP") == "dual" else "0") == "1"
+SS_R = 2.5           # 이 거리 안 걷는 사람만
+SS_COMMIT = 1.5      # 정한 쪽 유지 시간 s
+SS_LAT = 0.7         # 속도 중 옆 성분 비율 (나머지는 앞으로)
+
+
+def _sidestep(nav, t, pose, hd, movers):
+    """비킬 옆 방향(세계 단위 벡터)과 사람, 없으면 None."""
+    x, y = pose[0], pose[1]
+    fx, fy = math.cos(hd), math.sin(hd)
+    nxv, nyv = -fy, fx                                    # 진행 방향 왼쪽
+    best = None
+    for m in movers:
+        if math.hypot(m.vx, m.vy) < 0.1:
+            continue
+        rx, ry = m.x - x, m.y - y
+        d = math.hypot(rx, ry)
+        ahead = rx * fx + ry * fy
+        if d > SS_R or ahead < 0.2:
+            continue
+        lat = rx * nxv + ry * nyv                          # 사람이 경로 왼쪽(+) / 오른쪽(−)
+        if abs(lat) > 1.6:                                 # 경로에서 충분히 떨어져 있음
+            continue
+        if best is None or d < best[0]:
+            best = (d, m, lat)
+    st = nav.__dict__.setdefault("_ss", {"side": 0, "until": -1.0})
+    if best is None:
+        if t > st["until"]:
+            st["side"] = 0
+        return None
+    d, m, lat = best
+    if st["side"] == 0 or t > st["until"]:
+        vlat = m.vx * nxv + m.vy * nyv                     # 사람 옆 움직임 (+ 왼쪽으로)
+        if abs(vlat) > 0.1:
+            side = -1 if vlat > 0 else 1                   # 사람 옆 움직임의 반대쪽
+        elif abs(lat) > 0.15:
+            side = -1 if lat > 0 else 1                    # 사람이 없는 쪽
+        else:
+            side = -1                                      # 정면이면 오른쪽 (일찍 정해 유지)
+        if side != st["side"]:
+            nav.stats["sidestep_n"] = nav.stats.get("sidestep_n", 0) + 1
+        st["side"] = side
+    st["until"] = t + SS_COMMIT
+    return (st["side"] * nxv, st["side"] * nyv)
+
+
+VO_R = 3.0           # 이 거리 안 걷는 사람이 있으면 (어느 방향이든) 속도 선택
+VO_T = 2.0           # 예측 시간 s
+VO_GAP = 0.30        # 걷는 사람과 몸 원 사이 여유 (MOVER_PAD 0.3)
+
+
+def _vo_vel(nav, t, pose, hd, sp, movers):
+    """사람 속도 장애물(VO) 밖에서 목표 쪽으로 가장 빨리 가는 세계 속도. 앞 · 옆 · 뒤 어느 방향 사람이든.
+    정한 옆쪽(왼/오)은 SS_COMMIT 동안 유지(sidewalk salsa 방지). 안전한 속도가 없으면 None (기존 판단에 맡김)."""
+    x, y, th = pose
+    ppl = [m for m in movers if math.hypot(m.vx, m.vy) >= 0.1 and math.hypot(m.x - x, m.y - y) < VO_R]
+    st = nav.__dict__.setdefault("_ss", {"side": 0, "until": -1.0})
+    if not ppl:
+        return None
+    lp = nav.lp
+    tt = np.arange(1, int(VO_T / 0.2) + 1) * 0.2
+    c0 = lp.circles_world(np.array(pose)) - np.array([x, y])          # 몸 원 (자세 고정 가정)
+    best, bs = None, -1e9
+    for da in (0, 20, -20, 40, -40, 60, -60, 90, -90):
+        a = hd + math.radians(da)
+        for k in (1.0, 0.7, 0.4):
+            vx, vy = sp * k * math.cos(a), sp * k * math.sin(a)
+            ok = True
+            for m in ppl:
+                rx = x + vx * tt[:, None] + c0[None, :, 0] - (m.x + m.vx * tt[:, None])
+                ry = y + vy * tt[:, None] + c0[None, :, 1] - (m.y + m.vy * tt[:, None])
+                if (np.hypot(rx, ry) - lp.cr - m.r < VO_GAP).any():
+                    ok = False
+                    break
+            if not ok:
+                continue
+            side = 0 if da == 0 else (1 if da > 0 else -1)
+            sc = sp * k * math.cos(math.radians(da)) - (0.3 if st["side"] and side and side != st["side"] and t < st["until"] else 0.0)
+            if sc > bs:
+                bs, best = sc, (vx, vy, side, da)
+    if best is None:
+        return None
+    vx, vy, side, da = best
+    if side and side != st["side"]:
+        nav.stats["sidestep_n"] = nav.stats.get("sidestep_n", 0) + 1
+    if side:
+        st["side"], st["until"] = side, t + SS_COMMIT
+    return vx, vy, da
 
 
 def wrap(a):
@@ -106,6 +210,7 @@ BRAKE_ON = os.environ.get("FAB_HOLO_BRAKE", "0") == "1"
 BRAKE_GAP = float(os.environ.get("FAB_HOLO_BRAKE_GAP", "0.05"))     # 멈춘 자리에서 남길 틈 m (병진 모듈의 미리 보기 검사와 같은 5 cm)
 BRAKE_J = float(os.environ.get("FAB_HOLO_BRAKE_JERK", str(0.3 / math.sqrt(2))))   # 런타임 축 저크 m/s3
 BRAKE_LAG = float(os.environ.get("FAB_HOLO_BRAKE_LAG", "0.3"))      # 판단 -> 로봇 반응까지 s
+BRAKE_TURN = os.environ.get("FAB_HOLO_BRAKE_TURN", "0") == "1"       # 줄이는 동안 회전을 허용할지 (기본: 안 돎)
 BRAKE_MIN = 0.15                                                    # 이보다 느리면 간섭 안 함 (기어서 빠져나오기)
 
 
@@ -230,6 +335,181 @@ def _clear_cap(nav, pose, sp_act):
     return float(np.sqrt(vc ** 2 + 2 * CURVE_A * room).min())
 
 
+DG_R = 2.5          # 이 거리 안 걷는 사람과 겹칠 때만
+DG_GAP = 0.30       # 사람 몸 원과 여유 (MOVER_PAD)
+DG_T = 2.0          # 예측 s
+
+
+def _conflict(lp, pose, vx, vy, ppl, gap):
+    """몸 방향 고정(w=0)으로 (vx, vy) 로 DG_T 동안 갈 때 사람(등속)과 gap 안으로 들어가면 True."""
+    tt = np.arange(1, int(DG_T / 0.2) + 1) * 0.2
+    x, y = pose[0], pose[1]
+    c0 = lp.circles_world(np.array(pose)) - np.array([x, y])
+    for m in ppl:
+        rx = x + vx * tt[:, None] + c0[None, :, 0] - (m.x + m.vx * tt[:, None])
+        ry = y + vy * tt[:, None] + c0[None, :, 1] - (m.y + m.vy * tt[:, None])
+        if (np.hypot(rx, ry) - lp.cr - m.r < gap).any():
+            return True
+    return False
+
+
+def _dodge(nav, t, pose, v, w, dt):
+    """작업자가 어느 방향에서 오든, 경로와 겹치면 멈추지 않고 사람 움직임 반대쪽 옆으로 병진해 지나간다 (FBR_SIDESTEP=1).
+    - 몸 방향은 그대로(w=0) 두고 옆 · 대각으로만 → 예측이 정확 (1차 VO 의 회전 오차 문제 해결)
+    - 옆쪽은 사람 옆 움직임의 반대, 사람이 뒷걸음 · 정지에 가까우면 사람이 없는 쪽. SS_COMMIT 동안 유지
+    - 사람과 0.3 m, 벽 · AMR 은 _safe 로 확인. 안전한 속도가 없으면 None (기존 판단: 감속 · 정지)
+    반환: (차체 vx, w) 또는 None"""
+    info = nav.info or {}
+    if nav.state != "DRIVE" or getattr(nav, "holding", False) or info.get("yield"):
+        return None
+    x, y, th = pose
+    ppl = [m for m in nav.movers() if math.hypot(m.vx, m.vy) >= 0.1 and math.hypot(m.x - x, m.y - y) < DG_R]
+    if not ppl:
+        return None
+    px, py = _look_point(nav, pose)
+    hd = math.atan2(py - y, px - x)
+    sp = min(PPL_V, nav.robot.v_max)
+    lp = nav.lp
+    fx, fy = math.cos(hd), math.sin(hd)
+    if not _conflict(lp, pose, sp * fx, sp * fy, ppl, DG_GAP):
+        return None                                        # 그대로 가도 안 겹침 → 기존 판단
+    st = nav.__dict__.setdefault("_ss", {"side": 0, "until": -1.0})
+    if st["side"] == 0 or t > st["until"]:
+        m = min(ppl, key=lambda m: math.hypot(m.x - x, m.y - y))
+        nxv, nyv = -fy, fx
+        vlat = m.vx * nxv + m.vy * nyv
+        lat = (m.x - x) * nxv + (m.y - y) * nyv
+        side = (-1 if vlat > 0 else 1) if abs(vlat) > 0.1 else (-1 if lat > 0 else 1)
+        if side != st["side"]:
+            nav.stats["sidestep_n"] = nav.stats.get("sidestep_n", 0) + 1
+        st["side"] = side
+    best = None
+    for side in (st["side"], -st["side"]):
+        for da in (30, 45, 60, 90):
+            for k in (1.0, 0.7, 0.4):
+                a_ = hd + side * math.radians(da)
+                vx, vy = sp * k * math.cos(a_), sp * k * math.sin(a_)
+                if _conflict(lp, pose, vx, vy, ppl, DG_GAP):
+                    continue
+                sc = sp * k * math.cos(math.radians(da)) - (0.2 if side != st["side"] else 0.0)
+                if best is None or sc > best[0]:
+                    best = (sc, vx, vy, side)
+        if best is not None and best[3] == st["side"]:
+            break
+    if best is None:
+        return None
+    _, wx, wy = best[:3]
+    if best[3] != st["side"]:
+        st["side"] = best[3]
+        nav.stats["sidestep_n"] = nav.stats.get("sidestep_n", 0) + 1
+    st["until"] = t + SS_COMMIT
+    a = nav.robot.acc
+    vy0 = getattr(nav, "vy", 0.0)
+    c, s_ = math.cos(th), math.sin(th)
+    bx, by = c * wx + s_ * wy, -s_ * wx + c * wy
+    nvx = v + max(-a * dt, min(a * dt, bx - v))
+    nvy = vy0 + max(-a * dt, min(a * dt, by - vy0))
+    nw = w - math.copysign(min(abs(w), nav.robot.acc_w * dt), w)      # 회전은 멈춤 쪽으로
+    gx, gy = c * nvx - s_ * nvy, s_ * nvx + c * nvy
+    if _conflict(lp, pose, gx, gy, ppl, DG_GAP * 0.5) or not _safe(nav, pose, gx, gy, nw, nav.movers()):
+        return None
+    nav.vy = nvy
+    if t - nav.__dict__.get("_dodge_last_t", -9.0) > 1.0:
+        print(f"[AMR비킴] t={t:.1f} {nav.name} {'왼쪽' if st['side'] > 0 else '오른쪽'}으로 ({x:.1f},{y:.1f})", flush=True)
+    nav._dodge_last_t = t
+    nav.stats["sidestep_s"] = nav.stats.get("sidestep_s", 0.0) + dt
+    return (nvx, nw)
+
+
+YIELD_ASIDE = os.environ.get("FBR_YIELD_ASIDE", "1") == "1"
+YA_V = 0.3          # 양보하며 비켜설 때 병진 속도
+YA_CLEAR = AMR_GAP + 0.25   # 상대 예측 궤적과 이만큼 떨어지면 멈춰 기다림
+YA_FREE = AMR_GAP + 0.2     # 비켜서는 동안 모든 AMR 과 이 간격 유지 (원 근사 보정 여유 포함)
+YA_MAX_S = 4.0              # 한 번 양보에 비켜서기 최대 시간
+
+
+def _ya_gap(nav, P):
+    """자세들 P (n,3) 에서 다른 AMR 전부(지금 자리 · 같은 시각 예측)와의 최소 원 간격."""
+    lp, tr = nav.lp, nav.traffic
+    C = lp.circles_world(P)                                     # (n,k,2)
+    g = 9.0
+    for o in tr.others_now_all(nav.name):
+        oc = lp.circles_world(np.array(o))
+        g = min(g, float((np.linalg.norm(C[:, :, None, :] - oc[None, None], axis=-1) - 2 * lp.cr).min()))
+    n = len(P)
+    for o in tr.others_pred(nav.name):
+        o = np.asarray(o)
+        idx = np.minimum(len(o) - 1, np.round((np.arange(n) + 1) * 0.1 / tr.dt).astype(int))
+        oc = lp.circles_world(o[idx])
+        g = min(g, float((np.linalg.norm(C[:, :, None, :] - oc[:, None], axis=-1) - 2 * lp.cr).min()))
+    return g
+
+
+def _yield_aside(nav, t, pose, v, w, dt):
+    """AMR끼리: 양보하는 쪽이 그 자리에 서 있지 않고, 우선 AMR 이 지나갈 길에서 옆으로 병진해 비켜선다 (FBR_SIDESTEP).
+    보수적으로: 지금 모든 AMR 과 YA_FREE 이상 떨어져 있을 때만, 1.5 s 굴려 봐도 YA_FREE 유지 · 벽 여유 · 상대 길에서 멀어질 때만,
+    한 번에 YA_MAX_S 까지. 몸 방향 고정."""
+    tr = nav.traffic
+    if not YIELD_ASIDE or tr is None or not getattr(nav, "holding", False) or nav.state != "DRIVE":
+        nav._ya_t0 = None
+        return None
+    hi = tr.yield_to.get(nav.name)
+    if hi is None or hi not in tr.pred:
+        return None
+    t0 = nav.__dict__.get("_ya_t0")
+    if t0 is None:
+        nav._ya_t0 = t0 = t
+    if t - t0 > YA_MAX_S:
+        return None
+    lp = nav.lp
+    hp = np.asarray(tr.pred[hi])
+    oc = lp.circles_world(hp)
+    def path_gap(P):
+        c0 = lp.circles_world(np.array(P))
+        return float((np.linalg.norm(c0[None, :, None, :] - oc[:, None, :, :], axis=-1) - 2 * lp.cr).min())
+    g0 = path_gap(pose)
+    if g0 >= YA_CLEAR:
+        return None
+    if _ya_gap(nav, np.array([pose])) < YA_FREE:                 # 이미 가까우면 움직이지 않음 (보호 정지에 맡김)
+        return None
+    d = np.linalg.norm(lp.circles_world(np.array(pose))[None, :, None, :] - oc[:, None, :, :], axis=-1)
+    q = hp[int(np.unravel_index(np.argmin(d), d.shape)[0])]
+    x, y, th = pose
+    ax, ay = x - q[0], y - q[1]
+    L = math.hypot(ax, ay)
+    if L < 1e-3:
+        return None
+    a = nav.robot.acc
+    vy0 = getattr(nav, "vy", 0.0)
+    c, s_ = math.cos(th), math.sin(th)
+    tt = (np.arange(15) + 1) * 0.1
+    for da in (0, 30, -30, 60, -60):
+        ang = math.atan2(ay, ax) + math.radians(da)
+        wx, wy = YA_V * math.cos(ang), YA_V * math.sin(ang)
+        P = np.stack([x + wx * tt, y + wy * tt, np.full_like(tt, th)], -1)
+        if float(nav.cm.dist_at(*lp.rect_world(P).reshape(-1, 2).T).min()) < 0.15:
+            continue
+        if _ya_gap(nav, P) < YA_FREE:
+            continue
+        if path_gap(P[-1]) < g0 + 0.1:                         # 상대 길에서 실제로 멀어져야
+            continue
+        bx, by = c * wx + s_ * wy, -s_ * wx + c * wy
+        nvx = v + max(-a * dt, min(a * dt, bx - v))
+        nvy = vy0 + max(-a * dt, min(a * dt, by - vy0))
+        nw = w - math.copysign(min(abs(w), nav.robot.acc_w * dt), w)
+        gx, gy = c * nvx - s_ * nvy, s_ * nvx + c * nvy
+        if not _safe(nav, pose, gx, gy, nw, nav.movers()):
+            continue
+        nav.vy = nvy
+        if t - nav.__dict__.get("_ya_last_t", -9.0) > 1.0:
+            print(f"[AMR양보비킴] t={t:.1f} {nav.name} ← {hi} ({x:.1f},{y:.1f}) 길까지 {g0:.2f}", flush=True)
+            nav.stats["yield_aside_n"] = nav.stats.get("yield_aside_n", 0) + 1
+        nav._ya_last_t = t
+        nav.stats["yield_aside_s"] = nav.stats.get("yield_aside_s", 0.0) + dt
+        return (nvx, nw)
+    return None
+
+
 def apply(nav, t, pose, v, w, out, dt):
     """_apply_holo 결과에 길 기준 속도 한도(굽은 곳 · 좁은 곳)를 씌운다. 병진을 쓰지 않는 구간(기존 주행 명령)에도 적용."""
     r = _apply_holo(nav, t, pose, v, w, out, dt)
@@ -270,14 +550,31 @@ def _apply_holo(nav, t, pose, v, w, out, dt):
             if t - getattr(nav, "_brake_log", -9.0) > 1.0:
                 nav._brake_log = t
                 print(f"[병진] 멈추는 거리 지킴 t={t:.1f} {nav.name} ({x:.2f},{y:.2f}) 실제 {sp_act:.2f} m/s, 멈출 자리 틈 {gap_stop:.2f} m", flush=True)
+            # 12-17 demo_1217_011306 · 012221 amr_02: 줄이는 동안 회전(out[1], 0.35 rad/s)은 그대로 두고 차체 기준 속도만 줄여서,
+            # 몸이 왼쪽으로 54 도 도는 동안 가던 방향도 같이 돌아 장비(tool3) 모서리로 들어감. 멈출 자리 예측은 '가던 방향 그대로'를 가정함
+            # -> 줄이는 동안에는 돌지 않음 (BRAKE_TURN=1 이면 예전처럼 돎)
             nav.vy = vy - math.copysign(min(abs(vy), a * dt), vy)
-            return (v - math.copysign(min(abs(v), a * dt), v), out[1])
+            return (v - math.copysign(min(abs(v), a * dt), v), out[1] if BRAKE_TURN else 0.0)
     if ok_state and nav.state == "APPROACH" and nav.goal is not None and abs(vy) < 0.02 \
             and math.dist((x, y), nav._target()[:2]) < 0.10:
         # 접근점에 이미 섰고 남은 건 제자리 회전뿐: 병진 쪽(최단 방향)과 기존 쪽(회전 쓸림이 안전한 방향)이
         # 번갈아 반대로 돌며 제자리에서 수십 초 흔들리던 문제(dual B 시드 2, s2 접근점 90 s) → 회전은 기존 판단에 맡김
         nav.stats["holo_rot_base_s"] = nav.stats.get("holo_rot_base_s", 0.0) + dt
         ok_state = False
+    if SIDESTEP and not info.get("estop"):
+        r_ = _yield_aside(nav, t, pose, v, w, dt)
+        if r_ is not None:
+            return r_
+        r_ = _dodge(nav, t, pose, v, w, dt)
+        if r_ is not None:
+            return r_
+    if SIDESTEP and nav.state == "DRIVE":                 # 진단: 걷는 사람이 앞에 있을 때 병진이 왜 안 되나
+        if any(math.hypot(m.vx, m.vy) >= 0.1 and math.hypot(m.x - x, m.y - y) < SS_R for m in nav.movers()):
+            why = "ok" if ok_state else ("estop" if info.get("estop") else "blocked" if info.get("blocked") else
+                                         "yield" if info.get("yield") else "hold" if getattr(nav, "holding", False) else
+                                         str(getattr(nav, "_why", ""))[:6])
+            d_ = nav.stats.setdefault("ss_gate_s", {})
+            d_[why] = round(d_.get(why, 0.0) + dt, 2)
     if ok_state:
         lp = nav.lp
         clr = float(nav.cm.dist_at(*lp.rect_world(np.array(pose)).T).min())
@@ -290,7 +587,8 @@ def _apply_holo(nav, t, pose, v, w, out, dt):
                 and abs(wrap(nav.goal[2] - th)) < ALIGNED and math.dist((x, y), nav._target()[:2]) < TURN_NEAR:
             amr_ok = True
             nav.stats["holo_aligned_s"] = nav.stats.get("holo_aligned_s", 0.0) + dt
-        ok_state = (clr > OPEN_WALL or nav.state == "APPROACH") and amr_ok
+        near_goal = nav.state == "DRIVE" and math.dist((x, y), nav._target()[:2]) < TURN_NEAR
+        ok_state = (clr > OPEN_WALL or nav.state == "APPROACH" or (near_goal and clr > TURN_WALL)) and amr_ok
         if not ok_state:
             nav.stats["holo_gate_s"] = nav.stats.get("holo_gate_s", 0.0) + dt
     if ok_state:
@@ -306,8 +604,8 @@ def _apply_holo(nav, t, pose, v, w, out, dt):
             px, py = _look_point(nav, pose)
             cap = max(0.25, min(nav.robot.v_max, math.sqrt(2 * a * max(dist - 0.05, 0.0)) + 0.05))
         movers = nav.movers()
-        if any(math.hypot(m.x - x, m.y - y) < 3.0 for m in movers):
-            cap = min(cap, 0.5)
+        if any(math.hypot(m.x - x, m.y - y) < PPL_R for m in movers):
+            cap = min(cap, PPL_V)
         hd = math.atan2(py - y, px - x)
         dd = math.dist((x, y), (px, py))
         if CURVE_ON and nav.state == "DRIVE":
@@ -316,6 +614,8 @@ def _apply_holo(nav, t, pose, v, w, out, dt):
                 cap = cc
                 nav.stats["holo_curve_s"] = nav.stats.get("holo_curve_s", 0.0) + dt
         sp = cap if dd > 0.02 else 0.0
+        side = None
+        vo = None                                           # (1차 VO 는 탈락 — 아래 _dodge 가 대신)
         gyaw = nav.goal[2] if nav.goal is not None else th
         # 멀리서는 몸을 진행 방향으로(통로에 길게, 앞 카메라가 앞을 봄), 접근점 TURN_NEAR 안에서 도킹 방향으로 돌면서 들어감
         want = gyaw if (nav.state == "APPROACH" or dist < TURN_NEAR) else hd
@@ -338,6 +638,9 @@ def _apply_holo(nav, t, pose, v, w, out, dt):
         # 세계 → 차체 목표 속도
         c, s = math.cos(th), math.sin(th)
         wx, wy = sp * math.cos(hd), sp * math.sin(hd)
+        if vo is not None:                                  # 사람 VO 밖 속도 (방향이 바뀌었으면 비킴)
+            wx, wy = vo[0], vo[1]
+            side = vo[2] if vo[2] != 0 else None
         bx, by = c * wx + s * wy, -s * wx + c * wy
         nvx = v + max(-a * dt, min(a * dt, bx - v))
         nvy = vy + max(-a * dt, min(a * dt, by - vy))
@@ -351,6 +654,8 @@ def _apply_holo(nav, t, pose, v, w, out, dt):
         if _safe(nav, pose, gx, gy, nw, movers):
             nav.vy = nvy
             nav.stats["holo_s"] = nav.stats.get("holo_s", 0.0) + dt
+            if side is not None:
+                nav.stats["sidestep_s"] = nav.stats.get("sidestep_s", 0.0) + dt
             if nav.state == "APPROACH" and dist < 0.06 and abs(err) < math.radians(3) and math.hypot(nvx, nvy) < 0.03 and abs(nw) < 0.05:
                 nav.state = "ALIGN"
             return (nvx, nw)

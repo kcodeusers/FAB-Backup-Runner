@@ -210,9 +210,26 @@ class Bridge(Node):
         self.last_response = float("-inf")
         self.failed = False
         self.create_subscription(Empty, "isaac/heartbeat", self.isaac_heartbeat, 10)
+        # 배차용 주행 정보 (Isaac PC 의 주행 노드가 계산): 로봇 위치 · 정차별 예상 시간 · 정차 간 시간
+        self.nav, self.nav_seen, self.legs, self.polls = {}, {}, None, 0
+        for name in self.devices:
+            self.create_subscription(String, f"{name}/nav_eta", lambda m, name=name: self.nav_eta(name, m), 5)
+        self.create_subscription(String, "nav_legs", self.nav_legs, 2)
         self.snapshot = self.create_publisher(String, "state", 10) if self.publish_state else None
         # HTTP 폴링 주기는 0.5초입니다. 응답 대기 제한은 이 주기보다 짧게 두어 ROS 콜백이 오래 밀리는 것을 줄입니다.
         self.create_timer(0.5, self.poll)
+
+    def nav_eta(self, name, message):
+        try:
+            self.nav[name], self.nav_seen[name] = json.loads(message.data), monotonic()
+        except ValueError:
+            pass
+
+    def nav_legs(self, message):
+        try:
+            self.legs = json.loads(message.data)
+        except ValueError:
+            pass
 
     def isaac_heartbeat(self, _message):
         self.isaac_seen = monotonic()
@@ -223,6 +240,12 @@ class Bridge(Node):
             "devices": {name: device.report() for name, device in self.devices.items()},
             "isaac_online": monotonic() - self.isaac_seen < 2,
         }
+        self.polls += 1
+        for name, report in payload["devices"].items():
+            if monotonic() - self.nav_seen.get(name, float("-inf")) < 6:
+                report["nav"] = dict(self.nav[name])
+                if self.legs and self.polls % 30 == 1:      # 정차 간 시간은 고정이라 15초에 한 번만
+                    report["nav"]["legs"] = self.legs
         # 최근 장치 보고를 먼저 전송하고 같은 HTTP 응답에서 장치별 다음 작업과 실행 허가를 받습니다.
         request = Request(self.url + "/api/device-bridge/task-exchange", json.dumps(payload).encode(),
                           self.headers, method="POST")
