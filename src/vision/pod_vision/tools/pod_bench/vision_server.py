@@ -304,8 +304,14 @@ def save_view(D, rid, img, method, ms, note, slots, ok):
         # 요청 이름이 amr_N_... 이면 로봇별 파일(view_amr_N.*)로도 남김: 창구 하나로 여러 로봇 요청이 한 폴더에 와도 로봇별로 볼 수 있게
         parts = rid.split("_")
         names = ["latest"] + ([f"{parts[0]}_{parts[1]}"] if len(parts) > 2 and parts[0] == "amr" and parts[1].isdigit() else [])
+        pod = None                                   # 화면에 글로 보여 줄 판정: Pod 종류(미완 before / 완성 after) · 신뢰도 · 찾은 꼭짓점 수, 칸마다의 상태
+        if d and method != "slot":
+            nm, _, cf = d["label"].rpartition(" ")
+            pod = {"kind": nm.replace("pod_", ""), "conf": float(cf) if cf.replace(".", "", 1).isdigit() else None,
+                   "kp": [int(sum(bool(g) for g in d["ok"])), len(d["ok"])]}
         text = json.dumps({"id": rid, "method": method, "ms": round(ms, 1), "note": note, "ok": bool(ok), "wall": time.time(),
-                           "label": d["label"] if d and method != "slot" else None}, ensure_ascii=False)
+                           "label": d["label"] if d and method != "slot" else None, "pod": pod,
+                           "slots": [{"kind": x.get("kind", x.get("state")), "conf": x.get("conf")} for x in slots or []]}, ensure_ascii=False)
         for nm in names:
             tmp = D / f"view_{nm}.tmp.jpg"
             cv2.imwrite(str(tmp), im, [cv2.IMWRITE_JPEG_QUALITY, 85])
