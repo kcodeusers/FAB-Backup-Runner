@@ -2099,6 +2099,59 @@ class _Body:
         self.robot = robot
 
 
+class PodPosePublisher:
+    """Pod 의 실제 위치 · 회전을 밖으로 보냄 (12-17, 3D 관제 화면 요청). 집는 순간부터 내려놓을 때까지 같은 Pod 를 그릴 수 있게.
+    토픽 /fabflow/pods/poses (std_msgs/String, JSON), 시뮬 시각 기준 FAB_POD_POSE_HZ(기본 10) Hz. FAB_POD_POSE_HZ=0 이면 끔.
+      {"stamp": 시뮬 초, "frame_id": "world", "scene_id": ..., "pods": [
+         {"id": 관제 Pod 이름(없으면 장면 물체 이름), "asset": 장면 물체 이름,
+          "position": [x, y, z] m, "orientation": [x, y, z, w] (ROS 순서),
+          "holder": null | "amr_1", "where": "hand" | "rack" | "scene", "visible": bool}]}
+    frame_id world = Isaac 장면 좌표 = 주행 지도 좌표 (관제 nav_pose 와 같은 기준). 위치는 Pod 물체 원점(바닥 가운데).
+    visible false = 장비 안에 들어가 숨겨 둔 Pod (가공 중)."""
+
+    def __init__(self):
+        self.hz = float(os.environ.get("FAB_POD_POSE_HZ", "10"))
+        self.pub, self.last, self.sent = None, -1e9, 0
+
+    def step(self, world, arms):
+        if self.hz <= 0 or not arms[0].ready:
+            return
+        t = float(world.current_time)
+        if t - self.last < 1.0 / self.hz:
+            return
+        self.last = t
+        first = arms[0]
+        if self.pub is None:
+            self.pub = first.node.create_publisher(first.String, "/fabflow/pods/poses", 10)
+            log(f"[통합] Pod 위치 발행 /fabflow/pods/poses {self.hz:g} Hz")
+        tc = first.tool_controller
+        ids = tc.stockers.pod_ids if tc and tc.stockers else {}
+        hidden = tc.hidden if tc else ()
+        cycle_ids = {c.asset: c.pod for c in tc.cycles.values()} if tc else {}
+        held = {}
+        for arm in arms:
+            name = str(arm.amr).strip("/").split("/")[-1]
+            held.update((n, (name, "rack")) for n in arm.rack)
+            held.update((n, (name, "hand")) for n in arm.attached)
+        pods = []
+        for asset, obj in list(first.foups.items()):
+            try:
+                p, q = obj.get_world_pose()
+            except Exception:
+                continue
+            holder, where = held.get(asset, (None, "scene"))
+            pods.append({"id": ids.get(asset) or cycle_ids.get(asset) or asset, "asset": asset,
+                         "position": [round(float(v), 4) for v in p],
+                         "orientation": [round(float(q[1]), 5), round(float(q[2]), 5), round(float(q[3]), 5), round(float(q[0]), 5)],
+                         "holder": holder, "where": where, "visible": asset not in hidden})
+        self.pub.publish(first.String(data=json.dumps(
+            {"stamp": round(t, 3), "frame_id": "world", "scene_id": tc.scene_id if tc else None, "pods": pods}, ensure_ascii=False)))
+        self.sent += 1
+
+
+POD_POSES = PodPosePublisher()
+
+
 class FleetHook:
     """로봇 2대 이상: 로봇마다 ArmHook 하나. 팀 navigation_base 는 훅을 첫 로봇 것(controller · bridge)으로만 부르므로,
     둘째부터는 팀 PeerRobotIO(로봇 · controller · bridge 를 들고 있음)를 잡아 두었다가 같은 순서로 불러 줌.
@@ -2210,6 +2263,7 @@ class FleetHook:
             h.post_physics(world, _Body(io.robot), io.controller, io.bridge)
         if self.first.tool_controller:
             self.first.tool_controller.apply_scene(float(world.current_time))
+        POD_POSES.step(world, [self.first] + [h for h, _ in self.peers])
         if METER:
             METER.lap("팔 처리")
         self.prof("그리기")
