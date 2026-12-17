@@ -33,7 +33,7 @@ else
   echo "비전(YOLO)은 안 켬: 비전용 파이썬이 없음 ($VPY). 주행과 깊이 카메라 화면만 켭니다. 켜려면 VISION_PY=파이썬경로 를 주세요"
   ( source /opt/ros/jazzy/setup.bash; unset ROS_DISCOVERY_SERVER
     export ROS_DOMAIN_ID=$NAVD ROS_AUTOMATIC_DISCOVERY_RANGE=${FAB_DDS_RANGE:-SUBNET} RMW_IMPLEMENTATION=rmw_fastrtps_cpp FASTDDS_BUILTIN_TRANSPORTS=UDPv4
-    exec python3 -B distributed/vision_view.py "$W" --port "$PORT" --depth $N ) > "$W/vision_view.log" 2>&1 &
+    exec python3 -B distributed/vision_view.py "$W" --port "$PORT" --depth $N --live $V ) > "$W/vision_view.log" 2>&1 &
   pids+=($!)
 fi
 echo "카메라 화면: http://127.0.0.1:$PORT/   (다른 컴퓨터에서는 http://이 노트북 주소:$PORT/)"
