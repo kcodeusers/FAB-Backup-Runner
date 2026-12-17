@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>FabFlow 관제실 v2</title>
+  <link rel="stylesheet" href="/v2.css">
+  <script src="/v2.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- 상단 통합 관제 바 -->
+    <header class="topbar">
+      <div class="brand-group">
+        <div class="brand-mark" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
+        <div>
+          <div class="brand-title">
+            <h1>FABFLOW</h1>
+            <span class="badge badge-mode" id="mode-badge">연결 확인 중</span>
+            <span class="badge badge-cap" id="cap-badge">용량 —</span>
+          </div>
+          <div class="brand-sub">반도체 팹 자율물류 통합 관제 시스템</div>
+        </div>
+      </div>
+
+      <!-- 연결 상태 인디케이터 -->
+      <div class="status-cluster">
+        <div class="status-pill" id="pill-server" data-state="warn">
+          <i class="dot"></i><span>관제 서버</span><strong id="st-server">확인 중</strong>
+        </div>
+        <div class="status-pill" id="pill-isaac" data-state="warn">
+          <i class="dot"></i><span>Isaac · 브리지</span><strong id="st-isaac">대기</strong>
+        </div>
+        <div class="status-pill" id="pill-stock" data-state="warn">
+          <i class="dot"></i><span>재고 편집</span><strong id="st-stock">대기</strong>
+        </div>
+      </div>
+
+      <!-- 런처(8001) 통합 운전 설정 -->
+      <div class="launcher-cluster" id="launcher-bar" data-online="false" title="관제 런처(8001) 연동 운전 설정">
+        <div class="launcher-fields">
+          <label>로봇
+            <select id="cfg-amrs" disabled>
+              <option value="1">1대</option>
+              <option value="2">2대</option>
+              <option value="3">3대</option>
+              <option value="4" selected>4대</option>
+            </select>
+          </label>
+          <label>적재
+            <select id="cfg-cap" disabled>
+              <option value="1">1개</option>
+              <option value="2" selected>2개</option>
+              <option value="3">3개</option>
+              <option value="4">4개</option>
+            </select>
+          </label>
+          <label class="chk-label">
+            <input type="checkbox" id="cfg-gui" checked disabled>
+            <span>Isaac 화면</span>
+          </label>
+        </div>
+        <div class="launcher-btns">
+          <button type="button" class="btn btn-sm btn-cyan" id="btn-launch-start" disabled>시작</button>
+          <button type="button" class="btn btn-sm btn-danger-outline" id="btn-launch-stop" disabled>정지</button>
+        </div>
+        <span class="launcher-state" id="launcher-state">런처(8001) 미연결</span>
+      </div>
+
+      <!-- 핵심 제어 버튼 -->
+      <div class="action-cluster">
+        <button type="button" class="btn btn-pause" id="btn-pause" disabled>
+          <span class="pause-icon" id="pause-icon">⏸</span>
+          <span id="pause-label">일시정지</span>
+        </button>
+        <button type="button" class="btn btn-sm btn-ghost" id="btn-demo" title="가짜 시뮬레이션 자료로 UI 미리보기">데모 모드</button>
+        <a class="btn btn-sm btn-ghost" href="/" title="기존 관제 화면으로 이동">기존 화면</a>
+      </div>
+    </header>
+
+    <!-- 3열 메인 그리드 (1920x1080 스크롤 없음) -->
+    <main class="dashboard-grid">
+      <!-- 좌측 패널: KPI 계기 + 일괄 추가 + 알림 -->
+      <aside class="col-left">
+        <!-- KPI 원형 게이지 타일 -->
+        <section class="panel panel-kpi">
+          <div class="panel-head">
+            <h2>실시간 가동 요약</h2>
+            <span class="clock" id="sys-clock">--:--:--</span>
+          </div>
+          <div class="gauge-row">
+            <div class="gauge-card">
+              <svg class="arc-gauge" viewBox="0 0 120 120" aria-hidden="true">
+                <circle class="arc-bg" cx="60" cy="60" r="46"></circle>
+                <circle class="arc-val arc-cyan" id="gauge-amr" cx="60" cy="60" r="46" stroke-dasharray="289" stroke-dashoffset="289"></circle>
+              </svg>
+              <div class="gauge-center">
+                <strong id="kpi-amr-active">0/0</strong>
+                <span>AMR 가동</span>
+              </div>
+              <div class="gauge-meta">
+                <span class="tag-cyan">작업 <b id="kpi-amr-work">0</b></span>
+                <span class="tag-muted">대기 <b id="kpi-amr-idle">0</b></span>
+                <span class="tag-red">고장 <b id="kpi-amr-fault">0</b></span>
+              </div>
+            </div>
+
+            <div class="gauge-card">
+              <svg class="arc-gauge" viewBox="0 0 120 120" aria-hidden="true">
+                <circle class="arc-bg" cx="60" cy="60" r="46"></circle>
+                <circle class="arc-val arc-green" id="gauge-done" cx="60" cy="60" r="46" stroke-dasharray="289" stroke-dashoffset="289"></circle>
+              </svg>
+              <div class="gauge-center">
+                <strong id="kpi-pod-done">0</strong>
+                <span>완료 Pod</span>
+              </div>
+              <div class="gauge-meta">
+                <span class="tag-orange">선반 <b id="kpi-pod-shelf">0</b></span>
+                <span class="tag-cyan">운반 <b id="kpi-pod-amr">0</b></span>
+                <span class="tag-blue">장비 <b id="kpi-pod-tool">0</b></span>
+              </div>
+            </div>
+          </div>
+
+          <div class="stat-strip">
+            <div class="stat-box">
+              <span class="stat-label">전체 Pod</span>
+              <strong class="stat-num" id="kpi-pod-total">0</strong>
+            </div>
+            <div class="stat-box">
+              <span class="stat-label">공정 가동</span>
+              <strong class="stat-num text-cyan" id="kpi-tools-busy">0/8</strong>
+            </div>
+            <div class="stat-box">
+              <span class="stat-label">배차 방식</span>
+              <strong class="stat-num stat-sm" id="kpi-dispatch-mode">—</strong>
+            </div>
+          </div>
+        </section>
+
+        <!-- 지도 선택 기반 Pod 일괄 추가 패널 -->
+        <section class="panel panel-batch">
+          <div class="panel-head">
+            <h2>Pod 일괄 추가</h2>
+            <span class="panel-hint" id="batch-count">0칸 선택</span>
+          </div>
+          <p class="batch-desc">지도에서 선반(s1~s8)의 빈 칸을 눌러 담거나 아래 빠른 선택을 누르세요. 추가 중 자동으로 라인을 일시정지하고 차례로 확인합니다.</p>
+          <div class="batch-presets">
+            <button type="button" class="btn btn-xs btn-ghost" id="btn-pick-verified" title="s1~s4의 윗단(Slot_4~6) 빈 칸을 모두 선택">s1~s4 윗단 담기</button>
+            <button type="button" class="btn btn-xs btn-ghost" id="btn-pick-s14" title="s1~s4에 각 1개씩 빈 칸 선택">s1~s4 각 1개</button>
+            <button type="button" class="btn btn-xs btn-ghost" id="btn-batch-clear">비우기</button>
+          </div>
+          <div class="batch-chips" id="batch-chips">
+            <span class="empty-hint">지도에서 빈 칸을 클릭해 담아 보세요</span>
+          </div>
+          <div class="batch-progress" id="batch-progress" hidden>
+            <div class="batch-progress-bar"><div id="batch-progress-fill"></div></div>
+            <span id="batch-progress-text">처리 중...</span>
+          </div>
+          <div class="batch-actions">
+            <button type="button" class="btn btn-cyan btn-full" id="btn-batch-run" disabled>선택한 칸에 Pod 한꺼번에 추가</button>
+          </div>
+        </section>
+
+        <!-- 알림 및 거부 사유 패널 -->
+        <section class="panel panel-alerts">
+          <div class="panel-head">
+            <h2>관제 알림 · 거부 사유</h2>
+            <button type="button" class="btn btn-xs btn-ghost" id="btn-clear-alerts">지우기</button>
+          </div>
+          <div class="restore-banner" id="restore-banner" hidden>
+            <div id="restore-text"></div>
+            <button type="button" class="btn btn-xs btn-orange" id="btn-restore">이전 Isaac 종료 확인 · 재고 복원</button>
+          </div>
+          <div class="wait-banner" id="wait-banner" hidden></div>
+          <ul class="alert-list" id="alert-list">
+            <li class="alert-item info"><span class="al-time">--:--</span><span class="al-msg">관제 시스템 준비 중</span></li>
+          </ul>
+        </section>
+      </aside>
+
+      <!-- 중앙 메인 패널: 인터랙티브 SVG 팹 지도 -->
+      <section class="panel panel-map">
+        <div class="map-toolbar">
+          <div class="map-title-wrap">
+            <h2>팹 실시간 지도</h2>
+            <div class="mode-switch" role="group" aria-label="지도 클릭 모드">
+              <button type="button" class="seg-btn active" id="mode-single" data-mode="single">단일 조작</button>
+              <button type="button" class="seg-btn" id="mode-multi" data-mode="multi">다중 칸 선택</button>
+            </div>
+            <span class="trip-banner" id="trip-banner" hidden>
+              <strong id="trip-banner-text">도착 설비를 지도에서 누르세요</strong>
+              <button type="button" class="btn btn-xs btn-ghost" id="btn-cancel-trip">취소</button>
+            </span>
+          </div>
+
+          <div class="map-legend">
+            <span class="leg"><i class="sw sw-raw"></i>미완 Pod</span>
+            <span class="leg"><i class="sw sw-done"></i>완성 Pod</span>
+            <span class="leg"><i class="sw sw-verified"></i>빈 칸</span>
+            <span class="leg"><i class="sw sw-route"></i>목적지 방향</span>
+            <span class="coord-readout" id="coord-readout">X 0.00 · Y 0.00 m</span>
+          </div>
+        </div>
+
+        <div class="map-stage" id="map-stage">
+          <svg id="fab-svg" viewBox="0 0 1086 790" preserveAspectRatio="xMidYMid meet" role="img" aria-label="팹 실시간 설비 및 로봇 지도"></svg>
+          <!-- 지도 위 인터랙티브 팝오버 -->
+          <div class="map-popover" id="map-popover" hidden>
+            <div class="pop-head">
+              <strong id="pop-title">—</strong>
+              <button type="button" class="pop-close" id="pop-close" aria-label="닫기">✕</button>
+            </div>
+            <div class="pop-body" id="pop-body"></div>
+          </div>
+        </div>
+
+        <div class="map-footer">
+          <span>지도 조작: <b>선반(s1~s8)·빈 칸 클릭</b> → Pod 추가 · <b>장비(tool1~tool8) 클릭</b> → Pod 등록/회수 · <b>Shift+클릭</b> → 여러 칸 일괄 추가 · <b>Pod 클릭</b> → 수동 운반/빼기</span>
+        </div>
+      </section>
+
+      <!-- 우측 패널: AMR 상태 카드 + 배차 결정 로그 -->
+      <aside class="col-right">
+        <section class="panel panel-amrs">
+          <div class="panel-head">
+            <h2>AMR 실시간 상태</h2>
+            <span class="panel-hint" id="amr-summary-hint">4대</span>
+          </div>
+          <div class="amr-list" id="amr-list"></div>
+        </section>
+
+        <section class="panel panel-dispatch">
+          <div class="panel-head">
+            <h2>배차 결정 근거 (비용 비교)</h2>
+            <span class="panel-hint">최근 5건</span>
+          </div>
+          <div class="dispatch-list" id="dispatch-list">
+            <div class="empty-hint">배차 기록이 들어오면 로봇별 예상 시간 비교가 표시됩니다.</div>
+          </div>
+        </section>
+
+        <section class="panel panel-trend">
+          <div class="panel-head">
+            <h2>실시간 가동 · 완료 추이</h2>
+            <div class="trend-legend">
+              <span class="tl-cyan">● 가동 AMR</span>
+              <span class="tl-green">● 완료 Pod</span>
+            </div>
+          </div>
+          <div class="trend-wrap">
+            <svg id="trend-svg" viewBox="0 0 340 92" preserveAspectRatio="none" aria-label="실시간 가동 및 완료 Pod 추이 그래프"></svg>
+          </div>
+        </section>
+      </aside>
+    </main>
+  </div>
+</body>
+</html>
