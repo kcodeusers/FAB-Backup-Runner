@@ -12,14 +12,18 @@ import json
 import os
 import signal
 import subprocess
+import urllib.error
 import time
 import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-REPO = Path(os.environ.get("FAB_REPO", HERE / "FAB-Backup-Runner"))
+# 저장소 위치: FAB_REPO > 이 파일 옆의 FAB-Backup-Runner 폴더 > 이 파일이 저장소 안(app/launcher)에 있으면 그 저장소
+REPO = Path(os.environ.get("FAB_REPO") or next((p for p in (HERE / "FAB-Backup-Runner", HERE.parents[1])
+                                               if (p / "app/backend").is_dir()), HERE / "FAB-Backup-Runner"))
 CONFIG = HERE / "run_config.json"
+FRONT = REPO / "app/frontend"
 PORT = int(os.environ.get("FAB_LAUNCHER_PORT", "8001"))
 state = {"proc": None, "cfg": {"run_id": "", "state": "stop", "amrs": 4, "capacity": 1, "gui": True}}
 
@@ -111,6 +115,10 @@ def start(amrs, capacity, gui):
         state["bulk"] = "이전 Isaac 정리 대기 (25초)"
         time.sleep(float(os.environ.get("FAB_LAUNCHER_SETTLE_S", "25")))
         state["bulk"] = ""
+    for _ in range(16):                            # 방금 끈 관제가 포트를 놓을 때까지 잠깐 기다림
+        if not api_state()[0]:
+            break
+        time.sleep(0.5)
     if api_state()[0]:                             # 런처가 켜지 않은 관제가 8000 을 쓰는 중
         write_cfg(error="8000 포트를 다른 관제가 쓰는 중입니다. 관제_끄기.sh 로 끄고 다시 시작하세요.")
         return
@@ -133,6 +141,8 @@ def start(amrs, capacity, gui):
 
 
 API = "http://127.0.0.1:8000"
+import threading as _th
+START_LOCK = _th.Lock()
 SLOTS = ("Slot_4", "Slot_5", "Slot_6", "Slot_0", "Slot_1", "Slot_2")     # Slot_4 가 지금까지 실행으로 확인한 칸
 
 
@@ -200,14 +210,46 @@ class Handler(BaseHTTPRequestHandler):
     def log_message(self, *args):
         pass
 
-    def send(self, body, kind="application/json"):
-        data = body.encode() if isinstance(body, str) else json.dumps(body, ensure_ascii=False).encode()
-        self.send_response(200)
-        self.send_header("Content-Type", kind + "; charset=utf-8")
+    def send(self, body, kind="application/json", code=200):
+        data = body if isinstance(body, bytes) else body.encode() if isinstance(body, str) else json.dumps(body, ensure_ascii=False).encode()
+        self.send_response(code)
+        self.send_header("Content-Type", kind if kind.startswith("image/") else kind + "; charset=utf-8")
         self.send_header("Content-Length", str(len(data)))
         self.send_header("Cache-Control", "no-store")
+        self.send_header("Access-Control-Allow-Origin", "*")      # 관제(8000)에서 연 새 화면도 시작·정지를 부를 수 있게
         self.end_headers()
         self.wfile.write(data)
+
+    def do_OPTIONS(self):
+        self.send_response(204)
+        self.send_header("Access-Control-Allow-Origin", "*")
+        self.send_header("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS")
+        self.send_header("Access-Control-Allow-Headers", "Content-Type")
+        self.end_headers()
+
+    def proxy(self):
+        """/api/... 를 이 노트북의 관제(8000)로 그대로 넘김 -> 새 화면을 8001 한 주소에서 쓸 수 있음 (관제가 꺼져 있어도 화면은 뜸)."""
+        size = int(self.headers.get("Content-Length") or 0)
+        req = urllib.request.Request(API + self.path, data=self.rfile.read(size) if size else None, method=self.command)
+        if self.headers.get("Content-Type"):
+            req.add_header("Content-Type", self.headers["Content-Type"])
+        try:
+            with urllib.request.urlopen(req, timeout=8) as r:
+                self.send(r.read(), (r.headers.get("Content-Type") or "application/json").split(";")[0], r.status)
+        except urllib.error.HTTPError as e:
+            self.send(e.read(), (e.headers.get("Content-Type") or "application/json").split(";")[0], e.code)
+        except Exception as e:
+            self.send({"detail": f"관제 서버(8000)가 꺼져 있습니다: {type(e).__name__}"}, code=503)
+
+    def static(self, name):
+        f = FRONT / Path(name).name                              # 폴더 밖 경로 차단: 파일 이름만 씀
+        kind = {".html": "text/html", ".css": "text/css", ".js": "application/javascript", ".png": "image/png"}.get(f.suffix)
+        if kind is None or not f.is_file():
+            return False
+        self.send(f.read_bytes(), kind)
+        return True
+
+    do_PUT = do_DELETE = lambda self: self.proxy() if self.path.startswith("/api/") else self.send({"detail": "없는 주소"}, code=404)
 
     def do_GET(self):
         if self.path.startswith("/status"):
@@ -215,17 +257,36 @@ class Handler(BaseHTTPRequestHandler):
             self.send({"config": state["cfg"], "api": api, "isaac": isaac, "devices": devices, "log": tail_log(), "bulk": state.get("bulk", "")})
         elif self.path.startswith("/config"):
             self.send(state["cfg"])
+        elif self.path.startswith("/api/"):
+            self.proxy()
+        elif self.path.startswith("/classic"):
+            self.send(PAGE, "text/html")                         # 예전 운전 설정 화면
         else:
-            self.send(PAGE, "text/html")
+            name = self.path.split("?")[0].strip("/") or "v2.html"   # 첫 화면 = 새 관제 화면(v2). 없으면 예전 화면
+            if not self.static(name):
+                self.send(PAGE, "text/html")
 
     def do_POST(self):
+        if self.path.startswith("/api/"):
+            return self.proxy()
         size = int(self.headers.get("Content-Length") or 0)
         try:
             body = json.loads(self.rfile.read(size) or b"{}")
         except ValueError:
             body = {}
         if self.path == "/start":
-            start(body.get("amrs", 4), body.get("capacity", 1), body.get("gui", True))
+            # 시작은 20~45초 걸림 -> 따로 돌리고 바로 응답. 도는 중에 또 누르면 무시
+            # (12-17 10:48: 시작을 두 번 눌러 두 번째가 첫 번째 관제를 '다른 관제'로 보고 정지 상태로 되돌림 -> Isaac 이 안 켜짐)
+            import threading
+            if START_LOCK.acquire(blocking=False):
+                def job():
+                    try:
+                        start(body.get("amrs", 4), body.get("capacity", 1), body.get("gui", True))
+                    finally:
+                        state["bulk"] = ""
+                        START_LOCK.release()
+                state["bulk"] = "시작하는 중 (관제 켜는 중, 20초쯤)"
+                threading.Thread(target=job, daemon=True).start()
         elif self.path == "/bulk":
             import threading
             shelves = [x for x in body.get("shelves", []) if isinstance(x, str)][:8]
