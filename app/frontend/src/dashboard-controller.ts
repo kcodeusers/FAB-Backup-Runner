@@ -15,7 +15,7 @@ type LauncherStatus = {
 };
 type DashboardElementId<Id extends string> =
   Id extends ButtonId ? HTMLButtonElement
-    : Id extends 'cfg-amrs' | 'cfg-cap' ? HTMLSelectElement
+    : Id extends 'cfg-amrs' | 'cfg-cap' | 'cfg-parked' | 'cfg-workers' ? HTMLSelectElement
     : Id extends 'cfg-gui' ? HTMLInputElement
     : Id extends 'trend-svg' ? SVGSVGElement
     : HTMLElement;
@@ -1094,6 +1094,8 @@ export function startDashboard(root: HTMLElement, mapMode: "2d" | "3d") {
     $("btn-launch-stop").disabled = !online || busy || app.demoMode;
     $("cfg-amrs").disabled = !online || busy;
     $("cfg-cap").disabled = !online || busy;
+    $("cfg-parked").disabled = !online || busy;
+    $("cfg-workers").disabled = !online || busy;
     $("cfg-gui").disabled = !online || busy;
     bar.title = statusText;
   }
@@ -1112,7 +1114,7 @@ export function startDashboard(root: HTMLElement, mapMode: "2d" | "3d") {
     later(pollLauncher, 3000);
   }
 
-  async function callLauncher(path: "/start" | "/stop", body: {amrs?: number; capacity?: number; gui?: boolean} = {}) {
+  async function callLauncher(path: "/start" | "/stop", body: {amrs?: number; capacity?: number; parked?: number; workers?: number; gui?: boolean} = {}) {
     if (app.demoMode || app.launcherRequest) return;
     app.launcherRequest = true;
     $("btn-launch-start").disabled = true;
@@ -1132,7 +1134,7 @@ export function startDashboard(root: HTMLElement, mapMode: "2d" | "3d") {
       app.launcherRequest = false;
       renderLauncher(status);
       pushAlert(path === "/start"
-        ? `운전 시작 요청: 로봇 ${body.amrs}대 · 적재 ${body.capacity}개`
+        ? `운전 시작 요청: 로봇 ${body.amrs}대 · 적재 ${body.capacity}개${body.parked ? ` · 충전소 ${body.parked}대` : ""}${body.workers ? ` · 작업자 ${body.workers}명` : ""}`
         : "운전 정지 요청을 런처로 보냈습니다.", "ok");
     } catch (error) {
       pushAlert(`운전 요청 실패 · ${error instanceof Error ? error.message : "런처 응답 없음"}`, "warn");
@@ -1498,6 +1500,8 @@ export function startDashboard(root: HTMLElement, mapMode: "2d" | "3d") {
     $("btn-launch-start").onclick = () => callLauncher("/start", {
       amrs: Number($("cfg-amrs").value),
       capacity: Number($("cfg-cap").value),
+      parked: Number($("cfg-parked").value),
+      workers: Number($("cfg-workers").value),
       gui: $("cfg-gui").checked,
     });
     $("btn-launch-stop").onclick = () => callLauncher("/stop", {});

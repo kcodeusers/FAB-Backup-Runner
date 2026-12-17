@@ -252,6 +252,7 @@ export async function mountControlMap({root,selectItem,selectSlot,selectPod,dire
     options = nextOptions;
     if (modeChanged) {
       stopTransport();
+      if (options.demo) scene.setLiveWorkers(null);
       scene.setWorkerActive(options.demo);
       if (options.demo) {
         previousFrame = performance.now();
@@ -350,6 +351,8 @@ export async function mountControlMap({root,selectItem,selectSlot,selectPod,dire
       }
       if (!lifetime.signal.aborted && !options.demo && epoch === telemetryEpoch) {
         telemetry = packet;
+        scene.setLiveWorkers((packet.worker_frame?.workers ?? []).map(worker => (
+          {x:worker.position[0], y:worker.position[1], yaw:worker.yaw, state:worker.state})));
         applyRobots();
         applyInventory();
         renderStatus();

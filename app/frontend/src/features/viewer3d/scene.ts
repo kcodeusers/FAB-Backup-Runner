@@ -186,7 +186,48 @@ export async function openScene(viewport: HTMLElement, markerLayer: HTMLElement,
     if (moved) requestDraw();
   }
 
+  // 실제 운전: Isaac 이 보내는 작업자 자세로 같은 모델을 놓음 (데모의 녹화 경로 대신). 둘째부터는 모델 사본
+  type LiveWorker = {x: number; y: number; yaw: number; state: WorkerState};
+  let liveWorkers: LiveWorker[] | null = null;
+  const liveCopies: THREE.Object3D[] = [];
+
+  function setLiveWorkers(list: LiveWorker[] | null) {
+    if (disposed) return;
+    const next = list && list.length ? list : null;
+    if (!next && !liveWorkers) return;
+    liveWorkers = next;
+    if (!workerActive) showWorker();
+  }
+
+  function placeLiveWorkers() {
+    if (!worker) return;
+    const list = liveWorkers ?? [];
+    list.forEach((item, index) => {
+      let root: THREE.Object3D | undefined = index === 0 ? worker!.root : liveCopies[index - 1];
+      if (!root) {
+        root = worker!.root.clone(true);
+        world.add(root);
+        liveCopies[index - 1] = root;
+      }
+      root.position.set(item.x, .006, -item.y);
+      root.rotation.y = item.yaw;
+      root.visible = true;
+    });
+    liveCopies.forEach((root, index) => { if (index + 1 >= list.length) root.visible = false; });
+    reportWorker(list.some(item => item.state === 'yielding') ? 'yielding' : list[0].state);
+  }
+
   function showWorker() {
+    if (!workerActive && liveWorkers) {
+      if (worker) placeLiveWorkers();
+      else {
+        if (!workerLoading && !workerUnavailable) void loadWorker();
+        reportWorker(workerUnavailable ? 'unavailable' : 'loading');
+      }
+      requestDraw();
+      return;
+    }
+    for (const root of liveCopies) root.visible = false;
     if (!workerActive) {
       if (worker) worker.root.visible = false;
       workerLabel.hidden = true;
@@ -605,7 +646,7 @@ export async function openScene(viewport: HTMLElement, markerLayer: HTMLElement,
   viewportObserver.observe(viewport);
   resetCamera('iso');
   return {layout, demo, program, transport, resetCamera, followRobot, setRobots, setInventory, setLivePods,
-    setWorkerActive, stepWorker, setCameraPreview, setSelection, setIndicators, setDirections, dispose};
+    setWorkerActive, setLiveWorkers, stepWorker, setCameraPreview, setSelection, setIndicators, setDirections, dispose};
 }
 
 function disposeMeshes(roots: THREE.Object3D[]) {
