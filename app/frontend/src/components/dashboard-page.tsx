@@ -4,13 +4,13 @@ import {OverviewPanels} from "./overview-panels";
 import {ScenePanel} from "./scene-panel";
 import {ActivityPanels} from "./activity-panels";
 
-export function DashboardPage({mapMode}: {mapMode: "2d" | "3d"}) {
+export function DashboardPage() {
   return (
-    <DashboardRuntime mapMode={mapMode}>
-      <ControlBar mapMode={mapMode} />
+    <DashboardRuntime>
+      <ControlBar />
       <main className="dashboard-grid">
         <OverviewPanels />
-        <ScenePanel mapMode={mapMode} />
+        <ScenePanel />
         <ActivityPanels />
       </main>
     </DashboardRuntime>

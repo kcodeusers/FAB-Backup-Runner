@@ -144,6 +144,13 @@ export interface PodPose {
   visible: boolean;
 }
 
+export interface ParkedRobotPose {
+  id: string;
+  charger: 'c1' | 'c2' | 'c3' | 'c4' | null;
+  position: Point3;
+  yaw: number;
+}
+
 export interface Telemetry {
   poses?: AmrPose[];
   pod_frame?: {
@@ -158,5 +165,11 @@ export interface Telemetry {
     frame_id: 'world';
     scene_id: string | null;
     workers: {id: string; position: [number, number, number]; yaw: number; state: 'walking' | 'yielding' | 'idle'}[];
+  } | null;
+  parked_frame?: {
+    stamp: number;
+    frame_id: 'world';
+    scene_id: string | null;
+    robots: ParkedRobotPose[];
   } | null;
 }

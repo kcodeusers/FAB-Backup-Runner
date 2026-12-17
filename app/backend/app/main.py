@@ -64,16 +64,9 @@ app = FastAPI(title="FabFlow 관제 API", lifespan=lifespan)
 
 
 @app.get("/", dependencies=[Depends(operator_access)], include_in_schema=False)
-@app.get("/classic", dependencies=[Depends(operator_access)], include_in_schema=False)
-@app.get("/classic.html", dependencies=[Depends(operator_access)], include_in_schema=False)
-def dashboard(request: Request):
-    return dashboard_page(request, "/classic")
-
-
 @app.get("/v2.html", include_in_schema=False)
-@app.get("/v2-2d", include_in_schema=False)
-def dashboard_2d(request: Request):
-    return dashboard_page(request, "/v2-2d")
+def dashboard(request: Request):
+    return dashboard_page(request, request.url.path)
 
 
 def dashboard_page(request, path):
@@ -107,8 +100,5 @@ app.include_router(devices.api)
 @app.get("/_next/{path:path}", include_in_schema=False)
 @app.get("/models/{path:path}", include_in_schema=False)
 @app.get("/scene/{path:path}", include_in_schema=False)
-@app.get("/fab_dual_ports.png", include_in_schema=False)
-@app.get("/fab_mirror_west.png", include_in_schema=False)
-@app.get("/fab_station_labels_v1.png", include_in_schema=False)
 def dashboard_asset(request: Request):
     return dashboard_page(request, request.url.path)

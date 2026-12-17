@@ -123,7 +123,7 @@ Tool 3 완료 ──▶ MOVING ──출하 버퍼 적재──▶ DONE
 | 폴더 | 내용 |
 |---|---|
 | `app/backend` | 관제 서버: 장비 신호 → 운반 요청 → 배차, 상태 수집, 지표 |
-| `app/frontend` | 3DX·2D·클래식 Next.js 관제 화면. [실행 안내](app/frontend/README.md) |
+| `app/frontend` | 3DX Next.js 관제 화면. [실행 안내](app/frontend/README.md) |
 | `app/3DX` | 3DEXPERIENCE용 에셋과 변환 도구. [에셋 안내](app/3DX/README.md) |
 | `app/launcher` | 3DX 화면, 관제 시작·정지, ROS 텔레메트리 연결 |
 | `isaacpjt` | Isaac Sim 스크립트 (Task / Controller / main 구조): 공간, AMR + 팔, 통합 시나리오 |

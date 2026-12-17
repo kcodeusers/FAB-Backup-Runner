@@ -2,7 +2,7 @@
 
 import {useEffect, useRef, type ReactNode} from "react";
 
-export function DashboardRuntime({children, mapMode}: {children: ReactNode; mapMode: "2d" | "3d"}) {
+export function DashboardRuntime({children}: {children: ReactNode}) {
   const dashboard = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -11,7 +11,7 @@ export function DashboardRuntime({children, mapMode}: {children: ReactNode; mapM
     let active = true;
     let stop: (() => void) | undefined;
     import("../dashboard-controller").then(({startDashboard}) => {
-      if (active) stop = startDashboard(root, mapMode);
+      if (active) stop = startDashboard(root);
     }).catch(error => {
       if (!active) return;
       const loading = root.querySelector("#loading");
@@ -23,7 +23,7 @@ export function DashboardRuntime({children, mapMode}: {children: ReactNode; mapM
       active = false;
       stop?.();
     };
-  }, [mapMode]);
+  }, []);
 
   return <div className="grid h-dvh w-full grid-rows-[auto_minmax(0,1fr)] gap-[8px] px-[10px] pt-[8px] pb-[10px] max-[600px]:gap-[4px] max-[600px]:p-[4px]" ref={dashboard}>{children}</div>;
 }

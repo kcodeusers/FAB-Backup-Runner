@@ -3,7 +3,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { createTransport } from './transport';
 import { createDemoWorker, type WorkerDemo, type WorkerState } from './worker';
-import type {Point2, Point3, Point4} from '../../types/control';
+import type {ParkedRobotPose, Point2, Point3, Point4} from '../../types/control';
 import type {
   CameraSpec, ColoredPod, Directions, JointSpec, Layout, PodTone, RobotPose, SceneCallbacks,
   ShelfInventory, ToolPod, TransportProgram,
@@ -142,6 +142,7 @@ export async function openScene(viewport: HTMLElement, markerLayer: HTMLElement,
   const routeLayer = new THREE.Group();
   world.add(routeLayer);
   const robots = new Map<string,RobotModel>();
+  const parkedRobots = new Map<string,{root: THREE.Group; label: HTMLSpanElement}>();
   const pods = new Map<string,{model: THREE.Group; tone?: PodTone}>();
   const podTemplates: Record<PodTone,THREE.Group> = {
     raw:rawPod.scene, complete:completePod.scene, unknown:unknownPod.scene,
@@ -391,26 +392,21 @@ export async function openScene(viewport: HTMLElement, markerLayer: HTMLElement,
     renderer.setViewport(0, 0, width, height);
     renderer.render(world, camera);
     const projected = new THREE.Vector3();
-    for (const [key, {button, point}] of markers) {
-      projected.copy(point).project(camera);
-      const visible = projected.z > -1 && projected.z < 1 && Math.abs(projected.x) < 1 && Math.abs(projected.y) < 1;
-      button.hidden = !visible;
-      if (visible) {
-        button.style.left = (projected.x * .5 + .5) * width + 'px';
-        button.style.top = (-projected.y * .5 + .5) * height + 'px';
+    function placeLabel(label: HTMLElement, point: THREE.Vector3, heightOffset = 0) {
+      projected.copy(point).y += heightOffset;
+      projected.project(camera);
+      label.hidden = !(Math.abs(projected.x) < 1 && Math.abs(projected.y) < 1 && Math.abs(projected.z) < 1);
+      if (!label.hidden) {
+        label.style.left = (projected.x * .5 + .5) * width + 'px';
+        label.style.top = (-projected.y * .5 + .5) * height + 'px';
       }
+    }
+    for (const [key, {button, point}] of markers) {
+      placeLabel(button, point);
       button.setAttribute('aria-pressed',String(selection === key));
     }
-    if (worker?.root.visible) {
-      projected.copy(worker.root.position);
-      projected.y += 1.95;
-      projected.project(camera);
-      workerLabel.hidden = !(Math.abs(projected.x) < 1 && Math.abs(projected.y) < 1 && Math.abs(projected.z) < 1);
-      if (!workerLabel.hidden) {
-        workerLabel.style.left = (projected.x * .5 + .5) * width + 'px';
-        workerLabel.style.top = (-projected.y * .5 + .5) * height + 'px';
-      }
-    }
+    for (const {root, label} of parkedRobots.values()) placeLabel(label, root.position, 1.6);
+    if (worker?.root.visible) placeLabel(workerLabel, worker.root.position, 1.95);
   }
 
   const ray = new THREE.Raycaster();
@@ -515,6 +511,36 @@ export async function openScene(viewport: HTMLElement, markerLayer: HTMLElement,
       markers.delete(id);
     }
     updateFollow();
+    requestDraw();
+  }
+
+  function setParkedRobots(poses: ParkedRobotPose[]) {
+    const visible = new Set<string>();
+    for (const pose of poses) {
+      visible.add(pose.id);
+      let robot = parkedRobots.get(pose.id);
+      if (!robot) {
+        const root = robotAsset.scene.clone();
+        const label = document.createElement('span');
+        label.className = 'marker';
+        label.dataset.kind = 'parked';
+        label.dataset.robotId = pose.id;
+        label.hidden = true;
+        markerLayer.append(label);
+        world.add(root);
+        robot = {root, label};
+        parkedRobots.set(pose.id, robot);
+      }
+      robot.root.position.copy(vector(pose.position));
+      robot.root.rotation.y = pose.yaw;
+      robot.label.textContent = pose.charger ? pose.charger.toUpperCase() + ' · 주차' : '주차 로봇';
+    }
+    for (const [id, robot] of parkedRobots) {
+      if (visible.has(id)) continue;
+      world.remove(robot.root);
+      robot.label.remove();
+      parkedRobots.delete(id);
+    }
     requestDraw();
   }
 
@@ -645,7 +671,7 @@ export async function openScene(viewport: HTMLElement, markerLayer: HTMLElement,
   const viewportObserver = new ResizeObserver(resize);
   viewportObserver.observe(viewport);
   resetCamera('iso');
-  return {layout, demo, program, transport, resetCamera, followRobot, setRobots, setInventory, setLivePods,
+  return {layout, demo, program, transport, resetCamera, followRobot, setRobots, setParkedRobots, setInventory, setLivePods,
     setWorkerActive, setLiveWorkers, stepWorker, setCameraPreview, setSelection, setIndicators, setDirections, dispose};
 }
 

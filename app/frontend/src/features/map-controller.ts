@@ -14,8 +14,6 @@ export interface MapCallbacks {
   selectSlot: (facility: string, port: string, event: MouseEvent) => void;
   selectPod: (id: string, event: MouseEvent) => void;
   direction: (x: number, y: number) => void;
-  closeSelection: () => void;
-  selectHome: (count: number) => void;
   startTransport: (program: TransportProgram) => string | null;
   transportPhase: (program: TransportProgram, pod: string, frame: TransportFrame) => void;
 }

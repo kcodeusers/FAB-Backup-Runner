@@ -52,6 +52,7 @@ export async function mountControlMap({root,selectItem,selectSlot,selectPod,dire
   let podTones = new Map<string,PodTone>();
   let robotSignature: string | undefined;
   let podSignature: string | undefined;
+  let parkedSignature: string | undefined;
   let livePods: ColoredPod[] = [];
   let activity: TransportActivity | null = null;
   let animation: number | undefined;
@@ -170,6 +171,15 @@ export async function mountControlMap({root,selectItem,selectSlot,selectPod,dire
       robotSignature = signature;
       scene.setRobots(displayedPoses);
       scene.setDirections(options.routes);
+    }
+    const parkedFrame = telemetry.parked_frame;
+    const owner = state.scene_owner?.scene_id;
+    const parked = !options.demo && dual && parkedFrame?.frame_id === 'world'
+      && (!owner || parkedFrame.scene_id === owner) ? parkedFrame.robots : [];
+    const nextParkedSignature = JSON.stringify(parked);
+    if (nextParkedSignature !== parkedSignature) {
+      parkedSignature = nextParkedSignature;
+      scene.setParkedRobots(parked);
     }
     follow.disabled = !robotPose(selected);
     if (following && follow.disabled) changeFollow(false);

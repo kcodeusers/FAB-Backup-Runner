@@ -1,4 +1,4 @@
-export function ControlBar({mapMode}: {mapMode: "2d" | "3d"}) {
+export function ControlBar() {
   return (
     <header className="topbar">
       <div className="brand-group">
@@ -84,8 +84,6 @@ export function ControlBar({mapMode}: {mapMode: "2d" | "3d"}) {
           <span id="pause-label">일시정지</span>
         </button>
         <button type="button" className="btn btn-sm btn-ghost" id="btn-demo" title="가짜 시뮬레이션 자료로 UI 미리보기">데모 모드</button>
-        <a className="btn btn-sm btn-ghost" href={mapMode === "3d" ? "/v2-2d" : "/"}>{mapMode === "3d" ? "2D 지도" : "3DX 지도"}</a>
-        <a className="btn btn-sm btn-ghost" href="/classic" title="기존 관제 화면으로 이동">기존 화면</a>
       </div>
     </header>
   );
