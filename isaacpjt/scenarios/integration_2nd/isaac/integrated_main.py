@@ -2099,6 +2099,91 @@ class _Body:
         self.robot = robot
 
 
+class PeopleHook:
+    """작업자(사람) N명 (12-17, FAB_WORKERS=N). 팀 src/dispatch 것을 그대로 씀:
+    걷기 규칙 sim/workers.py (걷기 <-> 점검, 로봇이 기다리면 비켜 줌) + 방진복 모양 isaac_control/isaac_nav.py ObstacleSpawner.
+    물리 설정 없음: 보이는 도형의 위치만 매번 옮김 -> 라이다 · 깊이 카메라는 그려진 모양을 그대로 봄.
+    위치는 run/people.json 에 0.5 s 마다 (관제 지도 표시용), 전체 기록은 run/workers.jsonl.
+    자세 발행 (12-17, 3D 관제 화면 요청): /fabflow/workers/poses (std_msgs/String, JSON), 시뮬 시각 기준 FAB_WORKER_POSE_HZ(기본 10) Hz,
+    서 있을 때도 같은 주기로 보냄. Pod 토픽(/fabflow/pods/poses)과 같은 틀:
+      {"stamp": 시뮬 초, "frame_id": "world", "scene_id": Pod 토픽과 같은 값, "workers": [
+         {"id": 고정 이름, "position": [x, y, z] m (발밑, z = 0), "yaw": 세계 Z 축 기준 rad,
+          "state": "walking" | "yielding"(로봇이 지나가기를 기다림) | "idle"(서서 점검), "mode": 원래 상태 이름}]}
+    FAB_WORKER_SRC: 팀 src/dispatch 위치 (기본 team_root/src/dispatch). 실패하면 사람 없이 그대로 진행"""
+    HZ = 20.0
+
+    def __init__(self, n, seed):
+        self.n, self.seed, self.state, self.last, self.last_file = n, seed, "new", -1e9, -1e9
+        self.pose_hz, self.pub, self.last_pub, self.sent = float(os.environ.get("FAB_WORKER_POSE_HZ", "10")), None, -1e9, 0
+        self.dir = Path(A.arm_log).parent
+
+    def start(self, world):
+        src = os.environ.get("FAB_WORKER_SRC") or str(A.team_root / "src/dispatch")
+        os.environ.setdefault("FBR_MAP", "dual")
+        sys.path.insert(0, src)
+        from isaac_control.isaac_nav import ObstacleSpawner, worker_movers
+        self.movers = worker_movers(self.seed, self.n, clutter=False)
+        self.spawner = ObstacleSpawner(world.stage, self.movers)
+        self.log = open(self.dir / "workers.jsonl", "w")
+        log(f"[사람] 작업자 {self.n}명 (시드 {self.seed}, 방진복 {os.environ.get('FBR_SUIT', '1')}, 코드 {src})")
+
+    def step(self, world, arms):
+        if self.state == "off" or not world.is_playing():
+            return
+        if self.state == "new":
+            try:
+                self.start(world)
+                self.state = "on"
+            except Exception as error:                       # 사람이 안 만들어져도 운반은 계속
+                self.state = "off"
+                log(f"[사람] 만들기 실패 -> 사람 없이 진행: {type(error).__name__}: {error}")
+                return
+        t = float(world.current_time)
+        if t - self.last < 1.0 / self.HZ:
+            return
+        self.last = t
+        poses = {}
+        for k, arm in enumerate(arms):
+            base = getattr(arm, "base", None)
+            if base is None:
+                continue
+            p, q = base.get_world_pose()
+            poses[f"amr_{k + 1:02d}"] = (float(p[0]), float(p[1]), float(2 * np.arctan2(q[3], q[0])))
+        for m in self.movers:
+            m.update(t, poses)
+        self.spawner.update(t)
+        first = arms[0] if arms else None
+        if self.pose_hz > 0 and first is not None and getattr(first, "node", None) is not None and t - self.last_pub >= 1.0 / self.pose_hz:
+            self.last_pub = t
+            if self.pub is None:
+                self.pub = first.node.create_publisher(first.String, "/fabflow/workers/poses", 10)
+                log(f"[사람] 작업자 자세 발행 /fabflow/workers/poses {self.pose_hz:g} Hz")
+            tc = getattr(first, "tool_controller", None)
+            workers = []
+            for m in self.movers:
+                x, y = (float(v) for v in m.origin(t)[:2])
+                st = "idle" if m.mode != "WALK" else ("yielding" if getattr(m, "yield_s", 0.0) > 0.0 else "walking")
+                workers.append({"id": m.name, "position": [round(x, 4), round(y, 4), 0.0], "yaw": round(float(m.heading), 5),
+                                "state": st, "mode": m.mode})
+            self.pub.publish(first.String(data=json.dumps(
+                {"stamp": round(t, 3), "frame_id": "world", "scene_id": tc.scene_id if tc else None, "workers": workers}, ensure_ascii=False)))
+            self.sent += 1
+        if t - self.last_file >= 0.5:
+            self.last_file = t
+            rows = [{"name": m.name, "x": round(float(m.origin(t)[0]), 2), "y": round(float(m.origin(t)[1]), 2),
+                     "mode": m.mode + (":block" if m.mode == "INSPECT" and m.spot_block else "")} for m in self.movers]
+            tmp = self.dir / "people.json.tmp"
+            tmp.write_text(json.dumps({"t": round(t, 2), "people": rows}, ensure_ascii=False))
+            tmp.replace(self.dir / "people.json")
+            self.log.write(json.dumps({"t": round(t, 3), "robots": {k: [round(v, 4) for v in p] for k, p in poses.items()},
+                                       "workers": rows}, ensure_ascii=False) + "\n")
+            self.log.flush()
+
+
+PEOPLE = PeopleHook(int(os.environ.get("FAB_WORKERS", "0") or 0), int(os.environ.get("FAB_WORKER_SEED", "1"))) \
+    if int(os.environ.get("FAB_WORKERS", "0") or 0) > 0 else None
+
+
 class PodPosePublisher:
     """Pod 의 실제 위치 · 회전을 밖으로 보냄 (12-17, 3D 관제 화면 요청). 집는 순간부터 내려놓을 때까지 같은 Pod 를 그릴 수 있게.
     토픽 /fabflow/pods/poses (std_msgs/String, JSON), 시뮬 시각 기준 FAB_POD_POSE_HZ(기본 10) Hz. FAB_POD_POSE_HZ=0 이면 끔.
@@ -2223,6 +2308,8 @@ class FleetHook:
         if METER:
             METER.lap("팀 입력·제어")
         self.prof("팔")
+        if PEOPLE:
+            PEOPLE.step(world, [self.first] + [h for h, _ in self.peers])
         keep = self.first.step_frame(world, task, controller, bridge, now)
         for h, io in self.peers:
             h.step_frame(world, _Body(io.robot), io.controller, io.bridge, now)
