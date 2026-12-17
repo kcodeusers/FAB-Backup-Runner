@@ -23,6 +23,7 @@ UNDOCK_DEC = float(os.environ.get("FAB_UNDOCK_DEC", "0") or 0) or DOCK_DEC
 # 로봇이 명령보다 늦게 줄어드는 만큼 미리 줄이기: 남은 거리에서 (직전 명령 속도 x 이 시간)을 빼고 계획. 0 = 끔 (dock_prof3 까지는 0 으로 시험)
 DOCK_LAG = float(os.environ.get("FAB_DOCK_LAG", "0") or 0)
 DOCK_R = float(os.environ.get("FAB_DOCK_R", "2.0"))            # 목표에서 이 거리 안이면 이 방식으로
+SIDE_MAX = float(os.environ.get("FAB_SIDE_MAX", "0.9"))        # 옆 칸으로 바로 옮기는 최대 옆 거리 m
 FINE_V = float(os.environ.get("FAB_FINE_V", "0.03"))      # 미세 도킹(마지막 5 cm) 속도 상한 m/s. 12-17 도킹 시간 줄이기 시험: 0.06
 
 
@@ -90,6 +91,47 @@ class FineCmd:
         self.pub.publish(msg)
 
 
+# 같은 선반의 옆 칸으로 옮길 때는 통로로 물러났다 다시 들어가지 않고 옆걸음으로 바로 감 (2026-12-17, FAB_SIDE_SHIFT=0 이면 끔).
+# demo_1217_170104 amr_1: s4 의 C2 칸(5.065, 10.5)에서 하나 싣고 C1 칸(5.065, 10.9)으로 갈 때 1.2 m 물러남 -> 0.4 m 옆 이동 -> 1.2 m 재진입.
+# 조건: 메카넘, 방금 선 자리와 다음 자리의 방향 · 들어가는 방향이 같고, 깊이 차 2 cm 이하, 옆 거리 SIDE_MAX 이하.
+# 하는 일: 물러나기 · 주행 지시를 건너뛰고 바로 도킹 마지막 단계로 넘김 (움직임은 위 FineCmd 의 미세 도킹이 옆걸음으로 처리).
+def side_shift(self, module, send_goal):
+    try:
+        st, prev = self.cfg["stations"], self.leg - 1
+        if (os.environ.get("FAB_SIDE_SHIFT", "1") != "0" and getattr(self, "holonomic", False) and self.pose
+                and self.cfg.get("egress_to_approach", False) and 0 <= prev != self.egress_completed_leg and self.leg < len(st)
+                and self.runtime_permit("travel_permit", self.now_s())):
+            a, b = st[prev], st[self.leg]
+            da, db = a["dock"], b["dock"]
+            ex_, ey_ = db[0] - da[0], db[1] - da[1]
+            depth = abs(math.cos(da[2]) * ex_ + math.sin(da[2]) * ey_)
+            side = math.hypot(ex_, ey_)
+            if (b.get("role") != "egress_only" and a.get("dock_direction", 1) == b.get("dock_direction", 1)
+                    and abs(module.angle(db[2] - da[2])) < 0.02 and depth <= 0.02 and 0.02 < side <= SIDE_MAX
+                    and math.hypot(da[0] - self.pose[0], da[1] - self.pose[1]) < 0.05):
+                payload = dict(job_id="mock_transport", robot_id=self.cfg["robot_id"], station_id=b["station_id"],
+                               carrier_id="mock_carrier", frame_id="map")
+                if not self.ledger.accept(f"smoke_{self.leg}", payload):
+                    return
+                nxt, self.leg = self.leg, prev                 # 물러나기 알림은 원래처럼 앞 자리 번호로 냄
+                self.event("amr_egress_started")
+                self.event("amr_egress_complete")
+                self.egress_completed_leg, self.leg = prev, nxt
+                if getattr(self, "right_preference", None):
+                    self.right_preference.reset()
+                self.nav_stamp, self.nav_cmd = -100.0, (0.0, 0.0)
+                self.event("move_accepted")
+                self.event("approach_arrived")
+                self.state = "DOCKING"
+                self.dock_line_aligned, self.dock_approach_refined = False, True
+                self.hold = module.DockHold()
+                self.get_logger().info(f"side_shift {a['station_id']} -> {b['station_id']} 옆 {side * 1000:.0f} mm (물러나기 건너뜀)")
+                return
+    except Exception as e:
+        self.get_logger().warn(f"side_shift 못 함, 원래 방식으로: {e!r}")
+    send_goal()
+
+
 def install(module):
     """팀 Executor 의 생성자를 감싸 명령 발행기를 FineCmd 로 바꾸고 실제 시간 20 Hz 재전송 타이머를 붙임"""
     global E
@@ -110,3 +152,4 @@ def install(module):
         except Exception as e:
             self.get_logger().warn(f"fab_fine 못 넣음: {e!r}")
     cls.__init__, cls._fab_fine = __init__, True
+    cls.send_goal = lambda self, _orig=cls.send_goal: side_shift(self, module, lambda: _orig(self))

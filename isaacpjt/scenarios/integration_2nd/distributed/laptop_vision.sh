@@ -18,7 +18,7 @@ VPY=${VISION_PY:-$V/.venv_vision/bin/python}                              # 비�
 export FAB_COLOR=1 PYTHONUNBUFFERED=1
 [ "$V" = "$PWD" ] && export FAB_LAYOUT=dual FAB_SLOT_WEIGHTS=$PWD/runs/slot_color_v1/weights/yolo/weights/best.pt
 pids=()
-stop() { for a in "$@"; do echo stop > "$W/$a/stop"; done; sleep 2; for p in "${pids[@]}"; do kill -INT $p 2>/dev/null; done; }
+stop() { for a in "$@"; do echo stop > "$W/$a/stop"; done; sleep 2; for p in "${pids[@]}"; do kill -TERM $p 2>/dev/null; done; }
 trap 'stop "$@"; exit 0' INT TERM
 for a in "$@"; do
   mkdir -p "$W/$a"; rm -f "$W/$a/stop" "$W/$a/ready"
@@ -27,5 +27,13 @@ for a in "$@"; do
   python3 -B distributed/vision_node.py --amr "$a" --dir "$W/$a" > "$W/vision_node_$a.log" 2>&1 &
   pids+=($!)
 done
+# 카메라 화면 (12-17): 손목 카메라의 방금 찍은 사진 + YOLO 상자 · 꼭짓점, 주행용 깊이 카메라(앞 · 뒤)를 브라우저로 보여 줌. 끄려면 FAB_VISION_VIEW=0
+if [ "${FAB_VISION_VIEW:-1}" != "0" ]; then
+  # 주행용 깊이 카메라도 같이 (주행 토픽은 주행 도메인에 있음: NAV_DOMAIN 기본 150). 로봇 이름 amr_1 -> amr_01
+  NAVR=""; for a in "$@"; do NAVR="$NAVR amr_0${a#amr_}"; done
+  ROS_DOMAIN_ID=${NAV_DOMAIN:-150} python3 -B distributed/vision_view.py "$W" --port "${FAB_VISION_VIEW_PORT:-8095}" --depth $NAVR > "$W/vision_view.log" 2>&1 &
+  pids+=($!)
+  echo "인식 결과 화면: http://127.0.0.1:${FAB_VISION_VIEW_PORT:-8095}/"
+fi
 echo "비전 노트북: 코드 $V / 로봇 $* / 도메인 $ROS_DOMAIN_ID / 통신 범위 $ROS_AUTOMATIC_DISCOVERY_RANGE / 기록 $W"
 wait

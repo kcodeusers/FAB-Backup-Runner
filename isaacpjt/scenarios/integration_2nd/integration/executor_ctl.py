@@ -47,6 +47,10 @@ class ControlExecutor(E.Executor):
             self.create_timer(0.05, self.cmd_pub.resend, clock=Clock(clock_type=ClockType.STEADY_TIME))    # 실제 시간 타이머 (노드 시계는 시뮬 시간)
         self.get_logger().info("fab_control_executor (2차 통합 보정: 미세 도킹 · 명령 재전송 · 허가 시각 여유 · 멈칫 허용)")
 
+    def send_goal(self):
+        # 같은 선반의 옆 칸으로는 물러나지 않고 옆걸음으로 (executor_fine.side_shift, 2026-12-17). 조건이 안 맞으면 팀 방식 그대로
+        executor_fine.side_shift(self, E, super().send_goal)
+
     def dock_motion(self, now):
         v, w = super().dock_motion(now)
         if math.isfinite(v) and math.isfinite(w):

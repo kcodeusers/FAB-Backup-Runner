@@ -46,6 +46,8 @@ def base_pred(name, W):
             i = int(p.boxes.conf.argmax())
             k = p.keypoints.data[i].cpu().numpy()
             _M["last_cls"] = (str(m.names[int(p.boxes.cls[i])]), float(p.boxes.conf[i]))      # 색(상태) 판정: pod_before(미완) / pod_after(완성). 화면 · 기록용
+            _M["last_draw"] = dict(box=p.boxes.xyxy[i].cpu().numpy().tolist(), uv=k[:, :2].tolist(), ok=(k[:, 2] > 0.5).tolist(),
+                                   label=f"{m.names[int(p.boxes.cls[i])]} {float(p.boxes.conf[i]):.2f}")
             return B.kp_result(k[:, :2], k[:, 2] > 0.5, r, p.boxes.xyxy[i].cpu().numpy().round().astype(int).tolist())
     elif name == "two_stage_yolo":
         from ultralytics import YOLO
@@ -272,6 +274,46 @@ def run(method, img, r, W):
     return (None if p.get("T") is None else np.asarray(p["T"])), ""
 
 
+VIEW = os.environ.get("FAB_VISION_VIEW", "1") != "0"
+
+
+def save_view(D, rid, img, method, ms, note, slots, ok):
+    """인식 결과를 사진 위에 그려 저장 (2026-12-17, AI 노트북 화면용). D/view_latest.jpg (+ view_latest.json) 를 vision_view.py 가 보여 줌.
+    그리다 실패해도 인식 결과에는 영향 없음. FAB_VISION_VIEW=0 이면 끔."""
+    try:
+        import cv2
+        im = np.ascontiguousarray(img[:, :, :3][:, :, ::-1]).copy()          # RGB -> BGR
+        h, w = im.shape[:2]
+        th = max(2, w // 480)
+        d = _M.get("last_draw")
+        if d and method != "slot":
+            x0, y0, x1, y1 = (int(round(v)) for v in d["box"])
+            col = (0, 200, 0) if ok else (0, 0, 230)
+            cv2.rectangle(im, (x0, y0), (x1, y1), col, th)
+            cv2.putText(im, d["label"], (x0, max(y0 - 8, 24)), cv2.FONT_HERSHEY_SIMPLEX, w / 1100, col, th)
+            for (u, v), good in zip(d["uv"], d["ok"]):
+                cv2.circle(im, (int(round(u)), int(round(v))), th * 3, (0, 230, 255) if good else (120, 120, 120), -1)
+        for x in slots or []:
+            col = {"empty": (230, 160, 0), "before": (0, 150, 255), "after": (0, 200, 0)}.get(x.get("kind"), (200, 200, 200))
+            b = x["box"]
+            cv2.rectangle(im, (b[0], b[1]), (b[2], b[3]), col, th)
+            cv2.putText(im, f"{x.get('kind', x['state'])} {x['conf']:.2f}", (b[0], max(b[1] - 8, 24)), cv2.FONT_HERSHEY_SIMPLEX, w / 1100, col, th)
+            cv2.circle(im, (int(x["center"][0]), int(x["center"][1])), th * 3, col, -1)
+        if w > 960:
+            im = cv2.resize(im, (960, int(h * 960 / w)), interpolation=cv2.INTER_AREA)
+        tmp = D / "view_latest.tmp.jpg"
+        cv2.imwrite(str(tmp), im, [cv2.IMWRITE_JPEG_QUALITY, 85])
+        tmp.rename(D / "view_latest.jpg")
+        info = D / "view_latest.tmp"
+        info.write_text(json.dumps({"id": rid, "method": method, "ms": round(ms, 1), "note": note, "ok": bool(ok), "wall": time.time(),
+                                    "label": d["label"] if d and method != "slot" else None}, ensure_ascii=False))
+        info.rename(D / "view_latest.json")
+    except Exception as e:
+        if not _M.get("view_warned"):
+            _M["view_warned"] = True
+            print(f"[VS] 결과 그림 저장 실패 (인식에는 영향 없음): {e!r}", flush=True)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--weights", required=True)
@@ -307,6 +349,7 @@ def main():
             t0 = time.perf_counter()
             slots = None
             _M.pop("last_cls", None)
+            _M.pop("last_draw", None)
             try:
                 if method == "slot":                    # 빈 칸 확인 (하역 전 자리 확인, 2026-12-14)
                     slots, T = slot_pred(img, W, K, dep, str(z["skind"]) if "skind" in z.files else ""), None
@@ -321,6 +364,8 @@ def main():
                                       ensure_ascii=False))
             tmp.rename(D / f"res_{rid}.json")
             q.unlink()
+            if VIEW:
+                save_view(D, rid, img, method, ms, note, slots, T is not None or bool(slots))
             cls = _M.get("last_cls")
             print(f"[VS] {rid} {method} {'자세' if T is not None else '없음'} {ms:.0f} ms {note}" + (f" | 색 {cls[0]} {cls[1]:.2f}" if cls else ""), flush=True)
 
