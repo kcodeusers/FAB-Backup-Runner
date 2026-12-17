@@ -18,6 +18,7 @@ import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
+STARTED = time.time()
 LIVE = {}                        # "amr_1" -> (받은 시각, 정보 dict, JPEG 바이트)
 DEPTH = {}                       # "amr_01/front" -> (받은 시각, 높이, 너비, 깊이 바이트)
 DEPTH_LOCK = threading.Lock()
@@ -84,6 +85,7 @@ h1{font-size:18px;margin:10px 14px}#g{display:grid;grid-template-columns:repeat(
 .c{background:#111a2e;border:1px solid #24324f;border-radius:8px;overflow:hidden}.c.new{border-color:#22d3ee}
 .h{display:flex;justify-content:space-between;padding:6px 10px;font-size:15px}.t{padding:6px 10px;font-size:13px;color:#94a3b8;min-height:34px}
 img{width:100%;display:block;background:#000;aspect-ratio:16/9;object-fit:contain}.ok{color:#34d399}.no{color:#f87171}
+.two canvas{width:100%;display:block;background:#000}.two img{min-height:120px}.two img:not([src]){visibility:hidden}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:2px}.cap{font-size:12px;color:#94a3b8;padding:3px 8px}.job{font-size:14px}
 #g{grid-template-columns:repeat(auto-fit,minmax(640px,1fr))}
 #d{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:10px;padding:0 10px 10px}
@@ -99,12 +101,22 @@ setTimeout(dtick,500)}dtick();
 const g=document.getElementById('g'),seen={};
 const OP={load:'싣기',unload:'내리기',stow:'팔 접기',survey:'살피기',slotcheck:'빈 칸 확인'};
 const ST={plan_move:'움직임 계획',wait_plan:'계획 대기',after_move:'자세 잡음',shoot:'사진 찍기',wait_vision:'인식 대기 (YOLO)',slot_shoot:'빈 칸 찍기',slot_wait:'빈 칸 인식 대기',survey_shoot:'살피며 찍기',play:'팔 동작 중'};
+// 실시간 장면을 부드럽게: Isaac 은 초당 5 ~ 9 장만 그리므로, 앞 장면에서 새 장면으로 서서히 넘어가게 섞어서 화면 주사율(60 Hz)로 그림.
+// 보여 주기만 바꾸는 것이라 인식(YOLO)에 쓰는 사진과는 무관함
+async function play(a,cv){const cx=cv.getContext('2d');let prev=null,cur=null,t0=0,dur=150,last='0',arr=0;
+function draw(){if(cur){if(cv.width!==cur.width){cv.width=cur.width;cv.height=cur.height}
+const k=prev?Math.min(1,(performance.now()-t0)/dur):1;cx.globalAlpha=1;cx.drawImage(prev||cur,0,0);if(prev&&k>0){cx.globalAlpha=k;cx.drawImage(cur,0,0)}}
+requestAnimationFrame(draw)}draw();
+for(;;){try{const r=await fetch('/next/'+a+'?'+last);if(r.status!==200){await new Promise(s=>setTimeout(s,200));continue}
+last=r.headers.get('X-T');const b=await createImageBitmap(await r.blob()),now=performance.now();
+if(arr)dur=Math.min(400,Math.max(50,now-arr));arr=now;prev=cur;cur=b;t0=now}catch(e){await new Promise(s=>setTimeout(s,500))}}}
 async function tick(){try{const r=await (await fetch('/info')).json();
 for(const [a,v] of Object.entries(r)){let c=document.getElementById(a);
 if(!c){c=document.createElement('div');c.id=a;c.className='c';
-c.innerHTML='<div class="h"><b>'+a+'</b><span class="job"></span></div><div class="two"><div><div class="cap">실시간 (손목 카메라)</div><img class="lv"></div><div><div class="cap">인식 결과 (YOLO · 자세)</div><img class="rs"></div></div><div class="t"></div>';g.append(c)}
+c.innerHTML='<div class="h"><b>'+a+'</b><span class="job"></span></div><div class="two"><div><div class="cap">실시간 (손목 카메라)</div><canvas class="lv"></canvas></div><div><div class="cap">인식 결과 (YOLO · 자세)</div><img class="rs"></div></div><div class="t"></div>';g.append(c)}
 const l=v.live,i=v.result,job=c.querySelector('.job'),lv=c.querySelector('.lv');
-if(l&&l.age<3){job.innerHTML='<span class="ok">'+(OP[l.op]||l.op||'작업')+'</span> · '+(ST[l.stage]||l.stage||'')+(l.pod?' · '+l.pod:'');lv.src='/live/'+a+'?'+l.t;lv.style.opacity=1}
+if(l&&!lv.dataset.on){lv.dataset.on=1;play(a,lv)}
+if(l&&l.age<3){job.innerHTML='<span class="ok">'+(OP[l.op]||l.op||'작업')+'</span> · '+(ST[l.stage]||l.stage||'')+(l.pod?' · '+l.pod:'');lv.style.opacity=1}
 else{job.textContent=l?'대기 (마지막 작업 '+Math.round(l.age)+'초 전)':'대기';lv.style.opacity=l?.35:1}
 const t=c.querySelector('.t');
 if(!i){t.textContent='아직 인식한 사진 없음';continue}
@@ -138,8 +150,15 @@ def main():
     def find(name, ext):
         """로봇 이름의 최신 결과 파일: 어느 폴더에 왔든 요청 이름으로 나눠 둔 view_<로봇>.* 중 가장 새것, 없으면 그 로봇 폴더의 view_latest.*"""
         got = [p for p in W.glob(f"*/view_{name}.{ext}")] + [p for p in [W / f"view_{name}.{ext}"] if p.exists()]
-        if not got and (W / name / f"view_latest.{ext}").exists():
-            got = [W / name / f"view_latest.{ext}"]
+        if not got and (W / name / "view_latest.json").exists():
+            # 예전 방식 파일: 그 로봇 요청일 때만 씀 (창구 하나로 다른 로봇 요청이 이 폴더에 온 것을 이 로봇 것으로 보이지 않게)
+            try:
+                rid = json.loads((W / name / "view_latest.json").read_text()).get("id", "")
+            except (OSError, ValueError):
+                rid = ""
+            if rid.startswith(name + "_") or not rid.startswith("amr_"):
+                got = [W / name / f"view_latest.{ext}"]
+        got = [p for p in got if p.stat().st_mtime >= STARTED]              # 이 화면을 켜기 전(지난 실행)의 결과는 안 보여 줌
         return max(got, key=lambda p: p.stat().st_mtime) if got else None
 
     class H(BaseHTTPRequestHandler):
@@ -184,6 +203,46 @@ def main():
                     return self.send(200, "image/jpeg", find(path[5:], "jpg").read_bytes())
                 except (OSError, AttributeError):
                     pass
+            if path.startswith("/next/"):                 # 다음 장면이 올 때까지 잠깐 기다렸다가 한 장 내줌 (화면이 두 장을 이어 붙여 부드럽게 그림)
+                name, last, waited = path[6:], self.path.partition("?")[2], 0.0
+                while waited < 2.0:
+                    with DEPTH_LOCK:
+                        got = LIVE.get(name)
+                    if got and repr(got[0]) != last:
+                        self.send_response(200)
+                        self.send_header("Content-Type", "image/jpeg")
+                        self.send_header("Content-Length", str(len(got[2])))
+                        self.send_header("Cache-Control", "no-store")
+                        self.send_header("X-T", repr(got[0]))
+                        self.end_headers()
+                        self.wfile.write(got[2])
+                        return
+                    time.sleep(0.01)
+                    waited += 0.01
+                self.send_response(204)
+                self.send_header("Content-Length", "0")
+                self.end_headers()
+                return
+            if path.startswith("/stream/"):
+                name, last, idle = path[8:], None, 0.0
+                self.send_response(200)
+                self.send_header("Content-Type", "multipart/x-mixed-replace; boundary=f")
+                self.send_header("Cache-Control", "no-store")
+                self.end_headers()
+                try:
+                    while idle < 3600:
+                        with DEPTH_LOCK:
+                            got = LIVE.get(name)
+                        if got and got[0] != last:
+                            last, idle = got[0], 0.0
+                            self.wfile.write(b"--f\r\nContent-Type: image/jpeg\r\nContent-Length: " + str(len(got[2])).encode() + b"\r\n\r\n" + got[2] + b"\r\n")
+                            self.wfile.flush()
+                        else:
+                            time.sleep(0.02)
+                            idle += 0.02
+                except (BrokenPipeError, ConnectionResetError, OSError):
+                    pass
+                return
             if path.startswith("/live/"):
                 with DEPTH_LOCK:
                     got = LIVE.get(path[6:])

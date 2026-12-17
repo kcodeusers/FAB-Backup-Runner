@@ -183,10 +183,12 @@ if RENDER_HZ > 0 and MECANUM:
 SHOT_ONLY = A.wrist_on_demand or os.environ.get("FAB_CAM_SHOT_ONLY", "0") == "1"
 RENDER_NEED = os.environ.get("FAB_RENDER_NEED", "0") == "1"
 # 손목 카메라 실시간 보기 (12-17, AI 노트북 화면용): FAB_WRIST_LIVE=1 이면 팔이 일하는 동안 손목 카메라를 계속 그리고
-# 줄인 사진(JPEG)을 /fabflow/<로봇>/wrist/live (std_msgs/String JSON: amr, op, stage, cid, t, w, h, jpg=base64)로 FAB_WRIST_LIVE_HZ(기본 5) Hz 보냄.
+# 줄인 사진(JPEG)을 /fabflow/<로봇>/wrist/live (std_msgs/String JSON: amr, op, stage, cid, t, w, h, jpg=base64)로 보냄.
+# 간격은 실제 시간 기준 FAB_WRIST_LIVE_HZ(기본 15, 상한) Hz: 시뮬이 느려도(실제의 0.2 ~ 0.3 배) 그려진 장면은 빠짐없이 보냄.
+# (처음엔 시뮬 시각 5 Hz 로 재서 실제로는 초당 1 장만 나갔음: demo_1217_183556)
 # 카메라를 더 오래 그리므로 팔 작업 중 프레임이 조금 내려감 (주행 중에는 그대로 꺼 둠).
 WRIST_LIVE = os.environ.get("FAB_WRIST_LIVE", "0") == "1"
-WRIST_LIVE_HZ = float(os.environ.get("FAB_WRIST_LIVE_HZ", "5"))
+WRIST_LIVE_HZ = float(os.environ.get("FAB_WRIST_LIVE_HZ", "15"))
 WRIST_LIVE_W = int(os.environ.get("FAB_WRIST_LIVE_W", "480"))
 SHOT_STAGES = ("shoot", "wait_vision", "slot_shoot", "slot_wait", "survey_shoot")
 
@@ -1184,9 +1186,11 @@ class ArmHook:
 
     def wrist_live(self, t):
         """손목 카메라가 지금 보는 장면을 줄여서 토픽으로 보냄 (FAB_WRIST_LIVE=1). 실패해도 팔 작업에는 영향 없음"""
-        if t - getattr(self, "_wl_t", -1e9) < 1.0 / max(WRIST_LIVE_HZ, 0.1):
+        import time as _time
+        now = _time.monotonic()
+        if now - getattr(self, "_wl_t", -1e9) < 1.0 / max(WRIST_LIVE_HZ, 0.1):
             return
-        self._wl_t = t
+        self._wl_t = now
         try:
             import base64
             import cv2
@@ -1195,7 +1199,7 @@ class ArmHook:
                 return
             if not hasattr(self, "_wl_pub"):
                 self._wl_pub = self.node.create_publisher(self.String, f"{self.amr}/wrist/live", 2)
-                self.log(f"[통합] 손목 카메라 실시간 보기 /fabflow/{self.amr}/wrist/live {WRIST_LIVE_HZ:g} Hz")
+                self.log(f"[통합] 손목 카메라 실시간 보기 /fabflow/{self.amr}/wrist/live 실제 시간 최대 {WRIST_LIVE_HZ:g} Hz")
             h, w = rgb.shape[:2]
             im = cv2.cvtColor(rgb[:, :, :3], cv2.COLOR_RGB2BGR)
             if w > WRIST_LIVE_W:
