@@ -1,12 +1,11 @@
 import fcntl
 import os
 from contextlib import asynccontextmanager
-from pathlib import Path
+from http.client import HTTPConnection, HTTPException as UpstreamError
+from urllib.parse import quote
 
 from amr_ids import configured_amrs
-from fastapi import Depends, FastAPI
-from fastapi.responses import FileResponse
-from fastapi.staticfiles import StaticFiles
+from fastapi import Depends, FastAPI, HTTPException, Request, Response
 
 from .core.access import ControlAccess, operator_access
 from .core.config import Settings
@@ -16,9 +15,6 @@ from .services.dispatch import Dispatch
 from .services.fleet import FleetDispatch
 from .services.map_profile import load_map_profile_with_signature
 from .services.team_route import load_team_route
-
-
-FRONTEND = Path(__file__).resolve().parents[2] / "frontend"
 
 
 @asynccontextmanager
@@ -68,12 +64,51 @@ app = FastAPI(title="FabFlow 관제 API", lifespan=lifespan)
 
 
 @app.get("/", dependencies=[Depends(operator_access)], include_in_schema=False)
-async def dashboard():
-    return FileResponse(FRONTEND / "index.html")
+@app.get("/classic", dependencies=[Depends(operator_access)], include_in_schema=False)
+@app.get("/classic.html", dependencies=[Depends(operator_access)], include_in_schema=False)
+def dashboard(request: Request):
+    return dashboard_page(request, "/classic")
+
+
+@app.get("/v2.html", include_in_schema=False)
+@app.get("/v2-2d", include_in_schema=False)
+def dashboard_2d(request: Request):
+    return dashboard_page(request, "/v2-2d")
+
+
+def dashboard_page(request, path):
+    port = os.getenv("FAB_NEXT_PORT")
+    if not port:
+        raise HTTPException(503, "관제 화면을 열려면 pnpm --dir app/frontend build를 실행하세요.")
+    query = request.url.query
+    target = quote(path, safe="/") + ("?" + query if query else "")
+    connection = HTTPConnection("127.0.0.1", int(port), timeout=5)
+    try:
+        request_headers = {name: request.headers[name] for name in (
+            "if-none-match", "if-modified-since", "range",
+        ) if name in request.headers}
+        connection.request(request.method, target, headers=request_headers)
+        with connection.getresponse() as response:
+            headers = {key: response.getheader(key) for key in (
+                "content-type", "cache-control", "content-range", "etag", "last-modified", "vary",
+            ) if response.getheader(key) is not None}
+            return Response(response.read(), status_code=response.status, headers=headers)
+    except (OSError, UpstreamError) as error:
+        raise HTTPException(503, "Next.js 관제 화면 서버에 연결할 수 없습니다.") from error
+    finally:
+        connection.close()
 
 
 app.include_router(control.api)
 app.include_router(control.runtime_api)
 app.include_router(devices.api)
-# 루트에 정적 화면을 연결하면 하위 경로도 처리하므로 API 라우터를 먼저 등록합니다. 화면과 API는 같은 포트에서 응답합니다.
-app.mount("/", StaticFiles(directory=FRONTEND, html=True))
+
+
+@app.get("/_next/{path:path}", include_in_schema=False)
+@app.get("/models/{path:path}", include_in_schema=False)
+@app.get("/scene/{path:path}", include_in_schema=False)
+@app.get("/fab_dual_ports.png", include_in_schema=False)
+@app.get("/fab_mirror_west.png", include_in_schema=False)
+@app.get("/fab_station_labels_v1.png", include_in_schema=False)
+def dashboard_asset(request: Request):
+    return dashboard_page(request, request.url.path)

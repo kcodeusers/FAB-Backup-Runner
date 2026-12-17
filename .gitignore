@@ -21,3 +21,7 @@ dist/
 *.mcap
 *.mp4
 /tmp/
+/app/launcher/db/
+/app/launcher/run_config.json
+/app/launcher/run_config.lock
+/app/launcher/run_config.tmp
