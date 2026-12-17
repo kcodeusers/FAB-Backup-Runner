@@ -12,6 +12,7 @@
 """
 import argparse
 import json
+import os
 import sys
 import time
 from pathlib import Path
@@ -186,6 +187,10 @@ def slot_pose(k, K, dep, skind):
     return res
 
 
+AGREE_MM = float(os.environ.get("FAB_AGREE_MM", "5.0"))      # AI 자세와 ICP 자세 차이 허용 (예전 4.0)
+AGREE_DEG = float(os.environ.get("FAB_AGREE_DEG", "2.0"))    # (예전 1.5)
+
+
 def run(method, img, r, W):
     """-> (T 4x4 or None, note)"""
     if method == "fixed":
@@ -229,7 +234,9 @@ def run(method, img, r, W):
         if T is None:
             return None, "다시 찍기(ICP 실패)"
         dt, dr = pose_err(T0, T)
-        if dt > 4.0 or dr > 1.5:
+        # 12-17 fast4_4 amr_1 (새 Pod, s1): 3.9 mm · 1.5° (각도가 1.5 를 살짝 넘음) 로 거절 -> 3번 다시 찍고 싣기 실패. 같은 실행의 다른 로봇은 3.2~3.5 mm · 1.4~1.5° 로 통과.
+        # 기준이 평소 값에 붙어 있었음 -> 5 mm · 2° 로 (FAB_AGREE_MM / FAB_AGREE_DEG). 집을 때는 ICP 결과를 쓰므로 AI 쪽 오차는 최종 자세에 안 들어감
+        if dt > AGREE_MM or dr > AGREE_DEG:
             return None, f"다시 찍기(AI-ICP {dt:.1f} mm {dr:.1f}°)"
         return T, f"AI -> ICP ({dt:.1f} mm {dr:.1f}°)"
     if method.startswith("H2C:"):                     # H2G + 교차 확인: AI 와 ICP 가 어긋나면 명목 자세에서 ICP 를 한 번 더.

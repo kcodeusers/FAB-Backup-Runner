@@ -11,6 +11,21 @@ import os
 E = None      # 팀 실행기 모듈 (install 에서 채움; FineCmd 가 E.angle 을 씀)
 
 
+# 도킹 · 이탈 전체를 '빠르게 가다 끝에서만 정밀하게' (12-17, FAB_DOCK_PROFILE=1).
+# 팀 실행기의 도킹은 방향이 조금 틀어지면 멈춰서 돌리고 다시 가기를 반복한다. 속도 한도만 0.12 -> 0.30 으로 올리면 더 자주 멈춰 오히려 느려짐
+# (dock_fast1: 도킹 24 -> 33 s, 이탈 15 -> 36 s). 메카넘이므로 가면서 옆 · 방향 오차를 같이 줄이면 멈출 일이 없다
+# -> 목표까지 남은 거리 d 로 속도를 정함: min(상한, sqrt(2·감속·d)). 마지막 4 cm 는 예전 미세 조정(1.5·d)과 같음
+DOCK_PROFILE = os.environ.get("FAB_DOCK_PROFILE", "0") == "1"
+DOCK_VMAX = float(os.environ.get("FAB_DOCK_VMAX", "0.30"))     # 도킹 · 이탈 직선 구간 속도 상한 m/s
+DOCK_DEC = float(os.environ.get("FAB_DOCK_DEC", "0.07"))       # 계획 감속 m/s² (로봇 한도 0.21 의 1/3: 명령 다듬기가 늦게 따라와도 안 지나치게)
+# 이탈은 끝(통로 쪽 접근점)에서 정밀할 필요가 없음 -> 감속을 따로 (기본은 도킹과 같음). FAB_UNDOCK_DEC
+UNDOCK_DEC = float(os.environ.get("FAB_UNDOCK_DEC", "0") or 0) or DOCK_DEC
+# 로봇이 명령보다 늦게 줄어드는 만큼 미리 줄이기: 남은 거리에서 (직전 명령 속도 x 이 시간)을 빼고 계획. 0 = 끔 (dock_prof3 까지는 0 으로 시험)
+DOCK_LAG = float(os.environ.get("FAB_DOCK_LAG", "0") or 0)
+DOCK_R = float(os.environ.get("FAB_DOCK_R", "2.0"))            # 목표에서 이 거리 안이면 이 방식으로
+FINE_V = float(os.environ.get("FAB_FINE_V", "0.03"))      # 미세 도킹(마지막 5 cm) 속도 상한 m/s. 12-17 도킹 시간 줄이기 시험: 0.06
+
+
 class FineCmd:
     """속도 명령 발행 대리: 메카넘 로봇이 도킹 · 이탈 목표 가까이(FINE_R 안)에 있으면 팀 실행기의 '목표점 쪽으로 방향 맞춘 뒤 직진' 대신
     목표 방향(yaw)을 유지한 채 옆걸음으로 바로 맞춤. 팀 방식은 목표 15 mm 앞에서 atan2(몇 mm, 몇 mm) 로 방향을 잡아 제자리에서 최대 60° 까지
@@ -46,12 +61,21 @@ class FineCmd:
                 else:
                     tg = st["dock"]
                 ex_, ey_ = tg[0] - ex.pose[0], tg[1] - ex.pose[1]
-                if math.hypot(ex_, ey_) < self.FINE_R:
+                if math.hypot(ex_, ey_) < (DOCK_R if DOCK_PROFILE else self.FINE_R):
                     c, s_ = math.cos(ex.pose[2]), math.sin(ex.pose[2])
                     bx, by = c * ex_ + s_ * ey_, -s_ * ex_ + c * ey_
                     d = math.hypot(bx, by)
                     ts = float(os.environ.get("FAB_TIME_SCALE", "1") or 1)      # 보여 주기용 빠른 재생: 미세 조정 속도도 같은 배율
-                    v = min(0.03 * ts, max(0.008 * ts, 1.5 * ts * d)) if d > 0.003 else 0.0
+                    if DOCK_PROFILE:
+                        # 끝 5 cm 는 예전 미세 조정 그대로(최고 FINE_V), 그 바깥은 '5 cm 지점에 FINE_V 로 도착'하도록 줄임.
+                        # (dock_prof1: 5 cm 지점에 0.08 m/s 로 들어가 로봇이 늦게 따라오며 ±5 cm 를 250 s 넘게 왔다 갔다 함)
+                        fine = min(FINE_V, max(0.008, 1.5 * d))
+                        dec = UNDOCK_DEC if ex.state == "UNDOCKING" else DOCK_DEC
+                        de = max(d - 0.05 - DOCK_LAG * getattr(self, "v_prev", 0.0), 0.0)
+                        v = min(DOCK_VMAX, fine + math.sqrt(2 * dec * de)) * ts if d > 0.003 else 0.0
+                        self.v_prev = v / ts
+                    else:
+                        v = min(FINE_V * ts, max(0.008 * ts, 1.5 * ts * d)) if d > 0.003 else 0.0
                     yaw = E.angle(tg[2] - ex.pose[2])
                     msg.linear.x, msg.linear.y = (v * bx / d, v * by / d) if d > 1e-6 else (0.0, 0.0)
                     msg.angular.z = max(-0.2, min(0.2, 1.2 * yaw)) if abs(yaw) > 0.004 else 0.0

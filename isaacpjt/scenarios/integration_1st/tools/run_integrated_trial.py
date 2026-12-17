@@ -232,7 +232,11 @@ def main(scenario=SEMI):
 
     env = os.environ.copy()
     env.pop("ROS_DISCOVERY_SERVER", None)
-    env.update(ROS_DOMAIN_ID=str(a.domain_id), ROS_AUTOMATIC_DISCOVERY_RANGE="LOCALHOST", RMW_IMPLEMENTATION="rmw_fastrtps_cpp",
+    # 주행 판단을 다른 노트북에서 (semi_fab 2026-12-17): FAB_SPLIT_NAV=remote 이면 주행 프로그램을 여기서 안 띄우고, ROS 를 같은 망까지 엶.
+    # 다른 노트북에서는 distributed/laptop_nav.sh 를 먼저 켜 둠 (docs/노트북_분리_안내.md)
+    split_nav = os.environ.get("FAB_SPLIT_NAV", "local") == "remote"
+    dds_range = os.environ.get("FAB_DDS_RANGE") or ("SUBNET" if split_nav else "LOCALHOST")
+    env.update(ROS_DOMAIN_ID=str(a.domain_id), ROS_AUTOMATIC_DISCOVERY_RANGE=dds_range, RMW_IMPLEMENTATION="rmw_fastrtps_cpp",
                AMR_RUN_DIR=str(run), PYTHONUNBUFFERED="1", PYTHONDONTWRITEBYTECODE="1", ROS_LOG_DIR=str(run / "ros_logs"),
                FASTDDS_BUILTIN_TRANSPORTS="UDPv4")
     simenv = env.copy()
@@ -308,11 +312,19 @@ def main(scenario=SEMI):
         if second_integration:
             fbr = scenario / "integration/fbr_nav_dual.py"
             nav_map = scenario / "integration/fleet/nav_map_dual.json"
-            navigators.append(start(
-                "fbr_nav", [*ros_command, "/usr/bin/python3", "-B", str(fbr),
-                            "--team-root", str(TEAM), "--map", str(nav_map),
-                            "--robots", *all_robot_ids], env,
-            ))
+            if split_nav:
+                (run / "nav_remote.json").write_text(json.dumps({
+                    "run": run.parent.name + "@" + str(int(time.time())), "domain": a.domain_id, "range": dds_range, "robots": list(all_robot_ids),
+                    "switches": {k: v for k, v in sorted(env.items()) if k.startswith(("FAB_", "FBR_")) and "/" not in v}}, ensure_ascii=False, indent=1))
+                # 설정을 토픽(/fabflow/nav_config)으로 알림 -> 주행 노트북의 nav_remote_runner.py 가 같은 스위치로 주행 프로그램을 띄움
+                navigators.append(start("fbr_nav", [*ros_command, "/usr/bin/python3", "-B", str(scenario / "distributed/nav_config_pub.py"),
+                                                    "--file", str(run / "nav_remote.json")], env))
+            else:
+                navigators.append(start(
+                    "fbr_nav", [*ros_command, "/usr/bin/python3", "-B", str(fbr),
+                                "--team-root", str(TEAM), "--map", str(nav_map),
+                                "--robots", *all_robot_ids], env,
+                ))
         for robot_id, amr, robot_profile, robot_run in robots:
             robot_env = dict(env, AMR_RUN_DIR=str(robot_run), ROS_LOG_DIR=str(robot_run / "ros_logs"))
             if not second_integration:

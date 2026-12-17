@@ -35,6 +35,7 @@ from .robot_model import RobotModel, load_robot
 from .traffic import Shared, TrafficManager, predict
 from . import holonomic as HOLO
 from . import split_speed as SPLIT
+from . import goal_brake as GB
 
 
 def wrap(a):
@@ -50,6 +51,7 @@ W_PROX = float(os.environ.get("FBR_WPROX", "3.0"))
 #   PLAN_SOFT: 길을 곧게 펴는 단계(_shortcut)가 고정 지도만 보고 '다른 로봇 자리 · 도킹 줄' 비용을 무시하던 것을 막음
 #              (split55_hz2 t=178 s: 도킹한 amr_01 의 도킹 줄을 가로질러 2 cm 앞을 지남. 비용 40 을 줬지만 펴는 단계에서 직선으로 이어 버림)
 ALIGN_LONG = os.environ.get("FAB_ALIGN_LONG", "1") == "1"     # 정렬 회전이 막히면 반대(먼) 쪽으로 돌기
+APPR_SLIDE = os.environ.get("FAB_APPR_SLIDE", "1") == "1"    # 접근점에서 돌 자리가 있으면 옆걸음으로 들어가서 돎
 R_HARD_EXTRA = float(os.environ.get("FAB_PLAN_RHARD_EXTRA", "0.10"))
 PLAN_SOFT = os.environ.get("FAB_PLAN_SOFT", "0") == "1"
 PLAN_BODY = os.environ.get("FAB_PLAN_BODY", "0") == "1"
@@ -57,6 +59,7 @@ PLAN_BODY_GAP = float(os.environ.get("FAB_PLAN_BODY_GAP", "0.08"))
 _nb = [float(v) for v in os.environ.get("FAB_NAV_BOUNDS", "").split(",") if v.strip()]
 NAV_BOUNDS = _nb if len(_nb) == 4 else None            # 실행기 허용 구역 [x0, x1, y0, y1] (런처가 작업표의 reservation 에서 넣어 줌)
 NAV_BOUNDS_MARGIN = float(os.environ.get("FAB_NAV_BOUNDS_MARGIN", "0.4"))
+BACKUP_V = float(os.environ.get("FBR_BACKUP_V", "0.45"))              # 지나온 길 되짚어 빠지는 속도 m/s (12-17: 0.25 -> 0.45)
 PLAN_SOFT_CUT = float(os.environ.get("FAB_PLAN_SOFT_CUT", "8.0"))
 
 # 지역 회피의 기준 방향: 경로 위 당근점(CARROT_M 앞) 쪽 (FBR_REF=plan 이면 예전: 계획 시작점 → 다음 점 방향)
@@ -405,7 +408,8 @@ class Navigator:
         return True
 
     # ---- 막힘 감지 · 복구 -------------------------------------------------------
-    STALL_S = 4.0
+    # semi_fab 12-17: 서로 막혔을 때 빠져나오는 게 느림 (demo_1217_164540 amr_03·04 가 출발 직후 15 s 서 있음) -> 기다림 4 -> 2.5 s
+    STALL_S = float(os.environ.get("FBR_STALL_S", "2.5"))
 
     def _check_stall(self, t, pose):
         """움직이라는 상태인데 STALL_S 동안 5 cm·5° 도 못 움직이면 복구.
@@ -450,7 +454,7 @@ class Navigator:
         self.last_plan_t = -1e9
 
     flow_weight = 4.0
-    DYN_PATIENCE_S = 15.0
+    DYN_PATIENCE_S = float(os.environ.get("FBR_DYN_PATIENCE_S", "8.0"))   # 12-17: 15 -> 8 s
 
     def _record_trail(self, pose, v):
         if self.state in ("BACKUP", "IDLE", "ARRIVED") or abs(v) < 0.02:
@@ -483,7 +487,7 @@ class Navigator:
         lx = math.cos(th) * dx + math.sin(th) * dy
         ly = -math.sin(th) * dx + math.cos(th) * dy
         L2 = max(lx * lx + ly * ly, 1e-6)
-        vt = -0.25 if lx < 0 else 0.25
+        vt = -BACKUP_V if lx < 0 else BACKUP_V
         k = 2 * ly / L2
         wt = max(-self.robot.w_max, min(self.robot.w_max, vt * k))
         if abs(vt * k) > self.robot.w_max:                 # 너무 급한 호 → 속도를 줄여 같은 곡률 유지
@@ -764,7 +768,7 @@ class Navigator:
                     a = self.plan[0]
                     b = self.plan[1]
                     ref = math.atan2(b[1] - a[1], b[0] - a[0])
-            cap = max(0.25, min(self.robot.v_max, math.sqrt(2 * self.robot.acc * max(dist - 0.1, 0.0)) + 0.05))
+            cap = max(GB.floor(dist), min(self.robot.v_max, GB.cap(self.robot.acc, dist, math.hypot(v, getattr(self, "vy", 0.0)), 0.1, 0.05)))
             # 속도 구역: 움직이는 물체(사람·카트)가 3 m 안이면 0.5 m/s 로 (갑자기 방향 바꿔도 설 수 있게)
             # 단, 멀어지는 물체는 제외 (지나간 사람 뒤로 빨리 건너가야 다음에 돌아오기 전에 띠를 벗어난다)
             def closing(m):
@@ -1117,7 +1121,16 @@ class Navigator:
         err = wrap(hd - th)
         if abs(err) > math.pi / 2 and math.dist((x, y), (ax_, ay_)) < 0.4:
             err = wrap(err + math.pi)
-        return abs(err) < math.radians(50) or not self._sweep_hits(pose, err)
+        if abs(err) < math.radians(50) or not self._sweep_hits(pose, err):
+            return True
+        # 메카넘: 지금 선 자리에서는 못 돌아도(옆 선반에 선 로봇에 0.3 m 안으로 스침) 접근점에서는 돌 자리가 있으면
+        # 접근 단계로 넘긴다 -> 옆걸음으로 접근점에 들어가서 돈다. (12-17: s1·s3 에 로봇이 선 사이 s2 로 들어가던
+        # amr_4 가 접근점 0.46 m 앞에서 20 초 서 있다가 뒤로 빠졌다 다시 들어감)
+        if APPR_SLIDE and HOLO.ON and self.lateral_cmd and self.goal is not None:
+            gy = self.goal[2]
+            if not self._sweep_hits((ax_, ay_, th), wrap(gy - th)):
+                return True
+        return False
 
     def _direct_dock_ok(self, pose):
         """접근점에 서서 제자리 회전하지 않고 바로 도킹 줄로 붙어도 되나.
