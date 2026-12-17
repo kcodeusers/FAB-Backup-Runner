@@ -6,10 +6,16 @@ from hmac import compare_digest
 from http.client import HTTPConnection, HTTPException
 from http.server import BaseHTTPRequestHandler
 import json
+import math
 import os
+import threading
+import time
 from urllib.parse import urlsplit, urlunsplit
 
 
+API_POSES = {"at": 0.0, "poses": []}
+API_POSES_LOCK = threading.Lock()
+PUSHED = {"at": -1e9, "packet": None}
 FASTAPI_PAGES = {"/docs", "/docs/oauth2-redirect", "/redoc", "/openapi.json"}
 PAGE_ALIASES = {"/v2-2d.html": "/v2-2d", "/classic.html": "/classic"}
 HOP_HEADERS = {
@@ -34,7 +40,17 @@ class DashboardBridge(BaseHTTPRequestHandler):
     def serve_dashboard(self):
         url = urlsplit(self.path)
         if url.path == "/telemetry/poses":
-            self.reply_json(200, self.poses.snapshot())
+            packet = self.poses.snapshot()
+            with API_POSES_LOCK:
+                pushed = PUSHED["packet"] if time.monotonic() - PUSHED["at"] < 1.5 else None
+            if pushed and not packet["poses"]:
+                # Isaac 노트북이 웹 요청(POST /telemetry/push)으로 보내 준 위치 · 팔 관절 · Pod 자세 (두 노트북 사이에 ROS 를 열지 않는 구성)
+                packet = pushed
+            if not packet["poses"]:
+                # ROS 를 못 받는 구성(관제 노트북과 Isaac 노트북이 웹 요청으로만 이어짐, 2026-12-17): 실제 운전 화면은 이 자료로만
+                # 로봇을 그리므로 로봇이 하나도 안 보였음 -> 관제 API 가 이미 받고 있는 주행 위치(overview.nav_pose)로 채움
+                packet = dict(packet, poses=self.api_poses())
+            self.reply_json(200, packet)
         elif url.path in {"/launcher/status", "/config"}:
             status = self.launcher.status()
             self.reply_json(200, status if url.path == "/launcher/status" else status["config"])
@@ -52,6 +68,8 @@ class DashboardBridge(BaseHTTPRequestHandler):
         path = urlsplit(self.path).path
         if path in {"/launcher/start", "/launcher/stop"}:
             self.run_control(path.rsplit("/", 1)[-1])
+        elif path == "/telemetry/push":
+            self.receive_push()
         else:
             self.relay_if_api()
 
@@ -122,6 +140,51 @@ class DashboardBridge(BaseHTTPRequestHandler):
         if length < 0:
             raise ValueError
         return length
+
+    def receive_push(self):
+        """Isaac 노트북의 tools/telemetry_relay.py 가 ROS 에서 읽은 것을 그대로(Poses.snapshot 형식) 보냄 (2026-12-17)."""
+        try:
+            length = self.body_length()
+            if not 0 < length <= 262144:
+                raise ValueError
+            packet = json.loads(self.rfile.read(length))
+            if not isinstance(packet, dict) or not isinstance(packet.get("poses"), list):
+                raise ValueError
+            poses = [p for p in packet["poses"] if isinstance(p, dict) and isinstance(p.get("id"), str)
+                     and all(type(p.get(k)) in (int, float) and math.isfinite(p[k]) for k in ("x", "y", "z", "yaw"))]
+            frame = packet.get("pod_frame")
+            clean = {"poses": poses, "pod_frame": frame if isinstance(frame, dict) else None}
+        except ValueError:
+            self.reply_json(400, {"detail": "올바른 위치 자료를 보내세요."})
+            return
+        with API_POSES_LOCK:
+            PUSHED["at"] = time.monotonic()
+            PUSHED["packet"] = clean
+        self.reply_json(200, {"ok": True, "poses": len(poses)})
+
+    def api_poses(self):
+        now = time.monotonic()
+        with API_POSES_LOCK:
+            if now - API_POSES["at"] < 0.2:
+                return API_POSES["poses"]
+            API_POSES["at"] = now
+        poses = []
+        try:
+            with self.launcher.api_connection(timeout=1) as connection:
+                connection.request("GET", "/api/control/overview")
+                with connection.getresponse() as response:
+                    body = response.read()
+                    if response.status == 200:
+                        for robot, pose in (json.loads(body).get("nav_pose") or {}).items():
+                            if isinstance(pose, list) and len(pose) >= 3 and all(type(v) in (int, float) and math.isfinite(v) for v in pose[:3]):
+                                x, y, yaw = pose[:3]
+                                poses.append(dict(id=robot, x=x, y=y, z=0.0, yaw=yaw,
+                                                  quaternion=[math.cos(yaw / 2), 0.0, 0.0, math.sin(yaw / 2)]))
+        except (OSError, HTTPException, ValueError):
+            pass
+        with API_POSES_LOCK:
+            API_POSES["poses"] = poses
+        return poses
 
     def relay_api(self, path):
         with self.launcher.api_connection() as connection:
