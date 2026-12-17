@@ -105,11 +105,14 @@ class DashboardBridge(BaseHTTPRequestHandler):
             amrs = options.get("amrs", 4)
             capacity = options.get("capacity", 1)
             gui = options.get("gui", True)
-            if (type(amrs) is not int or not 1 <= amrs <= 4 or
+            parked = options.get("parked", 0)                    # 충전소에 세워 두는 로봇 수 (물리 · 카메라 없는 기물)
+            workers = options.get("workers", 0)                  # 돌아다니는 작업자 수 (Isaac 쪽 FAB_WORKERS)
+            if (type(amrs) is not int or not 1 <= amrs <= 4 or type(parked) is not int or not 0 <= parked <= 4 or
+                    type(workers) is not int or not 0 <= workers <= 4 or
                     type(capacity) is not int or not 1 <= capacity <= 4 or type(gui) is not bool):
                 self.reply_json(400, {"detail": "로봇 대수와 적재 수량은 1~4로 설정하세요."})
                 return
-            options = {"amrs": amrs, "capacity": capacity, "gui": gui}
+            options = {"amrs": amrs, "capacity": capacity, "gui": gui, "parked": parked, "workers": workers}
         if self.launcher.request(operation, options):
             self.reply_json(202, self.launcher.status())
         else:
@@ -153,7 +156,9 @@ class DashboardBridge(BaseHTTPRequestHandler):
             poses = [p for p in packet["poses"] if isinstance(p, dict) and isinstance(p.get("id"), str)
                      and all(type(p.get(k)) in (int, float) and math.isfinite(p[k]) for k in ("x", "y", "z", "yaw"))]
             frame = packet.get("pod_frame")
-            clean = {"poses": poses, "pod_frame": frame if isinstance(frame, dict) else None}
+            workers = packet.get("worker_frame")              # 작업자 자세 (/fabflow/workers/poses 한 묶음)
+            clean = {"poses": poses, "pod_frame": frame if isinstance(frame, dict) else None,
+                     "worker_frame": workers if isinstance(workers, dict) else None}
         except ValueError:
             self.reply_json(400, {"detail": "올바른 위치 자료를 보내세요."})
             return

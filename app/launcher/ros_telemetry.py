@@ -10,6 +10,7 @@ import time
 TOPIC = re.compile(r"/amr_0*([1-9]\d*)/(odom|joint_states)")
 POD_TOPIC = "/fabflow/pods/poses"
 POD_FRAME_TIMEOUT = 2.0
+WORKER_TOPIC = "/fabflow/workers/poses"
 ARM_JOINTS = (
     "arm_shoulder_pan_joint", "arm_shoulder_lift_joint", "arm_elbow_joint",
     "arm_wrist_1_joint", "arm_wrist_2_joint", "arm_wrist_3_joint", "gripper_stroke_joint",
@@ -21,6 +22,7 @@ class Poses:
         self.values = {}
         self.arm = {}
         self.pod_frame = None
+        self.worker_frame = None
         self.lock = threading.Lock()
 
     def receive_pose(self, robot, message):
@@ -88,6 +90,23 @@ class Poses:
         with self.lock:
             self.pod_frame = time.monotonic(), frame
 
+    def receive_workers(self, message):
+        """Isaac 작업자 자세 (2026-12-17): {stamp, frame_id: world, scene_id, workers: [{id, position, yaw, state}]}"""
+        try:
+            packet = json.loads(message.data)
+            if not isinstance(packet, dict) or packet.get("frame_id") != "world" or not finite_number(packet.get("stamp")):
+                return
+            workers = []
+            for worker in packet.get("workers") or []:
+                if (isinstance(worker, dict) and isinstance(worker.get("id"), str) and finite_vector(worker.get("position"), 3)
+                        and finite_number(worker.get("yaw")) and worker.get("state") in ("walking", "yielding", "idle")):
+                    workers.append(dict(id=worker["id"], position=worker["position"], yaw=worker["yaw"], state=worker["state"]))
+        except (ValueError, TypeError):
+            return
+        frame = dict(stamp=packet["stamp"], frame_id="world", scene_id=packet.get("scene_id"), workers=workers)
+        with self.lock:
+            self.worker_frame = time.monotonic(), frame
+
     def snapshot(self):
         now = time.monotonic()
         with self.lock:
@@ -102,7 +121,10 @@ class Poses:
             pod_frame = None
             if self.pod_frame and now - self.pod_frame[0] < POD_FRAME_TIMEOUT:
                 pod_frame = self.pod_frame[1]
-            return {"poses": poses, "pod_frame": pod_frame}
+            worker_frame = None
+            if self.worker_frame and now - self.worker_frame[0] < POD_FRAME_TIMEOUT:
+                worker_frame = self.worker_frame[1]
+            return {"poses": poses, "pod_frame": pod_frame, "worker_frame": worker_frame}
 
 
 def finite_number(value):
@@ -127,6 +149,7 @@ def start_ros(poses):
     node = rclpy.create_node("fabflow_3dx_pose_reader")
     topics = {
         POD_TOPIC: node.create_subscription(String, POD_TOPIC, poses.receive_pods, qos_profile_sensor_data),
+        WORKER_TOPIC: node.create_subscription(String, WORKER_TOPIC, poses.receive_workers, qos_profile_sensor_data),
     }
     sources = {
         "odom": ("nav_msgs/msg/Odometry", Odometry, poses.receive_pose),

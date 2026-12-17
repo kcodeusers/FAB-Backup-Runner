@@ -33,7 +33,7 @@ def main():
         while True:
             t0 = time.monotonic()
             packet = poses.snapshot()
-            if packet["poses"] or packet["pod_frame"]:
+            if packet["poses"] or packet["pod_frame"] or packet["worker_frame"]:
                 try:
                     req = urllib.request.Request(url, data=json.dumps(packet).encode(), headers={"Content-Type": "application/json"})
                     urllib.request.urlopen(req, timeout=1.0).read()

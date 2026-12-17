@@ -152,4 +152,11 @@ export interface Telemetry {
     scene_id: string | null;
     pods: PodPose[];
   } | null;
+  /** Isaac 작업자 자세 (/fabflow/workers/poses). position 은 발밑 [x, y, z] m, yaw 는 월드 Z축 rad */
+  worker_frame?: {
+    stamp: number;
+    frame_id: 'world';
+    scene_id: string | null;
+    workers: {id: string; position: [number, number, number]; yaw: number; state: 'walking' | 'yielding' | 'idle'}[];
+  } | null;
 }

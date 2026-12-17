@@ -47,6 +47,24 @@ export function ControlBar({mapMode}: {mapMode: "2d" | "3d"}) {
               <option value="4">4개</option>
             </select>
           </label>
+          <label title="충전소(c1~c4)에 세워 두는 로봇. 물리 · 카메라 없이 모양만 놓습니다.">충전소
+            <select id="cfg-parked" defaultValue="0" disabled>
+              <option value="0">0대</option>
+              <option value="1">1대</option>
+              <option value="2">2대</option>
+              <option value="3">3대</option>
+              <option value="4">4대</option>
+            </select>
+          </label>
+          <label title="공장 안을 돌아다니는 작업자(사람). 물리 없이 모양만 움직이고, 로봇은 센서로 보고 피합니다.">작업자
+            <select id="cfg-workers" defaultValue="0" disabled>
+              <option value="0">0명</option>
+              <option value="1">1명</option>
+              <option value="2">2명</option>
+              <option value="3">3명</option>
+              <option value="4">4명</option>
+            </select>
+          </label>
           <label className="chk-label">
             <input type="checkbox" id="cfg-gui" defaultChecked disabled />
             <span>Isaac 화면</span>

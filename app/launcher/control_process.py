@@ -33,7 +33,7 @@ class ControlLauncher:
         self.state_dir = state_dir
         self.api_socket = api_socket
         self.config_file = state_dir / "run_config.json"
-        self.config = {"run_id": "", "state": "stop", "amrs": 4, "capacity": 1, "gui": True}
+        self.config = {"run_id": "", "state": "stop", "amrs": 4, "capacity": 1, "gui": True, "parked": 0, "workers": 0}
         self.process = None
         self.operation = None
         self.worker = None
@@ -103,7 +103,7 @@ class ControlLauncher:
             self.restart_after = time.monotonic() + settle
         self._write_config(state="stop", run_id="", error=error)
 
-    def _start(self, amrs, capacity, gui):
+    def _start(self, amrs, capacity, gui, parked=0, workers=0):
         with self.lock:
             self._mark_stopped()
         self._stop_process()
@@ -136,7 +136,7 @@ class ControlLauncher:
                 break
             if self._api_ready():
                 with self.lock:
-                    self._write_config(state="run", run_id=run_id, amrs=amrs, capacity=capacity, gui=gui)
+                    self._write_config(state="run", run_id=run_id, amrs=amrs, capacity=capacity, gui=gui, parked=parked, workers=workers)
                 return
             self.closing.wait(0.5)
         if not self.closing.is_set():
