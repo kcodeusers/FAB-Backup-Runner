@@ -65,7 +65,7 @@ def serve(args, state_dir):
                 server.RequestHandlerClass = partial(
                     DashboardBridge, frontend_port=frontend_port, launcher=launcher, poses=poses,
                 )
-                print(f"3DX 관제실: http://{args.host}:{args.port}/", flush=True)
+                print(f"FabFlow 3D 관제 시스템: http://{args.host}:{args.port}/", flush=True)
                 server.serve_forever()
             finally:
                 launcher.close()

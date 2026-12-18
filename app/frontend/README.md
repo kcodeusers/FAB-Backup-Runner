@@ -11,7 +11,7 @@ app/
 │   ├── src/components/        # 관제 패널
 │   ├── src/features/          # Three.js 뷰어
 │   └── public/                # 웹용 GLB, 설비·데모 데이터
-├── 3DX/                       # 3DEXPERIENCE용 OBJ·MTL과 에셋 변환 도구
+├── Three.js/                  # 3DEXPERIENCE용 OBJ·MTL과 에셋 변환 도구
 ├── launcher/                  # 8000에서 화면과 FastAPI·ROS 요청 연결
 └── backend/                   # 관제 FastAPI, 배차·재고·공정과 SQLite
 ```
@@ -66,4 +66,4 @@ python3 app/launcher/ctl_launcher.py --ros
 - `visible=false`인 공정 내부 Pod는 장면에서 숨긴다. 미완·완료 색상은 FastAPI의 스토커 종류와 장비 공정 상태로 확인하고 운반 중 유지한다. 공정 색을 확인할 수 없는 Pod는 회색으로 표시한다. 최근 Pod 프레임이 없거나 관제와 Isaac의 `scene_id`가 다르면 표시가 대기 상태로 바뀐다. 재고 팝업은 FastAPI의 논리 재고를 표시한다.
 - **데모 모드**에서는 저장된 픽업·운반·하역 계획을 재생한다. **관제 모드**에서는 Isaac이 발행한 AMR·팔·Pod 데이터를 표시한다.
 
-[3DX 에셋과 변환 도구](../3DX/README.md)
+[3DX 에셋과 변환 도구](../Three.js/README.md)
