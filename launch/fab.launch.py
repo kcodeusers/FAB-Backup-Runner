@@ -57,7 +57,8 @@ ARGS = [
     ("split_vision", "local", "local | remote: 손목 비전을 AI 노트북에서 (FAB_SPLIT_VISION)"),
     ("state_dir", "", "role:=control 의 런처 상태 폴더 (빈 값 = app/launcher)"),
     ("ros_telemetry", "false", "role:=control: 런처가 ROS 로 로봇 · Pod 자세를 읽음 (ctl_launcher.py --ros)"),
-    ("robots", "1 2 3 4", "role:=ai: 맡을 로봇 번호들"),
+    ("robots", "auto", "role:=ai: 맡을 로봇 번호들. auto 면 Isaac 이 알려 주는 주행 설정(/fabflow/nav_config)을 따름 "
+                       "(주행 · 카메라 화면은 그 로봇들, 비전 서버는 Isaac 창구가 쓰는 하나). 예전처럼 정하려면 \"1 2 3 4\""),
     ("ai_work", "~/fab_ai_work", "role:=ai: 기록 폴더"),
     ("vision_domain", "179", "role:=ai / split_vision:=remote: 손목 비전이 쓰는 ROS 도메인"),
     ("view_port", "8095", "role:=ai: 카메라 화면 포트"),
@@ -170,21 +171,26 @@ def ai_actions(c):
     비전: 로봇마다 비전 서버 + 비전 노드, 카메라 화면 하나. 비전용 파이썬이 없으면 카메라 화면만"""
     work = Path(os.path.expanduser(c["ai_work"]))
     work.mkdir(parents=True, exist_ok=True)
-    nav_names = [f"amr_0{n}" for n in c["robots"].split()]
-    arm_names = [f"amr_{n}" for n in c["robots"].split()]
+    auto = c["robots"].strip().lower() == "auto"
+    numbers = [] if auto else c["robots"].split()
+    nav_names = [f"amr_0{n}" for n in numbers]
+    arm_names = [f"amr_{n}" for n in numbers]
+    # auto: 비전 서버는 Isaac 쪽 창구(vision_remote.py)가 모든 로봇 요청을 보내는 이름 하나만 (FAB_VISION_AMR, 기본 amr_1)
+    server_names = [os.environ.get("FAB_VISION_AMR", "amr_1")] if auto else arm_names
     vision_root = Path(os.environ.get("VISION_ROOT", REPO / "src/vision/pod_vision"))
     vpy = Path(os.environ.get("VISION_PY", vision_root / ".venv_vision/bin/python"))
     if not os.access(vpy, os.X_OK):
         vpy = SECOND / ".venv_vision/bin/python"
-    actions = [LogInfo(msg=f"AI · 주행 노트북: 주행 도메인 {c['domain']} / 로봇 {' '.join(nav_names)} / 작업폴더 {work}"),
+    who = "Isaac 주행 설정을 따름 (auto)" if auto else " ".join(nav_names)
+    actions = [LogInfo(msg=f"AI · 주행 노트북: 주행 도메인 {c['domain']} / 로봇 {who} / 작업폴더 {work}"),
                ExecuteProcess(cmd=["/usr/bin/python3", "-B", str(SECOND / "distributed/nav_remote_runner.py"), "--root", str(REPO)],
                               name="nav", env=net_env(c["domain"]), output="screen", sigterm_timeout="10")]
     view = ["python3", "-B", str(SECOND / "distributed/vision_view.py"), str(work), "--port", c["view_port"],
-            "--depth", *nav_names, "--live", *arm_names]
+            "--depth", *nav_names, "--live", *arm_names] + (["--follow-config"] if auto else [])
     if os.environ.get("FAB_AI_VISION", "1") != "0" and os.access(vpy, os.X_OK):
         actions.append(LogInfo(msg=f"비전(YOLO) 켬: {vpy}"))
         venv = dict(net_env(c["vision_domain"]), FAB_COLOR="1")
-        for amr in arm_names:
+        for amr in server_names:
             folder = work / amr
             folder.mkdir(parents=True, exist_ok=True)
             for leftover in ("stop", "ready"):
@@ -202,7 +208,7 @@ def ai_actions(c):
     actions.append(LogInfo(msg=f"카메라 화면: http://127.0.0.1:{c['view_port']}/   (다른 컴퓨터에서는 http://이 노트북 주소:{c['view_port']}/)"))
 
     def stop_files(_event, _context):
-        for amr in arm_names:                       # 예전 laptop_vision.sh 의 끝내기: 작업폴더/<로봇>/stop
+        for amr in server_names:                    # 예전 laptop_vision.sh 의 끝내기: 작업폴더/<로봇>/stop
             if (work / amr).is_dir():
                 (work / amr / "stop").write_text("stop")
     actions.append(RegisterEventHandler(OnShutdown(on_shutdown=stop_files)))
