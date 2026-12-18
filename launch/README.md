@@ -36,10 +36,17 @@ ros2 launch launch/fab.launch.py role:=isaac amrs:=4 prepare_only:=true output:=
 
 # 노트북 셋: 관제(10.10.0.5) / Isaac / AI · 주행
 ros2 launch launch/fab.launch.py role:=control api_host:=10.10.0.5                        # 관제 노트북
-ros2 launch launch/fab.launch.py role:=ai robots:="1 2 3 4"                               # AI · 주행 노트북
-ros2 launch launch/fab.launch.py role:=isaac url:=http://10.10.0.5:8000 amrs:=4 \
+ros2 launch launch/fab.launch.py role:=ai                                                 # AI · 주행 노트북
+ros2 launch launch/fab.launch.py role:=isaac url:=http://10.10.0.5:8000 \
     split_nav:=remote split_vision:=remote method:=H2C:yolo11s_pose                       # Isaac 노트북
 ```
+
+Isaac 은 관제 화면에서 [시작]한 설정(로봇 대수 · 로봇당 Pod 수 · GUI)을 `/launcher/status` 에서 읽어
+`amrs` · `capacity` · `gui` 를 자동으로 맞춘다(`match_control:=true` 기본). 값이 다르면 관제가 409 로 Isaac 을
+거부하기 때문이다. 런처 없이 `role:=api` 로만 켠 관제면 launch 인자 그대로 쓴다. 끄려면 `match_control:=false`.
+AI 노트북은 `robots:=auto`(기본)면 Isaac 이 알려 주는 주행 설정(`/fabflow/nav_config`)의 로봇으로 주행과 카메라 화면을
+맞추고, 비전 서버는 Isaac 창구가 모든 로봇 요청을 보내는 하나(`FAB_VISION_AMR`, 기본 `amr_1`)만 띄운다.
+예전처럼 로봇마다 비전 서버를 띄우려면 `robots:="1 2 3 4"`.
 
 ## 예전 명령 -> `ros2 launch`
 

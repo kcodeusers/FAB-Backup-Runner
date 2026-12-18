@@ -45,6 +45,8 @@ ARGS = [
     ("api_host", "127.0.0.1", "관제 API · 런처가 여는 주소 (FAB_API_HOST)"),
     ("api_port", "8000", "관제 API · 런처 포트 (FAB_API_PORT)"),
     ("api_wait_s", "60", "Isaac 시작 전 관제 API 준비를 기다리는 시간 (초)"),
+    ("match_control", "true", "Isaac 이 관제 화면(런처)에서 [시작]한 설정(대수 amrs · 로봇당 Pod capacity · GUI)을 읽어 자동으로 맞춤. "
+                              "런처 없이 관제 API 만 켠 경우는 launch 인자 그대로"),
     ("domain", "150", "ROS 도메인 (ROS_DOMAIN_ID)"),
     ("capacity", "1", "AMR 한 대가 싣는 Pod 수 1~4 (FAB_AMR_CAPACITY)"),
     ("given_inputs", "false", "시험 설정을 만들지 않고 환경 변수 FAB_STATIONS · FAB_FLEET_TRIAL · FAB_ARM_STATIONS · FAB_TOOL_PORTS 파일을 씀 "
@@ -55,7 +57,8 @@ ARGS = [
     ("split_vision", "local", "local | remote: 손목 비전을 AI 노트북에서 (FAB_SPLIT_VISION)"),
     ("state_dir", "", "role:=control 의 런처 상태 폴더 (빈 값 = app/launcher)"),
     ("ros_telemetry", "false", "role:=control: 런처가 ROS 로 로봇 · Pod 자세를 읽음 (ctl_launcher.py --ros)"),
-    ("robots", "1 2 3 4", "role:=ai: 맡을 로봇 번호들"),
+    ("robots", "auto", "role:=ai: 맡을 로봇 번호들. auto 면 Isaac 이 알려 주는 주행 설정(/fabflow/nav_config)을 따름 "
+                       "(주행 · 카메라 화면은 그 로봇들, 비전 서버는 Isaac 창구가 쓰는 하나). 예전처럼 정하려면 \"1 2 3 4\""),
     ("ai_work", "~/fab_ai_work", "role:=ai: 기록 폴더"),
     ("vision_domain", "179", "role:=ai / split_vision:=remote: 손목 비전이 쓰는 ROS 도메인"),
     ("view_port", "8095", "role:=ai: 카메라 화면 포트"),
@@ -84,7 +87,38 @@ def api_process(c):
                           additional_env=env, output="screen", sigterm_timeout="10")
 
 
-def isaac_actions(c):
+def control_config(url):
+    """관제 런처(app/launcher)가 [시작] 때 정한 설정. 런처 없이 API 만 켰거나 정지 상태면 None."""
+    import json
+    import urllib.request
+    try:
+        with urllib.request.urlopen(url.rstrip("/") + "/launcher/status", timeout=3) as response:
+            config = json.load(response).get("config") or {}
+    except (OSError, ValueError):
+        return None
+    return config if config.get("state") == "run" else None
+
+
+def matched(c):
+    """match_control:=true 면 관제 화면 설정으로 amrs · capacity · gui 를 덮어씀 (다르면 관제가 409 로 Isaac 을 거부하므로)."""
+    if not truthy(c["match_control"]):
+        return dict(c), []
+    config = control_config(c["url"])
+    if config is None:
+        return dict(c), [LogInfo(msg="관제 화면(런처) 설정을 못 읽음 -> launch 인자 그대로 (amrs · capacity · gui)")]
+    out, notes = dict(c), []
+    for key, value in (("amrs", str(config.get("amrs", c["amrs"]))), ("capacity", str(config.get("capacity", c["capacity"]))),
+                       ("gui", "true" if config.get("gui") else "false")):
+        if str(out[key]).lower() != value.lower():
+            notes.append(f"{key} {out[key]} -> {value}")
+        out[key] = value
+    if config.get("parked"):
+        notes.append(f"관제 설정의 충전소 대기 로봇 {config['parked']}대는 이 실행에서 따로 처리하지 않음")
+    text = "관제 화면 설정에 맞춤: 로봇 {amrs}대, 로봇당 Pod {capacity}개, GUI {gui}".format(**out)
+    return out, [LogInfo(msg=text + (" (" + ", ".join(notes) + ")" if notes else ""))]
+
+
+def isaac_process(c):
     env = dict(common_env(c), FAB_URL=c["url"])
     if c["split_nav"] == "remote":
         env["FAB_SPLIT_NAV"] = "remote"
@@ -100,17 +134,27 @@ def isaac_actions(c):
         command += ["--method", c["method"]]
     if c["output"]:
         command += ["--output", os.path.expanduser(c["output"])]
-    isaac = ExecuteProcess(cmd=command, name="isaac", additional_env=env, output="screen", sigterm_timeout="20")
+    return ExecuteProcess(cmd=command, name="isaac", additional_env=env, output="screen", sigterm_timeout="20")
+
+
+def isaac_actions(c):
+    """Isaac 쪽. 관제 API 준비 확인 -> (관제 화면 설정 읽어 맞춤) -> Isaac. 끝 조건은 Isaac 실행이 끝날 때."""
     if truthy(c["prepare_only"]):
+        isaac = isaac_process(c)
         return [isaac], isaac
     wait = ExecuteProcess(cmd=["python3", "-B", CLI, "wait-api", c["url"], "--timeout", c["api_wait_s"]],
                           name="wait_api", output="screen")
 
+    def isaac_done(event, _context):
+        return [EmitEvent(event=Shutdown(reason="isaac 본체 종료"))]
+
     def after_wait(event, _context):
         if event.returncode != 0:
             return [LogInfo(msg="관제 API 가 준비되지 않아 Isaac 을 시작하지 않습니다."), EmitEvent(event=Shutdown(reason="api not ready"))]
-        return [isaac]
-    return [wait, RegisterEventHandler(OnProcessExit(target_action=wait, on_exit=after_wait))], isaac
+        settings, notes = matched(c)
+        isaac = isaac_process(settings)
+        return notes + [isaac, RegisterEventHandler(OnProcessExit(target_action=isaac, on_exit=isaac_done))]
+    return [wait, RegisterEventHandler(OnProcessExit(target_action=wait, on_exit=after_wait))], None
 
 
 def net_env(domain):
@@ -127,21 +171,26 @@ def ai_actions(c):
     비전: 로봇마다 비전 서버 + 비전 노드, 카메라 화면 하나. 비전용 파이썬이 없으면 카메라 화면만"""
     work = Path(os.path.expanduser(c["ai_work"]))
     work.mkdir(parents=True, exist_ok=True)
-    nav_names = [f"amr_0{n}" for n in c["robots"].split()]
-    arm_names = [f"amr_{n}" for n in c["robots"].split()]
+    auto = c["robots"].strip().lower() == "auto"
+    numbers = [] if auto else c["robots"].split()
+    nav_names = [f"amr_0{n}" for n in numbers]
+    arm_names = [f"amr_{n}" for n in numbers]
+    # auto: 비전 서버는 Isaac 쪽 창구(vision_remote.py)가 모든 로봇 요청을 보내는 이름 하나만 (FAB_VISION_AMR, 기본 amr_1)
+    server_names = [os.environ.get("FAB_VISION_AMR", "amr_1")] if auto else arm_names
     vision_root = Path(os.environ.get("VISION_ROOT", REPO / "src/vision/pod_vision"))
     vpy = Path(os.environ.get("VISION_PY", vision_root / ".venv_vision/bin/python"))
     if not os.access(vpy, os.X_OK):
         vpy = SECOND / ".venv_vision/bin/python"
-    actions = [LogInfo(msg=f"AI · 주행 노트북: 주행 도메인 {c['domain']} / 로봇 {' '.join(nav_names)} / 작업폴더 {work}"),
+    who = "Isaac 주행 설정을 따름 (auto)" if auto else " ".join(nav_names)
+    actions = [LogInfo(msg=f"AI · 주행 노트북: 주행 도메인 {c['domain']} / 로봇 {who} / 작업폴더 {work}"),
                ExecuteProcess(cmd=["/usr/bin/python3", "-B", str(SECOND / "distributed/nav_remote_runner.py"), "--root", str(REPO)],
                               name="nav", env=net_env(c["domain"]), output="screen", sigterm_timeout="10")]
     view = ["python3", "-B", str(SECOND / "distributed/vision_view.py"), str(work), "--port", c["view_port"],
-            "--depth", *nav_names, "--live", *arm_names]
+            "--depth", *nav_names, "--live", *arm_names] + (["--follow-config"] if auto else [])
     if os.environ.get("FAB_AI_VISION", "1") != "0" and os.access(vpy, os.X_OK):
         actions.append(LogInfo(msg=f"비전(YOLO) 켬: {vpy}"))
         venv = dict(net_env(c["vision_domain"]), FAB_COLOR="1")
-        for amr in arm_names:
+        for amr in server_names:
             folder = work / amr
             folder.mkdir(parents=True, exist_ok=True)
             for leftover in ("stop", "ready"):
@@ -159,7 +208,7 @@ def ai_actions(c):
     actions.append(LogInfo(msg=f"카메라 화면: http://127.0.0.1:{c['view_port']}/   (다른 컴퓨터에서는 http://이 노트북 주소:{c['view_port']}/)"))
 
     def stop_files(_event, _context):
-        for amr in arm_names:                       # 예전 laptop_vision.sh 의 끝내기: 작업폴더/<로봇>/stop
+        for amr in server_names:                    # 예전 laptop_vision.sh 의 끝내기: 작업폴더/<로봇>/stop
             if (work / amr).is_dir():
                 (work / amr / "stop").write_text("stop")
     actions.append(RegisterEventHandler(OnShutdown(on_shutdown=stop_files)))
@@ -185,7 +234,7 @@ def setup(context):
         actions, main = isaac_actions(c)
     elif role == "all":
         api = api_process(c)
-        rest, main = isaac_actions(c)
+        rest, main = isaac_actions(c)      # 준비 확인을 거치면 main=None, Isaac 종료 처리는 isaac_actions 안에서
         actions = ([] if truthy(c["prepare_only"]) else [api]) + rest
     elif role == "bridge":
         main = ExecuteProcess(cmd=["python3", "-B", CLI, "bridge", "--amrs", c["amrs"], "--amr", c["amr"]], name=f"bridge_{c['amr']}",
@@ -196,8 +245,9 @@ def setup(context):
         main = actions[1]
     else:
         raise RuntimeError(f"role 은 all | control | api | isaac | bridge | ai 중 하나: {role}")
-    actions.append(RegisterEventHandler(OnProcessExit(
-        target_action=main, on_exit=[EmitEvent(event=Shutdown(reason=f"{role} 본체 종료"))])))
+    if main is not None:
+        actions.append(RegisterEventHandler(OnProcessExit(
+            target_action=main, on_exit=[EmitEvent(event=Shutdown(reason=f"{role} 본체 종료"))])))
     return actions
 
 

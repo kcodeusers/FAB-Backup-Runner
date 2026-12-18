@@ -7,6 +7,8 @@
     python3 distributed/vision_view.py 작업폴더 [--port 8095] [--no-open] [--depth amr_01 amr_02 ...]
 
 --live: 손목 카메라 실시간 장면(/fabflow/amr_N/wrist/live, Isaac 을 FAB_WRIST_LIVE=1 로 켰을 때)도 같이 보여 줌. 로봇 이름은 amr_1 ...
+--follow-config: 로봇 목록을 손으로 주지 않고, Isaac 이 알려 주는 주행 설정(/fabflow/nav_config)의 로봇으로 깊이 · 손목 실시간을
+따라 붙임 (관제 화면에서 고른 대수가 바뀌어도 그대로 따라감).
 --depth: 주행용 깊이 카메라(로봇마다 앞 · 뒤, /amr_0N/camera_front|rear/depth/image_raw)도 같이 보여 줌. ROS 환경(도메인 · 통신 범위)이
 잡힌 터미널에서 켜야 함. 가까울수록 붉게, 멀수록 푸르게 칠함 (0.2 ~ 6 m).
 """
@@ -22,6 +24,7 @@ STARTED = time.time()
 LIVE = {}                        # "amr_1" -> (받은 시각, 정보 dict, JPEG 바이트)
 DEPTH = {}                       # "amr_01/front" -> (받은 시각, 높이, 너비, 깊이 바이트)
 DEPTH_LOCK = threading.Lock()
+WATCH = {"depth": [], "live": []}  # 지금 구독 중인 로봇: 깊이는 주행 이름(amr_01), 손목 실시간은 팔 이름(amr_1)
 
 
 def depth_png(h, w, raw):
@@ -42,7 +45,7 @@ def depth_png(h, w, raw):
             + chunk(b"IDAT", zlib.compress(rows, 1)) + chunk(b"IEND", b""))
 
 
-def start_depth(robots, live=()):
+def start_depth(robots, live=(), follow=False):
     import rclpy
     from rclpy.executors import SingleThreadedExecutor
     from rclpy.qos import qos_profile_sensor_data
@@ -68,15 +71,36 @@ def start_depth(robots, live=()):
                 LIVE[d["amr"]] = (time.time(), d, jpg)
         except Exception:
             pass
-    for r in live:
-        node.create_subscription(String, f"/fabflow/{r}/wrist/live", keep_live, qos_profile_sensor_data)
-    for r in robots:
-        for side in ("front", "rear"):
-            node.create_subscription(Image, f"/{r}/camera_{side}/depth/image_raw", keep(f"{r}/{side}"), qos_profile_sensor_data)
+    def watch(depth, wrist):
+        """아직 안 붙인 로봇만 새로 구독 (한 번 붙인 구독은 그대로 둠)"""
+        new_live = [r for r in wrist if r not in WATCH["live"]]
+        new_depth = [r for r in depth if r not in WATCH["depth"]]
+        for r in new_live:
+            node.create_subscription(String, f"/fabflow/{r}/wrist/live", keep_live, qos_profile_sensor_data)
+        for r in new_depth:
+            for side in ("front", "rear"):
+                node.create_subscription(Image, f"/{r}/camera_{side}/depth/image_raw", keep(f"{r}/{side}"), qos_profile_sensor_data)
+        with DEPTH_LOCK:
+            WATCH["live"] += new_live
+            WATCH["depth"] += new_depth
+        if new_live or new_depth:
+            print(f"[비전 화면] 깊이 카메라 구독: {' '.join(WATCH['depth'])} / 손목 실시간: {' '.join(WATCH['live'])}", flush=True)
+    watch(list(robots), list(live))
+    if follow:
+        from rclpy.qos import DurabilityPolicy, QoSProfile, ReliabilityPolicy
+        latch = QoSProfile(depth=1, reliability=ReliabilityPolicy.RELIABLE, durability=DurabilityPolicy.TRANSIENT_LOCAL)
+
+        def on_cfg(m):
+            try:
+                names = list(json.loads(m.data).get("robots", []))         # 주행 이름 amr_01 ...
+            except (ValueError, AttributeError):
+                return
+            watch(names, [f"amr_{int(n.rsplit('_', 1)[1])}" for n in names if n.rsplit("_", 1)[-1].isdigit()])
+        node.create_subscription(String, "/fabflow/nav_config", on_cfg, latch)
+        print("[비전 화면] 로봇 목록은 /fabflow/nav_config 를 따름", flush=True)
     ex = SingleThreadedExecutor()
     ex.add_node(node)
     threading.Thread(target=ex.spin, daemon=True).start()
-    print(f"[비전 화면] 깊이 카메라 {len(robots) * 2}대 구독: {' '.join(robots)} / 손목 실시간 {len(live)}대", flush=True)
 
 
 PAGE = """<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>AI 비전 결과</title><style>
@@ -145,18 +169,21 @@ def main():
     ap.add_argument("--no-open", action="store_true")
     ap.add_argument("--depth", nargs="*", default=[], help="깊이 카메라를 볼 로봇 (주행 이름 amr_01 ...)")
     ap.add_argument("--live", nargs="*", default=[], help="손목 카메라 실시간 장면을 볼 로봇 (amr_1 ...)")
+    ap.add_argument("--follow-config", action="store_true", help="로봇 목록을 /fabflow/nav_config 에서 받아 따라감")
     a = ap.parse_args()
-    depth_keys = [f"{r}/{s_}" for r in a.depth for s_ in ("front", "rear")]
-    if a.depth or a.live:
+
+    def depth_keys():
+        return [f"{r}/{s_}" for r in WATCH["depth"] for s_ in ("front", "rear")]
+    if a.depth or a.live or a.follow_config:
         try:
-            start_depth(a.depth, a.live)
+            start_depth(a.depth, a.live, follow=a.follow_config)
         except Exception as e:
             print(f"[비전 화면] 깊이 카메라를 못 붙임 (ROS 환경 확인): {e!r}", flush=True)
     W = Path(a.work).resolve()
 
     def robots():
         names = sorted(p.name for p in W.iterdir() if p.is_dir() and p.name.startswith("amr_")) if W.is_dir() else []
-        return sorted(set(names) | set(a.live))
+        return sorted(set(names) | set(WATCH["live"]))
 
     def find(name, ext):
         """로봇 이름의 최신 결과 파일: 어느 폴더에 왔든 요청 이름으로 나눠 둔 view_<로봇>.* 중 가장 새것, 없으면 그 로봇 폴더의 view_latest.*"""
@@ -202,9 +229,9 @@ def main():
             if path == "/depth":
                 now = time.time()
                 with DEPTH_LOCK:
-                    out = {k: (round(now - DEPTH[k][0], 1) if k in DEPTH else None) for k in depth_keys}
+                    out = {k: (round(now - DEPTH[k][0], 1) if k in DEPTH else None) for k in depth_keys()}
                 return self.send(200, "application/json", json.dumps(out).encode())
-            if path.startswith("/depth/") and path[7:] in depth_keys:
+            if path.startswith("/depth/") and path[7:] in depth_keys():
                 with DEPTH_LOCK:
                     got = DEPTH.get(path[7:])
                 if got:
