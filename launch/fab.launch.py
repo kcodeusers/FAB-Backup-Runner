@@ -45,6 +45,8 @@ ARGS = [
     ("api_host", "127.0.0.1", "관제 API · 런처가 여는 주소 (FAB_API_HOST)"),
     ("api_port", "8000", "관제 API · 런처 포트 (FAB_API_PORT)"),
     ("api_wait_s", "60", "Isaac 시작 전 관제 API 준비를 기다리는 시간 (초)"),
+    ("match_control", "true", "Isaac 이 관제 화면(런처)에서 [시작]한 설정(대수 amrs · 로봇당 Pod capacity · GUI)을 읽어 자동으로 맞춤. "
+                              "런처 없이 관제 API 만 켠 경우는 launch 인자 그대로"),
     ("domain", "150", "ROS 도메인 (ROS_DOMAIN_ID)"),
     ("capacity", "1", "AMR 한 대가 싣는 Pod 수 1~4 (FAB_AMR_CAPACITY)"),
     ("given_inputs", "false", "시험 설정을 만들지 않고 환경 변수 FAB_STATIONS · FAB_FLEET_TRIAL · FAB_ARM_STATIONS · FAB_TOOL_PORTS 파일을 씀 "
@@ -84,7 +86,38 @@ def api_process(c):
                           additional_env=env, output="screen", sigterm_timeout="10")
 
 
-def isaac_actions(c):
+def control_config(url):
+    """관제 런처(app/launcher)가 [시작] 때 정한 설정. 런처 없이 API 만 켰거나 정지 상태면 None."""
+    import json
+    import urllib.request
+    try:
+        with urllib.request.urlopen(url.rstrip("/") + "/launcher/status", timeout=3) as response:
+            config = json.load(response).get("config") or {}
+    except (OSError, ValueError):
+        return None
+    return config if config.get("state") == "run" else None
+
+
+def matched(c):
+    """match_control:=true 면 관제 화면 설정으로 amrs · capacity · gui 를 덮어씀 (다르면 관제가 409 로 Isaac 을 거부하므로)."""
+    if not truthy(c["match_control"]):
+        return dict(c), []
+    config = control_config(c["url"])
+    if config is None:
+        return dict(c), [LogInfo(msg="관제 화면(런처) 설정을 못 읽음 -> launch 인자 그대로 (amrs · capacity · gui)")]
+    out, notes = dict(c), []
+    for key, value in (("amrs", str(config.get("amrs", c["amrs"]))), ("capacity", str(config.get("capacity", c["capacity"]))),
+                       ("gui", "true" if config.get("gui") else "false")):
+        if str(out[key]).lower() != value.lower():
+            notes.append(f"{key} {out[key]} -> {value}")
+        out[key] = value
+    if config.get("parked"):
+        notes.append(f"관제 설정의 충전소 대기 로봇 {config['parked']}대는 이 실행에서 따로 처리하지 않음")
+    text = "관제 화면 설정에 맞춤: 로봇 {amrs}대, 로봇당 Pod {capacity}개, GUI {gui}".format(**out)
+    return out, [LogInfo(msg=text + (" (" + ", ".join(notes) + ")" if notes else ""))]
+
+
+def isaac_process(c):
     env = dict(common_env(c), FAB_URL=c["url"])
     if c["split_nav"] == "remote":
         env["FAB_SPLIT_NAV"] = "remote"
@@ -100,17 +133,27 @@ def isaac_actions(c):
         command += ["--method", c["method"]]
     if c["output"]:
         command += ["--output", os.path.expanduser(c["output"])]
-    isaac = ExecuteProcess(cmd=command, name="isaac", additional_env=env, output="screen", sigterm_timeout="20")
+    return ExecuteProcess(cmd=command, name="isaac", additional_env=env, output="screen", sigterm_timeout="20")
+
+
+def isaac_actions(c):
+    """Isaac 쪽. 관제 API 준비 확인 -> (관제 화면 설정 읽어 맞춤) -> Isaac. 끝 조건은 Isaac 실행이 끝날 때."""
     if truthy(c["prepare_only"]):
+        isaac = isaac_process(c)
         return [isaac], isaac
     wait = ExecuteProcess(cmd=["python3", "-B", CLI, "wait-api", c["url"], "--timeout", c["api_wait_s"]],
                           name="wait_api", output="screen")
 
+    def isaac_done(event, _context):
+        return [EmitEvent(event=Shutdown(reason="isaac 본체 종료"))]
+
     def after_wait(event, _context):
         if event.returncode != 0:
             return [LogInfo(msg="관제 API 가 준비되지 않아 Isaac 을 시작하지 않습니다."), EmitEvent(event=Shutdown(reason="api not ready"))]
-        return [isaac]
-    return [wait, RegisterEventHandler(OnProcessExit(target_action=wait, on_exit=after_wait))], isaac
+        settings, notes = matched(c)
+        isaac = isaac_process(settings)
+        return notes + [isaac, RegisterEventHandler(OnProcessExit(target_action=isaac, on_exit=isaac_done))]
+    return [wait, RegisterEventHandler(OnProcessExit(target_action=wait, on_exit=after_wait))], None
 
 
 def net_env(domain):
@@ -185,7 +228,7 @@ def setup(context):
         actions, main = isaac_actions(c)
     elif role == "all":
         api = api_process(c)
-        rest, main = isaac_actions(c)
+        rest, main = isaac_actions(c)      # 준비 확인을 거치면 main=None, Isaac 종료 처리는 isaac_actions 안에서
         actions = ([] if truthy(c["prepare_only"]) else [api]) + rest
     elif role == "bridge":
         main = ExecuteProcess(cmd=["python3", "-B", CLI, "bridge", "--amrs", c["amrs"], "--amr", c["amr"]], name=f"bridge_{c['amr']}",
@@ -196,8 +239,9 @@ def setup(context):
         main = actions[1]
     else:
         raise RuntimeError(f"role 은 all | control | api | isaac | bridge | ai 중 하나: {role}")
-    actions.append(RegisterEventHandler(OnProcessExit(
-        target_action=main, on_exit=[EmitEvent(event=Shutdown(reason=f"{role} 본체 종료"))])))
+    if main is not None:
+        actions.append(RegisterEventHandler(OnProcessExit(
+            target_action=main, on_exit=[EmitEvent(event=Shutdown(reason=f"{role} 본체 종료"))])))
     return actions
 
 

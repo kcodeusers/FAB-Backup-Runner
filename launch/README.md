@@ -37,9 +37,13 @@ ros2 launch launch/fab.launch.py role:=isaac amrs:=4 prepare_only:=true output:=
 # 노트북 셋: 관제(10.10.0.5) / Isaac / AI · 주행
 ros2 launch launch/fab.launch.py role:=control api_host:=10.10.0.5                        # 관제 노트북
 ros2 launch launch/fab.launch.py role:=ai robots:="1 2 3 4"                               # AI · 주행 노트북
-ros2 launch launch/fab.launch.py role:=isaac url:=http://10.10.0.5:8000 amrs:=4 \
+ros2 launch launch/fab.launch.py role:=isaac url:=http://10.10.0.5:8000 \
     split_nav:=remote split_vision:=remote method:=H2C:yolo11s_pose                       # Isaac 노트북
 ```
+
+Isaac 은 관제 화면에서 [시작]한 설정(로봇 대수 · 로봇당 Pod 수 · GUI)을 `/launcher/status` 에서 읽어
+`amrs` · `capacity` · `gui` 를 자동으로 맞춘다(`match_control:=true` 기본). 값이 다르면 관제가 409 로 Isaac 을
+거부하기 때문이다. 런처 없이 `role:=api` 로만 켠 관제면 launch 인자 그대로 쓴다. 끄려면 `match_control:=false`.
 
 ## 예전 명령 -> `ros2 launch`
 
