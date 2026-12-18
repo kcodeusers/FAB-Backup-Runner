@@ -3,7 +3,8 @@
 - **담당**: 최희범
 - **하는 일**: 로봇 3대 작업 + 1대 충전소 대기로, 선반 적재 -> 장비 놓고 집기 -> 반납 선반 하역을 한 Isaac 에서 끝까지 돌린다
 - **상태 (2026-12-16)**: 개인 작업 폴더(`~/workspace/semi_fab`)의 최신본을 옮긴 것. 경로가 그 폴더 기준이라 **이 위치에서 바로 실행되지는 않는다**
-- **관제 운전**: `run/auto_fleet.sh`가 이 폴더의 `tools/run_control_trial.py`를 호출한다.
+- **관제 운전**: `ros2 launch launch/fab.launch.py` ([launch/README.md](../../../launch/README.md))가 `src/fab_run/fleet.py`를 호출한다
+  (예전 `run/auto_fleet.sh` -> `tools/run_control_trial.py`, 지금은 `legacy_integration/` 에 보관).
   2차 Isaac 팔 실행기와 FBR 주행을 사용하고, 관제가 이동·적재·하역 작업을 배정한다.
   관제 실행에는 레포의 팔 계획과 비전 경로를 사용한다. [관제 실행 절차](../../../run/README.md)
 
@@ -43,7 +44,7 @@ distributed/ : 손목 비전 · 센서를 ROS 토픽 너머로 나눠 돌리기 
 | 기능 | 관제 쪽 (`integration_1st`) | 이 폴더 | 합칠 때 |
 |---|---|---|---|
 | 로봇 여러 대 구조 | `FleetArmHook` · `robot_io` | 첫 로봇 + 동료 목록(`--peers`) | 관제 쪽 구조를 바탕으로 |
-| 실행기 | `tools/run_integrated_trial.py` (`run/auto_fleet.sh` · `run/dual_trial.py` 가 부름) | `tools/run_fleet_trial.py` | 관제 실행기에 아래 기능을 옮김 |
+| 실행기 | `tools/run_integrated_trial.py` (1차 통합 시험. 관제 운전은 `src/fab_run/fleet.py`) | `tools/run_fleet_trial.py` | 관제 실행기에 아래 기능을 옮김 |
 | 스토커 재고 · 장비 주기 · 작업 허가 감시 | 있음 (`fab_stocker_inventory.py` · `fab_tool_cycle.py`) | 없음 | 그대로 유지 |
 | 프레임 절감 (Fabric · 그리기 30 Hz · 찍을 때만 카메라 · 서 있는 로봇 물리 제외) | 없음 | 있음 (기본값) | 옮김 |
 | 주행 | 팀 기준 주행 | 12-15 주행 묶음 + 수정 | 정해야 함 |

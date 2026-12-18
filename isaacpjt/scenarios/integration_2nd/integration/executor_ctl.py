@@ -8,7 +8,7 @@
   - Isaac 이 잠깐 멈춰도(위치 신호 끊김) FAB_ODOM_STALL(기본 5 s)까지는 정지 명령만 내고 기다림. 팀은 1 s 에 고장 처리
 팔에 일을 시키는 것은 관제(브릿지 -> 팔 서버)가 하므로 executor_load.py 의 LoadPods 호출 부분은 넣지 않음.
 
-tools/run_control_trial.py 가 실행 폴더에 팀 실행기를 team_executor.py 로, 이 파일을 executor.py 로 복사함 (팀 원본은 그대로).
+src/fab_run/fleet.py (ros2 launch launch/fab.launch.py) 가 실행 폴더에 팀 실행기를 team_executor.py 로, 이 파일을 executor.py 로 복사함 (팀 원본은 그대로).
     python3 executor.py --run-dir RUN --backend
 """
 import argparse

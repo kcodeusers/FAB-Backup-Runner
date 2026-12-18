@@ -222,6 +222,9 @@ class JobClient:
             if job is not None and event.get("kind") == "feedback" and job.feedback_callback is not None:
                 value = decode(self.job_type.Feedback, event["data"])
                 job.feedback_callback(SimpleNamespace(feedback=value))
+            elif job is not None and event.get("kind") == "done":
+                # 종료 알림: 주기를 기다리지 않고 바로 결과를 조회합니다 (결과 확정은 여전히 서명된 조회 결과로만).
+                self.poll_results()
         except (KeyError, OverflowError, ValueError) as error:
             self.node.get_logger().warning(f"FabFlow 작업 메시지 처리 실패: {error}")
 
@@ -328,6 +331,7 @@ class JobServer:
             if job.status == GoalStatus.STATUS_EXECUTING:
                 job.abort()
             self.store_result(job, result)
+            self.publish(job.id, "done", result)
         except Exception as error:
             self.node.get_logger().error(f"FabFlow 작업 실행 실패: {error}")
             job.abort()

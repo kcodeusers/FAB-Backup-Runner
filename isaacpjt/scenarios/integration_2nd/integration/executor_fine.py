@@ -2,7 +2,7 @@
 독립 실행의 내 실행기(executor_load.py)에 있던 보정이 빠져 있었음:
   - 옆걸음 미세 도킹(FineCmd): 없으면 도킹 목표 14 mm 앞에서 제자리 회전을 되풀이하며 30 s 넘게 못 끝냄 (ctl_four1 amr_01)
   - 느린 시뮬에서 마지막 명령 다시 보내기
-tools/run_control_trial.py 가 실행 폴더로 복사되는 실행기 사본에 install() 호출 한 줄을 넣음. 팀 원본은 건드리지 않음.
+관제 운전 실행기(executor_ctl.py, 팀 실행기 상속)가 생성자에서 FineCmd · side_shift 를 얹음. 팀 원본은 건드리지 않음.
 FineCmd 는 executor_load.py 의 것과 같은 코드 (고칠 때 두 곳 같이)
 """
 import math

@@ -166,12 +166,13 @@ class DualFleetConfiguration(unittest.TestCase):
             output = Path(tmp) / "managed"
             env = {key: value for key, value in os.environ.items()
                    if key not in {"FAB_FLEET_TRIAL", "FAB_ARM_STATIONS", "FAB_TOOL_PORTS", "FAB_STATIONS"}}
-            run = subprocess.run(
-                ["bash", str(REPO / "run/auto_fleet.sh"), "--amrs", "4", "--full-site",
-                 "--output", str(output), "--prepare-only"],
+            # 예전 run/auto_fleet.sh = run/dual_trial.py isaac --low-resource --with-bridges (ros2 launch launch/fab.launch.py role:=isaac)
+            subprocess.run(
+                [sys.executable, str(REPO / "run/dual_trial.py"), "isaac", "--low-resource", "--with-bridges",
+                 "--amrs", "4", "--full-site", "--output", str(output), "--prepare-only"],
                 check=True, capture_output=True, text=True, env=env,
             )
-            readiness = json.loads(run.stdout.split("\n", 1)[1])
+            readiness = json.loads((output / "integration_readiness.json").read_text())
             self.assertEqual(readiness["integration"], "integration_2nd")
             self.assertEqual(readiness["navigation"], "fbr_nav")
             self.assertEqual(Path(readiness["isaac_entrypoint"]),
@@ -198,7 +199,8 @@ class DualFleetConfiguration(unittest.TestCase):
             self.assertEqual(readiness["vision_method"], "H2C:yolo11s_pose")
             self.assertEqual(len(readiness["equipment"]), 8)
             self.assertTrue(readiness["gui"])
-            self.assertEqual(readiness["arm_plans_retained_for_dock_geometry"], ["tool_DOX10"])
+            # 관제 정차표와 Isaac 팔 계획이 같은 폴더(stations_dual_home)라 옛 도킹을 남겨 둔 계획이 없음
+            self.assertEqual(readiness.get("arm_plans_retained_for_dock_geometry", []), [])
             for config in [output / "profile/config/smoke.json", *output.glob("peers/*/profile/config/smoke.json")]:
                 profile = json.loads(config.read_text())
                 angles = profile["agreed_travel_posture"]["positions_rad"]
@@ -208,9 +210,10 @@ class DualFleetConfiguration(unittest.TestCase):
                 self.assertEqual(profile["dock_obstacle_guard"]["limiter_period_s"], 1 / 120)
                 self.assertEqual(profile["navigation_speed_control"]["resume_source"], "fbr")
                 self.assertFalse(profile["right_hand_preference"])
+                self.assertEqual(profile["navigation_backend"], "fbr")
             arms = json.loads((output / "profile/arm_stations.json").read_text())
             for name, arm in arms.items():
-                expected = "stations" if name == "tool_DOX10" else "stations_dual_home"
+                expected = "stations_dual_home"
                 self.assertEqual(Path(arm["pkl"]).parent.name, expected)
                 self.assertTrue(all(Path(plan).parent.name == expected for plan in arm["templates"].values()))
 
@@ -222,7 +225,7 @@ class DualFleetConfiguration(unittest.TestCase):
                  "--full-site", "--output", str(output), "--prepare-only"],
                 check=True, capture_output=True, text=True,
             )
-            readiness = json.loads(result.stdout.split("\n", 1)[1])
+            readiness = json.loads((output / "integration_readiness.json").read_text())
             profile = json.loads((output / "profile/config/smoke.json").read_text())
             table = json.loads(Path(readiness["station_table"]).read_text())["facilities"]
             expected = {f"{name}{index}" for name, count in (("s", 8), ("tool", 8), ("d", 5))

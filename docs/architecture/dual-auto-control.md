@@ -62,7 +62,7 @@
 관제 PC에서는 dual 전용 DB와 유선 IP를 지정하고 시작한다.
 
 ```bash
-FAB_API_HOST=192.168.1.20 FAB_DB="$PWD/fab-dual-test.sqlite3" bash run/auto_api.sh
+FAB_DB="$PWD/fab-dual-test.sqlite3" ros2 launch launch/fab.launch.py role:=api given_inputs:=true domain:=151 api_host:=192.168.1.20
 ```
 
 Isaac 노트북에서 ROS 인터페이스를 빌드한 뒤 브리지를 실행한다. 위 IP는 관제 PC의 실제 유선 IP로 바꾼다.
@@ -77,7 +77,8 @@ FAB_FLEET=1 FAB_BRIDGE_AMRS=amr_1 bash run/bridge.sh
 터미널 3: 자식 프로세스 없이 입력 조합을 먼저 확인한다.
 
 ```bash
-bash run/auto_fleet.sh --output /tmp/fab-dual-auto-prepare --prepare-only
+ros2 launch launch/fab.launch.py role:=isaac given_inputs:=true full_site:=false domain:=151 low_resource:=false with_bridges:=false gui:=true \
+    prepare_only:=true output:=/tmp/fab-dual-auto-prepare
 ```
 
 `integration_readiness.json`의 환경·로봇·지도·정차표 경로와 작업 기준을 확인한다. 출력 폴더는 새 경로여야 한다.
@@ -85,7 +86,8 @@ bash run/auto_fleet.sh --output /tmp/fab-dual-auto-prepare --prepare-only
 실제 Isaac 설치(`FAB_ISAAC_SIM`), 비전 Python(`--vision-python` 또는 `FAB_VISION_PYTHON`), 빌드한 ROS 인터페이스(`FAB_IFACE`), 모델·팔 계획을 준비한 뒤 실행한다.
 
 ```bash
-bash run/auto_fleet.sh --output /tmp/fab-dual-auto-run1 --gui
+ros2 launch launch/fab.launch.py role:=isaac given_inputs:=true full_site:=false domain:=151 low_resource:=false with_bridges:=false gui:=true \
+    url:=http://192.168.1.20:8000 output:=/tmp/fab-dual-auto-run1
 ```
 
 `fab_interfaces`는 `ament_python` 패키지로 빌드한다. 이전 CMake 빌드가 설치된 노트북에서는 [새 overlay 빌드 방법](../../src/fab_interfaces/README.md)에 따라 `FAB_IFACE`를 지정하고, Isaac 통합 실행기와 브리지 모두 수정된 코드를 사용한다. 기존 실행 스크립트는 이 overlay 설정을 그대로 읽는다.
@@ -99,7 +101,7 @@ bash run/auto_fleet.sh --output /tmp/fab-dual-auto-run1 --gui
 
 ## PR #41 리뷰 후 인증·장면 복구 계약
 
-기존 수동 실행의 지도 기본값은 `legacy`다. `run/auto_api.sh`만 dual과 자동 배차를 명시한다. 잘못된 자동 배차/지도 조합은 DB에 모드를 쓰기 전에 거부한다.
+기존 수동 실행의 지도 기본값은 `legacy`다. 관제 API 입구(`src/fab_run/cli.py api`, 예전 `run/auto_api.sh`)만 dual과 자동 배차를 명시한다. 잘못된 자동 배차/지도 조합은 DB에 모드를 쓰기 전에 거부한다.
 
 기본 실행은 같은 LAN에서 앱 인증 없이 접근한다. 관제 PC를 공유 네트워크에 열면 해당 주소에 접근 가능한 클라이언트가 명령을 제출할 수 있다. 인증이 필요한 구성은 기존 `FAB_OPERATOR_PASSWORD`, `FAB_BRIDGE_TOKENS`, `FAB_SCENE_TOKEN`을 함께 설정한다. 이 구성에서 운영자는 Basic 인증을 사용하고, 장면 보고는 `FAB_SCENE_TOKEN` Bearer 인증을 사용한다. Isaac이 장면 토큰을 전송하는 주소는 HTTPS 또는 루프백 HTTP여야 하며 HTTP 리다이렉트는 따르지 않는다.
 

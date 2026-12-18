@@ -19,8 +19,12 @@ from pathlib import Path
 
 import numpy as np
 
-REPO = Path(__file__).resolve().parents[3]
+# semi_fab 얹음본: 이 파일은 팀 저장소 밖(semi_fab/integration/fbr_nav_v2)에 있으므로 저장소 뿌리를 환경 변수로 받음
+REPO = Path(os.environ["FBR_REPO"]) if os.environ.get("FBR_REPO") else Path(__file__).resolve().parents[3]
 ASSET = REPO / "isaacpjt/amr_arm"
+if os.environ.get("FBR_ASSET"):                 # semi_fab 12-16: 한도를 바꾼 실행용 사본 폴더 (FAB_TIME_SCALE, tools/run_fleet_trial.py)
+    ASSET = Path(os.environ["FBR_ASSET"])
+TS = float(os.environ.get("FAB_TIME_SCALE", "1") or 1)   # 보여 주기용 빠른 재생 배율
 
 
 def _load(rel: str):
@@ -99,6 +103,8 @@ class RobotModel:
 
 def load_robot() -> RobotModel:
     m = RobotModel()
+    if TS != 1.0:                                # 설정 파일에 없는 기본값도 같은 배율로 (속도 x k, 가속 x k2)
+        m.v_max *= TS; m.v_rev *= TS; m.w_max *= TS; m.acc *= TS * TS; m.acc_w *= TS * TS; m.e_stop_dec *= TS * TS
     cfg = _load("config/robot.json")
     if cfg:
         if cfg['base'].get('drive')=='mecanum_4wd':
@@ -142,4 +148,7 @@ def load_robot() -> RobotModel:
             T[:2, :2] = [[math.cos(yaw), -math.sin(yaw)], [math.sin(yaw), math.cos(yaw)]]
             T[:3, 3] = [x, y, 0.17]
             m.lidars.append(Lidar(name, T))
+    acc_w = float(os.environ.get("FBR_ACC_W", "0") or 0)   # 회전 각가속 상한 (예전 fbr_nav_dual.py --acc-w, 0 = 그대로)
+    if acc_w > 0:
+        m.acc_w = min(m.acc_w, acc_w)
     return m

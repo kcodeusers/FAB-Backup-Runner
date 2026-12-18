@@ -1,11 +1,14 @@
-"""fbr_nav ROS 노드 (2차 통합): 팀 주행 실행기(src/navigation/tests/nav_profile/executor.py)가 쓰던 Nav2 자리를 대신한다.
+"""fbr_nav ROS 노드: 로봇 실행기(src/navigation/tests/nav_profile/executor.py, navigation_backend=fbr)의 주행을 맡는다.
 
---mode nav2 (기본, 팀 실행기와 함께):
-  /<ns>/navigate_to_pose        NavigateToPose Action 서버 — 목표(팀 approach 자세)까지 경로·회피·2대 교통을 fbr_nav 가 맡고,
-                                그 방향으로 서면 성공. 피드백 distance_remaining · estimated_time_remaining
-  /<ns>/cmd_vel_nav             fbr_nav 속도 명령 (팀 실행기가 안전 검사 뒤 cmd_vel 로 냄. 실행기가 유일한 cmd_vel 발행자)
-  /<ns>/bt_navigator/get_state  lifecycle GetState 서비스 (항상 active=3) — 실행기의 Nav2 준비 확인용
-  도킹(approach→dock), ARM_HOLD, 출발 허가, 안전 검사, motion_limiter 는 팀 코드 그대로.
+--mode executor (최종 통합, src/fab_run/nav.py 가 지정):
+  /<ns>/fbr_nav/goto            FbrGoto 작업 서버 (fab_interfaces 작업 전송, 관제 DeviceJob 과 같은 방식) — 목표(approach 자세)까지
+                                경로·회피·교통을 fbr_nav 가 맡고, 그 방향으로 서면 성공. 피드백 distance_remaining_m · estimated_time_remaining_s.
+                                실행기의 준비 확인은 이 작업 서버가 보이는지로 함
+  /<ns>/cmd_vel_nav             fbr_nav 속도 명령 (실행기가 안전 검사 뒤 cmd_vel 로 냄. 실행기가 유일한 cmd_vel 발행자)
+  /<ns>/local_costmap/costmap_raw  fbr_nav 감지 지도 (실행기 도킹 장애물 검사용, nav2_msgs/Costmap 메시지 형식)
+  도킹(approach→dock), ARM_HOLD, 출발 허가, 안전 검사, motion_limiter 는 실행기 그대로.
+
+--mode nav2 (기본값, 이전 통합의 독립 · 분리 시험용): 같은 일을 Nav2 NavigateToPose 액션 · 가짜 lifecycle get_state 로.
 
 --mode direct (팀 실행기 없이 혼자 시험할 때):
 
@@ -75,7 +78,7 @@ class FbrNavNode(Node):
         self.cmd = {n: (0.0, 0.0) for n in self.robots}
         self.job: dict[str, dict | None] = {n: None for n in self.robots}
         self.gen: dict[str, int] = {}
-        self.wait: dict[str, tuple] = {}            # NavigateToPose 기다리는 목표 (goal handle, Future)
+        self.wait: dict[str, tuple] = {}            # FbrGoto 기다리는 목표 (작업 handle, Future)
         self.payload: dict[str, float] = {}         # /<ns>/fbr_nav/payload_kg (실은 무게 → 가감속)
         self.lock = threading.Lock()
         self.pub_cmd, self.pub_state, self.pub_status = {}, {}, {}
@@ -84,11 +87,13 @@ class FbrNavNode(Node):
             self.create_subscription(String, f"/{n}/fbr_nav/goal", lambda m, n=n: self._goal(n, m), 10)
             self.create_subscription(Float32, f"/{n}/fbr_nav/payload_kg",
                                      lambda m, n=n: self.payload.__setitem__(n, float(m.data)), 10)
-            self.pub_cmd[n] = self.create_publisher(Twist, f"/{n}/cmd_vel_nav" if mode == "nav2" else f"/{n}/cmd_vel", 10)
-            if mode == "direct":
+            self.pub_cmd[n] = self.create_publisher(Twist, f"/{n}/cmd_vel" if self.mode == "direct" else f"/{n}/cmd_vel_nav", 10)
+            if self.mode == "direct":
                 self.pub_state[n] = self.create_publisher(String, f"/{n}/state", 10)
-            else:
+            elif self.mode == "nav2":
                 self._nav2_iface(n)
+            else:
+                self._executor_iface(n)
             self.pub_status[n] = self.create_publisher(String, f"/{n}/fbr_nav/status", 10)
             self.pub_people = getattr(self, "pub_people", {})
             self.pub_people[n] = self.create_publisher(String, f"/{n}/fbr_nav/people", 10)   # 실행기의 blocked_by_person 판단용
@@ -100,6 +105,11 @@ class FbrNavNode(Node):
         from rclpy.clock import Clock as RClock, ClockType
         self.create_timer(self.dt / 2, self.tick, callback_group=self.cbg, clock=RClock(clock_type=ClockType.STEADY_TIME))
         self.get_logger().info(f"fbr_nav 준비: {self.robots}, 정차 {len(self.table.stops)}곳")
+        try:                                   # 관제 배차용 예상 시간 표 (integ/eta_table.py, FAB_ETA=0 으로 끔)
+            from integ import eta_table
+            self.eta = eta_table.attach(self)
+        except Exception as e:                 # noqa: BLE001 - 표가 없어도 주행은 그대로
+            self.get_logger().warning(f"[예상 시간] 붙이지 못함: {e!r}")
 
     def sim_t(self):
         return self.get_clock().now().nanoseconds * 1e-9
@@ -139,9 +149,9 @@ class FbrNavNode(Node):
         w0 = time.perf_counter()
         w1 = w0
         self._tick()
-        if self.mode == "nav2" and len(self.pose) == len(self.robots):
+        if self.mode != "direct" and len(self.pose) == len(self.robots):
             for n in self.robots:
-                self._ntp_poll(n)
+                self._goto_poll(n) if self.mode == "executor" else self._ntp_poll(n)
             t = self.sim_t()
             if t - getattr(self, "_cost_t", -1e9) >= 0.2:          # 5 Hz
                 self._cost_t = t
@@ -163,6 +173,21 @@ class FbrNavNode(Node):
                                    f"step avg {a_[:, 1].mean():.1f} max {a_[:, 1].max():.0f}")
             self._prof = []
 
+    def _why_text(self, n):
+        """상태 줄에 붙이는 멈춤 이유 (2026-12-16): 주행 중인데 명령이 0 일 때 양보 · 막힘 · 보호정지 중 무엇인지"""
+        nav = self.fleet.navs[n]
+        if nav.state in ("IDLE", "ARRIVED"):
+            return ""
+        inf = getattr(nav, "info", None) or {}
+        why = [k for k in ("estop", "guard", "yield", "blocked", "escape") if inf.get(k)]
+        tr = nav.traffic
+        if tr is not None:
+            if n in getattr(tr, "yield_to", {}):
+                why.append("yield_to=" + str(tr.yield_to[n]))
+            if n in getattr(tr, "retreat", {}):
+                why.append("retreat")
+        return " [" + ",".join(why) + " plan=" + str(len(getattr(nav, "plan", None) or [])) + "]"
+
     def _tick(self):
         t = self.sim_t()
         if t <= 0 or len(self.pose) < len(self.robots):
@@ -174,7 +199,8 @@ class FbrNavNode(Node):
             self._log_t = t
             self.get_logger().info(" | ".join(
                 f"{n} {self.fleet.navs[n].state} ({self.pose[n][0]:.2f},{self.pose[n][1]:.2f},{math.degrees(self.pose[n][2]):.0f}) "
-                f"cmd ({self.cmd[n][0]:.2f},{self.cmd[n][1]:.2f})" for n in self.robots) + f" t={t:.1f}")
+                f"cmd ({self.cmd[n][0]:.2f},{self.cmd[n][1]:.2f}) vy {getattr(self, 'vy_out', {}).get(n, 0.0):+.2f}"
+                f"{self._why_text(n)}" for n in self.robots) + f" t={t:.1f}")
         tm = self.fleet.tm
         moving = {n for n in self.robots if self.job[n] and self.fleet.navs[n].state not in ("ARRIVED", "FAILED", "IDLE")}
         self._moving = moving
@@ -194,6 +220,14 @@ class FbrNavNode(Node):
             self.cmd[n] = (v, w)
             tw = Twist()
             tw.linear.x, tw.angular.z = float(v), float(w)
+            # semi_fab 얹음본 (2026-12-15): 병진 혼합(fbr_nav/holonomic.py)이 정한 차체 옆 속도도 내보냄.
+            # 팀 노드는 앞 속도 · 회전만 보내 병진 모드가 계산한 nav.vy 가 로봇에 안 갔음. 주행 중이 아니면 0
+            if n in moving:
+                tw.linear.y = float(getattr(nav, "vy", 0.0))
+            else:
+                nav.vy = 0.0
+            self.vy_out = getattr(self, "vy_out", {})
+            self.vy_out[n] = tw.linear.y
             self.pub_cmd[n].publish(tw)
             if n in self.pub_state:
                 st = ("DOCKING" if nav.state in DOCK_STATES else "NAVIGATING") if n in moving else \
@@ -212,7 +246,57 @@ class FbrNavNode(Node):
                                  "t": round(t - j["t0"], 1), "pose": [round(x, 3), round(y, 3), round(math.degrees(th), 2)],
                                  "meas_v": round(self.meas.get(n, (0, 0))[0], 3), "err": err})
 
-    # ---- Nav2 자리 (팀 실행기용) ---------------------------------------------------
+    # ---- 실행기 연결 (FbrGoto 작업 + 도킹 검사용 감지 지도) ----------------------------
+    def _executor_iface(self, n):
+        from fab_interfaces.action import FbrGoto
+        from fab_interfaces.transport import JobServer
+        self.Goto = FbrGoto
+        # 실행기 도킹 장애물 검사(dock_obstacle_guard)가 읽는 local_costmap/costmap_raw 를 fbr_nav 감지 지도로 낸다
+        from nav2_msgs.msg import Costmap
+        from rclpy.qos import DurabilityPolicy, QoSProfile, ReliabilityPolicy
+        self.Costmap = Costmap
+        self.pub_cost = getattr(self, "pub_cost", {})
+        self.pub_cost[n] = self.create_publisher(Costmap, f"/{n}/local_costmap/costmap_raw", QoSProfile(
+            depth=1, reliability=ReliabilityPolicy.RELIABLE, durability=DurabilityPolicy.TRANSIENT_LOCAL))
+        self.goto_servers = getattr(self, "goto_servers", {})
+        self.goto_servers[n] = JobServer(self, FbrGoto, f"/{n}/fbr_nav/goto",
+                                         functools.partial(self._goto_execute, n),     # 비동기 함수 그대로 (lambda 면 await 안 됨)
+                                         goal_callback=lambda g: GoalResponse.ACCEPT,
+                                         cancel_callback=lambda gh: CancelResponse.ACCEPT)
+
+    async def _goto_execute(self, n, gh):
+        """단일 스레드 실행기 + 비동기: 결과는 tick 이 미래(Future)에 채운다.
+        (다중 스레드로 기다리면 numpy 와 GIL 다툼으로 제어 한 번이 11 s 까지 밀림, 2026-12-14)"""
+        from rclpy.task import Future
+        g = gh.request
+        goal = (g.x, g.y, math.degrees(g.yaw))
+        gen = self.gen[n] = self.gen.get(n, 0) + 1
+        old = self.wait.get(n)
+        if old and not old[1].done():
+            old[1].set_result("replaced")
+        self.fleet.navs[n].set_goal((goal[0], goal[1], math.radians(goal[2])), payload_kg=self.payload.get(n),
+                                    approach_only=True)
+        self.job[n] = {"id": f"goto{gen}", "station": None, "goal": goal, "t0": self.sim_t()}
+        fut = Future()
+        self.wait[n] = (gh, fut)
+        self.get_logger().info(f"{n} FbrGoto → ({goal[0]:.3f}, {goal[1]:.3f}, {goal[2]:.1f}°)")
+        outcome = await fut
+        res = self.Goto.Result()
+        if self.gen[n] == gen:
+            self.job[n] = None
+            self.cmd[n] = (0.0, 0.0)
+        if outcome == "succeeded":
+            gh.succeed()
+        elif outcome == "canceled":
+            self.fleet.navs[n].state = "IDLE"
+            gh.canceled()
+        else:
+            res.error_code, res.error_msg = 106, f"fbr_nav {outcome}"
+            gh.abort()
+        self.get_logger().info(f"{n} FbrGoto {outcome}")
+        return res
+
+    # ---- 예전 Nav2 자리 (--mode nav2: 이전 통합의 독립 · 분리 시험 tools/run_fleet_trial.py 등. 최종 통합은 --mode executor) ---------------------------------------------------
     def _nav2_iface(self, n):
         from lifecycle_msgs.srv import GetState
         from nav2_msgs.action import NavigateToPose
@@ -300,7 +384,7 @@ class FbrNavNode(Node):
             nav.perception.update(t)
         people = [tr for tr in nav.perception.tracks if tr.moving] + nav.standing_people(t)
         if t - self.__dict__.setdefault("_diag_t", {}).get(n, -1e9) >= 5.0 and people:
-            # 진단: 사람으로 본 자리의 감지 칸 (센서 · 높이 · 마지막 본 시각) — 사람이 떠난 뒤 남는 '유령' 원인 찾기 (17회차)
+            # 진단: 움직이거나 서 있는 물체(사람 · 다른 로봇 · 세워 둔 로봇 등)로 본 자리의 감지 칸 (센서 · 높이 · 마지막 본 시각) — 사람이 떠난 뒤 남는 '유령' 원인 찾기 (17회차)
             self._diag_t[n] = t
             ai, aj = cm.active()
             info = []
@@ -311,7 +395,7 @@ class FbrNavNode(Node):
                     ii, jj = ai[k], aj[k]
                     info.append(f"({tr.x:.2f},{tr.y:.2f}) mv={int(tr.moving)} cells={int(k.sum())} src={sorted(set(cm.src[ii, jj].tolist()))} "
                                 f"z={float(cm.zmax[ii, jj].max()):.2f} age={t - float(cm.last[ii, jj].max()):.1f}s hits={int(cm.hits[ii, jj].max())}")
-            self.get_logger().info(f"{n} 사람 진단 t={t:.1f}: " + "; ".join(info))
+            self.get_logger().info(f"{n} 물체 감지 t={t:.1f}: " + "; ".join(info))
         self.pub_people[n].publish(String(data=json.dumps([[round(tr.x, 3), round(tr.y, 3), round(tr.r, 3)] for tr in people])))
         if pad > 0:                                    # 사람 = 움직이는 추적 + 움직이던 자리에 멈춘 추적 (Navigator.standing_people)
             for tr in people:
@@ -328,6 +412,25 @@ class FbrNavNode(Node):
         md.origin.orientation.w = 1.0
         msg.data = (occ.astype(np.uint8) * 254).ravel().tolist()
         self.pub_cost[n].publish(msg)
+
+    def _goto_poll(self, n):
+        """tick 마다: 취소·도착·실패 확인, 피드백."""
+        w = self.wait.get(n)
+        if not w or w[1].done():
+            return
+        gh, fut = w
+        nav = self.fleet.navs[n]
+        if gh.is_cancel_requested:
+            fut.set_result("canceled")
+        elif nav.state == "ARRIVED":
+            fut.set_result("succeeded")
+        elif nav.state == "FAILED":
+            fut.set_result("failed")
+        else:
+            x, y, _ = self.pose[n]
+            goal = self.job[n]["goal"] if self.job[n] else (x, y)
+            rem = math.dist((x, y), goal[:2])
+            gh.publish_feedback(self.Goto.Feedback(distance_remaining_m=float(rem), estimated_time_remaining_s=float(rem / 0.4)))
 
     def _ntp_poll(self, n):
         """tick 마다: 취소·도착·실패 확인, 피드백."""
@@ -361,7 +464,8 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--robots", nargs="+", default=["amr_01", "amr_02"])
     ap.add_argument("--no-sensors", action="store_true")
-    ap.add_argument("--mode", choices=["nav2", "direct"], default="nav2")
+    ap.add_argument("--mode", choices=["executor", "nav2", "direct"], default="nav2",
+                    help="executor: 최종 통합 (FbrGoto 작업, src/fab_run/nav.py 가 줌) / nav2: 예전 Nav2 호환 (이전 통합 시험) / direct: 혼자")
     ap.add_argument("--person-pad", type=float, default=0.2,
                     help="costmap_raw(팀 도킹 장애물 검사용)에서 한 번이라도 움직인 물체(사람)를 이만큼 넓힘 m. 0 = 끔")
     a = ap.parse_args()

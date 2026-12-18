@@ -9,7 +9,7 @@
     실제로 선 자세와의 차이 Δ = T(명목 팔 받침) · T(실제 팔 받침)^-1 로 Pod 추정을 명목 좌표로 옮겨 계획 -> 관절 궤적은 그대로 씀
     (차체에 붙은 랙 · 팔은 같이 움직이므로 정확, 바닥에 고정된 장비 · 스토커 충돌 상자만 Δ 만큼 어긋남 — 도킹 오차 15 mm 이내)
 
-  관제 실행은 tools/run_control_trial.py, 독립 실행은 tools/run_fleet_trial.py
+  관제 실행은 src/fab_run/fleet.py (ros2 launch launch/fab.launch.py), 독립 실행은 tools/run_fleet_trial.py
 """
 import argparse
 import copy
