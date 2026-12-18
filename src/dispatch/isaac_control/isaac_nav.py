@@ -32,7 +32,7 @@ class NavFleet:
         self.tm = TrafficManager(self.robot)
         self.navs = {n: Navigator(n, mode, self.robot, self.tm) for n in names}
         for nv in self.navs.values():
-            nv.lateral_cmd = True          # 아래 적분이 차체 옆 속도(vy)까지 반영 → 병진 사용 가능
+            nv.lateral_cmd = os.environ.get("FBR_HOLO", "1") == "1"   # 아래 적분이 차체 옆 속도(vy)까지 반영 → 병진 사용 가능 (FBR_HOLO=0 이면 끔)
         self.vel = {n: (0.0, 0.0) for n in names}
         self.sensors = sensors
         self.actors = [m for m in movers if hasattr(m, "update")]

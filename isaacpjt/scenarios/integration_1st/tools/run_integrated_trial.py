@@ -7,9 +7,8 @@
 """
 import argparse
 import json
-import math
 import hashlib
-import pickle
+import math
 import sys
 import os
 import signal
@@ -31,31 +30,11 @@ from scene_contract import resolve_scene
 from fleet_integration import configure_fleet, validate_fleet_inputs
 ISAAC = Path(os.getenv("FAB_ISAAC_SIM", HOME / "isaacsim"))
 JOB_ROS = ["bash", str(TEAM / "run/job_ros.sh")]
-SECOND_TRAVEL_DEG = (-180., -90., -90., 90., -90., 0.)
 
 
-def second_arm_plans(arm_file, plan_dir):
-    arms = json.loads(arm_file.read_text())
-    retained = []
-    for name, arm in arms.items():
-        original = Path(arm["pkl"])
-        updated = (plan_dir / original.name).resolve(strict=True)
-        original_pose = pickle.loads(original.read_bytes())["robot_pose"]
-        updated_pose = pickle.loads(updated.read_bytes())["robot_pose"]
-        if not all(math.isclose(a, b, rel_tol=0., abs_tol=1e-6)
-                   for a, b in zip(original_pose, updated_pose, strict=True)):
-            # The API and navigation still use the original dock. The arm plans
-            # travel to/from the new joint posture from measured joints there.
-            retained.append(name)
-            continue
-        arm["pkl"] = str(updated)
-        arm["templates"] = {slot: str((plan_dir / Path(path).name).resolve(strict=True))
-                            for slot, path in arm.get("templates", {}).items()}
-    return arms, retained
-
-
-def main(scenario=SEMI):
-    second_integration = scenario != SEMI
+def main():
+    # 2차 통합(관제 운전)은 src/fab_run/fleet.py 로 옮김 (ros2 launch launch/fab.launch.py). 이 파일은 1차 통합(Nav2) 시험만.
+    scenario = SEMI
     p = argparse.ArgumentParser()
     p.add_argument("--output", type=Path, required=True)
     p.add_argument("--domain-id", type=int, default=178)
@@ -82,8 +61,6 @@ def main(scenario=SEMI):
     a = p.parse_args()
     if a.scene and a.environment:p.error("Use --scene or --environment, not both")
     fleet_runtime = a.fab_tool_ports is not None
-    if second_integration and not fleet_runtime:
-        p.error("2차 통합 관제 실행에는 fleet 정차표가 필요합니다.")
     if a.with_bridges and not fleet_runtime:
         p.error("--with-bridges requires a fleet profile")
     if fleet_runtime and not a.arm_stations:
@@ -116,10 +93,6 @@ def main(scenario=SEMI):
     cfg.update(team)
     cfg.update({k: v for k, v in json.loads(a.trial.read_text()).items() if not k.startswith("_")})
     cfg = configure_fleet(TEAM, cfg, a, fleet_runtime)
-    if second_integration:
-        cfg.setdefault("dock_control", {}).setdefault("fine_position_m", .05)
-        cfg.setdefault("navigation_speed_control", {})["resume_source"] = "fbr"
-        cfg["right_hand_preference"] = {}
     peers = cfg.get("test_robot_peers", [])
     if peers and (not fleet_runtime or model["base"]["drive"] != "mecanum_4wd"):
         p.error("다중 AMR 팔 실행은 메카넘 fleet 프로필에서 지원합니다.")
@@ -136,12 +109,7 @@ def main(scenario=SEMI):
                 p.error(f"AMR {index} initial_pose에 유효한 x, y, yaw를 지정하세요.")
         cfg["peer_robot_ids"] = [peer["robot_id"] for peer in peers]
         cfg["publish_clock"] = True
-    second_default_posture = second_integration and a.travel_posture_file is None
     if a.travel_posture_file:cfg['agreed_travel_posture']=json.loads(a.travel_posture_file.read_text())
-    if second_default_posture:
-        cfg["agreed_travel_posture"] = dict(joint_names=model["arm"]["joint_names"],
-                                             positions_rad=[math.radians(q) for q in SECOND_TRAVEL_DEG],
-                                             source="integration_2nd stations_dual_home")
     _,cfg=effective_configuration(TEAM / 'isaacpjt/amr_arm',cfg)
     cfg['scene']=resolve_scene(TEAM,cfg)
     load_runtime(cfg['asset_runtime']['root'])
@@ -157,11 +125,7 @@ def main(scenario=SEMI):
     import yaml
     map_path=Path(cfg['scene']['map_yaml']);map_spec=yaml.safe_load(map_path.read_text());map_spec['image']=str((map_path.parent/map_spec['image']).resolve(strict=True));(run/'map.yaml').write_text(yaml.safe_dump(map_spec))
     arm_file = profile / "arm_stations.json"
-    retained_arm_plans = []
-    if second_default_posture:
-        arms, retained_arm_plans = second_arm_plans(a.arm_stations, scenario / "runs/stations_dual_home")
-        arm_file.write_text(json.dumps(arms, indent=2))
-    elif a.arm_stations:
+    if a.arm_stations:
         shutil.copyfile(a.arm_stations, arm_file)
     else:
         stations = {}                                                     # 팔 정차 위치: 스토커 + 장비 4개 (격자 있는 랙 칸만)
@@ -211,9 +175,7 @@ def main(scenario=SEMI):
     readiness['gui'] = a.gui
     readiness['wrist_on_demand'] = a.wrist_on_demand
     readiness["integration"] = scenario.name
-    readiness["navigation"] = "fbr_nav" if second_integration else "nav2"
-    if second_default_posture:
-        readiness["arm_plans_retained_for_dock_geometry"] = retained_arm_plans
+    readiness["navigation"] = "nav2"
     isaac_entrypoint = scenario / "isaac/integrated_main.py"
     readiness["isaac_entrypoint"] = str(isaac_entrypoint)
     (out/'integration_readiness.json').write_text(json.dumps(readiness,indent=2))
@@ -232,10 +194,7 @@ def main(scenario=SEMI):
 
     env = os.environ.copy()
     env.pop("ROS_DISCOVERY_SERVER", None)
-    # 주행 판단을 다른 노트북에서 (semi_fab 2026-12-17): FAB_SPLIT_NAV=remote 이면 주행 프로그램을 여기서 안 띄우고, ROS 를 같은 망까지 엶.
-    # 다른 노트북에서는 distributed/laptop_nav.sh 를 먼저 켜 둠 (docs/노트북_분리_안내.md)
-    split_nav = os.environ.get("FAB_SPLIT_NAV", "local") == "remote"
-    dds_range = os.environ.get("FAB_DDS_RANGE") or ("SUBNET" if split_nav else "LOCALHOST")
+    dds_range = os.environ.get("FAB_DDS_RANGE") or "LOCALHOST"
     env.update(ROS_DOMAIN_ID=str(a.domain_id), ROS_AUTOMATIC_DISCOVERY_RANGE=dds_range, RMW_IMPLEMENTATION="rmw_fastrtps_cpp",
                AMR_RUN_DIR=str(run), PYTHONUNBUFFERED="1", PYTHONDONTWRITEBYTECODE="1", ROS_LOG_DIR=str(run / "ros_logs"),
                FASTDDS_BUILTIN_TRANSPORTS="UDPv4")
@@ -245,8 +204,6 @@ def main(scenario=SEMI):
     simenv.update(ROS_DISTRO="jazzy", LD_LIBRARY_PATH=str(ISAAC / "exts/isaacsim.ros2.bridge/jazzy/lib"))
     if fleet_runtime:
         simenv["FAB_STATION_TABLE_SHA256"] = hashlib.sha256(a.fleet_stations.read_bytes()).hexdigest()
-    if second_integration and a.gui and a.follow:
-        simenv["FAB_FOLLOW"] = "1"
     procs, handles = [], []
 
     def start(name, cmd, e, cwd=None, log_dir=run):
@@ -278,13 +235,7 @@ def main(scenario=SEMI):
                 sim_args += [arg, str(path.resolve())]
         if a.slot_check:
             sim_args.append("--slot-check")
-        if second_integration:
-            peer_args = [
-                f"{robot_id}:{spec['robot_prim']}:{amr}:{directory}"
-                for spec, (robot_id, amr, _, _), directory in zip(peers, robots[1:], vision_dirs[1:], strict=True)
-            ]
-            sim_args.extend(("--peers", ";".join(peer_args)))
-        elif a.shared_vision:
+        if a.shared_vision:
             sim_args.append("--shared-vision")
         if a.wrist_on_demand:
             sim_args.append("--wrist-on-demand")
@@ -309,27 +260,10 @@ def main(scenario=SEMI):
         navigators = []
         executors = []
         ros_command = ["bash", "-c", 'source /opt/ros/jazzy/setup.bash\nexec "$@"', "ros"]
-        if second_integration:
-            fbr = scenario / "integration/fbr_nav_dual.py"
-            nav_map = scenario / "integration/fleet/nav_map_dual.json"
-            if split_nav:
-                (run / "nav_remote.json").write_text(json.dumps({
-                    "run": run.parent.name + "@" + str(int(time.time())), "domain": a.domain_id, "range": dds_range, "robots": list(all_robot_ids),
-                    "switches": {k: v for k, v in sorted(env.items()) if k.startswith(("FAB_", "FBR_")) and "/" not in v}}, ensure_ascii=False, indent=1))
-                # 설정을 토픽(/fabflow/nav_config)으로 알림 -> 주행 노트북의 nav_remote_runner.py 가 같은 스위치로 주행 프로그램을 띄움
-                navigators.append(start("fbr_nav", [*ros_command, "/usr/bin/python3", "-B", str(scenario / "distributed/nav_config_pub.py"),
-                                                    "--file", str(run / "nav_remote.json")], env))
-            else:
-                navigators.append(start(
-                    "fbr_nav", [*ros_command, "/usr/bin/python3", "-B", str(fbr),
-                                "--team-root", str(TEAM), "--map", str(nav_map),
-                                "--robots", *all_robot_ids], env,
-                ))
         for robot_id, amr, robot_profile, robot_run in robots:
             robot_env = dict(env, AMR_RUN_DIR=str(robot_run), ROS_LOG_DIR=str(robot_run / "ros_logs"))
-            if not second_integration:
-                navigators.append(start("nav2", [*ros_command, "ros2", "launch", str(robot_profile / "navigation.launch.py")],
-                                        robot_env, log_dir=robot_run))
+            navigators.append(start("nav2", [*ros_command, "ros2", "launch", str(robot_profile / "navigation.launch.py")],
+                                    robot_env, log_dir=robot_run))
             start("observer", [*ros_command, "python3", "-B", str(robot_profile / "observe.py"),
                                      "--run-dir", str(robot_run)], robot_env, log_dir=robot_run)
             start("nav_trace", [*ros_command, "python3", "-B", str(NAV / "tests/trace_navigation.py"),
@@ -351,12 +285,15 @@ def main(scenario=SEMI):
                              *wait_flags, *all_robot_ids]
             if start("nav2_readiness", readiness_cmd, env).wait(timeout=30) != 0:
                 raise RuntimeError("주행 서버가 준비되지 않아 관제 브리지를 시작하지 못했습니다.")
+            sys.path.insert(0, str(TEAM / "src"))
+            from fab_run.cli import bridge_command
             configured_amrs = ",".join(amr for _, amr, _, _ in robots)
             for _, amr, _, robot_run in robots:
                 bridge_env = dict(env, FAB_FLEET="1", FAB_AMRS=configured_amrs, FAB_BRIDGE_AMRS=amr,
                                   FAB_PUBLISH_STATE="1" if amr == "amr_1" else "0",
                                   ROS_LOG_DIR=str(robot_run / "ros_logs"))
-                bridges.append(start("bridge", ["bash", str(TEAM / "run/bridge.sh")], bridge_env, log_dir=robot_run))
+                cwd, command = bridge_command(bridge_env)          # 예전 run/bridge.sh
+                bridges.append(start("bridge", command, bridge_env, cwd=cwd, log_dir=robot_run))
         deadline = time.monotonic() + cfg["wall_watchdog_s"]
         while all(exe.poll() is None for exe in executors) and time.monotonic() < deadline:
             if sim.poll() is not None or any(child.poll() is not None
@@ -371,7 +308,7 @@ def main(scenario=SEMI):
         summary = dict(output=str(out), isaac_exit=sim.poll(),
                        executor_exit=executors[0].poll(), nav2_exit=navigators[0].poll(),
                        robots={amr: dict(executor_exit=exe.poll(),
-                                         nav2_exit=navigators[0 if second_integration else index].poll())
+                                         nav2_exit=navigators[index].poll())
                                for index, ((_, amr, _, _), exe) in enumerate(zip(robots, executors, strict=True))})
         (out / "process_result.json").write_text(json.dumps(summary, indent=2))
         print(json.dumps(summary, indent=2))

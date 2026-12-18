@@ -96,7 +96,7 @@ def effective_configuration(asset,profile=None,candidate_root=None):
                 costmap.update(width=size, height=size)
         for key in ['near_obstacle_mps','avoidance_cruise_mps','turn_linear_mps']:
             if key in speed:speed[key]=min(float(speed[key]),v)
-        speed['turn_angular_rps']=min(float(speed['turn_angular_rps']),w)
+        if 'turn_angular_rps' in speed:speed['turn_angular_rps']=min(float(speed['turn_angular_rps']),w)
     if p.get('physics_candidate'):raise ValueError('cylinder_mesh_d500 is differential-only; select a mecanum profile')
     p['asset_runtime']={'root':str(runtime_root),'candidate':bool(candidate_root),'source_config_sha256':hashlib.sha256((runtime_root/'config/robot.json').read_bytes()).hexdigest(),'geometry_source':str(source),'physics_dt_s':dt,'command_timeout_s':float(cfg['runtime']['cmd_timeout_s']),'arm_joint_names':cfg['arm']['joint_names'],'limits':copy.deepcopy(limits),'translation_axis_budget_mps':axis_v,'status':'explicit_local_unmerged_candidate' if candidate_root else 'local_asset_v5_work_cycle' if cfg.get('work_pose_hold',{}).get('enabled') else 'main_runtime_API_must_be_checked'}
     return cfg,p

@@ -20,4 +20,7 @@ def profile() -> str:
 
 
 def nav_map_path() -> Path:
+    """FBR_MAP_FILE 이 있으면 그 지도 파일 (최종 통합: src/fab_run/nav.py 가 운전 지도로 지정)."""
+    if os.environ.get("FBR_MAP_FILE"):
+        return Path(os.environ["FBR_MAP_FILE"]).resolve(strict=True)
     return MAPS[profile()]

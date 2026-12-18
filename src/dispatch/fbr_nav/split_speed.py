@@ -28,6 +28,8 @@ import os
 
 import numpy as np
 
+from . import goal_brake as GB
+
 ON = os.environ.get("FBR_SPLIT", "1") == "1"
 HEAD_TOL = math.radians(3.0)
 LAT_TOL = 0.15        # 앞쪽 경로가 차 방향 직선에서 벗어나도 되는 옆 거리 m
@@ -182,7 +184,7 @@ def apply(nav, t, pose, v, w, out, dt):
     if ok:
         cap = math.sqrt(vm * vm + 2 * a * max(L - END_MARGIN, 0.0))
         tgt = nav._target()                               # 목표 쪽: 기본 판단과 같은 감속 곡선 (목표를 지나치지 않게)
-        cap = min(cap, math.sqrt(2 * a * max(math.dist(pose[:2], tgt[:2]) - 0.1, 0.0)) + 0.05)
+        cap = min(cap, GB.cap(a, math.dist(pose[:2], tgt[:2]), v, 0.1, 0.05))
         vt = min(max(v, out[0]) + a * dt, vf, cap)
         vt = max(vt, min(out[0], vm))
         movers = nav.movers()

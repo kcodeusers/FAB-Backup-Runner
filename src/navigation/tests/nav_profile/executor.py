@@ -7,15 +7,12 @@ from collections import deque
 from pathlib import Path
 import rclpy
 from rclpy.node import Node
-from rclpy.action import ActionClient
 from rclpy.executors import ExternalShutdownException
 from rclpy.parameter import Parameter
 from geometry_msgs.msg import Twist
 from nav_msgs.msg import Odometry
-from nav2_msgs.action import NavigateToPose, ComputePathToPose, FollowPath
 from std_msgs.msg import String, Bool
 from action_msgs.msg import GoalStatus
-from lifecycle_msgs.srv import GetState
 import sys
 from pathlib import Path
 _helpers=Path(__file__).resolve().parents[2]/'scripts'
@@ -23,6 +20,30 @@ if _helpers.is_dir():sys.path.insert(0,str(_helpers))
 from drive_contract import twist3,pack_twist
 from safety import (NAV_COMMAND_MAX_AGE_S, angle, fresh, dock_ok, departure_ok, within,
                     CommandLedger, DockHold, sample_at_clock, fine_dock_twist)
+
+
+def navigation_client(node, backend):
+    """주행 목표를 보낼 곳. fbr = FBR 주행 노드의 FbrGoto 작업 (최종 통합), nav2 = Nav2 NavigateToPose (예전 시험 경로).
+    둘 다 같은 꼴(send_goal_async · server_is_ready · 결과 status/error_code)이라 아래 실행기 코드는 같다."""
+    if backend == 'fbr':
+        from fab_interfaces.action import FbrGoto
+        from fab_interfaces.transport import JobClient
+        return JobClient(node, FbrGoto, 'fbr_nav/goto'), None
+    from rclpy.action import ActionClient
+    from nav2_msgs.action import NavigateToPose
+    from lifecycle_msgs.srv import GetState
+    return ActionClient(node, NavigateToPose, 'navigate_to_pose'), node.create_client(GetState, 'bt_navigator/get_state')
+
+
+def nav_retry_codes():
+    """우측 우회(right_hand_preference) 중 Nav2 가 경로를 못 찾았을 때의 오류 번호 (FBR 은 106 만 냄)."""
+    try:
+        from nav2_msgs.action import ComputePathToPose, FollowPath
+    except ImportError:
+        return ()
+    return (ComputePathToPose.Result.NO_VALID_PATH, ComputePathToPose.Result.GOAL_OCCUPIED,
+            ComputePathToPose.Result.START_OCCUPIED, FollowPath.Result.NO_VALID_CONTROL,
+            FollowPath.Result.FAILED_TO_MAKE_PROGRESS, FollowPath.Result.PATIENCE_EXCEEDED)
 
 
 class Executor(Node):
@@ -41,8 +62,8 @@ class Executor(Node):
         self.done_pub = self.create_publisher(Bool, 'smoke_finished', 10)
         self.create_subscription(Odometry, 'odom', self.odom, 10)
         self.create_subscription(Twist, 'cmd_vel_nav', self.nav_command, 10)
-        self.nav = ActionClient(self, NavigateToPose, 'navigate_to_pose')
-        self.nav_lifecycle = self.create_client(GetState, 'bt_navigator/get_state')
+        self.nav_backend = self.cfg.get('navigation_backend', 'nav2')
+        self.nav, self.nav_lifecycle = navigation_client(self, self.nav_backend)
         self.nav_active = False
         self.query_pending = False
         self.pose = None
@@ -216,12 +237,16 @@ class Executor(Node):
         # change the assigned station, ledger, job, docking or arm state.
         self.nav_stamp=-100.;self.nav_cmd=(0.,0.)
         self.nav_goal_purpose=purpose;self.nav_goal_sent_sim=self.now_s()
-        goal = NavigateToPose.Goal()
-        goal.pose.header.frame_id='map'
-        goal.pose.header.stamp = self.get_clock().now().to_msg()
-        goal.pose.pose.position.x,goal.pose.pose.position.y = pose[:2]
-        goal.pose.pose.orientation.z = math.sin(pose[2]/2)
-        goal.pose.pose.orientation.w = math.cos(pose[2]/2)
+        if self.nav_backend == 'fbr':
+            goal = self.nav.job_type.Goal(x=float(pose[0]), y=float(pose[1]), yaw=float(pose[2]), purpose=str(purpose))
+        else:
+            from nav2_msgs.action import NavigateToPose
+            goal = NavigateToPose.Goal()
+            goal.pose.header.frame_id='map'
+            goal.pose.header.stamp = self.get_clock().now().to_msg()
+            goal.pose.pose.position.x,goal.pose.pose.position.y = pose[:2]
+            goal.pose.pose.orientation.z = math.sin(pose[2]/2)
+            goal.pose.pose.orientation.w = math.cos(pose[2]/2)
         self.nav_feedback = None
         self.cancel_info = {}
         self.goal_generation += 1
@@ -258,11 +283,14 @@ class Executor(Node):
     def feedback(self, message, generation):
         if generation != self.goal_generation or self.state!='NAVIGATING': return
         f = message.feedback
-        remaining = float(f.distance_remaining)
-        eta = f.estimated_time_remaining.sec+f.estimated_time_remaining.nanosec/1e9
+        if self.nav_backend == 'fbr':
+            remaining, eta = float(f.distance_remaining_m), float(f.estimated_time_remaining_s)
+        else:
+            remaining = float(f.distance_remaining)
+            eta = f.estimated_time_remaining.sec+f.estimated_time_remaining.nanosec/1e9
         if not math.isfinite(remaining) or not math.isfinite(eta): return
         self.nav_feedback = dict(distance_remaining_m=remaining, estimated_time_remaining_s=eta,
-            received_sim_s=self.now_s(), pose_scope='Nav2 feedback; not final stopped pose',
+            received_sim_s=self.now_s(), pose_scope=('FBR' if self.nav_backend == 'fbr' else 'Nav2')+' feedback; not final stopped pose',
             target_purpose=getattr(self,'nav_goal_purpose','ORIGINAL'))
 
     def accepted(self, future, generation):
@@ -314,10 +342,7 @@ class Executor(Node):
         if right and getattr(self,'nav_goal_purpose','ORIGINAL')!='ORIGINAL':
             if response.status==GoalStatus.STATUS_SUCCEEDED and result.error_code==0:
                 pose=right.subgoal_arrived();self.event('right_preference_waypoint_reached')
-            elif response.status==GoalStatus.STATUS_ABORTED and result.error_code in (
-                    ComputePathToPose.Result.NO_VALID_PATH,ComputePathToPose.Result.GOAL_OCCUPIED,
-                    ComputePathToPose.Result.START_OCCUPIED,FollowPath.Result.NO_VALID_CONTROL,
-                    FollowPath.Result.FAILED_TO_MAKE_PROGRESS,FollowPath.Result.PATIENCE_EXCEEDED):
+            elif response.status==GoalStatus.STATUS_ABORTED and result.error_code in nav_retry_codes():
                 pose=right.abandon(f'nav_status={response.status},code={result.error_code}')
                 self.redirect_navigation(pose,'ORIGINAL')
                 self.event('right_preference_fallback_nav_result')
@@ -397,7 +422,10 @@ class Executor(Node):
         output = (0.0,0.0)
         station = self.cfg['stations'][min(self.leg,len(self.cfg['stations'])-1)]
         target = station['dock']
-        if self.state in ('STARTING','IDLE') and not self.nav_active and not self.query_pending and self.nav_lifecycle.service_is_ready():
+        if self.nav_lifecycle is None:                    # FBR: 이동 목표 작업 서버가 보이면 준비됨
+            if self.state in ('STARTING','IDLE') and not self.nav_active: self.nav_active = self.nav.server_is_ready()
+        elif self.state in ('STARTING','IDLE') and not self.nav_active and not self.query_pending and self.nav_lifecycle.service_is_ready():
+            from lifecycle_msgs.srv import GetState
             self.query_pending=True
             self.nav_lifecycle.call_async(GetState.Request()).add_done_callback(self.lifecycle_reply)
         if self.state=='STARTING' and valid and self.nav_active and self.nav.server_is_ready() and self.runtime_permit('travel_permit',now): self.send_goal()

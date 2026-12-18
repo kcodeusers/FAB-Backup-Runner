@@ -1,15 +1,16 @@
 """주행 노트북: Isaac 노트북이 알려 준 설정으로 주행 프로그램을 띄움 (2026-12-17).
 
-/fabflow/nav_config 를 기다렸다가, 받은 스위치를 환경 변수로 넣어 fbr_nav_dual.py 를 띄운다.
+/fabflow/nav_config 를 기다렸다가, 받은 스위치를 환경 변수로 넣어 src/fab_run/nav.py (FBR 주행) 를 띄운다.
 Isaac 쪽이 새 실행을 시작하면(실행 이름이 바뀌면) 주행 프로그램을 내리고 새 설정으로 다시 띄운다.
 
-    python3 distributed/nav_remote_runner.py --root out/fbr_main_test
+    python3 distributed/nav_remote_runner.py --root 저장소   (보통은 ros2 launch launch/fab.launch.py role:=ai)
 """
 import argparse
 import json
 import os
 import signal
 import subprocess
+import sys
 from pathlib import Path
 
 import rclpy
@@ -25,6 +26,8 @@ def main():
     ap.add_argument("--root", required=True, help="주행 코드가 든 저장소 사본")
     a = ap.parse_args()
     root = Path(a.root).resolve()
+    sys.path.insert(0, str(root / "src"))
+    from fab_run import env as fenv
     integ = root / "isaacpjt/scenarios/integration_2nd/integration"
     state = {"run": None, "proc": None, "new": None}
 
@@ -61,7 +64,9 @@ def main():
                 env = {k: v for k, v in os.environ.items() if not k.startswith(("FAB_", "FBR_"))}   # 여기 남아 있던 예전 스위치는 버림
                 env.update({k: str(v) for k, v in c.get("switches", {}).items()})
                 env.update(FAB_INTEGRATION_DIR=str(integ), PYTHONUNBUFFERED="1", PYTHONDONTWRITEBYTECODE="1")
-                cmd = ["/usr/bin/python3", "-B", str(integ / "fbr_nav_dual.py"), "--team-root", str(root),
+                # 주행 노드는 FbrGoto 작업(fab_interfaces)을 쓰므로 이 노트북의 overlay 를 읽음 (FAB_IFACE -> install-python -> install)
+                env = {k: v for k, v in fenv.overlay_env(env, check=False).items() if k != "ROS_DISCOVERY_SERVER"}
+                cmd = ["/usr/bin/python3", "-B", str(root / "src/fab_run/nav.py"),
                        "--map", str(integ / "fleet/nav_map_dual.json"), "--robots", *c["robots"]]
                 state["proc"] = subprocess.Popen(cmd, env=env, start_new_session=True)
                 state["run"] = c.get("run")

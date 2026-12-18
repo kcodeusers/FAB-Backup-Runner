@@ -1,12 +1,13 @@
 # fab_interfaces
 
-이동, 적재, 하역에 필요한 Python 데이터와 ROS 2 통신을 제공하는 `ament_python` 패키지다. `fab_interfaces.action`에서 `DeviceJob`, `LoadPods`, `UnloadPods`를 가져오며 데이터의 필드 이름은 기존 운반 코드와 같다.
+이동, 적재, 하역, FBR 주행 목표에 필요한 Python 데이터와 ROS 2 통신을 제공하는 `ament_python` 패키지다. `fab_interfaces.action`에서 `DeviceJob`, `LoadPods`, `UnloadPods`를 가져오며 데이터의 필드 이름은 기존 운반 코드와 같다.
 
 | 작업 | 기본 경로 예시 |
 | --- | --- |
 | 이동 | `/fabflow/amr_1/run_job` |
 | 적재 | `/fabflow/amr_1/load` |
 | 하역 | `/fabflow/amr_1/unload` |
+| FBR 주행 목표 (`FbrGoto`, 실행기 -> FBR) | `/amr_01/fbr_nav/goto` |
 
 각 기본 경로에 아래 서비스와 토픽이 생긴다.
 

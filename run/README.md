@@ -115,19 +115,21 @@ AMR 두 대와 장비 8곳, 재고 편집이 온라인으로 표시되면 서로
 
 ### 경량 Isaac과 관제 브리지 한 번에 실행
 
-관제 운전은 `integration_2nd/tools/run_control_trial.py`에서 2차 Isaac 팔 실행기와
+최종 통합의 공식 실행 진입점은 `ros2 launch launch/fab.launch.py`다 ([launch/README.md](../launch/README.md)).
+관제 운전은 `src/fab_run/fleet.py`에서 2차 Isaac 팔 실행기와
 공유 FBR 주행 노드를 띄운다. 기존 관제 API, 정차표, 재고 DB와 AMR 브리지 명령을 사용한다.
 
 관제 PC에서는 쓰던 DB와 같은 설비 범위, 같은 AMR 대수로 API를 실행한다. Isaac PC에서는
 `FAB_URL`에 관제 PC 주소를 지정하고 아래 명령을 실행한다.
 
 ```bash
-FAB_URL=http://10.10.0.3:8000 bash run/auto_fleet.sh --full-site --amrs 4
+ros2 launch launch/fab.launch.py role:=isaac url:=http://10.10.0.3:8000 amrs:=4
+# 같은 일 (예전 run/auto_fleet.sh): FAB_URL=http://10.10.0.3:8000 python3 -B run/dual_trial.py isaac --low-resource --with-bridges --full-site --amrs 4
 ```
 
 이 명령은 Isaac GUI 없이 실행한다. 2차 통합의 `FAB_CAM_SHOT_ONLY` 방식으로 손목 카메라는
 촬영 단계에서만 갱신하고, 비전 모델은 한 프로세스에서 공유한다. 기존 도킹 장애물 검사는
-FBR이 발행한 코스트맵을 사용한다. 관제가 실행 중에 배차하며, FBR의 ROS 주행 서비스가
+FBR이 발행한 코스트맵을 사용한다. 관제가 실행 중에 배차하며, FBR의 이동 목표 작업 서버(`/<ns>/fbr_nav/goto`)가
 준비되면 같은 관제 주소에 AMR별 브리지를 하나씩 띄운다. 화면이 필요하면 `--gui`를
 붙인다. `--prepare-only`로 설정을 점검할 수 있다. 두 실행 방식의 브리지가 같은 AMR을
 맡지 않도록 이 명령을 쓰기 전에 해당 AMR의 기존 브리지를 종료한다.
@@ -143,8 +145,7 @@ FAB_URL=http://10.10.0.3:8000 METHOD=H2C:yolo11s_pose \
 주행 중 장애물로 정차하면 차체가 멈춘 뒤 들어온 FBR 속도 명령을 사용한다. 주행 허가와
 코스트맵 제동 검사를 통과하면 재출발한다.
 팔은 `[-180, -90, -90, 90, -90, 0]°` 주행 자세에서 시작한다. 관제 정차점과 좌표가
-일치하는 곳은 `stations_dual_home` 팔 계획을 사용한다. `tool4`의 DOX10은 기존 관제 정차점과
-일치하는 팔 계획을 유지하고, 주행 자세로 오가는 경로는 현재 관절 자세를 기준으로 계산한다.
+관제 정차표와 Isaac 팔 작업은 같은 `stations_dual_home` 팔 계획에서 정차 좌표를 읽는다.
 결과 경로는 `isaacpjt/scenarios/integration_2nd/runs/fleet/시험1`이다. `WALL`을 주면
 실행 시간 상한을 초 단위로 설정한다. 시험 중 수행할 작업은 관제에서 배정한다.
 

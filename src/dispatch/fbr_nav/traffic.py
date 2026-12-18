@@ -19,6 +19,9 @@ from dataclasses import dataclass, field
 
 import numpy as np
 
+import os as _os
+EGRESS = _os.environ.get("FAB_NAV_EGRESS", "0") == "1"
+
 
 @dataclass
 class Shared:
@@ -33,6 +36,7 @@ class Shared:
     state: str = "IDLE"
     stopped_since: float | None = None
     leaving: bool = False        # 정차칸에서 막 떠나는 중(출발 후 3 m 안) — '나가는 차 먼저' 규칙
+    lane: tuple | None = None    # semi_fab 12-16: 접근점에 도착한 뒤 팀 실행기가 도킹 · 도킹 풀기로 오가는 줄의 반대쪽 끝(접근 자세). 아래 _lanes 참고
     holo: bool = False           # 메카넘 병진 주행 중: 몸 방향은 그대로 두고 경로를 따라 옆 · 대각으로 감 (v = 속도 벡터 크기)
 
 
@@ -141,11 +145,38 @@ class TrafficManager:
             return False
         return math.dist(a.pose[:2], b.plan[-1][:2]) < 1.8
 
+    @staticmethod
+    def _in_way(a: Shared, b: Shared, reach: float = 8.0, near: float = 1.2) -> bool:
+        """a 의 지금 몸이 b 가 곧 지나갈 길(앞 reach m) 위에 있음 → a 가 먼저 빠져야 b 가 지나감.
+        (2026-12-16 ctl_four1 ~ 3: 충전소에 나란히 선 amr_04 가 뒤에서 오는 amr_03 에게 양보하느라 그 자리에 서 있고,
+        amr_03 은 amr_04 몸에 막혀 둘 다 0.3 m 틈으로 붙은 채 끝까지 못 움직임. 목적지를 먼저 받은 순서만으로 정해서 생긴 일)"""
+        if not b.plan or len(b.plan) < 2:
+            return False
+        pts = [tuple(b.pose[:2])] + [tuple(q[:2]) for q in b.plan[1:]]
+        px, py = a.pose[0], a.pose[1]
+        run = 0.0
+        for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
+            dx, dy = x1 - x0, y1 - y0
+            L = math.hypot(dx, dy)
+            if L < 1e-6:
+                continue
+            u = max(0.0, min(1.0, ((px - x0) * dx + (py - y0) * dy) / (L * L)))
+            if run + u * L <= reach and math.hypot(px - (x0 + u * dx), py - (y0 + u * dy)) < near:
+                return True
+            run += L
+            if run > reach:
+                break
+        return False
+
     def _order(self, sa: Shared, sb: Shared):
         """(양보할 쪽, 먼저 갈 쪽). 상대 목적지를 막고 서 있는 차가 먼저 (비켜야 상대가 들어감)."""
         ab, ba = self._blocks(sa, sb), self._blocks(sb, sa)
         if ab != ba:
             return (sb.name, sa.name) if ab else (sa.name, sb.name)
+        if _os.environ.get("FAB_NAV_INWAY", "1") != "0":      # 상대 길 위에 서 있는 차가 먼저 (한쪽만 해당할 때)
+            ab, ba = self._in_way(sa, sb), self._in_way(sb, sa)
+            if ab != ba:
+                return (sb.name, sa.name) if ab else (sa.name, sb.name)
         return (sa.name, sb.name) if self._rank(sa) < self._rank(sb) else (sb.name, sa.name)
 
     def _rank(self, s: Shared):
@@ -287,16 +318,36 @@ class TrafficManager:
                 # → 지금 자리에 그대로 있는 경우도 같이 본다 (예측만 보고 0.17 m 옆을 스쳐 지나가던 문제)
                 if abs(self.shared[n].v) < 0.1:
                     out.append(still)
+        if out:
+            out += [np.repeat(np.array([g], float), len(out[0]), axis=0) for g in self._lanes(name)]
+        return out
+
+    def _lanes(self, name: str) -> list[tuple]:
+        """도킹해 있는 차가 드나드는 줄(도킹 자리 ↔ 접근점)을 '서 있는 차'처럼 비워 두게 하는 가짜 자세 (FAB_NAV_EGRESS=1).
+
+        주행 쪽은 접근점까지만 몰고(ARRIVED) 그 뒤 도킹 · 도킹 풀기는 팀 실행기가 0.04 m/s 로 한다. 주행 쪽은 그 차를 '서 있다'고만 알아
+        도킹을 풀고 나오는 차 코앞 0.22 m 를 다른 차가 가로질렀다 (spread_fix2_r16p, amr_01 s1 · amr_02, 기준 0.3 m)."""
+        if not EGRESS:
+            return []
+        out = []
+        for n, s in self.shared.items():
+            if n == name or s.lane is None or s.state != "ARRIVED":
+                continue
+            d = math.dist(s.pose[:2], s.lane[:2])
+            if 0.10 < d < 2.0:                                   # 줄 위 어딘가(도킹 중 · 도킹됨 · 풀고 나오는 중)
+                out.append(tuple(s.lane))
+                if d > 0.9:
+                    out.append(((s.pose[0] + s.lane[0]) / 2, (s.pose[1] + s.lane[1]) / 2, s.lane[2]))
         return out
 
     def others_now(self, name: str) -> list[tuple]:
         """서 있는(일하는·양보 중·도착한) 다른 AMR 자리. 움직이는 AMR은 충돌 예측·양보로 다룬다."""
         return [s.pose for n, s in self.shared.items()
-                if n != name and (abs(s.v) < 0.05 or s.state in ("WORK", "YIELD", "IDLE", "ARRIVED"))]
+                if n != name and (abs(s.v) < 0.05 or s.state in ("WORK", "YIELD", "IDLE", "ARRIVED"))] + self._lanes(name)
 
     def others_now_all(self, name: str) -> list[tuple]:
         """다른 AMR 전부의 지금 자세 (보호 필드용)."""
-        return [s.pose for n, s in self.shared.items() if n != name]
+        return [s.pose for n, s in self.shared.items() if n != name] + self._lanes(name)
 
     def must_hold(self, name: str, my_pred: np.ndarray) -> bool:
         """다시 짠 경로로도 시간상 겹치면 그 자리에서 기다려야 함."""
