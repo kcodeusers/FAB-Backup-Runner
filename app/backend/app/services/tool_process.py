@@ -4,21 +4,19 @@ from uuid import uuid4
 
 class ToolProcesses:
     def __init__(self, storage):
-        self.connection = storage.connection
+        self.storage = storage
 
     def load(self):
-        return {row["facility"]: dict(row) for row in self.connection.execute("SELECT * FROM fleet_tool_process")}
+        return {row["facility"]: dict(row) for row in self.storage.tool_processes()}
 
     def placed(self, facility, pod, port):
-        self.connection.execute(
-            "INSERT INTO fleet_tool_process (facility, pod, cycle_id, phase, input_port) "
-            "VALUES (?, ?, ?, 'awaiting_intake', ?)", (facility, pod, uuid4().hex, port))
+        self.storage.add_tool_process(facility, pod, uuid4().hex, port)
 
     def consume(self, facility, pod):
-        self.connection.execute("DELETE FROM fleet_tool_process WHERE facility=? AND pod=?", (facility, pod))
+        self.storage.remove_tool_process(facility, pod)
 
     def received(self, facility, cycle_id, pod, event, port):
-        row = self.connection.execute("SELECT * FROM fleet_tool_events WHERE cycle_id=? AND event=?", (cycle_id, event)).fetchone()
+        row = self.storage.tool_event(cycle_id, event)
         if row is None:
             return False
         if (row["facility"], row["pod"], row["port"]) != (facility, pod, port):
@@ -32,24 +30,16 @@ class ToolProcesses:
         if event == "intake":
             if port != record["input_port"]:
                 raise ValueError("장비가 보고한 투입 포트가 운반 기록과 다릅니다.")
-            if record["phase"] == "processing":
-                self.connection.execute("INSERT INTO fleet_tool_events VALUES (?, ?, ?, ?, ?)", (cycle, event, facility, pod, port))
-                return  # 응답을 받지 못한 장비가 같은 인수 신호를 다시 보낼 수 있습니다.
-            if record["phase"] != "awaiting_intake":
+            if record["phase"] == "awaiting_intake":
+                self.storage.set_tool_phase(cycle, "processing")
+            elif record["phase"] != "processing":
                 raise ValueError("현재 공정은 인수 대기 상태가 아닙니다.")
-            self.connection.execute(
-                "UPDATE fleet_tool_process SET phase='processing' WHERE cycle_id=?", (cycle,))
         elif event == "ejected":
-            if record["phase"] == "awaiting_pickup" and record["output_port"] == port:
-                self.connection.execute("INSERT INTO fleet_tool_events VALUES (?, ?, ?, ?, ?)", (cycle, event, facility, pod, port))
-                return
-            if record["phase"] != "processing":
+            if record["phase"] == "processing":
+                self.storage.move_tool_pod(pod, facility, port)
+                self.storage.set_tool_phase(cycle, "awaiting_pickup", port)
+            elif record["phase"] != "awaiting_pickup" or record["output_port"] != port:
                 raise ValueError("인수가 확인된 작업 중 Pod만 배출 처리할 수 있습니다.")
-            self.connection.execute("UPDATE fleet_pods SET port=? WHERE pod=? AND facility=?", (port, pod, facility))
-            self.connection.execute(
-                "UPDATE fleet_tool_process SET phase='awaiting_pickup', output_port=? WHERE cycle_id=?", (port, cycle))
         else:
             raise ValueError("지원하지 않는 공정 이벤트입니다.")
-
-        self.connection.execute("INSERT INTO fleet_tool_events VALUES (?, ?, ?, ?, ?)",
-                                (cycle, event, facility, pod, port))
+        self.storage.add_tool_event(cycle, event, facility, pod, port)

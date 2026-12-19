@@ -115,3 +115,10 @@ CREATE TABLE IF NOT EXISTS fleet_stock_restore (
     status TEXT NOT NULL CHECK (status IN ('pending', 'applied', 'mismatch')),
     reason TEXT NOT NULL DEFAULT ''
 );
+
+-- 여러 Pod를 싣는 AMR의 임시 운반 작업. 순서를 보존해 마지막 적재부터 하역합니다.
+CREATE TABLE IF NOT EXISTS fleet_held (
+    seq INTEGER PRIMARY KEY AUTOINCREMENT,
+    device TEXT NOT NULL, id TEXT NOT NULL, pod TEXT UNIQUE NOT NULL,
+    source INTEGER NOT NULL, destination INTEGER NOT NULL, seconds REAL NOT NULL
+);

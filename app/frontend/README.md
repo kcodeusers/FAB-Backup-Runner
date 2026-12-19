@@ -1,6 +1,6 @@
 # FabFlow 웹 관제
 
-Next.js App Router, React, TypeScript, Tailwind CSS로 3DX 관제 화면을 제공한다. 관제 상태와 재고는 기존 FastAPI와 SQLite를 사용한다.
+Next.js App Router, React, TypeScript, Tailwind CSS로 3DX 관제 화면을 제공한다. 관제 상태와 재고는 FastAPI를 통해 조회한다.
 
 ## 저장소 구조
 
@@ -13,7 +13,7 @@ app/
 │   └── public/                # 웹용 GLB, 설비·데모 데이터
 ├── Three.js/                  # 3DEXPERIENCE용 OBJ·MTL과 에셋 변환 도구
 ├── launcher/                  # 8000에서 화면과 FastAPI·ROS 요청 연결
-└── backend/                   # 관제 FastAPI, 배차·재고·공정과 SQLite
+└── backend/                   # 관제 FastAPI, 배차·재고·공정과 저장 계층
 ```
 
 ## 통합 화면 시험 실행
@@ -41,7 +41,7 @@ python3 app/launcher/ctl_launcher.py
 
 ## 기존 관제 연결
 
-상단에서 로봇 대수와 적재량을 설정하고 **시작**을 누르면 런처가 기존 `run/dual_trial.py api --full-site`를 실행한다. 실행별 SQLite 파일은 기본적으로 `app/launcher/db/`에, 관제 로그는 `app/launcher/log/`에 저장한다. Isaac 대기 프로그램이 사용하는 `app/launcher/run_config.json`은 관제 준비가 완료되면 실행 설정으로 갱신된다. HTTP로 읽는 경우 같은 8000의 `/config`를 사용한다.
+상단에서 로봇 대수와 적재량을 설정하고 **시작**을 누르면 런처가 기존 `run/dual_trial.py api --full-site`를 실행한다. MongoDB URI를 설정하면 FastAPI가 `app/backend/.env`의 DB에 연결한다. [MongoDB 설정](../backend/README.md#ui에서-mongodb-연결) 참고. SQLite를 사용하는 실행의 파일은 기본적으로 `app/launcher/db/`에, 관제 로그는 `app/launcher/log/`에 저장한다. Isaac 대기 프로그램이 사용하는 `app/launcher/run_config.json`은 관제 준비가 완료되면 실행 설정으로 갱신된다. HTTP로 읽는 경우 같은 8000의 `/config`를 사용한다.
 
 통합 모드에서는 `run/api.sh`를 별도로 띄우던 자리에 `app/launcher/ctl_launcher.py`를 실행한다. **정지**를 누르면 현재 운전의 FastAPI만 종료되며, 같은 8000 화면에서 다시 **시작**할 수 있다. 이전 Isaac의 종료를 위해 정지 시점부터 기본 25초가 지난 뒤 새 운전을 시작한다. 여러 PC에서 연결할 때는 기존 `FAB_API_HOST` 또는 `--host`로 관제 PC의 유선 IP를 지정한다. 시험용 주소와 실행 상태를 분리할 때는 `--port`와 `--state-dir`을 사용한다.
 

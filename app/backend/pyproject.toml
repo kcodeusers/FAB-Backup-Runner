@@ -5,6 +5,8 @@ requires-python = ">=3.12"
 # FastAPI 개발 CLI와 자동 재시작을 제공하는 표준 의존성을 함께 설치합니다.
 dependencies = [
     "fastapi[standard-no-fastapi-cloud-cli]==0.167.0",
+    "pymongo>=4.13,<5",
+    "python-dotenv>=1,<2",
     "uvicorn==0.56.0",
 ]
 

@@ -17,16 +17,8 @@ ORDER = ("S4", "S3", "S2", "S1")
 BATCH_MAX_S = float(os.getenv("FAB_BATCH_MAX_S", "90"))     # 다음 Pod 까지 이보다 멀면 더 싣지 않음
 
 
-def setup(line):
-    line.storage.connection.execute(
-        "CREATE TABLE IF NOT EXISTS fleet_held (seq INTEGER PRIMARY KEY AUTOINCREMENT, device TEXT NOT NULL, "
-        "id TEXT NOT NULL, pod TEXT UNIQUE NOT NULL, source INTEGER NOT NULL, destination INTEGER NOT NULL, "
-        "seconds REAL NOT NULL)")
-
-
 def held(line, device=None):
-    rows = line.storage.connection.execute("SELECT * FROM fleet_held ORDER BY seq").fetchall()
-    return [row for row in rows if device is None or row["device"] == device]
+    return line.storage.held_jobs(device)
 
 
 def routes(line):
@@ -40,16 +32,12 @@ def routes(line):
 
 
 def _hold(line, job, load):
-    c = line.storage.connection
-    c.execute("INSERT INTO fleet_held (device, id, pod, source, destination, seconds) VALUES (?, ?, ?, ?, ?, ?)",
-              (job["device"], job["id"], job["pod"], job["source"], job["destination"], job["seconds"]))
-    c.execute("DELETE FROM jobs WHERE id = ?", (job["id"],))
+    line.storage.hold_job(job)
     line.storage.set_practice_phase(job["id"], "carrying", json.dumps(load, ensure_ascii=False))
 
 
 def _resume(line, row):
-    c = line.storage.connection
-    c.execute("DELETE FROM fleet_held WHERE id = ?", (row["id"],))
+    line.storage.release_held_job(row["id"])
     line.storage.assign(row["device"], row["id"], row["pod"], row["source"], row["destination"], row["seconds"])
     load = line.trip(row)[1]
     line.storage.set_practice_phase(row["id"], "to_tool", json.dumps(load, ensure_ascii=False))
@@ -83,8 +71,7 @@ def choose(line, device, used):
 
 def after_step(line, device):
     """브릿지 보고를 처리한 직후에 부릅니다 (같은 응답 안이라 브릿지는 중간 상태를 못 봄)."""
-    c = line.storage.connection
-    job = c.execute("SELECT * FROM jobs WHERE device = ?", (device,)).fetchone()
+    job = line.storage.device_job(device)
     mine = held(line, device)
     if job is None:
         if mine:                                 # 방금 한 개를 내려놓음 -> 마지막에 보관한 것부터 이어서
