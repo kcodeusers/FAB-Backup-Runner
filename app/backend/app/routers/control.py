@@ -4,6 +4,7 @@ from ..core.access import operator_access, runtime_access
 from ..schemas.control import SceneReconciliation, SceneRestoration, FleetTrip, InventoryChange, PodRegistration, StockEdit, Toggle, ToolEvent, ToolRuntimePoll
 from ..services.dispatch import ROUTE
 from ..services.fleet import FleetDispatch
+from .control_call import control_call
 
 api = APIRouter(prefix="/api", dependencies=[Depends(operator_access)])
 runtime_api = APIRouter(prefix="/api", dependencies=[Depends(runtime_access)])
@@ -12,7 +13,7 @@ runtime_api = APIRouter(prefix="/api", dependencies=[Depends(runtime_access)])
 # 대시보드가 재고, 장치, 브리지 상태를 한 요청으로 읽을 수 있도록 통합 스냅샷을 반환합니다.
 @api.get("/control/overview", tags=["관제"])
 async def state(request: Request):
-    snapshot = request.app.state.line.state()
+    snapshot = await control_call(request, request.app.state.line.state)
     # 설비 목록은 화면 조회에 제공하고, 기존 모사 브리지의 작업 보고 응답은 그대로 둡니다.
     snapshot.setdefault("facilities", request.app.state.facilities)
     snapshot.setdefault("map_profile", request.app.state.map_profile)
@@ -22,7 +23,7 @@ async def state(request: Request):
 # 재고를 쓰는 화면이나 외부 클라이언트는 이 경로에서 Pod별 확정 위치만 조회할 수 있습니다.
 @api.get("/inventory/pods", tags=["재고"])
 async def pod_inventory(request: Request):
-    return request.app.state.line.state()["pods"]
+    return (await control_call(request, request.app.state.line.state))["pods"]
 
 
 
@@ -33,7 +34,7 @@ async def adjust_inventory(request: Request, location: str, adjustment: Inventor
     if location not in ROUTE:
         raise HTTPException(404, "공정 단계를 찾을 수 없습니다.")
     try:
-        return request.app.state.line.change_inventory(location, adjustment.delta)
+        return await control_call(request, request.app.state.line.change_inventory, location, adjustment.delta)
     except ValueError as error:
         raise HTTPException(409, str(error)) from error
 
@@ -42,7 +43,7 @@ async def adjust_inventory(request: Request, location: str, adjustment: Inventor
 @api.put("/control/line-paused", tags=["관제"])
 async def paused(request: Request, toggle: Toggle):
     try:
-        return request.app.state.line.set_paused(toggle.active)
+        return await control_call(request, request.app.state.line.set_paused, toggle.active)
     except ValueError as error:
         raise HTTPException(409, str(error)) from error
 
@@ -52,7 +53,7 @@ async def fault(request: Request, device: str, toggle: Toggle):
     # 관제에 등록된 장치만 시험 장애 대상으로 허용합니다. 조회용 응답과 같은 스냅샷으로 적용 결과를 돌려줍니다.
     if device not in request.app.state.line.devices:
         raise HTTPException(404, "장치를 찾을 수 없습니다.")
-    return request.app.state.line.set_fault(device, toggle.active)
+    return await control_call(request, request.app.state.line.set_fault, device, toggle.active)
 
 @api.post("/control/fleet/pods", tags=["관제"])
 async def register_pod(request: Request, body: PodRegistration):
@@ -60,7 +61,7 @@ async def register_pod(request: Request, body: PodRegistration):
     if not isinstance(line, FleetDispatch):
         raise HTTPException(409, "다중 AMR 모드를 켜야 합니다.")
     try:
-        return line.register_pod(**body.model_dump())
+        return await control_call(request, line.register_pod, **body.model_dump())
     except ValueError as error:
         raise HTTPException(409, str(error)) from error
 
@@ -71,8 +72,7 @@ async def queue_stock_edit(request: Request, body: StockEdit):
     if not isinstance(line, FleetDispatch) or not line.stockers:
         raise HTTPException(409, "미러 지도 Fleet 모드에서 스토커를 편집할 수 있습니다.")
     try:
-        line.stockers.submit(**body.model_dump())
-        return line.state()
+        return await control_call(request, line.queue_stock_edit, **body.model_dump())
     except ValueError as error:
         raise HTTPException(409, str(error)) from error
 
@@ -83,7 +83,7 @@ async def create_trip(request: Request, body: FleetTrip):
     if not isinstance(line, FleetDispatch):
         raise HTTPException(409, "다중 AMR 모드를 켜야 합니다.")
     try:
-        return line.request_trip(**body.model_dump())
+        return await control_call(request, line.request_trip, **body.model_dump())
     except ValueError as error:
         raise HTTPException(409, str(error)) from error
 
@@ -93,7 +93,7 @@ async def report_tool_event(request: Request, facility: str, body: ToolEvent):
     if not isinstance(line, FleetDispatch):
         raise HTTPException(409, "다중 AMR 모드를 켜야 합니다.")
     try:
-        return line.report_tool_event(facility, **body.model_dump())
+        return await control_call(request, line.report_tool_event, facility, **body.model_dump())
     except ValueError as error:
         raise HTTPException(409, str(error)) from error
 
@@ -103,7 +103,7 @@ async def poll_tool_runtime(request: Request, body: ToolRuntimePoll):
     if not isinstance(line, FleetDispatch):
         raise HTTPException(409, "다중 AMR 모드를 켜야 합니다.")
     try:
-        return line.tool_runtime_poll(**body.model_dump())
+        return await control_call(request, line.tool_runtime_poll, **body.model_dump())
     except ValueError as error:
         raise HTTPException(409, str(error)) from error
 
@@ -114,7 +114,7 @@ async def reconcile_scene(request: Request, body: SceneReconciliation):
     if not isinstance(line, FleetDispatch) or not line.scenes:
         raise HTTPException(409, "장면 복구는 공정 연동 Fleet 모드에서 사용합니다.")
     try:
-        return line.scenes.reconcile(**body.model_dump())
+        return await control_call(request, line.scenes.reconcile, **body.model_dump())
     except ValueError as error:
         raise HTTPException(409, str(error)) from error
 
@@ -125,6 +125,6 @@ async def restore_scene(request: Request, body: SceneRestoration):
     if not isinstance(line, FleetDispatch) or line.map_profile != "dual":
         raise HTTPException(409, "재고 복원은 dual Fleet 모드에서 사용합니다.")
     try:
-        return line.scenes.start_restoration(**body.model_dump())
+        return await control_call(request, line.scenes.start_restoration, **body.model_dump())
     except ValueError as error:
         raise HTTPException(409, str(error)) from error

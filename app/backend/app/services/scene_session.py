@@ -9,12 +9,11 @@ class SceneSession:
 
     def __init__(self, line):
         self.line = line
-        self.db = line.storage.connection
+        self.storage = line.storage
         self.restore_candidate = None
 
     def owner(self):
-        row = self.db.execute("SELECT * FROM fleet_scene_owner WHERE id=1").fetchone()
-        return dict(row) if row else None
+        return self.storage.scene_owner()
 
     def check(self, scene_id, live=True):
         owner = self.owner()
@@ -29,29 +28,23 @@ class SceneSession:
             raise ValueError("다른 Isaac 장면이 소유 중입니다. 자동 인계하지 않습니다.")
         if not owner and self.line.map_profile == "dual" and self.line.occupied():
             raise ValueError("DB에 저장된 재고가 있습니다. 새 Isaac 장면의 재고 복원을 승인하세요.")
-        if not owner and (self.line.stockers.pending()
-                or self.db.execute("SELECT 1 FROM fleet_tool_process WHERE phase!='awaiting_intake'").fetchone()):
+        if not owner and (self.line.stockers.pending() or self.storage.tool_has_progress()):
             raise ValueError("기존 장면 작업이 있습니다. 운영자 대조·복구가 필요합니다.")
-        self.db.execute("INSERT INTO fleet_scene_owner VALUES (1, ?, ?) "
-                        "ON CONFLICT(id) DO UPDATE SET seen_at=excluded.seen_at", (scene_id, time()))
+        self.storage.set_scene_owner(scene_id, time())
 
     def claim(self, kind, operation_id, scene_id):
         self.check(scene_id)
-        self.db.execute("INSERT OR IGNORE INTO fleet_scene_claims VALUES (?, ?, ?)", (kind, operation_id, scene_id))
-        row = self.db.execute("SELECT scene_id FROM fleet_scene_claims WHERE kind=? AND operation_id=?",
-                              (kind, operation_id)).fetchone()
-        if row[0] != scene_id:
+        self.storage.add_scene_claim(kind, operation_id, scene_id)
+        if self.storage.scene_claim(kind, operation_id) != scene_id:
             raise ValueError("다른 장면에 전달된 작업입니다. 운영자 대조가 필요합니다.")
 
     def operation(self, kind, operation_id, scene_id):
         self.check(scene_id)
-        row = self.db.execute("SELECT scene_id FROM fleet_scene_claims WHERE kind=? AND operation_id=?",
-                              (kind, operation_id)).fetchone()
-        if row is None or row[0] != scene_id:
+        if self.storage.scene_claim(kind, operation_id) != scene_id:
             raise ValueError("이 장면에 전달된 작업 결과가 아닙니다.")
 
     def restoration(self):
-        return self.db.execute("SELECT * FROM fleet_stock_restore WHERE id=1").fetchone()
+        return self.storage.stock_restoration()
 
     def offer_restoration(self, scene_id, stock):
         if self.line.map_profile != "dual" or not stock or not stock.get("restore_capable"):
@@ -128,10 +121,9 @@ class SceneSession:
             plan = self.restore_plan()
             if any(not line.stockers.supported(candidate[2], slot["station"], slot["arm_port"]) for slot in plan):
                 raise ValueError("DB 복원 대상 칸과 새 Isaac 장면의 작업 칸이 다릅니다.")
-            self.db.execute("INSERT OR REPLACE INTO fleet_stock_restore VALUES (1, ?, ?, ?, NULL, 'pending', '')",
-                            (uuid4().hex, scene_id, json.dumps(plan, ensure_ascii=False)))
-            self.db.execute("DELETE FROM fleet_scene_claims")
-            self.db.execute("INSERT OR REPLACE INTO fleet_scene_owner VALUES (1, ?, 0)", (scene_id,))
+            self.storage.start_stock_restoration(uuid4().hex, scene_id, json.dumps(plan, ensure_ascii=False))
+            self.storage.clear_scene_claims()
+            self.storage.set_scene_owner(scene_id, 0)
         self.restore_candidate = None
         self.clear_runtime()
         return line.state()
@@ -167,8 +159,7 @@ class SceneSession:
                     or any(not self.line.stockers.supported(stock["slots"], slot["station"], slot["arm_port"])
                            for slot in plan)):
                 reason = "DB와 Isaac의 칸별 Pod ID 또는 점유 상태가 다릅니다."
-            self.db.execute("UPDATE fleet_stock_restore SET result=?, status=?, reason=? WHERE id=1",
-                            (receipt, "mismatch" if reason else "applied", reason))
+            self.storage.set_restoration_result(receipt, "mismatch" if reason else "applied", reason)
         return {"stock_restore_ack": result["id"]}
 
     def clear_runtime(self):
@@ -203,8 +194,7 @@ class SceneSession:
         with line.storage.transaction():
             for edit_id, result in edits.items():
                 line.stockers.confirm(pending[edit_id], dict(id=edit_id, **result))
-                self.db.execute("INSERT OR REPLACE INTO fleet_stock_results VALUES (?, ?, ?, ?)",
-                                (edit_id, scene_id, int(result["ok"]), result["reason"]))
+                self.storage.save_stock_result(edit_id, scene_id, result["ok"], result["reason"], replace=True)
             for name, observed in tools.items():
                 record = processes[name]
                 if (observed["cycle_id"] != record["cycle_id"] or observed["pod"] != record["pod"]
@@ -215,13 +205,12 @@ class SceneSession:
                     line.tool_processes.confirm(record, "intake", record["input_port"])
                     record = line.tool_processes.load()[name]
                 line.tool_processes.confirm(record, "ejected", observed["port"])
-            self.db.execute("DELETE FROM fleet_scene_claims")
-            self.db.execute("DELETE FROM fleet_stock_restore")
-            self.db.execute("INSERT INTO fleet_scene_owner VALUES (1, ?, 0) "
-                            "ON CONFLICT(id) DO UPDATE SET scene_id=excluded.scene_id, seen_at=0", (scene_id,))
-            self.db.execute("INSERT INTO fleet_scene_recovery VALUES (?, ?)",
-                            (uuid4().hex, json.dumps(dict(previous_scene_id=previous_scene_id, scene_id=scene_id,
-                                                         inventory=inventory, edits=edits, tools=tools), ensure_ascii=False)))
+            self.storage.clear_scene_claims()
+            self.storage.clear_stock_restoration()
+            self.storage.set_scene_owner(scene_id, 0)
+            details = dict(previous_scene_id=previous_scene_id, scene_id=scene_id,
+                           inventory=inventory, edits=edits, tools=tools)
+            self.storage.add_scene_recovery(uuid4().hex, json.dumps(details, ensure_ascii=False))
         self.restore_candidate = None
         self.clear_runtime()
         return line.state()

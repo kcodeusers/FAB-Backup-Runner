@@ -137,3 +137,150 @@ class LineStorage:
             INSERT INTO practice_trip VALUES (?, ?, ?)
             ON CONFLICT(job_id) DO UPDATE SET phase=excluded.phase, load_result=excluded.load_result
         """, (job_id, phase, result))
+
+    def add_pod_if_missing(self, pod):
+        self.connection.execute("INSERT OR IGNORE INTO pods VALUES (?, 0, 1)", (pod,))
+
+    def set_stock_pod(self, pod, processed):
+        self.connection.execute("INSERT INTO pods VALUES (?, 0, ?) ON CONFLICT(id) "
+                                "DO UPDATE SET location=0, processed=excluded.processed", (pod, processed))
+
+    def fleet_pods(self):
+        return self.connection.execute("SELECT * FROM fleet_pods").fetchall()
+
+    def add_fleet_pod(self, pod, facility, port):
+        self.connection.execute("INSERT INTO fleet_pods VALUES (?, ?, ?)", (pod, facility, port))
+
+    def move_fleet_pod(self, pod, facility, port):
+        self.connection.execute("UPDATE fleet_pods SET facility=?, port=? WHERE pod=?", (facility, port, pod))
+
+    def move_tool_pod(self, pod, facility, port):
+        self.connection.execute("UPDATE fleet_pods SET port=? WHERE pod=? AND facility=?", (port, pod, facility))
+
+    def remove_fleet_pod(self, pod, facility, port):
+        return self.connection.execute("DELETE FROM fleet_pods WHERE pod=? AND facility=? AND port=?",
+                                       (pod, facility, port)).rowcount == 1
+
+    def docks(self):
+        return dict(self.connection.execute("SELECT facility, device FROM fleet_docks").fetchall())
+
+    def set_dock(self, device, facility):
+        self.connection.execute(
+            "INSERT INTO fleet_docks (device, facility) VALUES (?, ?) "
+            "ON CONFLICT(device) DO UPDATE SET facility=excluded.facility", (device, facility))
+
+    def held_jobs(self, device):
+        if device is None:
+            return self.connection.execute("SELECT * FROM fleet_held ORDER BY seq").fetchall()
+        return self.connection.execute("SELECT * FROM fleet_held WHERE device=? ORDER BY seq", (device,)).fetchall()
+
+    def hold_job(self, job):
+        self.connection.execute("INSERT INTO fleet_held (device, id, pod, source, destination, seconds) "
+                                "VALUES (:device, :id, :pod, :source, :destination, :seconds)", dict(job))
+        self.connection.execute("DELETE FROM jobs WHERE id=?", (job["id"],))
+
+    def release_held_job(self, job_id):
+        self.connection.execute("DELETE FROM fleet_held WHERE id=?", (job_id,))
+
+    def device_job(self, device):
+        return self.connection.execute("SELECT * FROM jobs WHERE device=?", (device,)).fetchone()
+
+    def tool_processes(self):
+        return self.connection.execute("SELECT * FROM fleet_tool_process").fetchall()
+
+    def tool_has_progress(self):
+        return self.connection.execute("SELECT 1 FROM fleet_tool_process WHERE phase!='awaiting_intake'").fetchone() is not None
+
+    def add_tool_process(self, facility, pod, cycle, port):
+        self.connection.execute(
+            "INSERT INTO fleet_tool_process (facility, pod, cycle_id, phase, input_port) "
+            "VALUES (?, ?, ?, 'awaiting_intake', ?)", (facility, pod, cycle, port))
+
+    def remove_tool_process(self, facility, pod):
+        self.connection.execute("DELETE FROM fleet_tool_process WHERE facility=? AND pod=?", (facility, pod))
+
+    def set_tool_phase(self, cycle_id, phase, output_port=None):
+        if output_port is None:
+            self.connection.execute("UPDATE fleet_tool_process SET phase=? WHERE cycle_id=?", (phase, cycle_id))
+        else:
+            self.connection.execute("UPDATE fleet_tool_process SET phase=?, output_port=? WHERE cycle_id=?",
+                                    (phase, output_port, cycle_id))
+
+    def tool_event(self, cycle_id, event):
+        return self.connection.execute("SELECT * FROM fleet_tool_events WHERE cycle_id=? AND event=?",
+                                       (cycle_id, event)).fetchone()
+
+    def add_tool_event(self, cycle_id, event, facility, pod, port):
+        self.connection.execute("INSERT INTO fleet_tool_events VALUES (?, ?, ?, ?, ?)",
+                                (cycle_id, event, facility, pod, port))
+
+    def stock_operations(self, pending):
+        if pending:
+            return self.connection.execute(
+                "SELECT * FROM fleet_stock_operations WHERE status='pending' ORDER BY created_at, sequence").fetchall()
+        return self.connection.execute(
+            "SELECT * FROM fleet_stock_operations ORDER BY created_at DESC, sequence DESC LIMIT 12").fetchall()
+
+    def stock_operation(self, operation_id):
+        return self.connection.execute("SELECT * FROM fleet_stock_operations WHERE id=?", (operation_id,)).fetchone()
+
+    def add_stock_operation(self, operation_id, action, pod, facility, port, station, arm_port, created_at):
+        fields = (operation_id, pod, facility, port, station, arm_port, created_at)
+        if action == "register":
+            self.connection.execute(
+                "INSERT INTO fleet_stock_registrations (id, pod, facility, port, station, arm_port, created_at) "
+                "VALUES (?, ?, ?, ?, ?, ?, ?)", fields)
+        else:
+            self.connection.execute(
+                "INSERT INTO fleet_stock_edits (id, pod, facility, port, station, arm_port, created_at, action) "
+                "VALUES (?, ?, ?, ?, ?, ?, ?, ?)", (*fields, action))
+
+    def set_stock_status(self, operation_id, action, status, reason):
+        table = "fleet_stock_registrations" if action == "register" else "fleet_stock_edits"
+        self.connection.execute(f"UPDATE {table} SET status=?, reason=? WHERE id=?", (status, reason, operation_id))
+
+    def stock_result(self, operation_id):
+        return self.connection.execute("SELECT * FROM fleet_stock_results WHERE edit_id=?", (operation_id,)).fetchone()
+
+    def save_stock_result(self, operation_id, scene_id, ok, reason, *, replace=False):
+        insert = "INSERT OR REPLACE" if replace else "INSERT"
+        self.connection.execute(f"{insert} INTO fleet_stock_results VALUES (?, ?, ?, ?)",
+                                (operation_id, scene_id, int(ok), reason))
+
+    def scene_owner(self):
+        row = self.connection.execute("SELECT * FROM fleet_scene_owner WHERE id=1").fetchone()
+        return dict(row) if row else None
+
+    def set_scene_owner(self, scene_id, seen_at):
+        self.connection.execute("INSERT INTO fleet_scene_owner VALUES (1, ?, ?) "
+                                "ON CONFLICT(id) DO UPDATE SET scene_id=excluded.scene_id, seen_at=excluded.seen_at",
+                                (scene_id, seen_at))
+
+    def scene_claim(self, kind, operation_id):
+        row = self.connection.execute("SELECT scene_id FROM fleet_scene_claims WHERE kind=? AND operation_id=?",
+                                      (kind, operation_id)).fetchone()
+        return row["scene_id"] if row else None
+
+    def add_scene_claim(self, kind, operation_id, scene_id):
+        self.connection.execute("INSERT OR IGNORE INTO fleet_scene_claims VALUES (?, ?, ?)",
+                                (kind, operation_id, scene_id))
+
+    def clear_scene_claims(self):
+        self.connection.execute("DELETE FROM fleet_scene_claims")
+
+    def stock_restoration(self):
+        return self.connection.execute("SELECT * FROM fleet_stock_restore WHERE id=1").fetchone()
+
+    def start_stock_restoration(self, request_id, scene_id, plan):
+        self.connection.execute("INSERT OR REPLACE INTO fleet_stock_restore VALUES (1, ?, ?, ?, NULL, 'pending', '')",
+                                (request_id, scene_id, plan))
+
+    def set_restoration_result(self, result, status, reason):
+        self.connection.execute("UPDATE fleet_stock_restore SET result=?, status=?, reason=? WHERE id=1",
+                                (result, status, reason))
+
+    def clear_stock_restoration(self):
+        self.connection.execute("DELETE FROM fleet_stock_restore")
+
+    def add_scene_recovery(self, recovery_id, details):
+        self.connection.execute("INSERT INTO fleet_scene_recovery VALUES (?, ?)", (recovery_id, details))

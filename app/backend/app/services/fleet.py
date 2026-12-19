@@ -32,7 +32,6 @@ class FleetDispatch(Dispatch):
         self.report_times = {}
         # 예상 시간 배차 (eta_dispatch.py): 로봇별 주행 정보, 정차 간 시간, Pod 가 기다린 시각, 배차 기록
         self.nav, self.nav_legs, self.pod_seen, self.dispatch_log = {}, {}, {}, []
-        multi_load.setup(self)                   # 여러 개 싣기: 싣고 있는 작업을 잠시 보관하는 표
         self.isaac_times = {}
         # 기존 모사 DB를 재사용하면 예전 작업이 실제 칸과 섞일 수 있습니다.
         if any(not self.route_allowed(self.trip(job)[1].get("team_route"))
@@ -113,7 +112,7 @@ class FleetDispatch(Dispatch):
 
     def occupied(self):
         return {row["pod"]: dict(facility=row["facility"], port=row["port"])
-                for row in self.storage.connection.execute("SELECT * FROM fleet_pods")}
+                for row in self.storage.fleet_pods()}
 
     def picks(self, facility, operation=None):
         if facility not in self.facilities:
@@ -272,15 +271,19 @@ class FleetDispatch(Dispatch):
             tracked_tool = self.tool_processes is not None and self.facilities[facility]["kind"] == "process_tool"
             if tracked_tool and any(where["facility"] == facility for where in items.values()):
                 raise ValueError("이미 Pod가 있는 장비에는 추가 Pod를 등록할 수 없습니다.")
-            self.storage.connection.execute("INSERT OR IGNORE INTO pods VALUES (?, 0, 1)", (pod,))
-            self.storage.connection.execute("INSERT INTO fleet_pods VALUES (?, ?, ?)", (pod, facility, port))
+            self.storage.add_pod_if_missing(pod)
+            self.storage.add_fleet_pod(pod, facility, port)
             if tracked_tool:
                 self.tool_processes.placed(facility, pod, port)
         self.dispatch_automatic()
         return self.state()
 
+    def queue_stock_edit(self, action, pod, facility, port):
+        self.stockers.submit(action, pod, facility, port)
+        return self.state()
+
     def docks(self):
-        return dict(self.storage.connection.execute("SELECT facility, device FROM fleet_docks").fetchall())
+        return self.storage.docks()
 
     def active_reservations(self, jobs):
         reserved = {route[key]: job["device"] for job in jobs
@@ -307,9 +310,7 @@ class FleetDispatch(Dispatch):
         facility = route["source_facility" if phase == "to_stocker" else "delivery_facility"]
         device = job["device"]
         # 다른 정차점에 도착한 같은 작업의 성공 응답으로만 기존 도킹 구역 이탈을 확정합니다.
-        self.storage.connection.execute(
-            "INSERT INTO fleet_docks (device, facility) VALUES (?, ?) "
-            "ON CONFLICT(device) DO UPDATE SET facility=excluded.facility", (device, facility))
+        self.storage.set_dock(device, facility)
 
     def request_trip(self, device, pod, destination, port, rack_slot, addon=False):
         with self.storage.transaction():
@@ -381,8 +382,7 @@ class FleetDispatch(Dispatch):
 
     def finish_delivery(self, job, route):
         # 실제 하역 결과가 요청과 일치한 경우에만 위치와 기존 작업을 함께 확정합니다.
-        self.storage.connection.execute("UPDATE fleet_pods SET facility=?, port=? WHERE pod=?",
-                                        (route["delivery_facility"], route["delivery_display_port"], job["pod"]))
+        self.storage.move_fleet_pod(job["pod"], route["delivery_facility"], route["delivery_display_port"])
         if self.tool_processes and self.facilities[route["delivery_facility"]]["kind"] == "process_tool":
             self.tool_processes.placed(route["delivery_facility"], job["pod"], route["delivery_display_port"])
         completed = self.facilities[route["delivery_facility"]]["kind"] == "done_stocker"

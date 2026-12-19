@@ -8,7 +8,7 @@ class StockerInventory:
 
     def __init__(self, line):
         self.line = line
-        self.db = line.storage.connection
+        self.storage = line.storage
         self.slots = {}
         self.runtime_until = 0.0
         self.runtime_id = None
@@ -18,20 +18,17 @@ class StockerInventory:
         return self.slots if monotonic() < self.runtime_until else {}
 
     def pending(self):
-        return {row["facility"]: dict(row) for row in self.db.execute(
-            "SELECT * FROM fleet_stock_operations WHERE status='pending' ORDER BY created_at, sequence")}
+        return {row["facility"]: dict(row) for row in self.storage.stock_operations(pending=True)}
 
     def recent(self):
-        rows = [dict(row) for row in self.db.execute(
-            "SELECT * FROM fleet_stock_operations ORDER BY created_at DESC, sequence DESC LIMIT 12")]
+        rows = [dict(row) for row in self.storage.stock_operations(pending=False)]
         for row in rows:
             try:
                 row["binding_changed"] = self.binding(row["facility"], row["port"], row["action"] == "register") != (
                     row["station"], row["arm_port"])
             except ValueError:
                 row["binding_changed"] = True
-            owner = self.db.execute("SELECT scene_id FROM fleet_scene_claims WHERE kind='stock' AND operation_id=?", (row["id"],)).fetchone()
-            row["scene_id"] = owner[0] if owner else None
+            row["scene_id"] = self.storage.scene_claim("stock", row["id"])
         return rows
 
     def binding(self, facility, port, verify_only=False):
@@ -94,29 +91,21 @@ class StockerInventory:
                 raise ValueError("현재 재고에 해당 칸의 Pod가 없습니다.")
             if not self.supported(self.active_slots(), station, arm_port):
                 raise ValueError("해당 칸을 편집할 수 있는 Isaac 장면이 연결되지 않았습니다.")
-            request = (uuid4().hex, pod, facility, port, station, arm_port, time())
-            if verify_only:
-                self.db.execute(
-                    "INSERT INTO fleet_stock_registrations (id, pod, facility, port, station, arm_port, created_at) "
-                    "VALUES (?, ?, ?, ?, ?, ?, ?)", request)
-            else:
-                self.db.execute(
-                    "INSERT INTO fleet_stock_edits (id, pod, facility, port, station, arm_port, created_at, action) "
-                    "VALUES (?, ?, ?, ?, ?, ?, ?, ?)", (*request, action))
+            self.storage.add_stock_operation(uuid4().hex, action, pod, facility, port, station, arm_port, time())
 
     def poll(self, scene_id, slots, result, verify_supported=False):
         self.line.scenes.check(scene_id)
         acknowledged = None
         if result:
             with self.line.storage.transaction():
-                row = self.db.execute("SELECT * FROM fleet_stock_operations WHERE id=?", (result["id"],)).fetchone()
+                row = self.storage.stock_operation(result["id"])
                 if row is None:
                     raise ValueError("재고 변경 요청을 찾을 수 없습니다.")
                 self.line.scenes.operation("stock", row["id"], scene_id)
                 verify_only = row["action"] == "register"
                 if verify_only and result["ok"] and result.get("observed_pod") != row["pod"]:
                     raise ValueError("Isaac이 확인한 Pod ID가 위치 등록 요청과 다릅니다.")
-                saved = self.db.execute("SELECT * FROM fleet_stock_results WHERE edit_id=?", (row["id"],)).fetchone()
+                saved = self.storage.stock_result(row["id"])
                 if saved:
                     if (saved["scene_id"] != scene_id or bool(saved["ok"]) != result["ok"] or saved["reason"] != result["reason"]):
                         raise ValueError("최초 확정된 재고 편집 결과와 다릅니다. 장면 대조가 필요합니다.")
@@ -127,8 +116,7 @@ class StockerInventory:
                             self.binding(row["facility"], row["port"], verify_only) != (row["station"], row["arm_port"])):
                         raise ValueError("편집 결과의 스토커 칸이 현재 정차표와 일치하지 않습니다.")
                     self.confirm(row, result)
-                    self.db.execute("INSERT INTO fleet_stock_results VALUES (?, ?, ?, ?)",
-                                    (row["id"], scene_id, int(result["ok"]), result["reason"]))
+                    self.storage.save_stock_result(row["id"], scene_id, result["ok"], result["reason"])
                 acknowledged = row["id"]
         edit = None
         for row in self.pending().values():
@@ -155,17 +143,13 @@ class StockerInventory:
             # 이 상태 변경과 편집 완료를 함께 커밋해야 응답이 유실돼도 같은 편집을 안전하게 재전송합니다.
             if row["action"] in {"add", "register"}:
                 processed = int(self.line.facilities[facility]["kind"] == "done_stocker")
-                self.db.execute("INSERT INTO pods VALUES (?, 0, ?) ON CONFLICT(id) "
-                                "DO UPDATE SET location=0, processed=excluded.processed", (pod, processed))
-                self.db.execute("INSERT INTO fleet_pods VALUES (?, ?, ?)", (pod, facility, port))
+                self.storage.set_stock_pod(pod, processed)
+                self.storage.add_fleet_pod(pod, facility, port)
                 if self.line.facilities[facility]["kind"] == "process_tool":
                     self.line.tool_processes.placed(facility, pod, port)
             else:
-                changed = self.db.execute("DELETE FROM fleet_pods WHERE pod=? AND facility=? AND port=?",
-                                          (pod, facility, port)).rowcount
-                if changed != 1:
+                if not self.storage.remove_fleet_pod(pod, facility, port):
                     raise ValueError("Isaac 결과와 DB의 현재 재고 위치가 일치하지 않습니다.")
-                self.line.storage.remove_pod(pod)
-        table = "fleet_stock_registrations" if verify_only else "fleet_stock_edits"
-        self.db.execute(f"UPDATE {table} SET status=?, reason=? WHERE id=?",
-                        ("applied" if result["ok"] else "rejected", result["reason"], row["id"]))
+                self.storage.remove_pod(pod)
+        self.storage.set_stock_status(row["id"], row["action"],
+                                      "applied" if result["ok"] else "rejected", row["reason"])

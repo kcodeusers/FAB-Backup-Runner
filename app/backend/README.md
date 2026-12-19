@@ -8,7 +8,7 @@ FastAPI가 공정별 Pod 재고, 장비 상태, 운반 배정과 도착 예약�
 |---|---|
 | `app/main.py`, `app/routers/` | FastAPI 실행, 대시보드 제공, 관제·재고·장치 API |
 | `app/services/dispatch.py` | 가공·운반 배정, 선제 보충 판단, 중복 배정과 중복 도착 예약 방지 |
-| `app/database/` | SQLite 초기화, Pod·작업·보류·시험 장애 저장 |
+| `app/database/` | MongoDB와 SQLite의 재고·작업·공정·복구 상태 저장 |
 | `bridge.py` | 0.5초마다 FastAPI와 작업·상태를 교환하고 ROS 2 Action 전달 |
 | `mock_devices.py` | 공정 장비 3대, OHT 1대, AMR 2대의 시간 기반 실행 모사 |
 
@@ -22,3 +22,24 @@ uv run fastapi dev
 ```
 
 기본 주소는 [http://127.0.0.1:8000](http://127.0.0.1:8000/)입니다. 기본 모사 운전에서도 스토커 8곳과 공정 장비 5곳의 목록, AMR 선택 영역을 표시합니다. 모사 재고는 기존 s3·tool1에서 확인할 수 있습니다. 물리 칸 등록과 직접 배차를 사용하려면 API를 `FAB_FLEET=1`로 실행하고 AMR 목록, 전용 DB, 운영자 암호와 브리지 토큰을 설정하세요. [다중 AMR 실행 설정](../../docs/architecture/fleet-control.md)
+
+## UI에서 MongoDB 연결
+
+관제 런처 화면에서 **시작**을 누르면 런처가 FastAPI를 실행하고,
+FastAPI가 관제 PC의 `app/backend/.env`에서 MongoDB 설정을 읽습니다.
+
+```dotenv
+MONGODB_URI=mongodb://127.0.0.1:27017/?replicaSet=rs0
+MONGODB_DB=fabflow_fleet_dual
+```
+
+`FAB_MONGO_URI`와 `FAB_MONGO_DB` 이름도 사용할 수 있으며 실행 환경에 있는 값이 파일보다 우선합니다.
+DB 이름을 생략하면 URI에 지정된 DB 이름을 쓰고, URI에도 없으면 다중 AMR dual 모드에서
+`fabflow_fleet_dual`을 사용합니다. URI가 설정되지 않은 시작은 SQLite를 사용합니다.
+연결이 완료되면 관제 실행 로그에 `관제 저장소: MongoDB`가 표시됩니다.
+MongoDB 시작이 실패하면 화면에 시작 실패가 표시되고 SQLite로 전환하지 않습니다.
+
+MongoDB는 트랜잭션을 지원하는 replica set이 필요합니다. 동일한 MongoDB DB에는
+한 관제 프로세스만 연결해 운전합니다. MongoDB 연결의 응답 시간은 실제 AMR 브리지와 함께 검증합니다.
+같은 DB를 선택한 다음 실행에서는 기존 재고와 작업을 다시 읽습니다.
+기존 SQLite 파일의 데이터를 이어 쓰려면 별도 이관이 필요합니다.
