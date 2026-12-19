@@ -13,7 +13,7 @@ ros2 launch launch/fab.launch.py --show-args
 
 | role | 하는 일 | 끝나는 조건 |
 |---|---|---|
-| `all` (기본) | 한 PC 에서 관제 API -> API 준비 확인 -> Isaac · 팔 실행기 · FBR 주행 · 비전 · AMR 브리지 | Isaac 실행이 끝나거나 Ctrl+C |
+| `all` (기본) | 한 PC 에서 관제 API -> API 준비 확인 -> Isaac · 팔 실행기 · FBR 주행 · 비전 · AMR 브리지 | 관제 API 또는 Isaac 실행이 끝나거나 Ctrl+C |
 | `control` | 관제 노트북: 관제 화면 + 런처(`app/launcher/ctl_launcher.py`). [시작] 을 누르면 관제 API | 런처가 끝나거나 Ctrl+C |
 | `api` | 관제 API 만 | API 가 끝나거나 Ctrl+C |
 | `isaac` | Isaac 노트북: `url` 의 관제 API 준비 확인 뒤 Isaac 쪽 전부 | Isaac 실행이 끝나거나 Ctrl+C |
@@ -21,6 +21,13 @@ ros2 launch launch/fab.launch.py --show-args
 | `ai` | AI · 주행 노트북: FBR 주행(설정은 Isaac 쪽이 토픽으로 알려 줌) + 손목 비전 + 카메라 화면 | 주행 실행기가 끝나거나 Ctrl+C |
 
 Ctrl+C 한 번이면 그 PC 에서 launch 가 띄운 프로세스가 모두 내려간다.
+
+관제 PC의 `PATH`에서 `uv`가 실행되어야 한다. 최초 실행 전에 저장소 루트에서 `uv sync --locked --project app/backend`를 실행하면 관제 의존성을 미리 설치할 수 있다.
+관제 PC에서 MongoDB를 쓰려면 replica set을 먼저 시작하고 `app/backend/.env`에 연결 설정을 둔다.
+`all`, `api`, `control` 역할이 같은 설정을 사용한다. [MongoDB 연결 설정](../app/backend/README.md#최종-통합에서-mongodb-연결)
+
+`role:=all`의 3D 화면은 같은 ROS 도메인에서 AMR·팔·Pod·작업자 자세를 읽는다.
+이 모드의 운전 시작과 종료는 launch가 관리한다. 화면의 **시작**과 **정지** 버튼을 사용하려면 `role:=control`을 선택한다.
 
 ## 자주 쓰는 명령
 

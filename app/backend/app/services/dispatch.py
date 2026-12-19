@@ -73,7 +73,7 @@ class Dispatch:
         if not self.route_allowed(route):
             return
         # 전체 배정은 유지하되 Action ID는 단계마다 다르게 하여 이전 도착·적재 결과가 다음 단계를 끝내지 않게 합니다.
-        if report.get("job_id") != f"{job['id']}:{phase}" or not report.get("finished"):
+        if report.get("job_id") != self.execution_step(job, route, phase) or not report.get("finished"):
             return
         if phase in {"to_stocker", "to_tool"}:
             self.confirm_docking(job, route, phase)
@@ -195,7 +195,7 @@ class Dispatch:
         route = load.get("team_route")
         active = (phase in {"to_stocker", "loading", "to_tool", "unloading"}
                   and self.route_allowed(route))
-        step_id = f"{job['id']}:{phase}" if job else ""
+        step_id = self.execution_step(job, route, phase) if job else ""
         report = self.reports.get(device, {})
         pickup = phase in {"to_stocker", "loading", "load_failed"}
         station = STATIONS["stocker" if pickup else "tool_1"] if job else ""
@@ -221,6 +221,11 @@ class Dispatch:
             "station": station, **payload,
             "progress": report.get("progress", 0) if report.get("job_id") == step_id else 0,
         }
+
+    @staticmethod
+    def execution_step(job, route, phase):
+        execution_id = (route or {}).get("execution_id") or job["id"]
+        return f"{execution_id}:{phase}"
 
     def state(self):
         jobs = self.storage.jobs()

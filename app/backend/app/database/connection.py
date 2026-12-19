@@ -1,5 +1,5 @@
 import sqlite3
-from contextlib import contextmanager
+from contextlib import contextmanager, nullcontext
 from uuid import uuid4
 from pathlib import Path
 
@@ -59,6 +59,9 @@ class LineStorage:
 
     def close(self):
         self.connection.close()
+
+    def fleet_read_view(self):
+        return nullcontext()
 
     # 호출자가 한 트랜잭션으로 묶을 범위를 정합니다. 연결 컨텍스트를 정상 종료하면 커밋하고 예외가 나면 롤백합니다.
     @contextmanager
@@ -168,6 +171,9 @@ class LineStorage:
         self.connection.execute(
             "INSERT INTO fleet_docks (device, facility) VALUES (?, ?) "
             "ON CONFLICT(device) DO UPDATE SET facility=excluded.facility", (device, facility))
+
+    def clear_dock(self, device):
+        self.connection.execute("DELETE FROM fleet_docks WHERE device=?", (device,))
 
     def held_jobs(self, device):
         if device is None:

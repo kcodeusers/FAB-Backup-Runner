@@ -167,21 +167,19 @@ def choose(line, ready, cands, now):
     return best[2], per
 
 
-def run(line):
+def run(line, snapshot):
     now = monotonic()
-    if now < getattr(line, "dispatch_hold", float("-inf")):       # 맡길 짝이 없던 직후에는 0.5초 쉼 (브릿지 4개가 초당 8번 부름)
-        return
-    snapshot = line.state()
     ready = [amr for amr, device in snapshot["devices"].items() if device["ready_for_trip"]]
     cands = candidates(line, snapshot["facility_status"]) if ready else []
     waiting = {c["pod"] for c in cands}
     line.pod_seen = {pod: at for pod, at in line.pod_seen.items() if pod in waiting}
     if not cands:
-        return
+        return snapshot
     line.spots = busy_spots(line)
     plan, per = choose(line, ready, cands, now)
     if not plan:
         line.dispatch_hold = now + 0.5
+        return snapshot
     for amr, value, detail, c in plan:
         # 그 Pod 을 맡을 수 없는 로봇(후보 없음)은 뺍니다. (NaN 을 넣으면 상태 JSON 이 깨져 관제 응답이 전부 500 이 됨, 12-17)
         others = {other: round(min(values), 1) for other in ready if other != amr
