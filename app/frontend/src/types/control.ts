@@ -103,6 +103,7 @@ export interface ControlState {
     status: string;
     can_start?: boolean;
     blocked?: boolean;
+    recovered_jobs?: number;
     scene_id?: string;
     previous_scene_id?: string | null;
     reason?: string;

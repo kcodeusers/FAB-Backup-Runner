@@ -955,11 +955,18 @@ export function startDashboard(root: HTMLElement) {
 
   function renderRestoreAndWait(state: ControlState) {
     const rb = $("restore-banner");
+    const button = $("btn-restore");
     const restore = state.stock_restore;
+    button.hidden = restore?.status !== "awaiting_operator";
     if (restore && restore.status === "awaiting_operator") {
       rb.hidden = false;
-      $("restore-text").textContent = "새 Isaac 장면이 감지되었습니다. 이전 장면 종료를 확인하고 저장 재고를 복원하세요.";
-      $("btn-restore").disabled = app.pending || !restore.can_start;
+      $("restore-text").textContent = restore.reason || (restore.recovered_jobs
+        ? `이전 Isaac이 종료됐다면 DB 재고와 운반 ${restore.recovered_jobs}건을 복구하세요.`
+        : "이전 Isaac이 종료됐다면 DB 재고를 복원하세요.");
+      button.disabled = app.pending || !restore.can_start;
+    } else if (restore?.status === "pending" || restore?.status === "mismatch") {
+      rb.hidden = false;
+      $("restore-text").textContent = restore.reason || "새 Isaac에서 스토커와 AMR 랙의 재고를 확인하고 있습니다.";
     } else {
       rb.hidden = true;
     }
@@ -1482,7 +1489,7 @@ export function startDashboard(root: HTMLElement) {
       if (!r) return;
       mutateControl("/api/control/fleet/scene-restoration", "POST",
         {previous_scene_id: r.previous_scene_id, scene_id: r.scene_id, previous_scene_stopped: true},
-        "저장 재고 복원을 요청했습니다.");
+        "DB 재고와 진행 중인 운반의 복구를 요청했습니다.");
     };
 
     // 런처 시작 / 정지

@@ -894,6 +894,7 @@ class ArmHook:
                 raise ValueError(f"payload_supported already has an owner: {topic}")
             self.payload_pub = self.node.create_publisher(Bool, topic, 10)
             if self.primary:
+                self.recovery_scene_pub = self.node.create_publisher(self.String, "/fabflow/isaac/scene_id", 10)
                 for prim in stage.GetPrimAtPath("/World/FOUPs").GetChildren():
                     name = prim.GetName()
                     if name not in self.foups and UsdGeom.Xformable(prim):
@@ -977,18 +978,20 @@ class ArmHook:
             return True
         base = T_pose(*self.base.get_world_pose())
         for name, relative in self.rack.items():
-            prim = self.world.stage.GetPrimAtPath(f"/World/FOUPs/{name}")
-            if not prim.IsValid() or not prim.IsActive() or name not in self.foups:
-                return False
-            expected = base @ relative
-            actual = T_pose(*self.foups[name].get_world_pose())
-            if not np.isfinite(actual).all() or not np.isfinite(expected).all():
-                return False
-            rotation = expected[:3, :3].T @ actual[:3, :3]
-            angle = np.arccos(np.clip((np.trace(rotation) - 1.) / 2., -1., 1.))
-            if np.linalg.norm(actual[:3, 3] - expected[:3, 3]) > .005 or angle > .02:
+            if not self.payload_pose_matches(name, base @ relative):
                 return False
         return True
+
+    def payload_pose_matches(self, name, expected):
+        prim = self.world.stage.GetPrimAtPath(f"/World/FOUPs/{name}")
+        if not prim.IsValid() or not prim.IsActive() or name not in self.foups:
+            return False
+        actual = T_pose(*self.foups[name].get_world_pose())
+        if not np.isfinite(actual).all() or not np.isfinite(expected).all():
+            return False
+        rotation = expected[:3, :3].T @ actual[:3, :3]
+        angle = np.arccos(np.clip((np.trace(rotation) - 1.) / 2., -1., 1.))
+        return bool(np.linalg.norm(actual[:3, 3] - expected[:3, 3]) <= .005 and angle <= .02)
 
     def pod_is_stowed(self):
         return not self.attached and bool(np.max(np.abs(self.arm_q() - self.q_drive)) <= np.radians(.5))
@@ -1086,6 +1089,29 @@ class ArmHook:
     def delta(self, S):
         """세계 -> 명목 좌표 (이번 정차에서 한 번)"""
         return S.T_base0 @ np.linalg.inv(T_pose(*self.inertia.get_world_pose()))
+
+    def restore_rack_pose(self, station, rack):
+        plan = self.stations[station]
+        position, yaw = plan.slots[f"RACK_{rack}"]
+        pose = np.linalg.inv(self.delta(plan)) @ T_pose(position, quat_yaw(yaw))
+        pose[:3, 3] += 0.003 * pose[:3, 2]
+        return pose
+
+    def restore_rack_ready(self):
+        return (self.arm_idle() and self.pod_is_stowed()
+                and np.linalg.norm(self.robot.get_linear_velocity()) < 0.02
+                and np.linalg.norm(self.robot.get_angular_velocity()) < 0.05)
+
+    def place_restored_rack_pod(self, asset, rack, pose):
+        if not self.restore_rack_ready() or f"RACK_{rack}" in self.rack_slots:
+            raise ValueError(f"{self.amr}/{rack}: 복원 가능한 빈 랙이 아닙니다.")
+        # Only the new Pod is initialized here. The arm and base stay in their parked poses.
+        prim = self.world.stage.GetPrimAtPath(f"/World/FOUPs/{asset}")
+        UsdPhysics.RigidBodyAPI(prim).CreateKinematicEnabledAttr().Set(True)
+        self.pod_collide(asset, False)
+        self.foups[asset].set_world_pose(pose[:3, 3], G.R_to_quat(pose[:3, :3]))
+        self.rack[asset] = np.linalg.inv(T_pose(*self.base.get_world_pose())) @ pose
+        self.rack_slots[f"RACK_{rack}"] = asset
 
     def others(self, S, Dl, skip=None):
         """계획이 피할 다른 Pod (명목 좌표): 아직 자리에 있는 것 + 랙에 실린 것"""
@@ -2327,6 +2353,7 @@ class FleetHook:
     def __init__(self):
         self.first = ArmHook()
         self.peers = None
+        self.next_scene_heartbeat = 0.0
 
     def connect_peers(self, task):
         ALL_PEER_IO[:] = task.peer_io.values()
@@ -2429,6 +2456,10 @@ class FleetHook:
             h.post_physics(world, _Body(io.robot), io.controller, io.bridge)
         if self.first.tool_controller:
             self.first.tool_controller.apply_scene(float(world.current_time))
+            now = time.monotonic()
+            if now >= self.next_scene_heartbeat:
+                self.first.recovery_scene_pub.publish(self.first.String(data=self.first.tool_controller.scene_id))
+                self.next_scene_heartbeat = now + 0.25
         POD_POSES.step(world, [self.first] + [h for h, _ in self.peers])
         PARKED_POSES.step(world, [self.first] + [h for h, _ in self.peers])
         if METER:

@@ -1,9 +1,11 @@
 import fcntl
 import logging
+import math
 import os
 from contextlib import ExitStack, asynccontextmanager
 from http.client import HTTPConnection, HTTPException as UpstreamError
 from pathlib import Path
+from time import monotonic
 from urllib.parse import quote
 
 from amr_ids import configured_amrs
@@ -41,7 +43,7 @@ async def lifespan(app):
     app.state.map_profile = map_profile
     app.state.facilities = facilities
     if mode != "simulation" and not (settings.mongo_uri or os.getenv("FAB_DB")):
-        raise ValueError("실물 운전에는 모사 운전과 분리한 전용 DB 설정이 필요합니다.")
+        raise ValueError("실물 운전에는 MongoDB URI 또는 전용 SQLite 파일(FAB_DB)이 필요합니다.")
     devices_config = configured_amrs() if fleet else Dispatch.devices
     app.state.control_access = ControlAccess.from_env(devices_config, require_runtime=fleet and map_profile in {"dual", "mirror_west"}) if mode != "simulation" else None
     storage_mode = f"fleet:{map_profile}" if fleet and map_profile in {"dual", "mirror_west"} else mode
@@ -78,12 +80,43 @@ async def lifespan(app):
                               else Dispatch(storage, settings.simulation_speed, team_route=route))
         except PyMongoError:
             raise RuntimeError("MongoDB에 연결하거나 초기화할 수 없습니다. 접속 권한과 replica set 설정을 확인하세요.") from None
+        logger = logging.getLogger("uvicorn.error")
         if settings.mongo_uri:
-            logging.getLogger("uvicorn.error").info("관제 저장소: MongoDB (%s)", storage.db.name)
+            logger.info("관제 저장소: MongoDB (%s)", storage.db.name)
+        else:
+            logger.info("관제 저장소: SQLite (%s)", db)
+        app.state.telemetry = None
+        if os.getenv("FAB_DIRECT_ROS_TELEMETRY") == "1":
+            from launcher.ros_telemetry import Poses, start_ros
+
+            app.state.telemetry = Poses()
+            stack.callback(start_ros(app.state.telemetry))
         yield
 
 
 app = FastAPI(title="FabFlow 관제 API", lifespan=lifespan)
+
+
+@app.get("/launcher/status", include_in_schema=False)
+def launcher_status():
+    # The dashboard uses null to disable the buttons when ROS launch owns the process.
+    return None
+
+
+@app.get("/telemetry/poses", dependencies=[Depends(operator_access)], include_in_schema=False)
+async def telemetry(request: Request):
+    source = request.app.state.telemetry
+    packet = (source.snapshot() if source is not None else
+              {"poses": [], "pod_frame": None, "worker_frame": None, "parked_frame": None})
+    line = request.app.state.line
+    if not packet["poses"] and isinstance(line, FleetDispatch):
+        for robot, pose in line.navigation_poses(monotonic()).items():
+            if (isinstance(pose, list) and len(pose) == 3 and
+                    all(type(value) in (int, float) and math.isfinite(value) for value in pose)):
+                x, y, yaw = pose
+                packet["poses"].append(dict(id=robot, x=x, y=y, z=0.0, yaw=yaw,
+                                            quaternion=[math.cos(yaw / 2), 0.0, 0.0, math.sin(yaw / 2)]))
+    return packet
 
 
 @app.get("/", dependencies=[Depends(operator_access)], include_in_schema=False)

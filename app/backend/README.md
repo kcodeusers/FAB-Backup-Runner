@@ -23,10 +23,10 @@ uv run fastapi dev
 
 기본 주소는 [http://127.0.0.1:8000](http://127.0.0.1:8000/)입니다. 기본 모사 운전에서도 스토커 8곳과 공정 장비 5곳의 목록, AMR 선택 영역을 표시합니다. 모사 재고는 기존 s3·tool1에서 확인할 수 있습니다. 물리 칸 등록과 직접 배차를 사용하려면 API를 `FAB_FLEET=1`로 실행하고 AMR 목록, 전용 DB, 운영자 암호와 브리지 토큰을 설정하세요. [다중 AMR 실행 설정](../../docs/architecture/fleet-control.md)
 
-## UI에서 MongoDB 연결
+## 최종 통합에서 MongoDB 연결
 
-관제 런처 화면에서 **시작**을 누르면 런처가 FastAPI를 실행하고,
-FastAPI가 관제 PC의 `app/backend/.env`에서 MongoDB 설정을 읽습니다.
+관제 PC의 `app/backend/.env`에 MongoDB 설정을 둡니다. `ros2 launch launch/fab.launch.py`의
+`all`, `api` 역할과 `control` 화면의 **시작** 버튼이 모두 이 설정을 읽습니다.
 
 ```dotenv
 MONGODB_URI=mongodb://127.0.0.1:27017/?replicaSet=rs0
@@ -36,8 +36,9 @@ MONGODB_DB=fabflow_fleet_dual
 `FAB_MONGO_URI`와 `FAB_MONGO_DB` 이름도 사용할 수 있으며 실행 환경에 있는 값이 파일보다 우선합니다.
 DB 이름을 생략하면 URI에 지정된 DB 이름을 쓰고, URI에도 없으면 다중 AMR dual 모드에서
 `fabflow_fleet_dual`을 사용합니다. URI가 설정되지 않은 시작은 SQLite를 사용합니다.
-연결이 완료되면 관제 실행 로그에 `관제 저장소: MongoDB`가 표시됩니다.
-MongoDB 시작이 실패하면 화면에 시작 실패가 표시되고 SQLite로 전환하지 않습니다.
+먼저 MongoDB replica set을 시작하고 primary가 준비된 뒤 관제를 실행합니다.
+연결이 완료되면 관제 실행 로그에 `관제 저장소: MongoDB`가 표시됩니다. MongoDB 초기화가
+실패하면 관제 API가 종료되고 SQLite로 전환하지 않습니다. `role:=all`에서는 Isaac 실행도 중단됩니다.
 
 MongoDB는 트랜잭션을 지원하는 replica set이 필요합니다. 동일한 MongoDB DB에는
 한 관제 프로세스만 연결해 운전합니다. MongoDB 연결의 응답 시간은 실제 AMR 브리지와 함께 검증합니다.

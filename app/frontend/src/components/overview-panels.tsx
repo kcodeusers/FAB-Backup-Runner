@@ -89,7 +89,7 @@ export function OverviewPanels() {
         </div>
         <div className="restore-banner" id="restore-banner" hidden>
           <div id="restore-text"></div>
-          <button type="button" className="btn btn-xs btn-orange" id="btn-restore">이전 Isaac 종료 확인 · 재고 복원</button>
+          <button type="button" className="btn btn-xs btn-orange" id="btn-restore">이전 Isaac 종료 확인 · 재고 및 운반 복구</button>
         </div>
         <div className="wait-banner" id="wait-banner" hidden></div>
         <ul className="alert-list" id="alert-list">

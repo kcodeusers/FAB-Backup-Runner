@@ -118,7 +118,7 @@ class ControlLauncher:
         if (db_dir / f"{run_id}.sqlite3").exists() or (log_dir / f"api_{run_id}.log").exists():
             run_id = f"{run_id}_{time.time_ns() % 1_000_000_000:09d}"
         env = dict(os.environ, FAB_AMR_CAPACITY=str(capacity), FAB_API_SOCKET=str(self.api_socket),
-                   FAB_LOAD_BACKEND_ENV="1", FAB_DB=str(db_dir / f"{run_id}.sqlite3"))
+                   FAB_DB=str(db_dir / f"{run_id}.sqlite3"))
         env["PATH"] = f"{Path.home()}/fab_control/bin:{env.get('PATH', '')}"
         log_path = log_dir / f"api_{run_id}.log"
         command = [

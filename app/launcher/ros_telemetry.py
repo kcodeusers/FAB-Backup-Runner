@@ -180,6 +180,7 @@ def start_ros(poses):
     try:
         import rclpy
         from nav_msgs.msg import Odometry
+        from rclpy.executors import ExternalShutdownException
         from rclpy.qos import qos_profile_sensor_data
         from rclpy.signals import SignalHandlerOptions
         from sensor_msgs.msg import JointState
@@ -213,7 +214,13 @@ def start_ros(poses):
 
     discover()
     node.create_timer(2.0,discover)
-    worker = threading.Thread(target=rclpy.spin,args=(node,),daemon=True)
+    def spin():
+        try:
+            rclpy.spin(node)
+        except ExternalShutdownException:
+            pass
+
+    worker = threading.Thread(target=spin, daemon=True)
     worker.start()
 
     def stop():
