@@ -1,0 +1,4 @@
+# SMAT2022에서 변환한 데이터 (원본 저장소에 라이선스 표기가 없어 커밋하지 않음, tools/build_smat_fab.py로 생성)
+data/fab_smat2022*.json
+# 3D 재생 HTML은 크기가 커서 커밋하지 않음
+results/*.html
