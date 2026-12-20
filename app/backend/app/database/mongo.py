@@ -1,6 +1,8 @@
 """MongoDB storage for the same control state used by the SQLite backend."""
 
+import os
 from contextlib import contextmanager
+from copy import deepcopy
 
 from pymongo import MongoClient, ReturnDocument
 from pymongo.errors import DuplicateKeyError
@@ -16,6 +18,12 @@ class MongoLineStorage:
             raise
         self.session = None
         self.rollback_only = False
+        # 읽기 결과 기억 (FAB_MONGO_READ_CACHE=0 으로 끔). 관제 상태 계산 한 번이 같은 컬렉션을 수십 번 읽는데,
+        # 원격 MongoDB 는 읽기 한 번이 수십 ms 라 요청 하나가 몇 초씩 걸리고 뒤 요청이 줄을 섰다 (2026-12-20, Atlas 왕복 40 ms).
+        # 한 DB 에는 관제 프로세스 하나만 쓰고(main.py 의 잠금) 작업도 하나씩만 처리하므로, 이 프로세스가 그 컬렉션에
+        # 쓰기 전까지는 같은 조회의 답이 바뀌지 않는다 -> 컬렉션별로 기억하고, 쓰면 그 컬렉션 기억을 버린다.
+        self.read_cache = {} if os.getenv("FAB_MONGO_READ_CACHE", "1") != "0" else None
+        self.changed = set()
 
     def close(self):
         self.client.close()
@@ -31,38 +39,67 @@ class MongoLineStorage:
                 raise
             return
 
-        with self.client.start_session() as session, session.start_transaction():
-            self.session = session
-            self.rollback_only = False
-            try:
-                yield
-                if self.rollback_only:
-                    raise RuntimeError("내부 저장 작업이 실패해 MongoDB 트랜잭션을 취소했습니다.")
-            finally:
-                self.session = None
+        committed = False
+        self.changed = set()
+        try:
+            with self.client.start_session() as session, session.start_transaction():
+                self.session = session
+                self.rollback_only = False
+                try:
+                    yield
+                    if self.rollback_only:
+                        raise RuntimeError("내부 저장 작업이 실패해 MongoDB 트랜잭션을 취소했습니다.")
+                finally:
+                    self.session = None
+            committed = True
+        finally:
+            if not committed:
+                # 취소된 트랜잭션 안에서 읽은 값(아직 확정 안 된 쓰기가 섞임)을 기억에서 버림
+                for name in self.changed:
+                    self._forget(name)
+            self.changed = set()
+
+    def _forget(self, name):
+        self.changed.add(name)
+        if self.read_cache is not None:
+            self.read_cache.pop(name, None)
+
+    def _remembered(self, name, key, read):
+        if self.read_cache is None:
+            return read()
+        entries = self.read_cache.setdefault(name, {})
+        if key not in entries:
+            entries[key] = read()
+        return deepcopy(entries[key])          # 부르는 쪽이 받은 값을 고쳐도 기억은 그대로
 
     def _get(self, name, criteria):
-        return self.db[name].find_one(criteria, {"_id": False}, session=self.session)
+        return self._remembered(name, ("get", repr(criteria)), lambda: self.db[name].find_one(
+            criteria, {"_id": False}, session=self.session))
 
     def _list(self, name, criteria=None, *, sort=None, limit=0):
-        return list(self.db[name].find(criteria, {"_id": False}, sort=sort, limit=limit, session=self.session))
+        return self._remembered(name, ("list", repr(criteria), repr(sort), limit), lambda: list(self.db[name].find(
+            criteria, {"_id": False}, sort=sort, limit=limit, session=self.session)))
 
     def _insert(self, name, **fields):
+        self._forget(name)
         try:
             self.db[name].insert_one(fields, session=self.session)
         except DuplicateKeyError as error:
             raise ValueError("다른 작업이 같은 장치, Pod 또는 설비를 이미 사용하고 있습니다.") from error
 
     def _set(self, name, criteria, *, upsert=False, **fields):
+        self._forget(name)
         try:
             self.db[name].update_one(criteria, {"$set": fields}, upsert=upsert, session=self.session)
         except DuplicateKeyError as error:
             raise ValueError("다른 작업이 같은 장치, Pod 또는 설비를 이미 사용하고 있습니다.") from error
 
     def _ensure(self, name, **fields):
+        self._forget(name)
         self.db[name].update_one(fields, {"$setOnInsert": fields}, upsert=True, session=self.session)
 
     def _delete(self, name, **criteria):
+        self._forget(name)
         return self.db[name].delete_many(criteria, session=self.session).deleted_count
 
     def bind_mode(self, mode):
@@ -96,6 +133,7 @@ class MongoLineStorage:
             # A database populated outside this initializer must be reconciled before use.
             if any(self._get(name, {}) is not None for name in unique_keys):
                 raise ValueError("운전 모드가 확인되지 않은 MongoDB에 관제 기록이 있습니다.")
+            self._forget("settings")
             self.db.settings.insert_one({"_id": "line", "mode": mode, "paused": False}, session=self.session)
             for number in range(1, 5):
                 self.add_pod(f"pod_{number:02d}", 0, True)
@@ -119,13 +157,14 @@ class MongoLineStorage:
         return self._list("pods", sort=[("location", -1), ("id", 1)])
 
     def pod_locations(self):
-        return list(self.db.pods.find({}, {"_id": False, "id": True, "location": True},
-                                      sort=[("id", 1)], session=self.session))
+        return self._remembered("pods", ("locations",), lambda: list(self.db.pods.find(
+            {}, {"_id": False, "id": True, "location": True}, sort=[("id", 1)], session=self.session)))
 
     def add_pod(self, pod_id, location, processed):
         self._insert("pods", id=pod_id, location=location, processed=bool(processed))
 
     def add_pod_if_missing(self, pod):
+        self._forget("pods")
         self.db.pods.update_one({"id": pod}, {"$setOnInsert": {"location": 0, "processed": True}},
                                 upsert=True, session=self.session)
 
@@ -256,6 +295,7 @@ class MongoLineStorage:
 
     def add_scene_claim(self, kind, operation_id, scene_id):
         keys = {"kind": kind, "operation_id": operation_id}
+        self._forget("fleet_scene_claims")
         self.db.fleet_scene_claims.update_one(keys, {"$setOnInsert": {"scene_id": scene_id}},
                                               upsert=True, session=self.session)
 
@@ -274,6 +314,7 @@ class MongoLineStorage:
         self._set("fleet_stock_restore", {"_id": 1}, result=result, status=status, reason=reason)
 
     def clear_stock_restoration(self):
+        self._forget("fleet_stock_restore")
         self.db.fleet_stock_restore.delete_one({"_id": 1}, session=self.session)
 
     def add_scene_recovery(self, recovery_id, details):
