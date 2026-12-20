@@ -4,9 +4,9 @@
 
 **반도체 팹 물류 디지털 트윈 · 메카넘 AMR + 로봇 팔 자동 반송**
 
-<img src="docs/images/readme/demo_fleet4.gif" width="720" alt="AMR 4대가 선반과 장비 사이에서 Pod 를 나르는 모습"/>
+<img src="docs/images/readme/demo_three_screens.gif" width="900" alt="Isaac Sim · 관제 화면 · AI 노트북 세 화면으로 본 전체 사이클"/>
 
-<sub>Isaac Sim 디지털 트윈에서 AMR 4대가 미완 선반 → 공정 장비 → 완료 선반으로 Pod 를 나르는 모습 (8배속)</sub>
+<sub>노트북 3대로 돌린 전체 사이클: 왼쪽 Isaac Sim, 오른쪽 위 관제 화면, 오른쪽 아래 AI 노트북(손목 카메라 YOLO 인식 · 주행 깊이 카메라). 5분 녹화를 빠르게 돌림</sub>
 
 <br/><br/>
 </div>
