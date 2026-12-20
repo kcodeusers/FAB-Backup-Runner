@@ -2,7 +2,6 @@
 
 from contextlib import contextmanager
 
-from bson import BSON
 from pymongo import MongoClient, ReturnDocument
 from pymongo.errors import DuplicateKeyError
 
@@ -17,7 +16,6 @@ class MongoLineStorage:
             raise
         self.session = None
         self.rollback_only = False
-        self.fleet_view = None
 
     def close(self):
         self.client.close()
@@ -44,78 +42,10 @@ class MongoLineStorage:
                 self.session = None
 
     def _get(self, name, criteria):
-        if self.fleet_view is not None and self.session is None:
-            rows = self.fleet_view.get(self._read_key(name, criteria, None, 1))
-            if rows is not None:
-                return rows[0].copy() if rows else None
         return self.db[name].find_one(criteria, {"_id": False}, session=self.session)
 
     def _list(self, name, criteria=None, *, sort=None, limit=0):
-        if self.fleet_view is not None and self.session is None:
-            rows = self.fleet_view.get(self._read_key(name, criteria, sort, limit))
-            if rows is not None:
-                return [row.copy() for row in rows]
         return list(self.db[name].find(criteria, {"_id": False}, sort=sort, limit=limit, session=self.session))
-
-    @staticmethod
-    def _read_key(name, criteria, sort, limit):
-        return name, BSON.encode(criteria or {}), tuple(sort or ()), limit
-
-    @contextmanager
-    def fleet_read_view(self):
-        """Batch the same reads used to build one status response."""
-        if self.session is not None or self.fleet_view is not None:
-            yield
-            return
-
-        tables = (
-            ("jobs", {}, None, 0, "jobs"),
-            ("faults", {}, None, 0, "faults"),
-            ("fleet_pods", {}, None, 0, "pods"),
-            ("fleet_tool_process", {}, None, 0, "processes"),
-            ("fleet_held", {}, [("seq", 1)], 0, "held"),
-            ("fleet_docks", {}, None, 0, "docks"),
-            ("fleet_stock_operations", {"status": "pending"}, [("created_at", 1), ("sequence", 1)], 0, "pending"),
-            ("fleet_stock_operations", {}, [("created_at", -1), ("sequence", -1)], 12, "recent"),
-            ("fleet_stock_restore", {"_id": 1}, None, 1, "restoration"),
-            ("fleet_scene_owner", {"_id": 1}, None, 1, "owner"),
-        )
-        pipeline = [{"$match": {"_id": "line"}}, {"$project": {"_id": 0}}]
-        for name, criteria, sort, limit, alias in tables:
-            query = [{"$match": criteria}, {"$project": {"_id": 0}}]
-            if sort:
-                query.append({"$sort": dict(sort)})
-            if limit:
-                query.append({"$limit": limit})
-            pipeline.append({"$lookup": {"from": name, "pipeline": query, "as": alias}})
-        pipeline.extend([
-            {"$lookup": {"from": "practice_trip", "localField": "jobs.id", "foreignField": "job_id", "as": "phases"}},
-            {"$lookup": {"from": "practice_trip", "localField": "held.id", "foreignField": "job_id", "as": "held_phases"}},
-            {"$lookup": {"from": "fleet_scene_claims", "localField": "recent.id", "foreignField": "operation_id", "as": "claims"}},
-        ])
-        with self.db.settings.aggregate(pipeline) as cursor:
-            view = next(cursor, None)
-        if view is None:
-            yield
-            return
-        reads = {self._read_key(name, criteria, sort, limit): view.pop(alias)
-                 for name, criteria, sort, limit, alias in tables}
-        reads[self._read_key("settings", {"_id": "line"}, None, 1)] = [{"paused": view["paused"]}]
-        phases = {row["job_id"]: {key: value for key, value in row.items() if key != "_id"}
-                  for row in view["phases"] + view["held_phases"]}
-        for job in reads[self._read_key("jobs", None, None, 0)] + reads[self._read_key("fleet_held", None, [("seq", 1)], 0)]:
-            row = phases.get(job["id"])
-            reads[self._read_key("practice_trip", {"job_id": job["id"]}, None, 1)] = [row] if row is not None else []
-        claims = {row["operation_id"]: {"scene_id": row["scene_id"]}
-                  for row in view["claims"] if row["kind"] == "stock"}
-        for stock in reads[self._read_key("fleet_stock_operations", None, [("created_at", -1), ("sequence", -1)], 12)]:
-            row = claims.get(stock["id"])
-            reads[self._read_key("fleet_scene_claims", {"kind": "stock", "operation_id": stock["id"]}, None, 1)] = [row] if row else []
-        self.fleet_view = reads
-        try:
-            yield
-        finally:
-            self.fleet_view = None
 
     def _insert(self, name, **fields):
         try:
@@ -183,8 +113,6 @@ class MongoLineStorage:
         return self._list("jobs")
 
     def device_job(self, device):
-        if self.fleet_view is not None and self.session is None:
-            return next((job for job in self.jobs() if job["device"] == device), None)
         return self._get("jobs", {"device": device})
 
     def pods_for_dispatch(self):
@@ -253,12 +181,7 @@ class MongoLineStorage:
     def set_dock(self, device, facility):
         self._set("fleet_docks", {"device": device}, upsert=True, facility=facility)
 
-    def clear_dock(self, device):
-        self._delete("fleet_docks", device=device)
-
     def held_jobs(self, device):
-        if device is not None and self.fleet_view is not None and self.session is None:
-            return [job for job in self.held_jobs(None) if job["device"] == device]
         criteria = {} if device is None else {"device": device}
         return self._list("fleet_held", criteria, sort=[("seq", 1)])
 

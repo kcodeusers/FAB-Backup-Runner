@@ -53,14 +53,12 @@ class StockEditResult(BaseModel):
 class StockRestoreResult(BaseModel):
     id: str = Field(pattern=r"^[a-f0-9]{32}$")
     observed: dict[str, dict[str, str | None]]
-    observed_racks: dict[str, dict[str, str]] | None = None
     reason: str = Field(default="", max_length=250)
 
 
 class StockRuntime(BaseModel):
     scene_id: str = Field(pattern=r"^[a-f0-9]{32}$")
     slots: dict[str, list[str]]
-    rack_slots: dict[str, dict[str, list[str]]] = Field(default_factory=dict)
     result: StockEditResult | None = None
     restore_capable: bool = False
     restore_result: StockRestoreResult | None = None

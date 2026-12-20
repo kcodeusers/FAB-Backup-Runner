@@ -476,9 +476,6 @@ def run_children(a, out, run, cfg, robots, peers, all_robot_ids, isaac_entrypoin
         print(json.dumps(summary, indent=2))
         return 0 if all(exe.poll() == 0 for exe in executors) and sim.poll() == 0 and all(
             nav.poll() in (None, 0) for nav in navigators) else 1
-    except KeyboardInterrupt:
-        print("Isaac 실행을 종료합니다.", flush=True)
-        return 0
     finally:
         for directory in dict.fromkeys(vision_dirs):
             (directory / "stop").write_text("stop")
@@ -495,16 +492,5 @@ def run_children(a, out, run, cfg, robots, peers, all_robot_ids, isaac_entrypoin
             h.close()
 
 
-def interrupt_once(signum, _frame):
-    # A terminal interrupt can reach both this process and ROS launch, which
-    # also forwards SIGINT to its children. Let the first signal start cleanup.
-    signal.signal(signum, signal.SIG_IGN)
-    raise KeyboardInterrupt
-
-
 if __name__ == "__main__":
-    signal.signal(signal.SIGINT, interrupt_once)
-    try:
-        raise SystemExit(main())
-    except KeyboardInterrupt:
-        raise SystemExit(0) from None
+    raise SystemExit(main())

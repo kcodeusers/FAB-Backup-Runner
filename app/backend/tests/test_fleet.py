@@ -1,32 +1,15 @@
 """여러 AMR의 Action 결과가 서로의 재고와 설비 예약을 바꾸지 않는지 검증합니다."""
-import os
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from time import monotonic
 import unittest
 from unittest.mock import patch
 
-from fastapi.testclient import TestClient
-
 from app.database.connection import LineStorage
-from app.main import app
 from app.services.fleet import FleetDispatch
 from app.services.dispatch import Dispatch
 
 
 class FleetTest(unittest.TestCase):
-    def test_direct_dashboard_uses_fresh_bridge_pose_without_a_launcher(self):
-        with TemporaryDirectory() as tmp:
-            env = {"FAB_DB": str(Path(tmp) / "test.sqlite3"), "FAB_FLEET": "1", "FAB_AMRS": "amr_1"}
-            with patch.dict(os.environ, env, clear=True), TestClient(app) as client:
-                self.assertIsNone(client.get("/launcher/status").json())
-                app.state.line.nav["amr_1"] = {"at": monotonic(), "pose": [1.0, 2.0, 0.0]}
-                packet = client.get("/telemetry/poses").json()
-                self.assertEqual(packet["poses"], [{"id": "amr_1", "x": 1.0, "y": 2.0, "z": 0.0,
-                                                    "yaw": 0.0, "quaternion": [1.0, 0.0, 0.0, 0.0]}])
-                app.state.line.nav["amr_1"]["at"] -= 10
-                self.assertEqual(client.get("/telemetry/poses").json()["poses"], [])
-
     def test_two_trips_and_facility_conflict(self):
         with TemporaryDirectory() as tmp:
             storage = LineStorage(Path(tmp) / "test.sqlite3")

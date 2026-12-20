@@ -51,7 +51,7 @@ ARGS = [
     ("capacity", "1", "AMR 한 대가 싣는 Pod 수 1~4 (FAB_AMR_CAPACITY)"),
     ("given_inputs", "false", "시험 설정을 만들지 않고 환경 변수 FAB_STATIONS · FAB_FLEET_TRIAL · FAB_ARM_STATIONS · FAB_TOOL_PORTS 파일을 씀 "
                               "(예전 정차표를 준 run/auto_api.sh · run/auto_fleet.sh)"),
-    ("db", "", "SQLite 관제 DB 파일 (MongoDB URI가 설정되지 않은 경우 사용)"),
+    ("db", "", "관제 DB 파일 (빈 값 = ~/.local/state/fabflow/dual-<full|trial>-<N>amr.sqlite3)"),
     ("amr", "amr_1", "role:=bridge 일 때 맡을 AMR"),
     ("split_nav", "local", "local | remote: 주행 판단을 AI 노트북에서 (FAB_SPLIT_NAV)"),
     ("split_vision", "local", "local | remote: 손목 비전을 AI 노트북에서 (FAB_SPLIT_VISION)"),
@@ -83,13 +83,8 @@ def fleet_flags(c):
 
 def api_process(c):
     env = dict(common_env(c), FAB_API_HOST=c["api_host"], FAB_API_PORT=c["api_port"])
-    if c["role"] == "all":
-        split_nav = c["split_nav"] == "remote" or os.environ.get("FAB_SPLIT_NAV") == "remote"
-        discovery = os.environ.get("FAB_DDS_RANGE") or ("SUBNET" if split_nav else "LOCALHOST")
-        env.update(FAB_DIRECT_ROS_TELEMETRY="1", ROS_AUTOMATIC_DISCOVERY_RANGE=discovery,
-                   RMW_IMPLEMENTATION="rmw_fastrtps_cpp", FASTDDS_BUILTIN_TRANSPORTS="UDPv4")
     return ExecuteProcess(cmd=["python3", "-B", CLI, "api", *fleet_flags(c)], name="api",
-                          additional_env=env, output="both", sigterm_timeout="10")
+                          additional_env=env, output="screen", sigterm_timeout="10")
 
 
 def control_config(url):
@@ -98,8 +93,7 @@ def control_config(url):
     import urllib.request
     try:
         with urllib.request.urlopen(url.rstrip("/") + "/launcher/status", timeout=3) as response:
-            status = json.load(response)
-            config = (status.get("config") or {}) if isinstance(status, dict) else {}
+            config = json.load(response).get("config") or {}
     except (OSError, ValueError):
         return None
     return config if config.get("state") == "run" else None
@@ -154,12 +148,10 @@ def isaac_actions(c):
     def isaac_done(event, _context):
         return [EmitEvent(event=Shutdown(reason="isaac 본체 종료"))]
 
-    def after_wait(event, context):
-        if context.is_shutdown:
-            return []
+    def after_wait(event, _context):
         if event.returncode != 0:
             return [LogInfo(msg="관제 API 가 준비되지 않아 Isaac 을 시작하지 않습니다."), EmitEvent(event=Shutdown(reason="api not ready"))]
-        settings, notes = (c, []) if c["role"] == "all" else matched(c)
+        settings, notes = matched(c)
         isaac = isaac_process(settings)
         return notes + [isaac, RegisterEventHandler(OnProcessExit(target_action=isaac, on_exit=isaac_done))]
     return [wait, RegisterEventHandler(OnProcessExit(target_action=wait, on_exit=after_wait))], None
@@ -241,12 +233,9 @@ def setup(context):
     elif role == "isaac":
         actions, main = isaac_actions(c)
     elif role == "all":
+        api = api_process(c)
         rest, main = isaac_actions(c)      # 준비 확인을 거치면 main=None, Isaac 종료 처리는 isaac_actions 안에서
-        actions = rest
-        if not truthy(c["prepare_only"]):
-            api = api_process(c)
-            actions = [RegisterEventHandler(OnProcessExit(
-                target_action=api, on_exit=[EmitEvent(event=Shutdown(reason="관제 API 종료"))])), api, *rest]
+        actions = ([] if truthy(c["prepare_only"]) else [api]) + rest
     elif role == "bridge":
         main = ExecuteProcess(cmd=["python3", "-B", CLI, "bridge", "--amrs", c["amrs"], "--amr", c["amr"]], name=f"bridge_{c['amr']}",
                               additional_env=dict(common_env(c), FAB_URL=c["url"]), output="screen", sigterm_timeout="10")

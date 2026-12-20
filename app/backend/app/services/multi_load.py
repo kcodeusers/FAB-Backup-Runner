@@ -72,14 +72,14 @@ def choose(line, device, used):
 def after_step(line, device):
     """브릿지 보고를 처리한 직후에 부릅니다 (같은 응답 안이라 브릿지는 중간 상태를 못 봄)."""
     job = line.storage.device_job(device)
-    if job and CAPACITY <= 1:
-        return
     mine = held(line, device)
     if job is None:
         if mine:                                 # 방금 한 개를 내려놓음 -> 마지막에 보관한 것부터 이어서
             with line.storage.transaction():
                 _resume(line, mine[-1])
             print(f"[여러 개 싣기] {device}: {mine[-1]['pod']} 운반 이어감 (남은 보관 {len(mine) - 1})", flush=True)
+        return
+    if CAPACITY <= 1:
         return
     phase, load = line.trip(job)
     if phase != "to_tool" or load.get("tour_checked"):

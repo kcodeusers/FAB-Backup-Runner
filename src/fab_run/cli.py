@@ -12,11 +12,9 @@ run/dual_trial.py 는 이 파일을 그대로 부르는 예전 이름.
 import argparse
 import os
 from pathlib import Path
-from shutil import which
 import sys
 import tempfile
 import time
-from urllib.error import HTTPError
 import urllib.request
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -39,7 +37,7 @@ def parser():
     p.add_argument("--full-site", action="store_true", help="Connect the 21 transport facilities in the dual map")
     p.add_argument("--amrs", type=int, default=1)
     p.add_argument("--given-inputs", action="store_true",
-                   help="시험 설정을 만들지 않고 지정된 파일을 씀 (api: FAB_STATIONS와 MongoDB 설정 또는 FAB_DB, isaac: + FAB_FLEET_TRIAL · "
+                   help="시험 설정을 만들지 않고 환경 변수의 파일을 씀 (api: FAB_STATIONS · FAB_DB, isaac: + FAB_FLEET_TRIAL · "
                         "FAB_ARM_STATIONS · FAB_TOOL_PORTS). 예전 'bash run/auto_api.sh' · 정차표를 준 'bash run/auto_fleet.sh'")
     p.add_argument("--amr", help="AMR owned by this bridge process")
     return p
@@ -47,22 +45,16 @@ def parser():
 
 def api_command(env):
     """예전 run/auto_api.sh -> run/api.sh -> run/env.sh."""
-    if not env.get("FAB_STATIONS"):
-        raise SystemExit("FAB_STATIONS: Set the verified dual station table shared with the launcher")
+    for name, why in (("FAB_STATIONS", "Set the verified dual station table shared with the launcher"),
+                      ("FAB_DB", "Set a dedicated dual fleet database path")):
+        if not env.get(name):
+            raise SystemExit(f"{name}: {why}")
     env.update(FAB_FLEET="1", FAB_MAP_PROFILE="dual", FAB_AUTO_DISPATCH="1")
     env.setdefault("FAB_AMRS", "amr_1")
-    env.setdefault("FAB_LOAD_BACKEND_ENV", "1")
     env["REPO"] = str(REPO)
     env.setdefault("ROS_DOMAIN_ID", "151")
     env.setdefault("ROS_AUTOMATIC_DISCOVERY_RANGE", "LOCALHOST")
-    uv = ["uv", "run", "--with", "PyYAML"]
-    if env.get("FAB_DIRECT_ROS_TELEMETRY") == "1":
-        env.pop("ROS_DISCOVERY_SERVER", None)
-        paths = [str(REPO / "app")]
-        if env.get("PYTHONPATH"):
-            paths.append(env["PYTHONPATH"])
-        env["PYTHONPATH"] = os.pathsep.join(paths)
-        uv.extend(("--python", "/usr/bin/python3", "--with", "numpy==2.5.4"))
+    print(f"DB: {env['FAB_DB']}  policy: {env.get('FAB_POLICY', 'rule')}", flush=True)
     frontend = []
     if env.get("FAB_API_SOCKET"):
         bind = ["--uds", env["FAB_API_SOCKET"]]
@@ -70,7 +62,7 @@ def api_command(env):
         bind = ["--host", env.get("FAB_API_HOST", "127.0.0.1"), "--port", env.get("FAB_API_PORT", "8000")]
         if (REPO / "app/frontend/.next/BUILD_ID").is_file():
             frontend = ["python3", "-B", str(REPO / "app/launcher/frontend_server.py")]
-    return REPO / "app/backend", frontend + uv + ["uvicorn", "app.main:app", *bind]
+    return REPO / "app/backend", frontend + ["uv", "run", "--with", "PyYAML", "uvicorn", "app.main:app", *bind]
 
 
 def bridge_command(env):
@@ -121,8 +113,6 @@ def main(argv=None):
         p.error("--full-site applies to api and isaac")
 
     env = os.environ.copy()
-    if options.mode == "api" and not which("uv", path=env.get("PATH")):
-        p.error("관제 API를 실행할 uv가 PATH에 없습니다. 관제 PC에 uv를 설치하세요.")
     if options.given_inputs:
         env.setdefault("ROS_DOMAIN_ID", "151")     # 예전 run/auto_api.sh(env.sh) · run/auto_fleet.sh 기본 도메인
     env = fenv.ros_defaults(env)
@@ -147,7 +137,7 @@ def main(argv=None):
             except ValueError as error:
                 p.error(str(error))
         if options.mode == "api" and options.given_inputs:
-            cwd, command = api_command(env)
+            cwd, command = api_command(env)          # FAB_STATIONS · FAB_DB 는 api_command 가 확인
         elif options.mode == "api":
             state_dir = Path(env.get("XDG_STATE_HOME") or (Path.home() / ".local/state")) / "fabflow"
             profile = "full" if options.full_site else "trial"
@@ -162,25 +152,20 @@ def main(argv=None):
 
 
 def wait_api(argv):
-    """Wait for the control API to answer, including its operator authentication challenge."""
+    """관제 API 준비 확인: /api/control/overview 가 200 이 될 때까지 (예전 tools/ctl_cycle.sh 의 기다림)."""
     p = argparse.ArgumentParser(prog="cli.py wait-api")
     p.add_argument("url")
     p.add_argument("--timeout", type=float, default=60.0)
     a = p.parse_args(argv)
     deadline = time.monotonic() + a.timeout
     while time.monotonic() < deadline:
-        ready = False
         try:
             with urllib.request.urlopen(a.url.rstrip("/") + "/api/control/overview", timeout=2) as response:
-                ready = response.status == 200
-        except HTTPError as error:
-            with error:
-                ready = error.code == 401 and error.headers.get("WWW-Authenticate", "").startswith("Basic ")
+                if response.status == 200:
+                    print(f"관제 API 준비됨: {a.url}", flush=True)
+                    return 0
         except OSError:
             pass
-        if ready:
-            print(f"관제 API 준비됨: {a.url}", flush=True)
-            return 0
         time.sleep(1.0)
     print(f"관제 API 가 {a.timeout:.0f} s 안에 준비되지 않음: {a.url}", file=sys.stderr, flush=True)
     return 1
@@ -188,8 +173,5 @@ def wait_api(argv):
 
 if __name__ == "__main__":
     if sys.argv[1:2] == ["wait-api"]:
-        try:
-            raise SystemExit(wait_api(sys.argv[2:]))
-        except KeyboardInterrupt:
-            raise SystemExit(130) from None
+        raise SystemExit(wait_api(sys.argv[2:]))
     main()

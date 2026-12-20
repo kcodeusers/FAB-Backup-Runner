@@ -1,10 +1,9 @@
 """HTTP 작업 조회와 ROS 2 Action 실행 사이의 브리지."""
-from concurrent.futures import ThreadPoolExecutor
-from http.client import HTTPException
 import json
 import math
 import os
 from time import monotonic
+from urllib.error import URLError
 from urllib.request import Request, urlopen
 from uuid import uuid4
 
@@ -19,8 +18,6 @@ from std_msgs.msg import Empty, String
 from amr_ids import bridge_amr, configured_amrs
 
 DEVICES = configured_amrs()
-CONTROL_RESPONSE_TIMEOUT_S = 0.75
-CONTROL_LEASE_S = 2.0
 
 
 # 장치별 ROS Action 목표, 피드백, 결과를 추적합니다. 서버 작업 ID와 현재 ROS 목표를 장치 단위로 대응시킵니다.
@@ -210,24 +207,17 @@ class Bridge(Node):
                            JobClient(self, unload_type, f"{amr}/unload") if unload_type else None, unload_type)
         }
         self.isaac_seen = float("-inf")
-        self.scene_id, self.scene_seen = None, float("-inf")
         self.last_response = float("-inf")
-        self.retry_hold_at = float("-inf")
         self.failed = False
-        self.http = ThreadPoolExecutor(max_workers=1, thread_name_prefix="fabflow-http")
-        self.pending_poll = None
         self.create_subscription(Empty, "isaac/heartbeat", self.isaac_heartbeat, 10)
-        if fleet:
-            self.create_subscription(String, "isaac/scene_id", self.isaac_scene, 10)
         # 배차용 주행 정보 (Isaac PC 의 주행 노드가 계산): 로봇 위치 · 정차별 예상 시간 · 정차 간 시간
         self.nav, self.nav_seen, self.legs, self.polls = {}, {}, None, 0
         for name in self.devices:
             self.create_subscription(String, f"{name}/nav_eta", lambda m, name=name: self.nav_eta(name, m), 5)
         self.create_subscription(String, "nav_legs", self.nav_legs, 2)
         self.snapshot = self.create_publisher(String, "state", 10) if self.publish_state else None
-        # 네트워크 대기 중에도 ROS 콜백과 실행 허가 만료 검사를 처리합니다.
+        # HTTP 폴링 주기는 0.5초입니다. 응답 대기 제한은 이 주기보다 짧게 두어 ROS 콜백이 오래 밀리는 것을 줄입니다.
         self.create_timer(0.5, self.poll)
-        self.create_timer(0.05, self.service_poll)
 
     def nav_eta(self, name, message):
         try:
@@ -244,19 +234,12 @@ class Bridge(Node):
     def isaac_heartbeat(self, _message):
         self.isaac_seen = monotonic()
 
-    def isaac_scene(self, message):
-        self.scene_id, self.scene_seen = message.data, monotonic()
-
     def poll(self):
-        if self.pending_poll is not None:
-            return
         payload = {
             "bridge_id": self.bridge_id,
             "devices": {name: device.report() for name, device in self.devices.items()},
             "isaac_online": monotonic() - self.isaac_seen < 2,
         }
-        if monotonic() - self.scene_seen < 2:
-            payload["scene_id"] = self.scene_id
         self.polls += 1
         for name, report in payload["devices"].items():
             if monotonic() - self.nav_seen.get(name, float("-inf")) < 6:
@@ -266,34 +249,20 @@ class Bridge(Node):
         # 최근 장치 보고를 먼저 전송하고 같은 HTTP 응답에서 장치별 다음 작업과 실행 허가를 받습니다.
         request = Request(self.url + "/api/device-bridge/task-exchange", json.dumps(payload).encode(),
                           self.headers, method="POST")
-        self.pending_poll = (monotonic(), self.http.submit(self.request_state, request))
-
-    @staticmethod
-    def request_state(request):
-        with urlopen(request, timeout=CONTROL_RESPONSE_TIMEOUT_S) as response:
-            return json.load(response)
-
-    def service_poll(self):
-        now = monotonic()
-        if now - self.last_response >= CONTROL_LEASE_S and now >= self.retry_hold_at:
-            self.retry_hold_at = now + 0.5
-            for device in self.devices.values():
-                device.hold()
-        if self.pending_poll is None or not self.pending_poll[1].done():
-            return
-        started, future = self.pending_poll
-        self.pending_poll = None
         try:
-            if now - started >= CONTROL_LEASE_S:
-                raise TimeoutError("만료된 관제 응답")
-            state = future.result()
-        except (OSError, HTTPException, ValueError) as error:
+            with urlopen(request, timeout=0.35) as response:
+                state = json.load(response)
+        except (URLError, TimeoutError, OSError, ValueError) as error:
             if not self.failed:
                 self.get_logger().warning(f"백엔드 응답 없음: {error}")
                 self.failed = True
+            # 일시적인 HTTP 오류에서는 마지막 허가를 유지합니다. 응답이 2초 이상 끊기면 모사 장치 목표에 취소를 요청합니다.
+            if monotonic() - self.last_response >= 2:
+                for device in self.devices.values():
+                    device.hold()
             return
         self.failed = False
-        self.last_response = now
+        self.last_response = monotonic()
         for name, device in self.devices.items():
             device.update(state["devices"][name])
         # 웹 백엔드의 관제 상태를 ROS 토픽으로도 내보내 선택형 Isaac 장면에서 같은 작업을 표시합니다.
@@ -309,7 +278,6 @@ def main():
     except (KeyboardInterrupt, ExternalShutdownException):
         pass
     finally:
-        node.http.shutdown(wait=False, cancel_futures=True)
         node.destroy_node()
         rclpy.try_shutdown()
 

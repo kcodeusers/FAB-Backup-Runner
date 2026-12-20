@@ -41,8 +41,6 @@ async def robot_task(request: Request, poll: Poll):
             raise HTTPException(422, "브리지 ID와 관제에 등록된 AMR 한 대의 상태만 보내야 합니다.")
         await check_bridge_access(request, next(iter(received)))
         try:
-            if isinstance(line, FleetDispatch):
-                return await control_call(request, line.exchange, reports, poll.isaac_online, poll.bridge_id, poll.scene_id)
             return await control_call(request, line.exchange, reports, poll.isaac_online, poll.bridge_id)
         except ValueError as error:
             raise HTTPException(409, str(error)) from error

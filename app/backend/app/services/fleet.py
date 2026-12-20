@@ -1,5 +1,4 @@
 """정차표로 검증한 칸을 다중 AMR 운반 단계에 연결합니다."""
-from contextlib import nullcontext
 import json
 from time import monotonic
 from uuid import uuid4
@@ -58,14 +57,8 @@ class FleetDispatch(Dispatch):
         return self.recent(name, monotonic()) and self.reports.get(name, {}).get("online", False)
 
     def set_paused(self, active):
-        if not active and self.scenes:
-            with self.storage.fleet_read_view():
-                if self.scenes.restore_blocked():
-                    raise ValueError("Isaac 재고 복원과 대조를 먼저 완료하세요.")
-                outstanding = self.storage.jobs() + self.storage.held_jobs(None)
-                if any(route.get("recovery_scene_id") and not route.get("bridge_id")
-                       for job in outstanding if (route := self.trip(job)[1].get("team_route"))):
-                    raise ValueError("복구된 운반이 새 Isaac 장면의 AMR 브리지에 연결될 때까지 기다리세요.")
+        if not active and self.scenes and self.scenes.restore_blocked():
+            raise ValueError("Isaac 재고 복원과 대조를 먼저 완료하세요.")
         state = super().set_paused(active)
         if not active:
             self.dispatch_automatic()
@@ -75,81 +68,47 @@ class FleetDispatch(Dispatch):
     def recent(self, name, now):
         return now - self.report_times.get(name, float("-inf")) < 3
 
-    def navigation_poses(self, now):
-        return {name: nav.get("pose") for name, nav in self.nav.copy().items()
-                if now - nav["at"] < eta_dispatch.FRESH_S}
-
-    def exchange(self, reports, isaac_online, bridge_id, scene_id=None):
+    def exchange(self, reports, isaac_online, bridge_id):
         if len(reports) != 1:
             raise ValueError("브리지 한 개당 AMR 한 대의 상태만 보고할 수 있습니다.")
         amr = next(iter(reports))
-        report = reports[amr]
         if any(name != amr and owner == bridge_id for name, owner in self.owners.items()):
             raise ValueError("이미 다른 AMR을 담당하는 브리지입니다.")
         now = monotonic()
         self.updated_at = now
-        snapshot = None
+        denied = []
         # 보고를 교체하면 다른 브리지의 AMR이 온라인이어도 사라집니다. 담당 AMR만 갱신합니다.
-        with self.storage.fleet_read_view():
-            job = self.storage.device_job(amr)
-            held = self.storage.held_jobs(amr)
-            idle = not job and not held
-            with (nullcontext() if idle else self.storage.transaction()):
+        with self.storage.transaction():
+            jobs = {j["device"]: j for j in self.storage.jobs()}
+            for name, report in reports.items():
+                job = jobs.get(name)
+                route = self.trip(job)[1]["team_route"] if job else None
+                if route is not None and route.get("bridge_id") != bridge_id:
+                    # 진행 중에는 API가 재시작돼도 새 브리지에 같은 Action을 보내지 않습니다.
+                    denied.append(name)
+                    continue
+                if self.recent(name, now) and self.owners.get(name) != bridge_id:
+                    denied.append(name)
+                    continue
+                self.owners[name] = bridge_id
+                self.report_times[name] = now
+                eta_dispatch.note_nav(self, name, report)
+                self.reports[name] = report
                 if job:
-                    job = self.storage.device_job(amr)
-                first_job = job or (held[-1] if held else None)
-                route = self.trip(first_job)[1]["team_route"] if first_job else None
-                restoring = bool(first_job and self.scenes and self.scenes.restore_blocked())
-                if route and not route.get("bridge_id") and not restoring:
-                    if self.adopt_restored_jobs(job, held, report, isaac_online, bridge_id, scene_id):
-                        route = self.trip(first_job)[1]["team_route"]
-                # 진행 중에는 API가 재시작돼도 새 브리지에 같은 Action을 보내지 않습니다.
-                denied = (restoring or (route is not None and route.get("bridge_id") != bridge_id)
-                          or (route and route.get("recovery_scene_id") not in (None, scene_id))
-                          or (self.recent(amr, now) and self.owners.get(amr) != bridge_id))
-                if not denied:
-                    self.owners[amr] = bridge_id
-                    self.report_times[amr] = now
-                    eta_dispatch.note_nav(self, amr, report)
-                    self.reports[amr] = report
-                    if job:
-                        self.step(job, report)
-                if isaac_online and not denied:
-                    self.isaac_times[bridge_id] = now
-                elif not isaac_online:
-                    self.isaac_times.pop(bridge_id, None)
-                self.isaac_times = {owner: ts for owner, ts in self.isaac_times.items() if now-ts < 3}
-            if idle:
-                snapshot = self.state()
+                    self.step(job, report)
+            if isaac_online and len(denied) != len(reports):
+                self.isaac_times[bridge_id] = now
+            elif not isaac_online:
+                self.isaac_times.pop(bridge_id, None)
+            self.isaac_times = {owner: ts for owner, ts in self.isaac_times.items() if now-ts < 3}
         if not denied:
-            if snapshot is None:
-                multi_load.after_step(self, amr)
-            snapshot = self.dispatch_automatic(snapshot)
-        if snapshot is None:
-            snapshot = self.state()
+            multi_load.after_step(self, amr)     # 더 실을지 · 보관한 운반을 이어 갈지
+            self.dispatch_automatic()
+        snapshot = self.state()
         # 경쟁 브리지에는 원래 AMR의 실행 허가가 있어도 해당 명령을 보내지 않습니다.
-        if denied:
-            snapshot["devices"][amr].update(enabled=False, bridge_conflict=True)
+        for name in denied:
+            snapshot["devices"][name].update(enabled=False, bridge_conflict=True)
         return snapshot
-
-    def adopt_restored_jobs(self, job, held, report, isaac_online, bridge_id, scene_id):
-        if (not self.scenes or not scene_id or not isaac_online or not report.get("online")
-                or not report.get("unload_ready") or report.get("job_id")):
-            return False
-        entries = [(item, *self.trip(item)) for item in ([job] if job else []) + held]
-        for _, _, metadata in entries:
-            route = metadata["team_route"]
-            if (route.get("recovery_scene_id") != scene_id or route.get("previous_bridge_id") == bridge_id
-                    or route.get("bridge_id") not in (None, bridge_id)):
-                return False
-        try:
-            self.scenes.check(scene_id)
-        except ValueError:
-            return False
-        for item, phase, metadata in entries:
-            metadata["team_route"]["bridge_id"] = bridge_id
-            self.storage.set_practice_phase(item["id"], phase, json.dumps(metadata, ensure_ascii=False))
-        return True
 
     def occupied(self):
         return {row["pod"]: dict(facility=row["facility"], port=row["port"])
@@ -216,10 +175,11 @@ class FleetDispatch(Dispatch):
             raise ValueError("Isaac 장면 ID가 필요합니다.")
         if stock and stock["scene_id"] != scene_id:
             raise ValueError("재고와 장비 보고의 장면 ID가 다릅니다.")
+        self.scenes.offer_restoration(scene_id, stock)
         with self.storage.transaction():
-            self.scenes.renew(scene_id, stock)
-            restore_reply, restore_blocked = self.scenes.poll_restoration(stock, scene_id)
-            if restore_blocked:
+            self.scenes.renew(scene_id)
+            restore_reply = self.scenes.poll_restoration(stock, scene_id)
+            if self.scenes.restore_blocked():
                 return {"map_profile": self.map_profile, "scene_id": scene_id, "lease_s": self.scenes.lease_s,
                         "tools": {}, "bindings": {}, **restore_reply}
             stock_reply = self.stockers.poll(scene_id, stock["slots"], stock.get("result"),
@@ -246,17 +206,12 @@ class FleetDispatch(Dispatch):
         expiry, ports = self.tool_runtime_until.get(name, (0, set()))
         return ports if monotonic() < expiry else set()
 
-    def dispatch_automatic(self, snapshot=None):
-        if not self.auto_dispatch:
-            return snapshot
-        if eta_dispatch.MODE != "order" and monotonic() < getattr(self, "dispatch_hold", float("-inf")):
-            return snapshot
-        if snapshot is None:
-            snapshot = self.state()
-        if snapshot["paused"] or (snapshot["stock_restore"] or {}).get("blocked"):
-            return snapshot
+    def dispatch_automatic(self):
+        if not self.auto_dispatch or self.paused() or (self.scenes and self.scenes.restore_blocked()):
+            return
         if eta_dispatch.MODE != "order":
-            return eta_dispatch.run(self, snapshot)
+            return eta_dispatch.run(self)
+        snapshot = self.state()
         for amr, device in snapshot["devices"].items():
             if not device["ready_for_trip"]:
                 continue
@@ -268,7 +223,6 @@ class FleetDispatch(Dispatch):
                     # Candidates can expire between the snapshot and assignment. The triggering report is committed.
                     continue
                 snapshot = self.state()  # 방금 잡은 설비와 Pod 예약을 다음 AMR에 즉시 반영
-        return snapshot
 
     def next_automatic_trip(self, amr, facilities):
         def available(info):
@@ -438,10 +392,6 @@ class FleetDispatch(Dispatch):
         raise ValueError("다중 AMR 모드에서는 물리 칸별 재고 등록을 사용하세요.")
 
     def state(self):
-        with self.storage.fleet_read_view():
-            return self._state()
-
-    def _state(self):
         jobs = {j["device"]: j for j in self.storage.jobs()}
         paused, faults = self.paused(), self.storage.faults()
         inventory = self.occupied()
@@ -574,5 +524,5 @@ class FleetDispatch(Dispatch):
             "stock_edit_online": bool(self.stockers and self.stockers.active_slots()),
             "stock_edits": stock_edits, "stock_restore": restore_status, "dispatch_wait": dispatch_wait,
             "dispatch_mode": eta_dispatch.MODE, "amr_capacity": multi_load.CAPACITY, "dispatch_log": self.dispatch_log[-5:],
-            "nav_pose": self.navigation_poses(now),
+            "nav_pose": {name: nav.get("pose") for name, nav in self.nav.items() if now - nav["at"] < 6},
         }

@@ -46,12 +46,9 @@ class StockerScene:
                 nominal[path] = position, atan2(axis[1], axis[0])
 
     def payload(self):
-        racks = {arm.amr: {name: [slot.removeprefix("RACK_") for slot in station.slots if slot.startswith("RACK_")]
-                           for name, station in arm.stations.items() if station.slots}
-                 for arm in self.hook.fleet_arms if getattr(arm, "ready", False) and hasattr(arm, "restore_rack_pose")}
         return {"scene_id": self.scene_id, "slots": self.slots, "result": self.result,
                 "restore_capable": True, "restore_result": self.restore_result,
-                "station_signature": self.station_signature, "rack_slots": racks}
+                "station_signature": self.station_signature}
 
     def receive(self, reply):
         if self.restore_result and reply.get("stock_restore_ack") == self.restore_result["id"]:
@@ -149,7 +146,6 @@ class StockerScene:
 
     def restore_scene(self):
         observed, ports = {}, {}
-        observed_racks, racks = {}, {}
         try:
             positions = self.visible_positions()
             for slot in self.restore["slots"]:
@@ -166,28 +162,6 @@ class StockerScene:
                 if actual != pod and (asset is not None or self.restore_spawned is not None):
                     raise ValueError(f"{station}/{port} · DB {pod or '빈 칸'} · 장면 {actual or '빈 칸'}")
 
-            if self.restore.get("racks"):
-                arms = {arm.amr: arm for arm in self.hook.fleet_arms}
-                for slot in self.restore["racks"]:
-                    amr, rack, pod = slot["amr"], slot["rack"], slot["pod"]
-                    arm = arms.get(amr)
-                    if arm is None or (amr, rack) in racks:
-                        raise ValueError(f"복원할 AMR 랙을 확인하세요: {amr}/{rack}")
-                    if not arm.restore_rack_ready():
-                        return
-                    pose = arm.restore_rack_pose(slot["station"], rack)
-                    nearby = [name for name, position in positions.items() if dist(position, pose[:3, 3]) <= .10]
-                    registered = arm.rack_slots.get(f"RACK_{rack}")
-                    if nearby != ([registered] if registered is not None else []) or (registered is not None and (
-                            registered not in arm.rack or not arm.payload_pose_matches(registered, pose))):
-                        raise ValueError(f"{amr}/{rack}의 랙 점유와 Pod 위치가 다릅니다.")
-                    asset = registered
-                    actual = self.pod_ids.get(asset, asset)
-                    if actual != pod and (asset is not None or self.restore_spawned is not None):
-                        raise ValueError(f"{amr}/{rack} · DB {pod} · 장면 {actual or '빈 칸'}")
-                    observed_racks.setdefault(amr, {})[rack] = actual
-                    racks[amr, rack] = (arm, asset, pose, slot)
-
             if self.restore_spawned is None:
                 # Validate the whole plan before placing any Pod. Verify on the next physics frame.
                 self.restore_spawned = []
@@ -195,12 +169,12 @@ class StockerScene:
                     pod = slot["pod"]
                     if pod is None or asset is not None:
                         continue
-                    self.spawn_for_restore(slot, position, yaw)
-                for arm, asset, pose, slot in racks.values():
-                    if asset is None:
-                        yaw = atan2(pose[1, 0], pose[0, 0])
-                        asset = self.spawn_for_restore(slot, pose[:3, 3], yaw)
-                        arm.place_restored_rack_pod(asset, slot["rack"], pose)
+                    if any(self.pod_ids.get(name, name) == pod for name in self.hook.foups):
+                        raise ValueError(f"복원할 Pod가 다른 위치에 이미 있습니다: {pod}")
+                    asset = "FabRestore_" + sha256(pod.encode()).hexdigest()
+                    self.restore_spawned.append(asset)
+                    self.spawn(asset, position, yaw, slot["processed"])
+                    self.pod_ids[asset] = pod
                 return
             for port, (asset, _, _, _) in ports.items():
                 if asset is None:
@@ -208,24 +182,11 @@ class StockerScene:
                 else:
                     self.hook.port_assets[port] = asset
             reason = ""
-        except (KeyError, RuntimeError, ValueError) as error:
+        except (RuntimeError, ValueError) as error:
             for asset in self.restore_spawned or ():
                 self.discard_spawn(asset)
             reason = str(error)[:250]
         self.restore_result = {"id": self.restore["id"], "observed": observed, "reason": reason}
-        if self.restore.get("racks"):
-            self.restore_result["observed_racks"] = {amr: {rack: pod for rack, pod in slots.items() if pod is not None}
-                                                    for amr, slots in observed_racks.items()}
-
-    def spawn_for_restore(self, slot, position, yaw):
-        pod = slot["pod"]
-        if any(self.pod_ids.get(name, name) == pod for name in self.hook.foups):
-            raise ValueError(f"복원할 Pod가 다른 위치에 이미 있습니다: {pod}")
-        asset = "FabRestore_" + sha256(pod.encode()).hexdigest()
-        self.restore_spawned.append(asset)
-        self.spawn(asset, position, yaw, slot["processed"])
-        self.pod_ids[asset] = pod
-        return asset
 
     @staticmethod
     def path(asset):
@@ -258,10 +219,6 @@ class StockerScene:
             prim.SetActive(False)
         self.hook.foups.pop(asset, None)
         self.pod_ids.pop(asset, None)
-        for arm in self.hook.fleet_arms:
-            if hasattr(arm, "rack"):
-                arm.rack.pop(asset, None)
-                arm.rack_slots = {slot: name for slot, name in arm.rack_slots.items() if name != asset}
 
     def confirm_scene(self):
         asset, port, position = self.verify

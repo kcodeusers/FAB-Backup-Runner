@@ -48,7 +48,6 @@ class Recovery(unittest.TestCase):
     def poll(self, result=None, scene=SCENE, restore_result=None, station_signature=None):
         return self.line.tool_runtime_poll(self.ports, self.bindings,
             dict(scene_id=scene, slots={"stocker": ["raw"], "done_stocker": ["done"], "process_tool": ["in", "out"]},
-                 rack_slots={"amr_1": {"stocker": ["S4"], "done_stocker": ["S4"], "process_tool": ["S4"]}},
                  result=result, restore_capable=True, restore_result=restore_result, station_signature=station_signature),
             scene_id=scene)
 
@@ -134,11 +133,9 @@ class Recovery(unittest.TestCase):
 
     def test_automatic_candidate_expiry_does_not_fail_committed_trigger(self):
         self.line.auto_dispatch = True
-        snapshot = {"devices": {"amr_1": {"ready_for_trip": True}}, "facility_status": {},
-                    "paused": False, "stock_restore": None}
-        with patch("app.services.eta_dispatch.MODE", "order"), patch.object(self.line, "state", return_value=snapshot), patch.object(self.line, "next_automatic_trip", return_value=("p1", "tool1", "LP1", "S4")), patch.object(self.line, "request_trip", side_effect=ValueError("expired")) as request:
+        snapshot = {"devices": {"amr_1": {"ready_for_trip": True}}, "facility_status": {}}
+        with patch.object(self.line, "state", return_value=snapshot), patch.object(self.line, "next_automatic_trip", return_value=("p1", "tool1", "LP1", "S4")), patch.object(self.line, "request_trip", side_effect=ValueError("expired")):
             self.line.dispatch_automatic()
-            request.assert_called_once_with("amr_1", "p1", "tool1", "LP1", "S4")
 
     def test_completed_stocker_delivery_sets_processed_flag(self):
         self.confirm_registration("p1", "s1", "P0")
@@ -230,81 +227,6 @@ class Recovery(unittest.TestCase):
         self.line.exchange({"amr_1": dict(online=True, unload_ready=True, finished=True,
                                           job_id=device["job_id"])}, True, "bridge")
         self.assertEqual(self.line.docks(), {"s1": "amr_1"})
-
-    def start_trip(self):
-        self.confirm_registration("p1", "s1", "P0")
-        self.line.exchange({"amr_1": dict(online=True, unload_ready=True)}, True, "old-bridge")
-        self.line.request_trip("amr_1", "p1", "tool1", "LP1", "S4")
-        return self.db.device_job("amr_1")["id"]
-
-    def approve_replacement_scene(self):
-        self.line.set_paused(True)
-        with patch("app.services.scene_session.time", return_value=10**12):
-            with self.assertRaisesRegex(ValueError, "복원을 승인"):
-                self.poll(scene=NEW_SCENE)
-            status = self.line.state()["stock_restore"]
-            self.assertTrue(status["can_start"], status)
-            self.assertEqual(status["recovered_jobs"], 1)
-            self.line.scenes.start_restoration(SCENE, NEW_SCENE, True)
-        return self.poll(scene=NEW_SCENE)["stock_restore"]
-
-    def test_restore_pickup_job_and_rebind_only_after_verified_scene(self):
-        job_id = self.start_trip()
-        command = self.approve_replacement_scene()
-        report = {"amr_1": dict(online=True, unload_ready=True)}
-        stale = {"amr_1": {**report["amr_1"], "finished": True, "job_id": f"{job_id}:to_stocker"}}
-        self.assertTrue(self.line.exchange(stale, True, "old-bridge", SCENE)["devices"]["amr_1"]["bridge_conflict"])
-        self.assertEqual(self.db.practice_phase(job_id)["phase"], "to_stocker")
-        self.assertTrue(self.line.exchange(report, True, "new-bridge", NEW_SCENE)["devices"]["amr_1"]["bridge_conflict"])
-        receipt = dict(id=command["id"], observed={"stocker": {"raw": "p1"}, "done_stocker": {"done": None}}, reason="")
-        self.poll(scene=NEW_SCENE, restore_result=receipt)
-        self.assertEqual(self.db.device_job("amr_1")["id"], job_id)
-        with self.assertRaisesRegex(ValueError, "브리지에 연결"):
-            self.line.set_paused(False)
-        for bridge, scene in (("old-bridge", NEW_SCENE), ("new-bridge", SCENE)):
-            self.assertTrue(self.line.exchange(report, True, bridge, scene)["devices"]["amr_1"]["bridge_conflict"])
-        self.line.exchange(report, True, "new-bridge", NEW_SCENE)
-        self.poll(scene=NEW_SCENE, restore_result=receipt)
-        device = self.line.set_paused(False)["devices"]["amr_1"]
-        self.assertTrue(device["enabled"])
-        self.assertNotEqual(device["job_id"], stale["amr_1"]["job_id"])
-        self.line.exchange(stale, True, "new-bridge", NEW_SCENE)
-        self.assertEqual(self.db.practice_phase(job_id)["phase"], "to_stocker")
-        arrival = {"amr_1": {**stale["amr_1"], "job_id": device["job_id"]}}
-        self.assertTrue(self.line.exchange(arrival, True, "new-bridge", SCENE)["devices"]["amr_1"]["bridge_conflict"])
-        self.assertEqual(self.db.practice_phase(job_id)["phase"], "to_stocker")
-        self.line.exchange(arrival, True, "new-bridge", NEW_SCENE)
-        self.assertEqual(self.db.practice_phase(job_id)["phase"], "loading")
-
-    def test_restore_confirmed_load_on_rack_and_repeat_destination_approach(self):
-        job_id = self.start_trip()
-        report = {"online": True, "unload_ready": True, "finished": True}
-        self.line.exchange({"amr_1": dict(report, job_id=f"{job_id}:to_stocker")}, True, "old-bridge")
-        loaded = dict(loaded=1, success=True, loaded_pods=["raw"], loaded_slots=["S4"], failed_pods=[])
-        self.line.exchange({"amr_1": dict(report, job_id=f"{job_id}:loading", load_result=loaded)}, True, "old-bridge")
-        self.line.exchange({"amr_1": dict(report, job_id=f"{job_id}:to_tool")}, True, "old-bridge")
-        self.assertEqual(self.db.practice_phase(job_id)["phase"], "unloading")
-        command = self.approve_replacement_scene()
-        self.assertEqual(command["racks"], [dict(amr="amr_1", rack="S4", station="process_tool", pod="p1", processed=False)])
-        self.assertIn(dict(station="stocker", arm_port="raw", pod=None, processed=False), command["slots"])
-        self.poll(scene=NEW_SCENE, restore_result=dict(id=command["id"], reason="",
-                  observed={"stocker": {"raw": None}, "done_stocker": {"done": None}}, observed_racks={"amr_1": {"S4": "p1"}}))
-        self.assertEqual(self.db.practice_phase(job_id)["phase"], "to_tool")
-        self.assertEqual(self.line.docks(), {})
-        self.assertEqual(self.line.occupied()["p1"], {"facility": "s1", "port": "P0"})
-
-    def test_restore_refuses_unverified_arm_failure(self):
-        job_id = self.start_trip()
-        phase, metadata = self.line.trip(self.db.device_job("amr_1"))
-        self.assertEqual(phase, "to_stocker")
-        self.db.set_practice_phase(job_id, "load_failed", json.dumps(metadata))
-        self.line.set_paused(True)
-        with patch("app.services.scene_session.time", return_value=10**12):
-            with self.assertRaisesRegex(ValueError, "복원을 승인"):
-                self.poll(scene=NEW_SCENE)
-            self.assertFalse(self.line.state()["stock_restore"]["can_start"])
-            with self.assertRaisesRegex(ValueError, "운반 결과 대조"):
-                self.line.scenes.start_restoration(SCENE, NEW_SCENE, True)
 
     def test_missing_duplicate_and_wrong_restore_receipts_keep_dispatch_paused(self):
         command = self.begin_restoration()
