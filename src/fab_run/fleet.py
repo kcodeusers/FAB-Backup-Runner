@@ -53,7 +53,10 @@ DEFAULTS = dict(PYTHONUTF8="1", FAB_EST_Z="nominal", FAB_ARM_STILL_K="2",
                 FAB_AMR_CAMS="all", FAB_AMR_CAM_STREAMS="depth", FAB_AMR_CAM_RES="320x180", FAB_AMR_CAM_HZ="10", FAB_AMR_CAM_PUB="1",
                 FAB_HOLO_BRAKE="1", FAB_HOLO_PRETURN="1", FBR_HOLO_TURN_NEAR="7",
                 FAB_HOLO_CLEAR="1", FAB_HOLO_CURVE="1", FAB_PLAN_BODY="1",
-                FAB_COLOR="1")
+                FAB_COLOR="1",
+                # FAB_FRAME_LOG: 로봇 카메라의 장 번호가 프레임 측정기를 따라 늘어남. 측정기가 꺼져 있으면(관제 운전 기본) 번호가 0 에 멈춰
+                # FAB_RENDER_NEED 가 한 장도 안 그림 -> GUI 화면이 처음 모습에 멈추고 깊이 카메라도 안 나옴 (2026-12-18 세 노트북 실행)
+                FAB_FRAME_LOG="1")
 
 
 def parser():
