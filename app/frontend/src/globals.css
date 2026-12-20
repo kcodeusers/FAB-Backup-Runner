@@ -270,6 +270,48 @@
     @apply flex items-center gap-[7px];
   }
 
+  .simulation-dialog {
+    width: min(1400px, calc(100vw - 24px));
+    height: min(900px, calc(100dvh - 24px));
+    max-width: none;
+    max-height: none;
+    padding: 12px;
+    border: 1px solid var(--border-hi);
+    border-radius: var(--radius);
+    background: var(--bg-1);
+    color: var(--text);
+  }
+
+  .simulation-dialog::backdrop {
+    background: rgba(4, 9, 20, 0.82);
+  }
+
+  .simulation-content {
+    @apply flex h-full flex-col gap-3;
+  }
+
+  .simulation-header {
+    @apply flex items-center justify-between gap-2;
+  }
+
+  .simulation-header h2 {
+    @apply m-0 text-base;
+  }
+
+  .simulation-options {
+    @apply flex flex-wrap gap-2;
+  }
+
+  .simulation-frame {
+    @apply w-full min-h-0 flex-1;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+  }
+
+  .simulation-empty {
+    @apply m-auto text-fab-muted;
+  }
+
   /* 버튼 공통 */
 
   .btn {

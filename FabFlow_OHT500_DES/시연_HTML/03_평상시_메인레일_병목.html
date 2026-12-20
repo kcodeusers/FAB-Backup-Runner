@@ -2,9 +2,15 @@
 <html lang="ko"><head><meta charset="utf-8"><title>FAB Backup Runner · DS4 3D 관제 재생</title>
 <style>
 html,body{margin:0;height:100%;overflow:hidden;background:#eef1f4;font-family:system-ui,"Noto Sans KR","Malgun Gothic",sans-serif}
-#ui{position:absolute;left:12px;top:12px;background:rgba(255,255,255,.95);border-radius:10px;padding:12px 14px;width:350px;
+#ui,.info-popup{background:rgba(255,255,255,.97);border:1px solid #d4dbe3;border-radius:10px;
 box-shadow:0 2px 10px rgba(0,0,0,.12);font-size:13px;line-height:1.5}
-#ui h1{font-size:14px;margin:0 0 6px}
+#ui{position:absolute;left:8px;bottom:8px;max-width:calc(100% - 16px);box-sizing:border-box;padding:6px 10px}
+.controls{display:flex;align-items:center;flex-wrap:wrap;gap:2px 8px}
+.controls>div{display:flex;align-items:center;flex-wrap:wrap;gap:2px}
+.info-popup{position:fixed;inset:8px 8px auto auto;margin:0;padding:12px 14px;box-sizing:border-box;
+width:min(480px,calc(100% - 16px));max-height:min(70%,calc(100% - 16px));overflow:auto;color:#17212d}
+.popup-header{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.popup-header h2,#title{font-size:14px;margin:0 0 6px}
 button,select{font:inherit;padding:3px 8px;margin:2px 2px 2px 0;border:1px solid #bbb;border-radius:6px;background:#fff;cursor:pointer}
 button.on{background:#1f6feb;color:#fff;border-color:#1f6feb}
 #t{width:100%}
@@ -13,8 +19,6 @@ button.on{background:#1f6feb;color:#fff;border-color:#1f6feb}
 #stats b{font-variant-numeric:tabular-nums}
 #jam{font-size:12px;color:#444}
 .sub{color:#666;font-size:12px}
-#kpi{position:absolute;right:12px;top:12px;background:rgba(255,255,255,.96);border-radius:10px;padding:12px 14px;width:400px;
-max-height:calc(100% - 64px);overflow:auto;box-shadow:0 2px 10px rgba(0,0,0,.12);font-size:12.5px;line-height:1.45}
 #kpi h2{font-size:14px;margin:0 0 6px}#kpi h3{font-size:13px;margin:10px 0 4px}
 #kpi table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
 #kpi td,#kpi th{padding:2px 4px;text-align:right;border-bottom:1px solid #eef}
@@ -23,22 +27,29 @@ max-height:calc(100% - 64px);overflow:auto;box-shadow:0 2px 10px rgba(0,0,0,.12)
 .good{color:#1a7f37;font-weight:600}.bad{color:#c0392b;font-weight:600}
 .cA{color:#6b7785}.cC{color:#1f6feb}
 #kpi canvas{width:100%;height:120px;display:block;margin-top:2px}
-#kpiToggle{position:absolute;right:12px;bottom:12px}
 
 #demo-controls{padding:6px 8px;margin:7px 0;background:#f0f5fb;border-left:3px solid #2762a2;border-radius:4px}
 #demo-controls h2{margin:0 0 3px;font-size:13px}
 #demo-detail{margin:4px 0 0;font-size:12px;color:#283b52}
 #demo-controls button{padding:2px 6px}
 </style></head><body>
-<div id="ui">
-<h1 id="title"></h1>
+<div id="ui" role="group" aria-label="시뮬레이션 재생 조작">
+<div class="controls">
 <div><button id="mA">모드 A · OHT만</button><button id="mC" class="on">모드 C · 통합 관제 (AMR 상시)</button></div>
 <div><button id="play">⏸ 일시정지</button>
  속도 <select id="spd"><option>0.25</option><option>0.5</option><option selected>1</option><option>2</option><option>5</option><option>10</option><option>30</option></select>배
  <button id="view">위에서 보기</button></div>
 <div>카메라 <select id="bay"></select> <button id="jamgo">가장 막힌 곳</button></div>
+<div><button type="button" popovertarget="replay-info">시연 정보</button>
+<button type="button" popovertarget="kpi">생산·운반 지표</button></div>
+</div>
+<input id="t" type="range" aria-label="재생 위치" min="0" value="0" step="0.1">
+</div>
+<section id="replay-info" class="info-popup" popover aria-labelledby="replay-info-title">
+<div class="popup-header"><h2 id="replay-info-title">시연 정보</h2>
+<button type="button" popovertarget="replay-info" popovertargetaction="hide">닫기</button></div>
+<p id="title"></p>
 <section id="demo-controls"><h2>무고장 · 중앙 메인 레일 병목</h2><button type="button">4:12 A 메인 레일 병목</button><button type="button">4:12 C 같은 시각</button><button type="button">3:21 C 메인 레일 병목</button><p id="demo-detail"></p></section>
-<input id="t" type="range" min="0" value="0" step="0.1">
 <div id="stats"></div>
 <div id="jam"></div>
 <div class="lg sub"><span style="background:#aab3bc"></span>빈 차 순환<span style="background:#2e86de"></span>픽업하러 감<span style="background:#27ae60"></span>FOUP 운반<span style="background:#e84393"></span>핫 랏<br>
@@ -46,17 +57,17 @@ max-height:calc(100% - 64px);overflow:auto;box-shadow:0 2px 10px rgba(0,0,0,.12)
 <div class="sub">진한 레일 = 인터베이(2단), 회색 = 인트라베이, 빨강 = 곡선(1 m/s), 주황 점 = 합류점.<br>
 호이스트 단계: <span id="hs"></span><br>
 베이 바닥이 붉을수록 관제의 정체 예측↑(모드 C).<br>마우스: 왼쪽 끌기 회전 · 오른쪽 끌기 이동 · 휠 확대</div>
-</div>
-<div id="kpi">
-<h2>생산·운반 지표 — 같은 시각 A vs C</h2>
+</section>
+<section id="kpi" class="info-popup" popover aria-labelledby="kpi-title">
+<div class="popup-header"><h2 id="kpi-title">생산·운반 지표 — 같은 시각 A vs C</h2>
+<button type="button" popovertarget="kpi" popovertargetaction="hide">닫기</button></div>
 <div class="sub">같은 팹과 공정 투입 시드로 기록한 재생입니다. 선택한 시각까지의 누적값을 표시합니다.</div>
 <table id="kt"></table>
 <h3>누적 공정 스텝 완료 (생산량)</h3><canvas id="ch1"></canvas>
 <h3>평균 운반 시간 (요청→하역, 누적 평균 s)</h3><canvas id="ch2"></canvas>
 <div class="sub"><span class="cA">━ A · OHT만</span> &nbsp; <span class="cC">━ C · 통합 관제</span> &nbsp; 세로선 = 지금 시각</div>
 <div id="long"></div>
-</div>
-<button id="kpiToggle">지표 패널 접기</button>
+</section>
 <script>/**
  * @license
  * Copyright 2010-2023 Three.js Authors
@@ -235,8 +246,9 @@ function chart(id,S,t){const cv=document.getElementById(id),dp=devicePixelRatio|
   for(const [k,n,d,lb] of K)h+=`<tr><td>${n}</td><td class="cA">${fmt(a[k],d)}</td><td class="cC">${fmt(c[k],d)}</td><td>${pct(a[k],c[k],lb)}</td></tr>`;h+='</table>'}
  document.getElementById('long').innerHTML=h})();
 let kpiLast=-1;
-document.getElementById('kpiToggle').onclick=e=>{const k=document.getElementById('kpi');const hide=k.style.display!=='none';k.style.display=hide?'none':'';e.target.textContent=hide?'지표 패널 펴기':'지표 패널 접기'};
-function updKpi(t){const s=Math.floor(t);if(s===kpiLast)return;kpiLast=s;rows(t);chart('ch1',SER.c1,t);chart('ch2',SER.c2,t)}
+const kpiPanel=document.getElementById('kpi');
+kpiPanel.addEventListener('toggle',()=>{kpiLast=-1;updKpi(t)});
+function updKpi(t){if(!kpiPanel.matches(':popover-open'))return;const s=Math.floor(t);if(s===kpiLast)return;kpiLast=s;rows(t);chart('ch1',SER.c1,t);chart('ch2',SER.c2,t)}
 function loop(now){const dt=Math.max(0,Math.min(0.5,(now-last)/1000));last=now;if(playing){t+=dt*+document.getElementById('spd').value;if(t>=run.frames.length-1.01)t=0;T.value=t}
  place(t);updKpi(t);renderer.render(scene,cam);requestAnimationFrame(loop)}requestAnimationFrame(loop);
 

@@ -1,3 +1,5 @@
+import {SimulationMode} from "./simulation-mode";
+
 export function ControlBar() {
   return (
     <header className="topbar">
@@ -84,6 +86,7 @@ export function ControlBar() {
           <span id="pause-label">일시정지</span>
         </button>
         <button type="button" className="btn btn-sm btn-ghost" id="btn-demo" title="가짜 시뮬레이션 자료로 UI 미리보기">데모 모드</button>
+        <SimulationMode />
       </div>
     </header>
   );
