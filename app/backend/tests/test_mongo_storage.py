@@ -77,5 +77,12 @@ class MongoStorageTests(unittest.TestCase):
                         self.assertTrue(response.json()["paused"])
                 self.assertTrue(mongo[database].settings.find_one({"_id": "line"})["paused"])
                 self.assertFalse(sqlite_path.exists())
+                env["FAB_MONGO_FRESH"] = "1"
+                with patch("app.core.config.BACKEND_ENV", dotenv), patch.dict(os.environ, env, clear=True):
+                    with TestClient(app) as client:
+                        response = client.get("/api/control/overview")
+                        self.assertEqual(response.status_code, 200, response.text)
+                        self.assertFalse(response.json()["paused"])
+                self.assertFalse(mongo[database].settings.find_one({"_id": "line"})["paused"])
             finally:
                 mongo.drop_database(database)
