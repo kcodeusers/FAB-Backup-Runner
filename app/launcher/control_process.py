@@ -120,6 +120,8 @@ class ControlLauncher:
         env = dict(os.environ, FAB_AMR_CAPACITY=str(capacity), FAB_API_SOCKET=str(self.api_socket),
                    FAB_LOAD_BACKEND_ENV="1", FAB_DB=str(db_dir / f"{run_id}.sqlite3"))
         env["PATH"] = f"{Path.home()}/fab_control/bin:{env.get('PATH', '')}"
+        # MongoDB 도 SQLite 처럼 [시작]마다 빈 상태로 시작 (이전 운전 재고를 이어 쓰려면 런처를 FAB_MONGO_FRESH=0 으로 켬)
+        env.setdefault("FAB_MONGO_FRESH", "1")
         log_path = log_dir / f"api_{run_id}.log"
         command = [
             "uv", "run", "--project", str(self.repo / "app" / "backend"), "--with", "PyYAML",

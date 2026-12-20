@@ -28,6 +28,13 @@ class MongoLineStorage:
     def close(self):
         self.client.close()
 
+    def clear(self):
+        """이 DB 의 관제 기록을 모두 지움 (런처 [시작] 때 FAB_MONGO_FRESH=1). SQLite 때 실행마다 새 파일로 시작하던 것과 같게"""
+        for name in self.db.list_collection_names():
+            self.db.drop_collection(name)
+        if self.read_cache is not None:
+            self.read_cache.clear()
+
     @contextmanager
     def transaction(self):
         if self.session is not None:

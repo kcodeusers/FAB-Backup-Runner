@@ -71,6 +71,10 @@ async def lifespan(app):
             if not settings.mongo_uri:
                 storage = LineStorage(db)
                 stack.callback(storage.close)
+            elif os.getenv("FAB_MONGO_FRESH") == "1":
+                # 잠금을 잡은 뒤에만 지움 (같은 DB 를 쓰는 다른 관제가 있으면 위에서 이미 멈춤)
+                storage.clear()
+                logging.getLogger("uvicorn.error").info("관제 저장소: MongoDB (%s) 를 비우고 새로 시작", storage.db.name)
             storage.bind_mode(storage_mode)
             app.state.line = (FleetDispatch(storage, settings.simulation_speed, devices_config,
                                             facilities=facilities, map_profile=map_profile,
