@@ -49,7 +49,7 @@ class MongoSettingsTests(unittest.TestCase):
 class MongoStorageTests(unittest.TestCase):
     def test_backend_starts_from_dotenv_and_keeps_work_across_restart(self):
         uri = os.environ["FAB_TEST_MONGO_URI"]
-        database = f"fabflow_test_{uuid4().hex}"
+        database = f"fabflow_test_{uuid4().hex[:12]}"   # Atlas 는 DB 이름 38바이트 제한
         with tempfile.TemporaryDirectory() as directory, MongoClient(uri) as mongo:
             self.addCleanup((Path(__file__).resolve().parents[3] / "tmp/fabflow" /
                              f"mongo-{database}.lock").unlink, missing_ok=True)
