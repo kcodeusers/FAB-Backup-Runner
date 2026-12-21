@@ -28,7 +28,6 @@
 ![Lula](https://img.shields.io/badge/Lula_IK·RRT-76B900?style=flat-square&logo=nvidia&logoColor=white)
 ![OpenUSD](https://img.shields.io/badge/OpenUSD-5E5E5E?style=flat-square)
 ![Ubuntu](https://img.shields.io/badge/Ubuntu-24.04-E95420?style=flat-square&logo=ubuntu&logoColor=white)
-![uv](https://img.shields.io/badge/uv-DE5FE9?style=flat-square&logo=uv&logoColor=white)
 
 <br/>
 
