@@ -37,9 +37,24 @@ ros2 launch launch/fab.launch.py role:=isaac amrs:=4 prepare_only:=true output:=
 # 노트북 셋: 관제(10.10.0.5) / Isaac / AI · 주행
 ros2 launch launch/fab.launch.py role:=control api_host:=10.10.0.5                        # 관제 노트북
 ros2 launch launch/fab.launch.py role:=ai                                                 # AI · 주행 노트북
-ros2 launch launch/fab.launch.py role:=isaac url:=http://10.10.0.5:8000 \
-    split_nav:=remote split_vision:=remote method:=H2C:yolo11s_pose                       # Isaac 노트북
+FAB_FOUP_SKIN=b FAB_WRIST_LIVE=1 ros2 launch launch/fab.launch.py role:=isaac url:=http://10.10.0.5:8000 \
+    split_nav:=remote split_vision:=remote method:=H2C:yolo11s_pose api_wait_s:=86400     # Isaac 노트북
+ROS_DOMAIN_ID=150 ROS_AUTOMATIC_DISCOVERY_RANGE=SUBNET \
+    python3 app/launcher/telemetry_relay.py --launcher http://10.10.0.5:8000             # Isaac 노트북 (새 터미널)
 ```
+
+Isaac 노트북에서 자주 쓰는 값:
+
+| 값 | 뜻 |
+|---|---|
+| `FAB_FOUP_SKIN=b` | 디자인 B Pod. AI 노트북 기본 가중치(`runs/pod_designb_v1`)와 같은 모양. 예전 색 Pod 는 값 없이 켜고 AI 를 `WEIGHTS=runs/pod_color_v1` 로 |
+| `FAB_WRIST_LIVE=1` | 손목 실시간 장면을 AI 노트북 카메라 화면(:8095)으로 보냄 (기본 끔) |
+| `api_wait_s:=86400` | 관제 화면에서 [시작]을 누를 때까지 기다림 (기본 60초, 넘으면 Isaac 쪽이 끝남) |
+| `telemetry_relay.py` | 로봇 · 팔 · Pod 위치를 20 Hz 로 관제 화면에 보냄. 없으면 관제 화면에 Pod 가 안 보이고 로봇이 끊겨 움직임 (`--hz` 로 횟수 변경) |
+
+`split_nav:=remote` 이면 Isaac 은 AI 노트북의 주행 서버(`/amr_0N/fbr_nav/goto`)를 30초 기다린다.
+"주행 서버가 준비되지 않아" 로 끝나면 AI 노트북 launch 가 떠 있는지, `install-python` 이 깨지지 않았는지
+(`ModuleNotFoundError: fab_interfaces` 면 `install-python build-python log-python` 을 지우고 다시 빌드) 본다.
 
 Isaac 은 관제 화면에서 [시작]한 설정(로봇 대수 · 로봇당 Pod 수 · GUI)을 `/launcher/status` 에서 읽어
 `amrs` · `capacity` · `gui` 를 자동으로 맞춘다(`match_control:=true` 기본). 값이 다르면 관제가 409 로 Isaac 을

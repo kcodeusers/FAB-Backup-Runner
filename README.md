@@ -18,14 +18,17 @@
 ![Python](https://img.shields.io/badge/Python-3.12-3776AB?style=flat-square&logo=python&logoColor=white)
 ![FastAPI](https://img.shields.io/badge/FastAPI-009688?style=flat-square&logo=fastapi&logoColor=white)
 ![SQLite](https://img.shields.io/badge/SQLite-003B57?style=flat-square&logo=sqlite&logoColor=white)
+![MongoDB](https://img.shields.io/badge/MongoDB-47A248?style=flat-square&logo=mongodb&logoColor=white)
 ![Next.js](https://img.shields.io/badge/Next.js-16-000000?style=flat-square&logo=nextdotjs&logoColor=white)
 ![React](https://img.shields.io/badge/React-TypeScript-61DAFB?style=flat-square&logo=react&logoColor=black)
 ![Three.js](https://img.shields.io/badge/Three.js-000000?style=flat-square&logo=threedotjs&logoColor=white)
 ![YOLO11](https://img.shields.io/badge/YOLO11s--pose-111F68?style=flat-square&logo=ultralytics&logoColor=white)
+![PyTorch](https://img.shields.io/badge/PyTorch-EE4C2C?style=flat-square&logo=pytorch&logoColor=white)
 ![OpenCV](https://img.shields.io/badge/OpenCV-5C3EE8?style=flat-square&logo=opencv&logoColor=white)
 ![Lula](https://img.shields.io/badge/Lula_IK·RRT-76B900?style=flat-square&logo=nvidia&logoColor=white)
 ![OpenUSD](https://img.shields.io/badge/OpenUSD-5E5E5E?style=flat-square)
 ![Ubuntu](https://img.shields.io/badge/Ubuntu-24.04-E95420?style=flat-square&logo=ubuntu&logoColor=white)
+![uv](https://img.shields.io/badge/uv-DE5FE9?style=flat-square&logo=uv&logoColor=white)
 
 <br/>
 
@@ -65,6 +68,7 @@
 
 <img src="docs/images/readme/fab_map.png" width="100%" alt="두 섹터 실습맵 이름표"/>
 
+- **Pod**: 웨이퍼 운반 용기 FOUP 를 이 저장소에서는 Pod 라고 부릅니다 (발표 자료의 FOUP 와 같은 말).
 - **로봇**: 메카넘 AMR (FABMOVER) 최대 4대 + UR16e 팔 + 2FGP20 그리퍼 + 차체 랙(Pod 최대 4개)
 - **센서**: 손목 RGB-D (Gemini 2), 주행 깊이 카메라 앞 · 뒤 (D455), 라이다 (SICK microScan3)
 - **미완 선반 s1 ~ s8**: 공정 전 Pod (주황)
@@ -120,9 +124,10 @@
 
 <img src="docs/images/readme/architecture.png" width="100%" alt="전체 시스템 아키텍처"/>
 
-- **관제 노트북**: 관제 화면(Next.js · Three.js)과 관제 서버(FastAPI · SQLite). 운반 요청 · 배차 · 재고 · 장비 상태를 관리하고, 런처가 [시작] / 정지를 맡습니다.
+- **관제 노트북**: 관제 화면(Next.js · Three.js)과 관제 서버(FastAPI · SQLite 또는 MongoDB). 운반 요청 · 배차 · 재고 · 장비 상태를 관리하고, 런처가 [시작] / 정지를 맡습니다.
 - **Isaac 노트북**: Isaac Sim 디지털 트윈, 팔 실행기, 주행 · 작업 실행기, 관제와 HTTP 로 작업을 주고받는 브리지.
 - **AI 노트북**: FBR 주행 판단(로봇 4대), 손목 비전 서버(YOLO11s-pose), 카메라 화면(:8095).
+- **통신 경계**: 관제 ↔ AMR 브리지는 HTTP(작업 요청 · 결과 보고), 실행기 · FBR 주행 · 팔 · 손목 비전은 ROS 2. 브리지가 실제 하역 칸과 성공 · 수납 결과를 보내면, 관제는 예약한 칸과 맞을 때만 재고를 확정합니다.
 - **작업 통신**: 이동 `DeviceJob`, 적재 `LoadPods`, 하역 `UnloadPods`, 주행 목표 `FbrGoto` 를 같은 방식(목표 · 피드백 · 취소 · 서명된 결과)으로 주고받습니다 ([`src/fab_interfaces`](src/fab_interfaces/README.md)).
 
 <details>
@@ -168,6 +173,17 @@ FAB-Backup-Runner/
 | 종료 | 모든 프로세스 정상 종료, 남은 프로세스 0 |
 | 세 노트북 분리 실행 | 관제 · Isaac · AI 역할로 나눠 연결 확인 (한 PC 에서 세 역할 동시 실행 시 운반 완료) |
 
+### 최종 발표 주요 수치 (2026-12-21)
+
+| 영역 | 결과 | 조건 |
+|---|---|---|
+| 손목 비전 | 오프라인 집기 성공 **96.9 %** (10종 중 1위), 위치 오차 중앙값 **1.2 mm** (AI 단독 3.7 mm → 깊이 ICP 뒤), YOLO 한 장 2.1 ms | Isaac Sim 합성 영상 13,000장으로 학습 (실제 촬영 · 수작업 라벨 0장), 시험 2,000장, TensorRT FP16 |
+| FBR 주행 (최종) | 운반 **346건 · 충돌 0** | 오프라인 4대, 12시드 × 30분 |
+| FBR 주행 (Isaac) | 30분 운반 29건, **접촉 0**, AMR 최소 간격 0.40 m, 사람 여유 0.21 m | 직진 1.5 m/s · 옆 · 대각 병진 1.0 m/s, 도킹 0.04 m/s |
+| FBR vs Nav2 | 작업자 최소 간격 200.4 → **272.3 mm**, AMR 사이 350.9 → **399.0 mm** | 같은 속도 0.175 m/s, 조건이 맞는 32쌍 |
+| 분산 실행 | 4대 시험 실제 시간 42분 → **28.5분**, 비전 요청 왕복 56 ~ 67 ms | 손목 영상 한 장 2.57 MB → 0.5 MB |
+| 300 mm 이산 시뮬레이션 | FabFlow 통합 관제(C)가 단순 OHT(A) 대비 평균 운반 시간 **−1.5 ~ −12.0 %** (8개 조건 모두 단축) | OHT 150 ~ 500대 · 고장 · 레일 차단 등 8개 조건, 조건마다 시드 8개 × 60분 ([`FabFlow_OHT500_DES`](FabFlow_OHT500_DES/README.md)) |
+
 <br/>
 <br/>
 
@@ -210,20 +226,32 @@ export FAB_IFACE="$PWD/install-python"
    ros2 launch launch/fab.launch.py role:=control api_host:=0.0.0.0
    ```
    브라우저에서 `http://관제IP:8000` 을 열고 **로봇 대수 · 로봇당 Pod 수**를 고른 뒤 **[시작]** 을 누릅니다.
+   - 저장소: `app/backend/.env` 에 `MONGODB_URI` 가 있으면 MongoDB, 없으면 [시작]마다 새 SQLite 파일을 씁니다 ([`app/backend/README.md`](app/backend/README.md)). `.env` 는 접속 비밀값이 들어 있으므로 커밋하지 않습니다.
+   - MongoDB 도 [시작]마다 빈 상태로 시작합니다. 이전 운전 재고를 이어 쓰려면 관제를 `FAB_MONGO_FRESH=0` 으로 켭니다.
 
 2. **AI 노트북**: 주행 · 비전 · 카메라 화면을 켭니다. 대수는 Isaac 이 알려 주는 대로 자동으로 맞춥니다.
    ```bash
-   WEIGHTS=runs/pod_color_v1 ros2 launch launch/fab.launch.py role:=ai
+   ros2 launch launch/fab.launch.py role:=ai
    ```
+   기본 비전 가중치는 새 Pod 모양(디자인 B)용 `runs/pod_designb_v1` 입니다. 예전 색 Pod 로 돌릴 때만 `WEIGHTS=runs/pod_color_v1` 을 앞에 붙입니다.
    카메라 화면은 `http://AI노트북IP:8095`.
 
 3. **Isaac 노트북**: 관제가 응답하면 관제 화면의 설정대로 Isaac 을 띄웁니다.
    ```bash
-   ros2 launch launch/fab.launch.py role:=isaac url:=http://관제IP:8000 \
-       split_nav:=remote split_vision:=remote method:=H2C:yolo11s_pose
+   FAB_FOUP_SKIN=b FAB_WRIST_LIVE=1 ros2 launch launch/fab.launch.py role:=isaac url:=http://관제IP:8000 \
+       split_nav:=remote split_vision:=remote method:=H2C:yolo11s_pose api_wait_s:=86400
+   ```
+   - `FAB_FOUP_SKIN=b`: 디자인 B Pod (AI 노트북 기본 가중치와 같은 모양)
+   - `FAB_WRIST_LIVE=1`: AI 노트북 카메라 화면에 손목 실시간 장면 보내기
+   - `api_wait_s:=86400`: 관제 화면에서 [시작]을 누를 때까지 계속 기다림 (기본 60초)
+
+4. **Isaac 노트북 (새 터미널)**: 로봇 · 팔 · Pod 위치를 관제 화면에 보냅니다. 이게 없으면 관제 화면에 Pod 가 안 보이고 로봇이 끊겨 움직입니다.
+   ```bash
+   ROS_DOMAIN_ID=150 ROS_AUTOMATIC_DISCOVERY_RANGE=SUBNET \
+       python3 app/launcher/telemetry_relay.py --launcher http://관제IP:8000
    ```
 
-4. 관제 화면에서 **Pod 추가**(예: `s1` 선반)를 하면 배차가 시작되고 AMR 이 움직입니다.
+5. 관제 화면에서 **Pod 추가**(예: `s1` 선반)를 하면 배차가 시작되고 AMR 이 움직입니다.
 
 끌 때는 각 노트북에서 **Ctrl+C 한 번**이면 그 노트북이 띄운 프로세스가 모두 내려갑니다.
 
@@ -300,11 +328,11 @@ ros2 launch launch/fab.launch.py amrs:=4 gui:=true method:=H2C:yolo11s_pose
 
 <div align="center">
 
-| 이름 | 담당 |
-|---|---|
-| 최희범 | 개발 환경 · 공간 디자인 · 비전 도킹 · Pod 집기·놓기 · 지표 |
-| 강승묵 | AMR + 팔 결합 · 자율주행 · 대기 위치 복귀 · 환경 꾸미기 |
-| 이승재 | 통합 관제 (인터페이스 · 화면) · 최종 통합 |
-| 이호연 | 다중 AMR · 위치 랜덤 고도화 · AI 배차 |
+| 이름 | 역할 | 담당 |
+|---|---|---|
+| 최희범 | 팀장 · 팔 · 비전 | 손목 시점 합성데이터 · FOUP 자세 추정 · 팔 경로 및 적재 · 하역 통합 |
+| 강승묵 | 로봇 에셋 · 차체 | AMR 모델 · 차체 주행 · 정차 · 도킹 설계 · Isaac Sim 통합 검증 |
+| 이승재 | 관제 · 연동 | FabFlow 배차 · 설비 예약 · 재고 관리 · 관제와 로봇 간 작업 전달 |
+| 이호연 | 주행 · 배차 정책 | fbr_nav 다중 AMR 교행 · 회피 · 300 mm 팹 배차 정책 비교 |
 
 </div>
