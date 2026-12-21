@@ -99,7 +99,7 @@
 ### 로봇 한 대의 한 사이클
 
 <div align="center">
-<img src="docs/images/readme/cycle.png" width="100%" alt="회수 한 건의 주행 · 비전 · 팔 작업 순서 (도킹 → 팔 작업 허가 → 비전 확인 → 적재 → 주행 → 하역 → 보고 → 재고 확정)"/>
+<img src="docs/images/readme/cycle_v2.png" width="100%" alt="회수 한 건의 주행 · 비전 · 팔 작업 순서 (도킹 → 팔 작업 허가 → 비전 확인 → 적재 → 주행 → 하역 → 보고 → 재고 확정)"/>
 </div>
 
 ```
@@ -121,7 +121,7 @@
 
 ## 🧩 시스템 구조
 
-<img src="docs/images/readme/architecture.png" width="100%" alt="세 노트북(관제 · Isaac · AI)이 한 건의 운반을 처리하는 시스템 아키텍처"/>
+<img src="docs/images/readme/architecture_v2.png" width="100%" alt="세 노트북(관제 · Isaac · AI)이 한 건의 운반을 처리하는 시스템 아키텍처"/>
 
 - **관제 노트북**: 관제 화면(Next.js · Three.js)과 관제 서버(FastAPI · SQLite 또는 MongoDB). 운반 요청 · 배차 · 재고 · 장비 상태를 관리하고, 런처가 [시작] / 정지를 맡습니다.
 - **Isaac 노트북**: Isaac Sim 디지털 트윈, 팔 실행기, 주행 · 작업 실행기, 관제와 HTTP 로 작업을 주고받는 브리지.
